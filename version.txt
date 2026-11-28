@@ -1,1 +1,1 @@
-Jeu publié : jeu-du-royaume main 52ab88c (toute la V1, test complet), 28 nov. 2026
+Jeu publié : jeu-du-royaume main 52cc6f3 (V1 : carte du monde finie, alliance, clés, quêtes des routes), 28 nov. 2026
