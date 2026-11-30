@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : colosse_de_fer (monstres, rang 4), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
+  <rect x="17" y="26" width="30" height="26" rx="8" fill="#5E6367" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="25" y="14" width="15" height="14" rx="4" fill="#5E6367" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="29" y="19" width="4" height="4" fill="#9EF01A"/>
+  <rect x="31" y="19" width="4" height="4" fill="#9EF01A"/>
+  <path d="M22 40 h20 M22 46 h20" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

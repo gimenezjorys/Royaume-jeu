@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Bastion du Seigneur : grand château de pierre noire, donjon central, bannières rouges et or, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="52" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M10 102 V60 h100 v42 z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 60 v-8 h10 v8 h10 v-8 h10 v8 h40 v-8 h10 v8 h10 v-8 h10 v8" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 102 V30 h40 v72 z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 30 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M50 102 V80 q10 -14 20 0 V102 z" fill="#2B1A33"/>
+  <rect x="54" y="44" width="12" height="14" rx="3" fill="#FFD166" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 66 h12 v22 l-6 -5 l-6 5 z M90 66 h12 v22 l-6 -5 l-6 5 z" fill="#E63946" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 22 V8 M60 8 l14 5 l-14 5" fill="#FFD166" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

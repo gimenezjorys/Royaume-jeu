@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi des camps : brute (pillards), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M14 58 q0 -24 18 -24 q18 0 18 24 z" fill="#8C2530" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="14" fill="#8C2530" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="27" r="10" fill="#C68E62" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M26 26 h4 M34 26 h4" stroke="#2B1A33" stroke-width="2.5"/>
+  <path d="M27 32 q5 -3 10 0" fill="none" stroke="#2B1A33" stroke-width="2"/>
+  <rect x="44" y="28" width="8" height="26" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

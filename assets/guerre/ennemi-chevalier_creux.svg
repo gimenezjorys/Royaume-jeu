@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : Chevalier creux (revenants), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M18 58 V38 q0 -6 14 -6 q14 0 14 6 V58 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 12 h24 v18 q-12 6 -24 0 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 20 h16" stroke="#2B1A33" stroke-width="4"/>
+  <path d="M26 20 h3 M35 20 h3" stroke="#9EF01A" stroke-width="2"/>
+  <path d="M50 18 V54" stroke="#2B1A33" stroke-width="3"/><path d="M46 24 h8" stroke="#2B1A33" stroke-width="3"/>
+  <path d="M12 38 h10 v12 q-5 6 -10 0 z" fill="#5E8C8A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

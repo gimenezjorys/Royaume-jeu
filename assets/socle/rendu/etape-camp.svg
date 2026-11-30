@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Étape de la carte du monde de type camp : deux tentes, un feu et une palissade. -->
+  <ellipse cx="40" cy="70" rx="32" ry="6" fill="#2B1A33" opacity=".2"/>
+  <path d="M8 66 L24 30 L40 66 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 66 L24 46" stroke="#2B1A33" stroke-width="3"/>
+  <path d="M40 66 L54 38 L68 66 Z" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 70 L38 62 L46 70 Z" fill="#FFD166" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M6 50 L6 66 M72 50 L72 66" stroke="#8C4A25" stroke-width="5" stroke-linecap="round"/>
+</svg>

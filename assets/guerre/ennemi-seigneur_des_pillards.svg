@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : seigneur_des_pillards (pillards, rang 5 (boss)), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M12 58 q0 -26 20 -26 q20 0 20 26 z" fill="#5A0F19" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="14" fill="#5A0F19" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="27" r="10" fill="#E8B48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M26 26 h4 M34 26 h4" stroke="#2B1A33" stroke-width="2.5"/>
+  <path d="M18 12 l5 -9 l5 7 l4 -9 l4 9 l5 -7 l5 9 z" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 30 v26 M2 36 h8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M50 30 l6 -4 v20 l-6 -4 z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

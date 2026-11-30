@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bulle « prêt » posée au-dessus d'un bâtiment : l'icône de la ressource se dessine dedans. -->
+  <path d="M32 60 L24 48 L40 48 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="28" r="24" fill="#F2F6EE" stroke="#2B1A33" stroke-width="3"/>
+  <path d="M25 48.5 L39 48.5" stroke="#F2F6EE" stroke-width="4"/>
+</svg>

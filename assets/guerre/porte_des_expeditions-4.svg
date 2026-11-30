@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Porte des expéditions, visuel du niveau 4, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M16 100 V48 h22 v52 z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M82 100 V48 h22 v52 z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M38 100 V70 q22 -28 44 0 V100 z" fill="#2B1A33" opacity=".85"/>
+  <path d="M34 72 q26 -40 52 0" fill="none" stroke="#2B1A33" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M34 72 q26 -40 52 0" fill="none" stroke="#C9C2B8" stroke-width="3"/>
+  <path d="M48 100 q12 -14 24 0" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27 48 v-18" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M27 30 l14 4 l-14 5 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

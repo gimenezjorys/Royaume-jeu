@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Alchimiste, visuel du niveau 4, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="22" y="54" width="60" height="44" rx="4" fill="#E8D9B5" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="60" y="30" width="10" height="22" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 58 L52 30 L88 58 Z" fill="#7A5BA6" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44" y="74" width="14" height="24" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="28" y="64" width="12" height="10" rx="2" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="65" cy="22" r="5" fill="#9AD48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="71" cy="14" r="4" fill="#9AD48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 92 Q6 102 16 102 Q26 102 26 92 Z" fill="#4A4A52" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="16" cy="92" rx="10" ry="3" fill="#9AD48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M67 86 L71 86 L71 90 L75 96 L63 96 L67 90 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M77 86 L81 86 L81 90 L85 96 L73 96 L77 90 Z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

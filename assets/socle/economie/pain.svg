@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de la ressource pain : une miche dorée. -->
+  <ellipse cx="16" cy="18" rx="13" ry="9" fill="#E0B64A" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M9 14 L12 20 M15 12 L18 19 M21 13 L23 18" stroke="#B86B3C" stroke-width="2" stroke-linecap="round"/>
+</svg>

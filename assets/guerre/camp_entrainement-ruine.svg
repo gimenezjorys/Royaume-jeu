@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Camp d'entraînement en ruine, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="14" y="86" width="8" height="14" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="24" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="34" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="44" y="86" width="8" height="14" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="54" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="64" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="74" y="86" width="8" height="14" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="84" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="94" y="74" width="8" height="26" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="104" y="86" width="8" height="14" rx="2" fill="#8A8F94" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30 92 L50 66 L66 92 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

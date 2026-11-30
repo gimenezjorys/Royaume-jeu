@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Tours, visuel du niveau 1, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="24" y="34" width="22" height="66" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="24" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="38" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="32" y="50" width="6" height="12" rx="3" fill="#2B1A33"/>
+  <rect x="74" y="34" width="22" height="66" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="74" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="88" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="82" y="50" width="6" height="12" rx="3" fill="#2B1A33"/>
+  <path d="M46 60 h28" stroke="#2B1A33" stroke-width="4" stroke-linejoin="round"/>
+</svg>

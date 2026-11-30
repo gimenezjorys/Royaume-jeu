@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de l'équipement épée : une lame droite, une garde et une poignée. -->
+  <path d="M22 3 L29 3 L29 10 L13 24 L8 19 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 15 L17 26" stroke="#2B1A33" stroke-width="4" stroke-linecap="round"/>
+  <path d="M6 15 L17 26" stroke="#C98A1B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M10 22 L4 28" stroke="#2B1A33" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 22 L4 28" stroke="#7A4E2D" stroke-width="2" stroke-linecap="round"/>
+</svg>

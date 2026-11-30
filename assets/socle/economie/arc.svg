@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de l'équipement arc : un arc de bois et sa corde. -->
+  <path d="M8 3 C26 6 26 26 8 29" fill="none" stroke="#2B1A33" stroke-width="5" stroke-linecap="round"/>
+  <path d="M8 3 C26 6 26 26 8 29" fill="none" stroke="#A0703F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 3 L8 29" stroke="#2B1A33" stroke-width="1.5"/>
+</svg>

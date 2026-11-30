@@ -1,0 +1,748 @@
+{
+  "_note": "Valeurs de départ, à équilibrer. Bâtiments de la ville (clé batiments), grille du manoir (clé manoir.grille, document §3.1), villageois (clé villageois) et métiers (clé metiers : quel bâtiment emploie des villageois, et combien de places par niveau du bâtiment). Le bonus de production d'un villageois moyen est dans data/socle/economie (formules.bonusParVillageois) ; chaque villageois le donne plus ou moins selon son aptitude pour le métier (clé villageois.aptitudes, et champ aptitude de chaque métier : scierie, carrière et mine font appel à la construction, dont elles fournissent les matériaux). Bonheur (clé bonheur) et petites demandes des habitants (clé demandes) : question B2, ouverte, faite selon la recommandation (effet sur la production, arrivée et départ d'habitants, sans punition lourde). Taverne (clé batiments.taverne, pièce sous interieurs.taverne), gérants (clé gerants) : question B3, ouverte, faite selon la recommandation A (traits et salaire, sans pénalité grave : chaque trait négatif a un avantage). Temple (fiche batiments.temple, phase 4) : bonheur, et defenseEnSiegeParNiveau ajouté à la défense pendant les attaques de nuit. Hôpital (batiments.hopital) : bonheur, et héros soignés plus vite (1 + soinParNiveau × niveau).",
+  "batiments": {
+    "_format": {
+      "id": "",
+      "zone": "ville",
+      "quartier": "",
+      "phase": 1,
+      "niveauMax": 10,
+      "niveauDeDepart": 1,
+      "coutDeBase": {},
+      "productionDeBase": {}
+    },
+    "manoir": {
+      "id": "manoir",
+      "zone": "ville",
+      "quartier": "centre",
+      "phase": 1,
+      "niveauMax": 10,
+      "niveauDeDepart": 1, "decalageDuRythme": 1,
+      "coutDeBase": {
+        "or": 40
+      },
+      "productionDeBase": {}
+    },
+    "logements": {
+      "id": "logements",
+      "zone": "ville",
+      "quartier": "vie",
+      "phase": 2,
+      "niveauMax": 10,
+      "niveauDeDepart": 0, "dureeDeRenovation": 7,
+      "coutDeBase": {
+        "or": 80
+      },
+      "productionDeBase": {},
+      "logesParNiveau": 2
+    },
+    "taverne": {
+      "id": "taverne",
+      "zone": "ville",
+      "quartier": "vie",
+      "phase": 2,
+      "niveauMax": 10,
+      "niveauDeDepart": 0, "dureeDeRenovation": 12,
+      "coutDeBase": {
+        "or": 200,
+        "bois": 20
+      },
+      "productionDeBase": {},
+      "bonheurParNiveau": 3
+    },
+    "temple": {
+      "id": "temple",
+      "zone": "ville",
+      "quartier": "vie",
+      "phase": 4,
+      "niveauMax": 10,
+      "niveauDeDepart": 0, "dureeDeRenovation": 60,
+      "coutDeBase": {
+        "or": 800,
+        "pierre": 150,
+        "bois": 60
+      },
+      "productionDeBase": {},
+      "bonheurParNiveau": 3,
+      "defenseEnSiegeParNiveau": 15
+    },
+    "hopital": {
+      "id": "hopital",
+      "zone": "ville",
+      "quartier": "vie",
+      "phase": 4,
+      "niveauMax": 10,
+      "niveauDeDepart": 0, "dureeDeRenovation": 60,
+      "coutDeBase": {
+        "or": 750,
+        "bois": 100,
+        "pierre": 100
+      },
+      "productionDeBase": {},
+      "bonheurParNiveau": 2,
+      "soinParNiveau": 0.15
+    }
+  },
+  "manoir": {
+    "_format": {
+      "niveau": 4,
+      "conditions": {
+        "scierie": 2
+      },
+      "debloque": [
+        "taverne"
+      ],
+      "ressources": {
+        "bois": 40
+      }
+    },
+    "grille": [
+      {
+        "niveau": 1,
+        "conditions": {},
+        "debloque": [
+          "ferme",
+          "magasin"
+        ]
+      },
+      {
+        "niveau": 2,
+        "conditions": {
+          "ferme": 2,
+          "magasin": 2
+        },
+        "debloque": [
+          "entrepot",
+          "remparts"
+        ]
+      },
+      {
+        "niveau": 3,
+        "conditions": {
+          "ferme": 3,
+          "entrepot": 2
+        },
+        "debloque": [
+          "scierie",
+          "carriere",
+          "mine",
+          "logements",
+          "taverne",
+          "heros"
+        ]
+      },
+      {
+        "niveau": 4,
+        "conditions": {
+          "scierie": 2,
+          "carriere": 2,
+          "logements": 2
+        },
+        "debloque": [
+          "moulin",
+          "boulangerie",
+          "forgeron",
+          "pieges",
+          "armurerie",
+          "camp_entrainement",
+          "porte_des_expeditions"
+        ],
+        "ressources": {
+          "bois": 40,
+          "pierre": 40
+        }
+      },
+      {
+        "niveau": 5,
+        "conditions": {
+          "taverne": 2,
+          "moulin": 2,
+          "forgeron": 2,
+          "remparts": 2
+        },
+        "debloque": [
+          "marche",
+          "tours",
+          "tour_de_guet"
+        ]
+      },
+      {
+        "niveau": 6,
+        "conditions": {
+          "ferme": 5,
+          "taverne": 4,
+          "logements": 4
+        },
+        "debloque": []
+      },
+      {
+        "niveau": 7,
+        "conditions": {
+          "forgeron": 4,
+          "camp_entrainement": 3
+        },
+        "ressources": {
+          "herbe_de_lune": 3,
+          "graine_doree": 2
+        },
+        "debloque": [
+          "menagerie",
+          "alchimiste",
+          "donjons"
+        ]
+      },
+      {
+        "niveau": 8,
+        "conditions": {
+          "remparts": 6,
+          "tour_de_guet": 3
+        },
+        "debloque": [
+          "banque",
+          "temple",
+          "hopital",
+          "boss"
+        ]
+      },
+      {
+        "niveau": 9,
+        "conditions": {},
+        "quartiers": {
+          "economie": 6,
+          "vie": 6,
+          "militaire": 6
+        },
+        "debloque": [
+          "nouvelles_factions"
+        ]
+      },
+      {
+        "niveau": 10,
+        "conditions": {},
+        "quartiers": {
+          "economie": 8,
+          "vie": 8,
+          "militaire": 8
+        },
+        "debloque": [
+          "conquete",
+          "gouverneurs"
+        ]
+      }
+    ],
+    "_note": "Une ligne par niveau du manoir (document §3.1) : conditions (niveau minimum des autres bâtiments), debloque, et ressources, payées en plus du coût en or de la fiche du manoir pour monter à ce niveau. Niveaux 1 à 10. quartiers (manoir 9 et 10, « tous les quartiers au niveau N ») : niveau minimum de chaque quartier, c'est-à-dire la moyenne, arrondie vers le bas, des niveaux des bâtiments du quartier que le manoir a déjà débloqués. Grille revue en phase 4 pour les attaques dès les premières nuits : remparts au manoir 3 (au manoir 2 depuis la phase 8 : la palissade, E7), pièges au 4, tours et tour de guet au 5 (qui demande aussi remparts 2), au lieu du 7 ; le 8 (remparts 6, tour de guet 3) débloque banque, temple, hôpital et le premier boss. Un id de debloque qui n'est pas un bâtiment (heros, donjons, boss) s'affiche par la clé debloque.<id> des textes. Phase 7 (mission Jorys 4, décidée à trois) : la taverne et le recrutement des héros arrivent au manoir 3 ; l'armurerie, le camp d'entraînement et la porte des expéditions au manoir 4 ; le manoir 6 ne débloque plus qu'un emplacement de gérant. Les conditions ne changent pas : aucune ne demande un bâtiment pas encore débloqué."
+  },
+  "villageois": {
+    "_note": "Le manoir loge logesParLeManoir villageois ; chaque niveau des logements en loge logesParNiveau de plus (fiche des logements). Tant qu'il reste de la place, un villageois arrive toutes les secondesParArrivee de jeu.",
+    "populationDeDepart": 2,
+    "logesParLeManoir": 2,
+    "secondesParArrivee": 60,
+    "aptitudes": {
+      "_note": "Aptitudes des villageois (document §3.2, phase 6 ; les talents de la question B1 sont devenus ces aptitudes). liste : les aptitudes du jeu ; chaque métier fait appel à l'une d'elles (clé metiers, champ aptitude). niveaux : du moins doué au plus doué ; facteur : ce que vaut au travail un villageois de ce niveau, compté en villageois moyens (1 = le bonus de data/socle/economie, formules.bonusParVillageois ; 1.5 = une fois et demie ce bonus) ; poids : sa chance d'être tiré quand un villageois arrive. niveauNeutre : le niveau qui vaut un villageois d'avant les aptitudes ; c'est celui d'une aptitude qui manque, et le plancher des villageois d'une ancienne partie, qui reçoivent des aptitudes au moins neutres (aucune partie ne produit moins qu'avant, question D18).",
+      "liste": ["agriculture", "artisanat", "commerce", "construction"],
+      "niveauNeutre": "moyen",
+      "niveaux": [
+        { "id": "faible", "facteur": 0.5, "poids": 25 },
+        { "id": "moyen", "facteur": 1, "poids": 50 },
+        { "id": "bon", "facteur": 1.5, "poids": 20 },
+        { "id": "excellent", "facteur": 2, "poids": 5 }
+      ]
+    }
+  },
+  "herosAuTravail": {
+    "_note": "Les héros vivent en ville (V1, mission P4, conception §12.3 point 3). Un héros posté dans un bâtiment de son métier (data/guerre, clé metier de sa fiche) le booste, mais ne part plus au combat. batiments : les bâtiments de chaque métier de héros. placesParBatiment : héros postés au plus dans un bâtiment. travail : ce qu'ajoute un héros posté, compté en villageois moyens comme le travail des villageois (data/socle/economie, formules.bonusParVillageois) ; parEtoile : en plus pour chaque étoile du héros.",
+    "batiments": {
+      "champs": ["ferme", "moulin", "boulangerie"],
+      "bois": ["scierie"],
+      "pierre": ["carriere"],
+      "mine": ["mine"],
+      "commerce": ["magasin"],
+      "garde": ["forgeron"]
+    },
+    "placesParBatiment": 1,
+    "travail": 3,
+    "parEtoile": 0.5
+  },
+  "metiers": {
+    "_format": {
+      "metier": "fermier",
+      "aptitude": "agriculture",
+      "placesParNiveau": 1
+    },
+    "ferme": {
+      "metier": "fermier",
+      "aptitude": "agriculture",
+      "placesParNiveau": 1
+    },
+    "magasin": {
+      "metier": "vendeur",
+      "aptitude": "commerce",
+      "placesParNiveau": 1
+    },
+    "scierie": {
+      "metier": "bucheron",
+      "aptitude": "construction",
+      "placesParNiveau": 1
+    },
+    "carriere": {
+      "metier": "carrier",
+      "aptitude": "construction",
+      "placesParNiveau": 1
+    },
+    "mine": {
+      "metier": "mineur",
+      "aptitude": "construction",
+      "placesParNiveau": 1
+    },
+    "moulin": {
+      "metier": "meunier",
+      "aptitude": "artisanat",
+      "placesParNiveau": 1
+    },
+    "boulangerie": {
+      "metier": "boulanger",
+      "aptitude": "artisanat",
+      "placesParNiveau": 1
+    },
+    "forgeron": {
+      "metier": "forgeron",
+      "aptitude": "artisanat",
+      "placesParNiveau": 1
+    }
+  },
+  "bonheur": {
+    "_note": "Le bonheur (0 à 100) va vers sa cible de vitesseParMinute points par minute de jeu. Cible = depart + nourriture + logements + demandes satisfaites. Effet sur la production : de −effetMax à +effetMax (50 = aucun effet). Les villageois arrivent si le bonheur atteint seuilArrivee ; sous seuilDepart, un villageois part toutes les secondesParDepart, jamais sous populationMin. Chaque villageois mange bleParRepas blé toutes les secondesEntreRepas ; s'il manque du blé, c'est la famine. La taverne ajoute bonheurParNiveau (fiche) par niveau, au plus taverneMax ; une tournée servie au comptoir ajoute soiree pendant soireeSecondes (travail à la main). Temple et hôpital (phase 4) ajoutent bonheurParNiveau (fiche) par niveau, au plus templeMax et hopitalMax.",
+    "depart": 50,
+    "min": 0,
+    "max": 100,
+    "vitesseParMinute": 5,
+    "effetMax": 0.2,
+    "nourris": 10,
+    "famine": -15,
+    "logementsParNiveau": 4,
+    "logementsMax": 20,
+    "parDemandeSatisfaite": 5,
+    "demandesMax": 20,
+    "seuilArrivee": 40,
+    "seuilDepart": 25,
+    "secondesParDepart": 120,
+    "populationMin": 2,
+    "secondesEntreRepas": 120,
+    "bleParRepas": 1,
+    "taverneMax": 15,
+    "soiree": 8,
+    "soireeSecondes": 180,
+    "templeMax": 15,
+    "hopitalMax": 10
+  },
+  "demandes": {
+    "_note": "Petites demandes des habitants, proposées une à la fois dans l'ordre de la liste. Une demande dont le bâtiment n'existe pas encore attend son tour ; une demande déjà remplie au moment de la proposer est passée. Satisfaite : bonheur permanent (bonheur.parDemandeSatisfaite) et la récompense.",
+    "secondesEntreDemandes": 90,
+    "liste": [
+      {
+        "id": "logements_1",
+        "batiment": "logements",
+        "niveau": 1,
+        "recompense": {
+          "or": 40
+        }
+      },
+      {
+        "id": "ferme_3",
+        "batiment": "ferme",
+        "niveau": 3,
+        "recompense": {
+          "or": 60
+        }
+      },
+      {
+        "id": "magasin_3",
+        "batiment": "magasin",
+        "niveau": 3,
+        "recompense": {
+          "or": 60
+        }
+      },
+      {
+        "id": "boulangerie_1",
+        "batiment": "boulangerie",
+        "niveau": 1,
+        "recompense": {
+          "or": 80
+        }
+      },
+      {
+        "id": "taverne_1",
+        "batiment": "taverne",
+        "niveau": 1,
+        "recompense": {
+          "or": 80
+        }
+      },
+      {
+        "id": "logements_3",
+        "batiment": "logements",
+        "niveau": 3,
+        "recompense": {
+          "or": 100
+        }
+      },
+      {
+        "id": "entrepot_3",
+        "batiment": "entrepot",
+        "niveau": 3,
+        "recompense": {
+          "or": 100
+        }
+      },
+      {
+        "id": "ferme_5",
+        "batiment": "ferme",
+        "niveau": 5,
+        "recompense": {
+          "or": 150
+        }
+      }
+    ]
+  },
+  "triches": {
+    "bonheurPas": 30
+  },
+  "interieurs": {
+    "_note": "La pièce de la taverne (moule commun de socle/rendu). attente : la case où un villageois attend d'être servi ; tables : les cases où il s'assoit ensuite. Un villageois entre toutes les visiteurSecondes et repart au bout de patienceSecondes s'il n'est pas servi.",
+    "taverne": {
+      "colonnes": 7,
+      "lignes": 8,
+      "sol": "bois",
+      "entree": {
+        "colonne": 3,
+        "ligne": 7
+      },
+      "attente": {
+        "colonne": 3,
+        "ligne": 3
+      },
+      "tables": [
+        {
+          "colonne": 1,
+          "ligne": 5
+        },
+        {
+          "colonne": 5,
+          "ligne": 5
+        }
+      ],
+      "postes": [
+        {
+          "id": "comptoir",
+          "type": "comptoir_taverne",
+          "colonne": 3,
+          "ligne": 2
+        },
+        {
+          "id": "tableau",
+          "type": "tableau_gerants",
+          "colonne": 6,
+          "ligne": 1
+        },
+        {
+          "id": "table1",
+          "type": "table",
+          "colonne": 1,
+          "ligne": 4
+        },
+        {
+          "id": "table2",
+          "type": "table",
+          "colonne": 5,
+          "ligne": 4
+        },
+        {
+          "id": "avis",
+          "type": "avis_heros",
+          "colonne": 0,
+          "ligne": 1
+        }
+      ],
+      "visiteurSecondes": 8,
+      "patienceSecondes": 20
+    }
+  },
+  "gerants": {
+    "_note": "Gérants (document §3.2). emplacements : niveaux du manoir qui ouvrent chacun un emplacement. Un candidat a un type, une rareté et un trait ; candidatsVisibles sont proposés à la taverne et renouvelés toutes les secondesEntreCandidats. Un gérant agit toutes les periodeSecondes de son type, divisées par son efficacité (vitesse × rareté × trait ; vitesse : la moitié de celle du joueur, V1 §12.10 ; il ne lance jamais d'amélioration), deux fois moins vite s'il n'est pas payé. Salaire : or par heure de jeu. Hors ligne (rapport au retour) : une action par période, au plus actionsHorsLigneMax, sur au plus heuresHorsLigneMax. Le trésorier ne met en vente que si le stock dépasse partDuStockAGarder de son plafond (le reste nourrit les villageois). Capitaine (clé capitaine) : phase 3. Gouverneur (phase 5, clé gouverneurs) : proposé quand le manoir débloque les gouverneurs et qu'une ville gardée de la guerre n'a pas de gouverneur ; il ne prend pas de place de gérant.",
+    "vitesse": 0.5,
+    "emplacements": [
+      4,
+      5,
+      6,
+      8
+    ],
+    "candidatsVisibles": 3,
+    "secondesEntreCandidats": 600,
+    "types": {
+      "intendant": {
+        "phase": 2,
+        "periodeSecondes": 30
+      },
+      "tresorier": {
+        "phase": 2,
+        "periodeSecondes": 40
+      },
+      "capitaine": {
+        "phase": 3,
+        "periodeSecondes": 20,
+        "apresLesHeros": true
+      },
+      "general": {
+        "phase": 4,
+        "periodeSecondes": 25,
+        "apresLesDefenses": true
+      },
+      "gouverneur": {
+        "phase": 5,
+        "periodeSecondes": 60,
+        "apresLesVilles": true
+      }
+    },
+    "raretes": [
+      {
+        "id": "commun",
+        "chance": 0.6,
+        "efficacite": 1,
+        "salaireParHeure": 30
+      },
+      {
+        "id": "rare",
+        "chance": 0.28,
+        "efficacite": 1.25,
+        "salaireParHeure": 60
+      },
+      {
+        "id": "epique",
+        "chance": 0.1,
+        "efficacite": 1.5,
+        "salaireParHeure": 100
+      },
+      {
+        "id": "legendaire",
+        "chance": 0.02,
+        "efficacite": 2,
+        "salaireParHeure": 160
+      }
+    ],
+    "traits": [
+      {
+        "id": "econome",
+        "efficacite": 1,
+        "salaire": 0.7,
+        "part": 0,
+        "types": [
+          "intendant",
+          "tresorier",
+          "capitaine",
+          "general",
+          "gouverneur"
+        ]
+      },
+      {
+        "id": "stratege",
+        "efficacite": 1.25,
+        "salaire": 1.1,
+        "part": 0,
+        "types": [
+          "intendant",
+          "tresorier",
+          "capitaine",
+          "general",
+          "gouverneur"
+        ]
+      },
+      {
+        "id": "paresseux",
+        "efficacite": 0.75,
+        "salaire": 0.6,
+        "part": 0,
+        "types": [
+          "intendant",
+          "tresorier",
+          "capitaine",
+          "general",
+          "gouverneur"
+        ]
+      },
+      {
+        "id": "corrompu",
+        "efficacite": 1.1,
+        "salaire": 0.5,
+        "part": 0.1,
+        "types": [
+          "tresorier"
+        ]
+      }
+    ],
+    "noms": [
+      "Albin",
+      "Bérénice",
+      "Corentin",
+      "Daphné",
+      "Edmé",
+      "Fulbert",
+      "Gisèle",
+      "Hortense",
+      "Isidore",
+      "Jacinthe",
+      "Léandre",
+      "Mélisande",
+      "Norbert",
+      "Ombeline",
+      "Pacôme",
+      "Rosalie"
+    ],
+    "effetSiNonPaye": 0.5,
+    "partDuStockAGarder": 0.5,
+    "heuresHorsLigneMax": 12,
+    "actionsHorsLigneMax": 40,
+    "capitaine": {
+      "_note": "Gérant capitaine (document §3.2) : il récupère les expéditions revenues, attaque la prochaine étape si c'est un camp et que la force de son équipe atteint la force du camp × forceDemandee, sinon envoie une expédition sur l'étape la plus lointaine dont la réussite prévue atteint reussiteMinimale. Consignes du joueur : durée des expéditions (ids de data/guerre), attaquer les camps, prudence. apresLesHeros : il n'est proposé à la taverne qu'une fois les héros débloqués.",
+      "consignesDeDepart": {
+        "duree": "moyenne",
+        "camps": true,
+        "prudence": "normale"
+      },
+      "durees": [
+        "courte",
+        "moyenne",
+        "longue"
+      ],
+      "prudences": {
+        "prudente": {
+          "forceDemandee": 1.3,
+          "reussiteMinimale": 1
+        },
+        "normale": {
+          "forceDemandee": 1,
+          "reussiteMinimale": 0.8
+        },
+        "audacieuse": {
+          "forceDemandee": 0.8,
+          "reussiteMinimale": 0.5
+        }
+      }
+    },
+    "general": {
+      "_note": "Gérant général (phase 4) : quand une attaque des factions de armerContre est annoncée, il donne une arme du stock aux héros au repos qui n'en ont pas. Depuis la V1 il n'améliore plus aucune défense : le joueur décide. apresLesDefenses : il n'est proposé à la taverne qu'une fois une défense de la liste defenses débloquée.",
+      "defenses": [
+        "remparts",
+        "tours",
+        "pieges",
+        "tour_de_guet"
+      ],
+      "armerContre": [
+        "monstres"
+      ]
+    }
+  },
+  "herosALaTaverne": {
+    "_note": "Recrutement des héros à la taverne (B7, recommandation C : gratuit, jamais payant ; le tirage et les raretés sont ceux de la guerre). Ouvert quand le manoir débloque « heros » et que la taverne est rénovée. candidatsVisibles héros proposés, renouvelés toutes les secondesEntreCandidats de jeu ; un héros recruté laisse sa place vide jusqu'au renouvellement.",
+    "candidatsVisibles": 3,
+    "secondesEntreCandidats": 1800
+  },
+  "coffres": {
+    "_note": "Coffres de la taverne (V1, mission Paulin 3 ; conception §12.8). ordre : les raretés des coffres. depart : coffres et clés d'une partie neuve (clés : compteur provisoire en attendant celles de R4). garantie : un héros nouveau au plus tard à cette ouverture depuis le dernier héros nouveau. Par rareté : attente (secondes de jeu sans clé, un seul coffre à la fois) et lots tirés selon leur poids ; un lot héros tire la rareté du héros dans raretes (raretés de data/guerre) ; or et potion : id et nombre de la ressource ; accelerateur : minutes et nombre. Les chances affichées sont lues ici. couleurs : la teinte du coffre en attendant son image.",
+    "ordre": ["commun", "rare", "epique"],
+    "depart": { "coffres": { "commun": 1, "rare": 0, "epique": 0 }, "cles": { "commun": 0, "rare": 0, "epique": 0 } },
+    "garantie": 5,
+    "couleurs": { "commun": "#9C6B3C", "rare": "#4F86C6", "epique": "#8E44AD" },
+    "commun": {
+      "attente": 3600,
+      "lots": [
+        { "sorte": "heros", "poids": 25, "raretes": { "commun": 85, "rare": 15 } },
+        { "sorte": "or", "poids": 40, "id": "or", "nombre": 150 },
+        { "sorte": "accelerateur", "poids": 25, "minutes": 5, "nombre": 1 },
+        { "sorte": "potion", "poids": 10, "id": "potion_de_soin", "nombre": 1 }
+      ]
+    },
+    "rare": {
+      "attente": 14400,
+      "lots": [
+        { "sorte": "heros", "poids": 40, "raretes": { "commun": 40, "rare": 50, "epique": 10 } },
+        { "sorte": "or", "poids": 30, "id": "or", "nombre": 500 },
+        { "sorte": "accelerateur", "poids": 20, "minutes": 15, "nombre": 1 },
+        { "sorte": "potion", "poids": 10, "id": "potion_de_force", "nombre": 2 }
+      ]
+    },
+    "epique": {
+      "attente": 43200,
+      "lots": [
+        { "sorte": "heros", "poids": 60, "raretes": { "rare": 45, "epique": 45, "legendaire": 10 } },
+        { "sorte": "or", "poids": 20, "id": "or", "nombre": 1500 },
+        { "sorte": "accelerateur", "poids": 15, "minutes": 60, "nombre": 1 },
+        { "sorte": "potion", "poids": 5, "id": "potion_de_force", "nombre": 4 }
+      ]
+    }
+  },
+  "village": {
+    "_note": "Village partagé à 1-4 joueurs (phase 5, document §3.6 ; B16 en coopération). Chaque rôle a le gérant qui le tient tant qu'aucun joueur présent ne l'a pris. À partir de joueursPourVoter joueurs présents, le manoir monte par un vote proposé par le maire. Le nombre de joueurs, la durée des votes et les rôles acceptés sont dans serveur/configuration.json.",
+    "joueursPourVoter": 2,
+    "roles": {
+      "maire": {
+        "gerant": "intendant"
+      },
+      "general": {
+        "gerant": "general"
+      },
+      "tresorier": {
+        "gerant": "tresorier"
+      },
+      "espion": {
+        "gerant": "capitaine"
+      }
+    }
+  },
+  "actions": {
+    "_note": "Les boutons propres aux bâtiments de la ville, sous eux sur la ville (phase 7, mission Paulin 2 ; infosDuBatiment(id).actions) : ce qui manque pour monter le manoir, les héros à recruter à la taverne (quand le recrutement est ouvert), l'écran des habitants aux logements, Nettoyer à la main sous une ruine qui a une pièce (la taverne). icones : chemins d'images existantes.",
+    "icones": {
+      "manque": "assets/socle/effets/icones/cadenas.webp",
+      "heros": "assets/socle/effets/icones/recruter.webp",
+      "habitants": "assets/ville/villageois.svg", "accelerer": "assets/socle/effets/icones/accelerer.webp", "nettoyer": "assets/socle/effets/icones/nettoyer.webp", "coffres": "assets/socle/effets/icones/pret.webp"
+    }
+  },
+  "gouverneurs": {
+    "_note": "Gouverneurs (document §3.6, phase 5) : une ville gardée de la guerre est confiée à un gérant gouverneur (embauché à la taverne, un par ville, sans place de gérant) ou à un joueur du village partagé. Chaque nouveau jour, une ville gouvernée qui rapporte (garnison suffisante) donne en plus partParEfficacite × efficacité du gérant de son revenu, ou partDuJoueur si un joueur la gouverne.",
+    "partParEfficacite": 0.4,
+    "partDuJoueur": 0.5
+  },
+  "renovation": {
+    "_note": "Rénovation en étapes (phase 6, document §3.10) : une ruine (niveau 0) se rénove en une étape d'un bouton après l'autre, dans l'ordre de la liste etapes (textes renovation.<id>). Chaque étape coûte sa part (cout) du coût du niveau 1 du bâtiment, chaque ressource arrondie, et dure sa part (duree) de la durée du niveau 1, en secondes de jeu arrondies. Avec 0,2 / 0,4 / 0,4, les trois étapes coûtent et durent en tout le niveau 1 d'avant : nettoyer est petit, pour commencer tout de suite. À la dernière étape, le bâtiment passe au niveau 1. Gemmes (D8, rythme rare) : batiment à chaque bâtiment sorti de ruine (bas de la fourchette 1 à 5, une vingtaine de ruines dans tout le jeu), zone à chaque quartier dont tous les bâtiments révélés sont rénovés (10, comme D8) ; une seule fois chacun.",
+    "etapes": [
+      {
+        "id": "nettoyer",
+        "cout": 0.2,
+        "duree": 0.2
+      },
+      {
+        "id": "retaper",
+        "cout": 0.4,
+        "duree": 0.4
+      },
+      {
+        "id": "ajouter",
+        "cout": 0.4,
+        "duree": 0.4
+      }
+    ],
+    "gemmes": {
+      "batiment": 2,
+      "zone": 10
+    }
+  },
+  "villagesLiberes": {
+    "_note": "V1, mission Paulin 5 : un village libéré envoie ses villageois (événement village_libere). Ils attendent un logement, puis s'installent un toutes les secondesEntreArrivees. Chacun a l'aptitude forte de son village au niveau niveauFort : parVillage (id du village), sinon parContree, sinon parDefaut. La ville fête la libération : le bonheur monte de fete points tout de suite, et sa cible de fete points pendant un jour de jeu.",
+    "secondesEntreArrivees": 2,
+    "niveauFort": "excellent",
+    "parDefaut": "agriculture",
+    "parContree": {},
+    "parVillage": { "les_alouettes": "agriculture", "gue_du_meunier": "commerce", "bois_chantant": "construction", "clairiere_au_miel": "agriculture", "pont_des_tisserands": "artisanat", "orme_creux": "construction", "val_des_carriers": "construction", "forge_haute": "artisanat", "col_du_berger": "agriculture", "marche_du_roi": "commerce", "moulins_de_l_aube": "agriculture", "port_aux_cloches": "commerce" },
+    "fete": 10
+  }
+}

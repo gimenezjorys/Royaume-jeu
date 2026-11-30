@@ -1,0 +1,164 @@
+{
+  "_note": "Horloge : valeurs de départ. Un tic dure pasSecondes de jeu ; une image du navigateur compte au plus pour imageMaxSecondes (repris de Fort Boutique) et fait au plus ticsMaxParImage tics. Journal : nombre d'avertissements gardés en mémoire (50 dans Fort Boutique). Stockage : préfixe des clés dans le navigateur. Cycle : une journée de jeu dure 5 minutes réelles (décidé le 13 novembre), dont 4 de jour et 1 de nuit, comme le tableau des 5 premières minutes du §2 ; à équilibrer. Triches : vitesses proposées par le panneau de test (adresse avec ?debug=1). Sauvegarde : écriture toutes les intervalleSecondes (10 s dans Fort Boutique), en plus de l'écriture quand la page est cachée ou fermée. Triches : absence simulée, en heures.",
+  "horloge": {
+    "pasSecondes": 0.1,
+    "imageMaxSecondes": 0.25,
+    "ticsMaxParImage": 600
+  },
+  "journal": {
+    "lignesGardees": 50
+  },
+  "boiteNoire": {
+    "_note": "Phase 8, mission Paulin 5 (boiteNoire.js) : la boîte noire, gardée sur l'appareil sous cette clé (avec le préfixe de stockage), à part de la sauvegarde. evenementsGardes : les noms des derniers événements gardés ; evenementsIgnores : ceux qui reviennent sans cesse, pas notés. battementMs : toutes les combien de millisecondes réelles la session note qu'elle est ouverte. guetteur : il regarde l'horloge toutes les intervalleMs ; sans image depuis seuilMs, page visible, le jeu est figé (fenêtre « Le jeu ne répond plus »).",
+    "cle": "boite-noire",
+    "evenementsGardes": 30,
+    "evenementsIgnores": ["camera_bougee", "ressource_changee", "coup_porte", "ecran_redimensionne"],
+    "battementMs": 5000,
+    "guetteur": { "intervalleMs": 2000, "seuilMs": 8000 }
+  },
+  "stockage": {
+    "prefixe": "jeu-du-royaume."
+  },
+  "cycle": {
+    "jourSecondes": 240,
+    "nuitSecondes": 60
+  },
+  "triches": {
+    "vitesses": [
+      1,
+      10,
+      60
+    ],
+    "absenceHeures": [
+      2,
+      5
+    ]
+  },
+  "sauvegarde": {
+    "intervalleSecondes": 10
+  },
+  "mesureDeLEcran": {
+    "_note": "demarrage.js (suivreLaTailleDeLEcran) : en plus de 'resize', l'écran est remesuré après une rotation, un retour sur la page, un changement de la zone visible, et à ces délais (millisecondes réelles) après le démarrage et après chaque rotation. iPhone lancé depuis l'écran d'accueil : la première mesure peut lire une taille pas encore stable, sans 'resize' ensuite (bandes vertes de chaque côté).",
+    "delaisMs": [250, 1000]
+  },
+  "village": {
+    "_note": "Le serveur du village (serveur/cloudflare : Cloudflare Workers, docs/hebergement.md). adresse : l'adresse du serveur en ligne, en https ; le jeu en déduit wss://… pour le village. Jeu ouvert en local (localhost, 127.0.0.1, adresse du réseau de la maison) : il est cherché sur la machine qui sert le jeu, au port indiqué (npm run serveur), en http et ws. pingSecondes : garde la connexion ouverte. retourSecondes : attentes avant de revenir seul au village après une coupure (la dernière se répète). Le jeu marche sans serveur.",
+    "adresse": "https://jeu-du-royaume.montanepaulin41.workers.dev",
+    "port": 8787,
+    "pingSecondes": 25,
+    "retourSecondes": [
+      2,
+      5,
+      15,
+      30,
+      60
+    ]
+  },
+  "notifications": {
+    "_note": "Notifications sur le téléphone, jeu fermé (phase 7, Paulin 4). Lues par le jeu (src/socle/noyau/rappels.js, src/socle/interface/notifications.js) et par le serveur du village (serveur/notifications.js), qui les applique. parJour : au plus ce nombre de notifications par jour (les moments dus au même instant partent ensemble, en une seule) ; parType : au plus ce nombre par jour pour un type (une attaque se prépare chaque nuit de jeu, soit toutes les 5 minutes). heuresCalmes : de debut à fin (heures du téléphone), rien n'est envoyé ; ce qui tombe pendant attend la fin. types : les moments envoyés (retirer un type le coupe pour tous). momentsMax : au plus ce nombre de moments envoyés en quittant le jeu ; horizonHeures : pas plus loin dans le temps. texteMax : longueur d'un texte de notification, en caractères. La question posée au joueur et les textes : data/socle/interface (clé notifications).",
+    "parJour": 4,
+    "parType": {
+      "attaque": 1
+    },
+    "heuresCalmes": {
+      "debut": 22,
+      "fin": 8
+    },
+    "types": [
+      "chantier",
+      "expedition",
+      "entrepot",
+      "attaque"
+    ],
+    "momentsMax": 20,
+    "horizonHeures": 72,
+    "texteMax": 160
+  },
+  "nuage": {
+    "_note": "Sauvegarde de la partie sur le serveur (src/socle/noyau/nuage.js), pour un joueur connecté à son compte. premierEnvoiSecondes : le premier envoi après le démarrage. envoiSecondes : ensuite, au plus un envoi pendant ce temps, seulement si la partie a changé. secondesEntreEnvois : l'écart que le serveur exige entre deux envois d'un compte (CONFIG.sauvegardes du serveur, un peu plus) : un envoi trop proche attend son tour, ou le suivant. delaiMs : attente maximale du serveur au démarrage (au-delà, la partie du téléphone s'ouvre, et l'envoi se fera plus tard). sondeMs : en local, attente de la réponse du serveur avant de proposer la connexion (sans serveur local, rien n'est proposé). rechargementMs : attente avant de recharger la partie changée par un administrateur (le temps de lire le message).",
+    "envoiSecondes": 30,
+    "delaiMs": 4000,
+    "premierEnvoiSecondes": 5,
+    "secondesEntreEnvois": 5.5,
+    "sondeMs": 800,
+    "rechargementMs": 2500
+  },
+  "parties": {
+    "_note": "Plusieurs parties (phase 8, Paulin 2 ; src/socle/noyau/emplacements.js) : emplacements, le nombre de parties gardées sur ce téléphone (et en ligne, un compte : serveur/configuration.json, sauvegardes.emplacementsMax, ne doit pas être plus petit). Chaque emplacement a sa partie et ses deux copies de secours (sauvegarde.<n>, .copie1, .copie2), et l'index des emplacements (clé parties) garde le résumé de chacun et le dernier joué.",
+    "emplacements": 3
+  },
+  "joueur": {
+    "_note": "Le personnage du joueur (phase 8, Paulin 2 ; src/socle/noyau/joueur.js, rangé dans etat.socle.noyau.joueur). genres : les choix de l'écran de création (textes : data/socle/interface, creation.genre.<id>) ; visages : les modèles de visage, dessinés par data/socle/rendu (couleursDuPersonnage.visages) ; le visage de rang n de la liste (à partir de 1) prend l'image personnage-visage-n du registre d'images dès qu'elle y est (imageDuVisage de la guerre, mission Jorys 8 : boutons de la création, médaillon de l'aperçu, portrait du blason) ; couleurs : les teintes proposées pour la peau, les cheveux et la tenue (la première est celle d'une ancienne partie et du personnage par défaut : les couleurs du dessin actuel) ; nomMax et royaumeMax : longueur des noms, en caractères.",
+    "genres": [
+      "homme",
+      "femme",
+      "non_binaire"
+    ],
+    "_noteVisageDuGenre": "Le visage proposé quand on choisit un genre à la création (retour de Paulin, 29 nov. 2026) ; le joueur peut ensuite en prendre un autre.",
+    "visageDuGenre": { "homme": "rond", "femme": "souriant", "non_binaire": "rieur" },
+    "visages": [
+      "rond",
+      "souriant",
+      "rieur",
+      "calme"
+    ],
+    "couleurs": {
+      "peau": [
+        "#F2C9A0",
+        "#FBE0C8",
+        "#E0A878",
+        "#B97A4E",
+        "#8A5530",
+        "#5C3A22"
+      ],
+      "cheveux": [
+        "#E0B64A",
+        "#2B1A12",
+        "#6B3E1F",
+        "#B8562A",
+        "#D9D2C5",
+        "#3E4A8C"
+      ],
+      "tenue": [
+        "#5FA8D3",
+        "#C4473A",
+        "#4E8F4A",
+        "#8C5BB5",
+        "#D9A23C",
+        "#3B3F4A"
+      ]
+    },
+    "nomMax": 16,
+    "royaumeMax": 24
+  },
+  "communes": {
+    "_note": "Partie commune (phase 9, Paulin 9-1 ; src/socle/noyau/commune.js ; lu aussi par le serveur, serveur/cloudflare/communes.js : joueursMax, codeLongueur, lettres, messageMax, silenceMs). joueursMax : joueurs d'une partie (décision F1). codeLongueur et lettres : le code à partager, sans lettres qui se confondent (I, L, O, 0, 1). protocole : augmente quand un message ou les données d'une action changent de forme ; deux jeux de versions différentes ne jouent pas ensemble. Chez le meneur : l'état part au plus toutes les etatMs (ce qui a changé, ou rien : c'est le battement), complet toutes les completSecondes, la sauvegarde toutes les envoiSecondes. Chez un suiveur : une action sans réponse en reponseMs échoue ; connexionMs : attente de l'accueil du serveur ; etatAttenteMs : attente du premier état complet ; sans état pendant silenceMs, il signale un meneur muet (le serveur lui retire la main). Lien : ping toutes les pingSecondes ; sans aucun message pendant lienMortMs, le lien est refait ; après une coupure, nouvel essai après retourSecondes (la dernière se répète). departAnnonceMs : un départ n'est annoncé que si le joueur n'est pas revenu pendant ce temps. messageMax : taille d'un message, en caractères (sous 1 Mio, limite de Cloudflare en octets). tutorielJusqua : l'étape du tutoriel (tutoriel.json) où la partie d'entraînement s'arrête (décision F3, à confirmer par Jorys). combatPerduApresSecondes : lu par la guerre (Jorys 9-1).",
+    "joueursMax": 4, "conflitAttenteMs": 1500,
+    "codeLongueur": 6,
+    "lettres": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+    "protocole": 1,
+    "etatMs": 1000,
+    "completSecondes": 30,
+    "reponseMs": 8000,
+    "connexionMs": 6000,
+    "etatAttenteMs": 8000,
+    "silenceMs": 10000,
+    "lienMortMs": 15000,
+    "pingSecondes": 5,
+    "departAnnonceMs": 8000,
+    "messageMax": 250000,
+    "envoiSecondes": 20,
+    "retourSecondes": [
+      2,
+      5,
+      15,
+      30
+    ],
+    "tutorielJusqua": "gemmes",
+    "combatPerduApresSecondes": 60
+  },
+  "voisins": {
+    "_note": "Royaumes voisins (V1, Paulin 7 ; src/socle/noyau/voisins.js). copieSecondes : la copie du royaume part avec la sauvegarde en ligne, au plus une fois pendant ce temps (un peu plus que voisins.secondesEntreCopies de serveur/configuration.json).",
+    "copieSecondes": 610
+  }
+}

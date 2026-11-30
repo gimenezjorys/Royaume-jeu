@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Villageois du royaume, selon la charte. -->
+  <ellipse cx="32" cy="58" rx="14" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M16 56 C16 36 48 36 48 56 Z" fill="#7FB069" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="12" fill="#F2C14E" stroke="#2B1A33" stroke-width="3"/>
+  <path d="M20 20 Q32 6 44 20" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="28" cy="26" r="1.8" fill="#2B1A33"/>
+  <circle cx="36" cy="26" r="1.8" fill="#2B1A33"/>
+</svg>

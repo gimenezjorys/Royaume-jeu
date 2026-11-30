@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : Roi des tertres (revenants), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M10 58 q2 -24 22 -26 q20 2 22 26 z" fill="#5E8C8A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 58 V44 h24 V58" fill="#3F6563" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="22" r="12" fill="#E8E2D0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="27" cy="21" r="3" fill="#2B1A33"/><circle cx="37" cy="21" r="3" fill="#2B1A33"/>
+  <circle cx="27" cy="21" r="1.2" fill="#9EF01A"/><circle cx="37" cy="21" r="1.2" fill="#9EF01A"/>
+  <path d="M28 28 h8" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M20 12 l4 -8 l4 6 l4 -8 l4 8 l4 -6 l4 8 z" fill="#FFD166" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cavaliers : un cheval brun au galop et son cavalier au fanion, selon la charte. -->
+  <ellipse cx="32" cy="58" rx="26" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M10 36 q2 -8 12 -8 h20 l8 -10 l6 4 l-4 8 q2 10 -6 12 H18 q-8 0 -8 -6 z" fill="#B86B3C" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M16 42 l-2 14 M24 42 v14 M40 42 v14 M48 40 l2 14" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 28 V18 q0 -4 5 -4 q5 0 5 4 V28 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="29" cy="9" r="5" fill="#F2C9A0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M38 22 L52 4" stroke="#2B1A33" stroke-width="2.5"/><path d="M52 4 l8 3 l-7 4 z" fill="#E63946" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

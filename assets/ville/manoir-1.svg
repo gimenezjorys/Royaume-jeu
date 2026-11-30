@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Manoir, visuel du niveau 1, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="30" y="54" width="60" height="46" rx="5" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 57 L60.0 24 L98 57 L90 57 L60.0 34 L30 57 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 57 L60.0 34 L90 57 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="51" y="74" width="18" height="26" rx="7" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="37" y="64" width="9" height="12" rx="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="74" y="64" width="9" height="12" rx="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M60 28 L60 12" fill="none" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 12 L72 16 L60 20 Z" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,216 @@
+/* Panneau des quêtes (socle/progression), dans une grande fenêtre de l'interface (socle/interface : la fenêtre donne
+   la place, le cadre, le titre et la croix, et fait défiler le contenu). Les onglets restent en haut quand on défile. */
+
+.quetes { display: grid; gap: calc(8 * var(--u)); }
+.quetes-onglets {
+  position: sticky; top: 0; z-index: 3; display: flex; gap: calc(8 * var(--u));
+  padding-bottom: calc(6 * var(--u)); background: #FBF1D6;
+}
+.quetes-onglet {
+  flex: 1;
+  min-height: calc(44 * var(--u));
+  border: calc(3 * var(--u)) solid var(--encre);
+  border-radius: calc(12 * var(--u));
+  background: var(--clair);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 800;
+}
+.quetes-onglet.actif { background: var(--or); }
+.quetes-contenu { display: grid; align-content: start; gap: calc(8 * var(--u)); }
+.quetes-explication { margin: 0; font-size: calc(14 * var(--u)); opacity: 0.8; }
+.quetes .bouton:disabled { opacity: 0.45; cursor: default; }
+
+.route-puissance { margin: 0; font-size: calc(20 * var(--u)); font-weight: 900; }
+
+/* ----- Composants communs (cartes.js, phase 7 mission Jorys 5) : lot en icônes, barre de progression, carte de quête. ----- */
+.lot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--u)) calc(8 * var(--u)); }
+.lot-element { display: inline-flex; align-items: center; gap: calc(3 * var(--u)); font-weight: 800; font-size: calc(13 * var(--u)); white-space: nowrap; }
+.lot-icone { width: calc(18 * var(--u)); height: calc(18 * var(--u)); flex: none; }
+
+.progres {
+  position: relative; display: block; height: calc(16 * var(--u)); min-width: calc(60 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(9 * var(--u)); background: #FDF8EA; overflow: hidden;
+}
+.progres-plein { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or); }
+.progres-texte { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(11 * var(--u)); font-weight: 900; line-height: 1; color: var(--encre); }
+
+.carte-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(6 * var(--u)); }
+.carte-quete {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(8 * var(--u));
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FDF8EA;
+}
+.carte-icone { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; }
+.carte-rang {
+  display: grid; place-items: center; width: calc(30 * var(--u)); height: calc(30 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: 50%; background: var(--clair); font-weight: 900; font-size: calc(14 * var(--u));
+}
+.carte-corps { display: grid; gap: calc(3 * var(--u)); min-width: 0; }
+.carte-titre { font-weight: 800; font-size: calc(14 * var(--u)); }
+.carte-actions { display: grid; gap: calc(4 * var(--u)); justify-items: stretch; }
+.carte-bouton { min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); }
+.carte-montrer, .carte-changer { background: var(--clair); }
+.carte-etat { font-size: calc(13 * var(--u)); font-weight: 700; text-align: center; }
+.carte-prete { background: #FFF3C4; }
+.carte-prete .carte-rang { background: var(--or); }
+.carte-recue { opacity: 0.55; }
+.carte-recue .carte-rang { background: var(--or); }
+/* En colonne (piste de la route) : la pastille et le titre sur une ligne, puis la barre, la récompense et l'action. */
+.carte-colonne { grid-template-columns: auto 1fr; gap: calc(4 * var(--u)) calc(6 * var(--u)); }
+.carte-colonne .carte-corps { display: contents; }
+.carte-colonne .progres, .carte-colonne .lot, .carte-colonne .carte-actions { grid-column: 1 / -1; }
+.carte-colonne .lot { justify-content: center; }
+.carte-colonne .carte-titre { white-space: nowrap; font-size: calc(13 * var(--u)); }
+
+/* ----- Route du royaume : une piste horizontale de paliers, qu'on fait défiler ; la puissance est marquée dessus. ----- */
+.route-piste { overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding-bottom: calc(6 * var(--u)); }
+.route-etapes { list-style: none; margin: 0; padding: calc(22 * var(--u)) calc(4 * var(--u)) 0; display: flex; }
+.route-etape { flex: none; width: calc(138 * var(--u)); display: grid; gap: calc(10 * var(--u)); align-content: start; }
+.route-troncon { position: relative; height: calc(8 * var(--u)); background: #FDF8EA; border-top: calc(2 * var(--u)) solid var(--encre); border-bottom: calc(2 * var(--u)) solid var(--encre); }
+.route-troncon-plein { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or); }
+.route-borne {
+  position: absolute; right: calc(-9 * var(--u)); top: 50%; z-index: 1; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin-top: calc(-9 * var(--u));
+  box-sizing: border-box; border: calc(2 * var(--u)) solid var(--encre); border-radius: 50%; background: #FDF8EA;
+}
+.route-borne-atteinte { background: var(--or); }
+.route-ici {
+  position: absolute; bottom: calc(100% + 4 * var(--u)); z-index: 2; translate: -50% 0; padding: 0 calc(6 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(8 * var(--u)); background: var(--encre); color: var(--clair);
+  font-size: calc(11 * var(--u)); font-weight: 900; white-space: nowrap;
+}
+.route-etape .carte-quete { margin: 0 calc(4 * var(--u)); }
+
+/* ----- Onglet Jour : la série, le calendrier en 7 cases, les quêtes en cartes. ----- */
+.jour-titre { margin: calc(4 * var(--u)) 0; font-size: calc(18 * var(--u)); font-weight: 900; }
+.jour-serie { padding: calc(8 * var(--u)) calc(12 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FFF3C4; }
+.jour-serie p { margin: 0; }
+.jour-serie-titre { font-size: calc(18 * var(--u)); font-weight: 900; }
+.jour-serie-detail { font-size: calc(14 * var(--u)); font-weight: 700; }
+.jour-calendrier, .jour-quetes { display: grid; gap: calc(6 * var(--u)); }
+.calendrier-cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(4 * var(--u)); }
+.calendrier-case {
+  display: grid; justify-items: center; align-content: start; gap: calc(2 * var(--u));
+  padding: calc(4 * var(--u)) calc(2 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(10 * var(--u)); background: #FDF8EA;
+  text-align: center;
+}
+.calendrier-case .lot { flex-direction: column; gap: 0; }
+.calendrier-case .lot-element { font-size: calc(11 * var(--u)); gap: calc(1 * var(--u)); }
+.calendrier-case .lot-icone { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+.calendrier-numero { font-weight: 900; font-size: calc(13 * var(--u)); }
+.calendrier-marque { font-size: calc(10 * var(--u)); font-weight: 800; }
+.calendrier-recu { opacity: 0.5; }
+.calendrier-courant { border-width: calc(3 * var(--u)); box-shadow: 0 0 0 calc(2 * var(--u)) var(--or); }
+.calendrier-pret { background: var(--or); }
+
+/* ----- Phase 8 (mission Jorys 6) : onglet Histoire, route lisible, fenêtres de fin de chapitre et du calendrier. ----- */
+.carte-note { font-size: calc(12 * var(--u)); font-style: italic; opacity: 0.8; }
+.carte-en_cours { border-width: calc(3 * var(--u)); background: #FFF3C4; }
+.carte-verrouillee { opacity: 0.8; }
+.carte-visee { box-shadow: 0 0 0 calc(3 * var(--u)) var(--or); }
+.carte-accelerer { background: var(--or); }
+.lot-accelerateur .lot-nombre { white-space: nowrap; }
+
+.histoire-chapitre { display: grid; gap: calc(8 * var(--u)); }
+.histoire-tete {
+  display: grid; gap: calc(4 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FFF3C4;
+}
+.histoire-tete p, .histoire-passe p, .fin-de-chapitre p { margin: 0; }
+.histoire-titre { margin: 0; font-size: calc(18 * var(--u)); font-weight: 900; }
+.histoire-intro { font-style: italic; font-size: calc(14 * var(--u)); }
+.histoire-debloque { font-weight: 700; font-size: calc(14 * var(--u)); }
+.histoire-recompense { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 700; }
+.histoire-suivant { margin: 0; font-weight: 800; font-size: calc(14 * var(--u)); opacity: 0.75; }
+.histoire-passes { display: grid; gap: calc(6 * var(--u)); }
+.histoire-passe {
+  display: grid; gap: calc(4 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FDF8EA;
+}
+.histoire-passe-titre { display: flex; justify-content: space-between; gap: calc(8 * var(--u)); min-height: calc(36 * var(--u)); align-items: center; font-weight: 800; cursor: pointer; }
+.histoire-passe-etat { font-size: calc(12 * var(--u)); opacity: 0.7; }
+.histoire-relus { margin: 0; padding-left: calc(18 * var(--u)); display: grid; gap: calc(4 * var(--u)); }
+.histoire-relu { display: grid; font-size: calc(13 * var(--u)); }
+.histoire-relu-objectif { font-weight: 700; }
+.histoire-relu-note { font-style: italic; opacity: 0.8; }
+
+/* Les cinq actes et les pages du journal (B3). */
+.histoire-actes { display: grid; gap: calc(6 * var(--u)); }
+.histoire-actes p { margin: 0; }
+.histoire-pages-compte { font-weight: 800; font-size: calc(14 * var(--u)); }
+.histoire-pages-bonus { font-size: calc(13 * var(--u)); font-weight: 700; }
+.histoire-acte { display: grid; gap: calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--bois); border-radius: calc(10 * var(--u)); background: var(--clair); }
+.histoire-acte[data-etat="a_venir"] { opacity: 0.6; }
+.histoire-acte-titre { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(40 * var(--u)); font-weight: 800; cursor: pointer; }
+.histoire-acte-titre .histoire-passe-etat { margin-left: auto; }
+.acte-portrait { width: calc(36 * var(--u)); height: calc(36 * var(--u)); object-fit: contain; flex: none; }
+.acte-seigneur { font-weight: 800; font-size: calc(14 * var(--u)); }
+.acte-replique { font-style: italic; font-weight: 700; font-size: calc(13 * var(--u)); }
+.pages-du-journal { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(4 * var(--u)); }
+.page-ligne { display: grid; gap: calc(1 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); border-radius: calc(6 * var(--u)); font-size: calc(13 * var(--u)); }
+.page-ligne[data-etat="trouvee"] { background: #f3e2b3; border: calc(1 * var(--u)) solid #c9a24b; }
+.page-ligne[data-etat="a_trouver"] { border: calc(1 * var(--u)) dashed var(--bois); opacity: 0.6; }
+.page-ligne-texte { font-style: italic; }
+.page-ligne-bonus { font-weight: 800; font-size: calc(12 * var(--u)); }
+
+/* Une page trouvée (fenetres.js) : le parchemin, sa phrase, son bonus. */
+.page-du-journal { justify-items: center; }
+.page-du-journal p { margin: 0; }
+.page-image { width: calc(72 * var(--u)); height: calc(72 * var(--u)); object-fit: contain; }
+.page-parchemin { width: calc(48 * var(--u)); height: calc(60 * var(--u)); background: linear-gradient(135deg, #f3e2b3, #d9b878); border: calc(2 * var(--u)) solid #8a6a2c; border-radius: calc(3 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)) calc(10 * var(--u)); box-shadow: 0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.3); }
+.page-phrase { font-style: italic; font-size: calc(15 * var(--u)); }
+.page-bonus { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--u)); font-size: calc(14 * var(--u)); }
+
+/* La route : la puissance en gros, puis la piste ; seul le prochain palier a une barre. */
+.route-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--u)) calc(10 * var(--u)); }
+.route-puissance-nom { font-weight: 800; font-size: calc(16 * var(--u)); }
+.route-tete .route-puissance { font-size: calc(36 * var(--u)); line-height: 1; font-weight: 900; }
+.route-prochain-texte { font-weight: 700; font-size: calc(14 * var(--u)); }
+.route-prochain .carte-quete { border-width: calc(3 * var(--u)); background: #FFF3C4; }
+
+/* Fenêtres de la progression (fenetres.js). */
+.fin-de-chapitre, .fenetre-calendrier, .fete-du-rang, .page-du-journal { display: grid; gap: calc(8 * var(--u)); text-align: center; }
+.fin-de-chapitre-nom { font-size: calc(18 * var(--u)); font-weight: 900; }
+.fin-de-chapitre-lot .lot { justify-content: center; }
+.fin-de-chapitre-lot .lot-element { font-size: calc(16 * var(--u)); }
+.fin-de-chapitre-lot .lot-icone { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
+.fenetre-progression-bouton { justify-self: center; min-width: calc(160 * var(--u)); min-height: calc(44 * var(--u)); }
+.fenetre-calendrier .calendrier-pret.calendrier-courant { animation: calendrier-lueur var(--lueur) ease-in-out infinite alternate; }
+@keyframes calendrier-lueur {
+  from { box-shadow: 0 0 0 calc(2 * var(--u)) var(--or); }
+  to { box-shadow: 0 0 calc(12 * var(--u)) calc(5 * var(--u)) var(--or); }
+}
+
+/* Paysage (phase 6). */
+@container (orientation: landscape) {
+  /* Les deux boutons d'une quête en cours (Montrer, Changer) côte à côte : les trois quêtes tiennent à l'écran. */
+  .carte-liste .carte-actions { grid-auto-flow: column; }
+}
+
+/* La carte du nom du royaume (phase 8, mission Jorys 5 ; nomDuRoyaume.js) : sur le voile des fenêtres, un parchemin. */
+.royaume-carte {
+  width: min(calc(520 * var(--u)), 100%);
+  padding: calc(16 * var(--u)) calc(22 * var(--u));
+  border: calc(3 * var(--u)) solid var(--bois);
+  border-radius: calc(18 * var(--u));
+  background: var(--clair);
+  color: var(--encre);
+  box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(20, 10, 4, 0.4);
+}
+.royaume-carte .absence-titre { margin: 0; }
+.royaume-carte p { margin: 0; }
+.royaume-champ { width: 100%; text-align: center; font-weight: 800; }
+.royaume-boutons { display: flex; gap: calc(10 * var(--u)); justify-content: center; }
+
+/* Fête d'un rang (B1) : le blason, ou à défaut un écusson dessiné avec le numéro du rang. */
+.fete-du-rang { text-align: center; justify-items: center; }
+.fete-du-rang p { margin: 0; }
+.fete-blason { width: calc(72 * var(--u)); height: calc(72 * var(--u)); object-fit: contain; }
+.fete-ecusson { display: grid; place-items: center; width: calc(56 * var(--u)); height: calc(66 * var(--u)); background: linear-gradient(#e9c46a, #b5832a); border: calc(3 * var(--u)) solid #6b4a14; border-radius: 12% 12% 50% 50% / 8% 8% 40% 40%; font-size: calc(26 * var(--u)); font-weight: 900; color: #3b2608; }
+
+/* Le couronnement (B5 ; fenetres.js) : la couronne (ou le blason du Roi), le titre, le butin et le bouton. */
+.couronnement { display: grid; gap: calc(6 * var(--u)); text-align: center; justify-items: center; }
+.couronnement p, .couronnement h2 { margin: 0; }
+.couronnement-image { width: calc(64 * var(--u)); height: calc(64 * var(--u)); object-fit: contain; }
+.lot-nom { font-size: calc(11 * var(--u)); }

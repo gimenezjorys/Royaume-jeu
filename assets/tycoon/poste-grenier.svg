@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Grenier de la ferme : un coffre de bois où déposer la récolte. -->
+  <ellipse cx="32" cy="57" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
+  <rect x="8" y="24" width="48" height="30" rx="6" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M6 26 L32 10 L58 26 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="22" y="34" width="20" height="20" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="35" rx="8" ry="3" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

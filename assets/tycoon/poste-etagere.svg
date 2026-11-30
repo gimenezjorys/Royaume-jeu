@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Étagère du magasin garnie : on y prend les articles à servir. -->
+  <ellipse cx="32" cy="57" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
+  <rect x="8" y="8" width="48" height="48" rx="5" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M8 24 L56 24 M8 40 L56 40" stroke="#2B1A33" stroke-width="3"/>
+  <ellipse cx="20" cy="17" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="17" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="17" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="20" cy="33" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="33" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="33" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="20" cy="49" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="49" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="49" rx="5" ry="6" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

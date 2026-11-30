@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Ruche Creuse : dôme de cire à alvéoles, entrées sombres, couleur des nuées, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="48" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M12 102 q0 -78 48 -84 q48 6 48 84 z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 76 q38 -10 76 0 M18 90 q42 -10 84 0 M30 56 q30 -10 60 0 M42 38 q18 -6 36 0" fill="none" stroke="#2B1A33" stroke-width="2.5" opacity=".5"/>
+  <path d="M48 102 V88 q12 -14 24 0 V102 z" fill="#2B1A33"/>
+  <circle cx="36" cy="66" r="5" fill="#2B1A33"/><circle cx="84" cy="66" r="5" fill="#2B1A33"/><circle cx="60" cy="44" r="5" fill="#2B1A33"/>
+  <path d="M90 30 q6 -8 12 0 q-6 6 -12 0 z M20 36 q6 -8 12 0 q-6 6 -12 0 z" fill="#9EF01A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

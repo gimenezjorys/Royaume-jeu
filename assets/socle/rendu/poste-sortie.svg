@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Sortie d'un atelier : la caisse où attend ce qui a été produit. -->
+  <ellipse cx="32" cy="57" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
+  <rect x="8" y="22" width="48" height="32" rx="4" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M8 22 L56 54 M56 22 L8 54" stroke="#8C4A25" stroke-width="2"/>
+  <circle cx="22" cy="18" r="7" fill="#FFD166" stroke="#2B1A33" stroke-width="2"/>
+  <circle cx="40" cy="16" r="7" fill="#FFD166" stroke="#2B1A33" stroke-width="2"/>
+</svg>

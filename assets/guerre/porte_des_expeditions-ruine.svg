@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Porte des expéditions en ruine, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M18 100 V52 h20 v48 z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M82 100 V64 l10 -6 l10 6 V100 z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44" y="88" width="14" height="10" rx="2" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -1,1 +1,1 @@
-Jeu publié : jeu-du-royaume main 52cc6f3 (V1 : carte du monde finie, alliance, clés, quêtes des routes), 28 nov. 2026
+Jeu publié : jeu-du-royaume main 8d3e9fb (correction des arrêts sur iPhone, jeu en fichiers séparés, retours de Paulin, ville vivante, succès, colporteur), 30 nov. 2026

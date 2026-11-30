@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Étape de la carte du monde de type ruine : deux pans de mur et des pierres tombées. -->
+  <ellipse cx="40" cy="70" rx="32" ry="6" fill="#2B1A33" opacity=".2"/>
+  <path d="M14 68 L14 30 L22 24 L26 34 L26 68 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M46 68 L46 22 L56 16 L62 28 L66 26 L66 68 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="52" y="34" width="8" height="12" rx="4" fill="#2B1A33"/>
+  <rect x="30" y="58" width="10" height="8" rx="2" fill="#8E867B" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="34" y="50" width="8" height="8" rx="2" fill="#8E867B" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

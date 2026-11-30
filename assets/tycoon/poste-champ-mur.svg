@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Champ de la ferme mûr : le blé est prêt à être récolté. -->
+  <rect x="6" y="10" width="52" height="46" rx="8" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 22 L52 22" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 33 L52 33" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 44 L52 44" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 26 L16 16" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="15" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27 26 L27 16" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="27" cy="15" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38 26 L38 16" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="15" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M49 26 L49 16" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="49" cy="15" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 39 L16 29" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="28" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27 39 L27 29" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="27" cy="28" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38 39 L38 29" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="28" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M49 39 L49 29" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="49" cy="28" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 52 L16 42" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="41" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27 52 L27 42" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="27" cy="41" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38 52 L38 42" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="41" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M49 52 L49 42" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="49" cy="41" rx="3.2" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

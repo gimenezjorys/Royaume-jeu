@@ -1,0 +1,64 @@
+/* Sensations (socle/effets) : gains qui s'envolent, éclat et rebond. Une couche posée sur les menus, qui ne prend aucun tap. */
+/* Les tailles et les durées viennent de data/socle/effets (clé sensations) : elles sont posées en variables par sensations.js. */
+
+.sensations { position: absolute; inset: 0; overflow: hidden; pointer-events: none !important; z-index: 50; }
+.sensations * { pointer-events: none; }
+
+.sensation-gain { position: absolute; left: 0; top: 0; width: calc(var(--taille-gain) * var(--u)); height: calc(var(--taille-gain) * var(--u)); margin: calc(var(--taille-gain) * var(--u) / -2); will-change: transform, opacity; }
+
+.sensation-texte { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-weight: 800; font-size: calc(var(--taille-texte) * var(--u)); color: var(--or); -webkit-text-stroke: calc(1 * var(--u)) var(--encre); text-shadow: 0 calc(2 * var(--u)) 0 var(--encre); white-space: nowrap; will-change: transform, opacity; }
+
+.sensation-eclat { position: absolute; left: 0; top: 0; width: calc(var(--taille-eclat) * var(--u)); height: calc(var(--taille-eclat) * var(--u)); margin: calc(var(--taille-eclat) * var(--u) / -2); border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, var(--couleur-eclat, var(--or)) 35%, transparent 70%); will-change: transform, opacity; }
+
+.sensation-etincelle { position: absolute; left: 0; top: 0; width: calc(var(--taille-etincelle) * var(--u)); height: calc(var(--taille-etincelle) * var(--u)); margin: calc(var(--taille-etincelle) * var(--u) / -2); border-radius: 50%; background: var(--couleur-eclat, var(--or)); border: calc(2 * var(--u)) solid var(--encre); will-change: transform, opacity; }
+
+/* Les étoiles d'une victoire (moments.js) : l'image du registre, ou à défaut une étoile dessinée avec clip-path. */
+.sensation-etoile { position: absolute; left: 0; top: 0; width: var(--taille-etoile); height: var(--taille-etoile); background: center / contain no-repeat; will-change: transform, opacity; }
+.sensation-etoile-forme { background: var(--or); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+/* L'anneau de la couleur de la rareté, au troisième temps de l'ouverture d'un coffre (moments.js). */
+.sensation-anneau { position: absolute; left: 0; top: 0; width: var(--taille-anneau); height: var(--taille-anneau); box-sizing: border-box; border: var(--epaisseur-anneau) solid var(--couleur-eclat); border-radius: 50%; box-shadow: 0 0 calc(14 * var(--u)) var(--couleur-eclat), inset 0 0 calc(10 * var(--u)) var(--couleur-eclat); will-change: transform, opacity; }
+
+/* Le halo qui entoure ce qu'on montre au joueur (bouton « Montrer », tutoriel) : un anneau doré qui bat, posé par son
+   centre ; --largeur et --hauteur sont sa taille à l'écran (un rond de la taille des données, ou la forme du bouton
+   montré). Avec lui, au besoin, une flèche qui pointe la cible et une ombre douce sur le reste de l'écran.
+   Rien ne prend les taps. */
+.sensation-halo {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  --largeur: calc(var(--taille-halo) * var(--u)); --hauteur: calc(var(--taille-halo) * var(--u));
+}
+.sensation-halo[hidden], .sensation-ombre[hidden] { display: none; }
+.sensation-halo-anneau {
+  position: absolute; left: 0; top: 0;
+  width: var(--largeur); height: var(--hauteur); margin: calc(var(--hauteur) / -2) 0 0 calc(var(--largeur) / -2);
+  /* Un trait clair et fin, comme le repère du bâtiment touché (l'ancien gros anneau doré gênait : retour de Paulin). */
+  box-sizing: border-box; border: calc(2 * var(--u)) solid rgb(255 251 236 / 95%); border-radius: 9999px;
+  background: rgb(255 251 236 / 10%);
+  box-shadow: 0 0 0 calc(1 * var(--u)) rgb(58 36 20 / 45%), inset 0 0 0 calc(1 * var(--u)) rgb(58 36 20 / 30%);
+  animation: sensation-halo-bat var(--battement-halo) ease-in-out infinite alternate;
+}
+@keyframes sensation-halo-bat { from { transform: scale(0.96); } to { transform: scale(1.04); } }
+/* La flèche : un triangle doré au-dessus de l'anneau, pointe en bas ; sous l'anneau, pointe en haut, près du haut de l'écran. */
+.sensation-halo-fleche {
+  position: absolute; left: 0; top: 0;
+  width: 0; height: 0; margin-left: calc(var(--taille-fleche) * var(--u) / -2);
+  margin-top: calc(var(--hauteur) / -2 - (var(--taille-fleche) + var(--ecart-fleche)) * var(--u));
+  border-left: calc(var(--taille-fleche) * var(--u) / 2) solid transparent;
+  border-right: calc(var(--taille-fleche) * var(--u) / 2) solid transparent;
+  border-top: calc(var(--taille-fleche) * var(--u)) solid var(--or);
+  filter: drop-shadow(0 0 calc(1.5 * var(--u)) var(--encre)) drop-shadow(0 calc(2 * var(--u)) 0 var(--encre));
+  animation: sensation-fleche-bat var(--battement-halo) ease-in-out infinite alternate;
+}
+.sensation-halo-dessous .sensation-halo-fleche {
+  margin-top: calc(var(--hauteur) / 2 + var(--ecart-fleche) * var(--u));
+  border-top: 0; border-bottom: calc(var(--taille-fleche) * var(--u)) solid var(--or);
+  animation-name: sensation-fleche-bat-dessous;
+}
+@keyframes sensation-fleche-bat { from { transform: translateY(calc(-6 * var(--u))); } to { transform: translateY(0); } }
+@keyframes sensation-fleche-bat-dessous { from { transform: translateY(calc(6 * var(--u))); } to { transform: translateY(0); } }
+/* L'ombre : tout l'écran un peu plus sombre, sauf un rond autour de la cible (--x, --y, --rayon). */
+.sensation-ombre {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--x) var(--y), transparent var(--rayon), rgba(20, 12, 5, var(--opacite-ombre)) calc(var(--rayon) + var(--fondu-ombre) * var(--u)));
+}
+@media (prefers-reduced-motion: reduce) { .sensation-halo-anneau, .sensation-halo-fleche { animation: none; } }

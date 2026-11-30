@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : mere_colonie (nuées, rang 5 (boss)), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M16 40 l-8 6 M48 40 l8 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M16 45 l-8 6 M48 45 l8 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M16 50 l-8 6 M48 50 l8 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="16" cy="30" rx="16" ry="6" fill="#F2F6EE" opacity=".8" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
+  <ellipse cx="48" cy="30" rx="16" ry="6" fill="#F2F6EE" opacity=".8" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="44" rx="16" ry="12" fill="#2F5A08" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="28" r="8" fill="#2F5A08" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="29" cy="28" r="1.8" fill="#FF4F5E"/>
+  <circle cx="35" cy="28" r="1.8" fill="#FF4F5E"/>
+  <path d="M24 20 l3 -7 l5 5 l5 -5 l3 7 z" fill="#FFD166" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

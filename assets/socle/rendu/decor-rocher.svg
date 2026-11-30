@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Décor du désert : un rocher ocre, selon la charte. -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M10 56 L16 34 L28 24 L42 28 L54 42 L56 56 Z" fill="#C9894B" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M28 24 L30 40 L16 34 M30 40 L54 42" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

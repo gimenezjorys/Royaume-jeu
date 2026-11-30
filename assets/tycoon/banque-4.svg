@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Banque, visuel du niveau 4, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="16" y="92" width="76" height="8" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="52" width="68" height="42" rx="3" fill="#E8D9B5" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M14 54 L54 26 L94 54 Z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="14" y="52" width="80" height="6" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="23" y="60" width="6" height="32" rx="1" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="35" y="60" width="6" height="32" rx="1" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="67" y="60" width="6" height="32" rx="1" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="79" y="60" width="6" height="32" rx="1" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="46" y="68" width="16" height="26" rx="3" fill="#4A4A52" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="54" cy="81" r="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="54" cy="42" r="6" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="8" cy="98" r="5" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="16" cy="100" r="5" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="12" cy="92" r="5" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>
