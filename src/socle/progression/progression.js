@@ -37,6 +37,8 @@ import './ongletSucces.js';
 import { brancherLesSucces, succesNeufs } from './succes.js';
 import { brancherLesTrouvailles, trouvaillesNeuves } from './trouvailles.js';
 import { brancherLeColporteur, colporteurNeuf } from './colporteur.js';
+import { brancherLaDynastie, dynastieNeuve } from './dynastie.js';
+import { brancherLesTrophees } from './trophees.js';
 import { brancherLesFenetres } from './fenetres.js';
 import { brancherLArrivee } from './arrivee.js';
 import { brancherLeDevoilement, devoilesNeufs, toutDevoile } from './devoilement.js';
@@ -72,7 +74,7 @@ export function objectifEnCours() {
 }
 
 function partieNeuve() {
-  return { succes: succesNeufs(), trouvailles: trouvaillesNeuves(), colporteur: colporteurNeuf(), carnet: carnetNeuf(), serie: serieVide(), route: routeNeuve(), quetes: quetesNeuves(), calendrier: calendrierNeuf(), saison: saisonNeuve(), tutoriel: tutorielNeuf(), premieres: premieresNeuves(), accelerateursPromis: {}, rang: rangNeuf(), devoiles: devoilesNeufs(), pages: pagesNeuves(), actes: actesNeufs(), renommee: renommeeNeuve(), couronnement: couronnementNeuf(), defi: defiNeuf() };
+  return { succes: succesNeufs(), trouvailles: trouvaillesNeuves(), colporteur: colporteurNeuf(), dynastie: dynastieNeuve(), carnet: carnetNeuf(), serie: serieVide(), route: routeNeuve(), quetes: quetesNeuves(), calendrier: calendrierNeuf(), saison: saisonNeuve(), tutoriel: tutorielNeuf(), premieres: premieresNeuves(), accelerateursPromis: {}, rang: rangNeuf(), devoiles: devoilesNeufs(), pages: pagesNeuves(), actes: actesNeufs(), renommee: renommeeNeuve(), couronnement: couronnementNeuf(), defi: defiNeuf() };
 }
 
 // Sauvegarde : complète une ancienne partie avec ce qui lui manque (par exemple carnet.vus, ajouté après coup).
@@ -101,6 +103,8 @@ brancherLesSaisons();
 brancherLesSucces();
 brancherLesTrouvailles();
 brancherLeColporteur();
+brancherLaDynastie();
+brancherLesTrophees();
 brancherLeTutoriel();
 brancherLesPremieresFois();
 brancherLAide();

@@ -335,6 +335,8 @@ function actionsDuBatiment(idBatiment, plusHaut) {
     actionAccelerer(idBatiment),
     actionDeNettoyage(idBatiment),
     idBatiment === MANOIR && !plusHaut && action('manque', PANNEAU_DU_MANOIR),
+    // La salle des trophées (socle/progression, trophees.js), une fois le manoir rénové.
+    idBatiment === MANOIR && etatDe(MANOIR).niveau > 0 && action('trophees', 'trophees'),
     idBatiment === 'taverne' && recrutementOuvert() && action('heros', PANNEAU_DES_HEROS),
     idBatiment === 'taverne' && coffresOuverts() && action('coffres', PANNEAU_DES_HEROS, { onglet: 'coffres' }),
     idBatiment === 'logements' && action('habitants', PANNEAU_DES_HABITANTS),

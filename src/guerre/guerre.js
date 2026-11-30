@@ -41,6 +41,8 @@ import { brancherLaRevelation } from './revelation.js';
 import { brancherLaGuerreCommune } from './commun.js';
 import { brancherLeCombatCommun } from './combat.js';
 
+export { declarerFacteurDeGuerre } from './bonus.js';
+export { declarerMembresOccupes } from './expeditions.js';
 export { migrer } from './etat.js';
 export { statistique, statistiquesDuPersonnage, emplacementsDEquipement, uniteDuPersonnage } from './personnage.js';
 export { imageDeLaVille, imageDeLEngin, imageDuCombattant, portraitDuCombattant, imageDuPersonnage, imagesDuPersonnage, imageDuVisage, portraitDuPersonnage } from './images.js';

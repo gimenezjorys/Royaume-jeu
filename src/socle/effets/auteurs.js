@@ -3,7 +3,7 @@
 // Ce fichier n'importe que le provisoire (qui ne lit que le noyau) : la guerre et la progression le lisent sans cycle
 // d'imports.
 
-import { auteurDeLAction } from './provisoire.js';
+import { auteurDeLAction } from '../noyau/noyau.js';
 
 let auteurDonne; // undefined : aucune action ne l'a dit ; null : un geste de ce téléphone en solo
 

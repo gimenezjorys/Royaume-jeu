@@ -1456,6 +1456,25 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 @keyframes colporteur-appelle { from { transform: translateY(0); } to { transform: translateY(calc(-3 * var(--u))); } }
 @media (prefers-reduced-motion: reduce) { #interface > .place-barre[data-place="colporteur"] { animation: none; } }
 .colporteur-echanger { flex: none; min-height: calc(40 * var(--u)); padding: 0 calc(14 * var(--u)); font-size: calc(14 * var(--u)); }
+/* La salle des trophées et la dynastie (socle/progression, trophees.js) : un bandeau pour la lignée, puis une grille de
+   médaillons ; le métal du médaillon (data-metal) est la couleur de son cercle. */
+.dynastie { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border: calc(2 * var(--u)) solid var(--or-fonce); border-radius: calc(12 * var(--u)); background: rgb(255 251 236 / 75%); }
+.dynastie .trophee-image { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+.dynastie-lignes { flex: 1; display: grid; gap: calc(2 * var(--u)); font-size: calc(13 * var(--u)); }
+.dynastie-generation { font-size: calc(17 * var(--u)); }
+.dynastie-fonder[hidden] { display: none; }
+.dynastie-fonder { flex: none; min-height: calc(44 * var(--u)); padding: 0 calc(14 * var(--u)); font-size: calc(14 * var(--u)); }
+.succes-salle { justify-self: start; min-height: calc(36 * var(--u)); padding: 0 calc(14 * var(--u)); font-size: calc(13 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+.trophees-liste { list-style: none; margin: calc(10 * var(--u)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(104 * var(--u)), 1fr)); gap: calc(8 * var(--u)); }
+.trophee { display: grid; justify-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); text-align: center; color: var(--encre); --metal: #B9B2A3; }
+.trophee[data-metal="bronze"] { --metal: #C0793A; }
+.trophee[data-metal="argent"] { --metal: #C9D1DA; }
+.trophee[data-metal="or"] { --metal: #F2B93B; }
+.trophee[data-metal="diamant"] { --metal: #7FE3F0; }
+.trophee-image { width: calc(54 * var(--u)); height: calc(54 * var(--u)); box-sizing: border-box; object-fit: contain; padding: calc(7 * var(--u)); border-radius: 50%; border: calc(4 * var(--u)) solid var(--metal); background: radial-gradient(circle at 35% 30%, #FFF9E6, #EAD9B0); box-shadow: 0 calc(2 * var(--u)) 0 rgb(58 36 20 / 35%); }
+.trophee[data-metal="aucun"] .trophee-image { filter: grayscale(1); opacity: 0.55; }
+.trophee-titre { font-size: calc(12.5 * var(--u)); line-height: 1.15; }
+.trophee-detail { font-size: calc(11 * var(--u)); opacity: 0.85; }
 .chantiers-liste { display: grid; gap: calc(6 * var(--u)); }
 .chantiers-ligne {
   display: flex; align-items: center; gap: calc(10 * var(--u)); width: 100%; padding: calc(6 * var(--u)) calc(10 * var(--u));
@@ -1749,3 +1768,11 @@ button.compteur { font: inherit; cursor: pointer; }
 .profil-classement-ligne { display: list-item; }
 .profil-classement-ligne > strong { float: right; }
 .profil-classement-ligne.toi, .profil-classement-ligne.ami { color: var(--bois-fonce, #5A3A1A); font-weight: 700; }
+
+/* Corrections du 30 nov. 2026 (journal/demandes.md).
+   - Création : la pastille de couleur choisie garde sa couleur (le kit la dorait). */
+.bouton.creation-teinte.choisi { background: var(--teinte); border-image: none; }
+/* - Les messages courts ne couvrent plus le titre d'une fenêtre ouverte : ils descendent en bas de l'écran. */
+#interface:has(.voile) > .messages { top: auto; bottom: calc(10 * var(--u) + var(--encoche-bas)); }
+/* - La bulle du mentor ne couvre plus la grille de préparation d'un combat : elle revient au combat. */
+#interface:has(.combat-html > .prep:not([hidden])) > .dialogue { display: none; }

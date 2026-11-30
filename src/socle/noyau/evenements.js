@@ -96,6 +96,8 @@ export const EVENEMENTS = {
     { nom: 'colporteur_arrive', emetteur: 'socle/progression', ecouteurs: ['socle/effets', 'socle/interface'], donnees: 'rien (le colporteur du jour est là) ; 30 nov. 2026' },
     { nom: 'colporteur_parti', emetteur: 'socle/progression', ecouteurs: ['socle/interface'], donnees: 'rien' },
     { nom: 'echange_fait', emetteur: 'socle/progression', ecouteurs: ['socle/effets'], donnees: 'id (de l\'offre), lot (ce qui est entré)' },
+    { nom: 'dynastie_fondee', emetteur: 'socle/progression', ecouteurs: ['socle/effets'], donnees: 'generation (celle que recevra la prochaine partie neuve) ; 30 nov. 2026' },
+    { nom: 'heritage_recu', emetteur: 'socle/progression', ecouteurs: ['socle/effets'], donnees: 'generation, lot (le lot de départ entré)' },
     { nom: 'trouvaille_partie', emetteur: 'socle/progression', ecouteurs: ['socle/rendu'], donnees: 'sorte (elle est restée trop longtemps)' },
   ],
 

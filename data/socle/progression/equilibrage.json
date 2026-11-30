@@ -264,6 +264,17 @@
       { "id": "gemme_accelerateur", "cout": { "gemme": 3 }, "lot": { "accelerateur_15": 1 } }
     ]
   },
+  "dynastie": {
+    "_note": "La dynastie (30 nov. 2026 ; src/socle/progression/dynastie.js) : un roi couronné transmet un héritage à la prochaine partie neuve du téléphone ; son royaume reste gardé. cle : où l'héritage attend (stockage du noyau, hors de la partie). production : parGeneration de production en plus pour toujours à chaque génération après la première, jusqu'à max. lot : le lot de départ de l'héritier (rien que le stock de départ refuserait : gemmes, accélérateurs, coffres, clés). Points de départ.",
+    "cle": "heritage",
+    "production": { "parGeneration": 0.1, "max": 0.5 },
+    "lot": { "gemme": 25, "accelerateur_5": 3, "accelerateur_15": 1, "coffre_rare": 1, "cle_commune": 2 }
+  },
+  "trophees": {
+    "_note": "La salle des trophées (src/socle/progression/trophees.js) : l'image de chaque médaillon (ids du registre général) ; succes : par id de succès, parDefaut sinon.",
+    "dynastie": "capitale-liberee", "rang": "etoile-de-heros", "couronne": "coffre-epique", "pages": "icone-carnet", "parDefaut": "etoile-de-heros",
+    "succes": {"recoltes": "icone-ble", "ventes": "icone-or", "or": "icone-or", "commandes": "etoile-de-heros", "batisseur": "icone-outils", "victoires": "etoile-de-heros", "defenses": "icone-bouclier", "villages": "village-libere", "villes": "capitale-liberee", "heros": "etoile-de-heros", "betes": "bete-loup-portrait", "coffres": "coffre-rare", "deblayage": "icone-bois", "quetes": "icone-carnet", "caravanes": "icone-or", "routes": "route-poste-tenu", "jours": "icone-jour", "trouvailles": "coffre-commun", "echanges": "icone-gemme", "manoir": "icone-pierre"}
+  },
   "trouvailles": {
     "_note": "Les trouvailles (30 nov. 2026 ; src/socle/progression/trouvailles.js, dessinées par src/socle/rendu/vie.js) : de jour, tutoriel fini, quelque chose apparaît sur un chemin de la ville toutes les attenteSecondes de jeu (tiré entre les deux bornes) et y reste dureeSecondes ; le toucher donne son lot, multiplié par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1 (pas les gemmes ni les coffres : fixe vrai). sortes : poids du tirage, image (id du registre), lot ; nuit vrai : une sorte de la nuit (étoile filante), quand aucune attaque n'est annoncée.",
     "attenteSecondes": [150, 330], "dureeSecondes": 60, "parNiveauDuManoir": 0.5,

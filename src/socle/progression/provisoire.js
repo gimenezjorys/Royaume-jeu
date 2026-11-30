@@ -6,7 +6,7 @@
 
 import { ecouter, lireDonnees, surChaqueTic, texte } from '../noyau/noyau.js';
 import { interieurOuvert } from '../rendu/rendu.js';
-import { facteurDeTravail } from '../../tycoon/travail.js';
+import { facteurDeTravail } from '../../tycoon/tycoon.js';
 import { systemesDeLInterface } from './devoilement.js';
 
 const ZONE = 'socle/progression';
