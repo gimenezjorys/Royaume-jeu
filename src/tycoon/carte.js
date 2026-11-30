@@ -2,7 +2,7 @@
 // (récolter, encaisser, remettre en vente), et le tableau des commandes, un objet de la carte.
 // Un tap sur une bulle fait l'action tout de suite.
 
-import { lireDonnees, texte } from '../socle/noyau/noyau.js';
+import { lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
 import { declarerObjetDeCarte, declarerToutRamasser, poserBulle, poserBulleDuMonde, retirerBulle, retirerBulleDuMonde } from '../socle/rendu/rendu.js';
 import { declarerRevenuDuMonde, encaisserLeRevenuDuMonde, ficheRessource, joursDuMonde, revenusDuMonde } from '../socle/economie/economie.js';
 import { encaisserLesRoutes, ficheDuNiveau, listeDesContrees, routes, revenuDesRoutes, villagesDuMonde } from '../guerre/guerre.js';
@@ -20,10 +20,14 @@ const RESSOURCE_DU_TABLEAU = 'or'; // la bulle du tableau montre ce que la comma
 // La ressource à récolter qui mérite une bulle : la réserve a atteint sa part du maximum,
 // ou le bâtiment est arrêté faute de matières et il reste quelque chose à prendre. Exportée pour l'action Ramasser.
 export function ressourceARecolter(idBatiment) {
-  const { partDeLaReserve } = lireDonnees(ZONE).bulles;
+  // Pendant le tutoriel, la bulle vient tôt (il la montre) ; ensuite seulement quand la réserve est bien remplie, pour
+  // ne pas couvrir la ville de bulles (retour du 30 nov. 2026).
+  const tutoriel = partieDe('socle/progression')?.tutoriel;
+  const { partDeLaReserve, partPendantLeTutoriel } = lireDonnees(ZONE).bulles;
+  const part = tutoriel?.fini || tutoriel?.passe ? partDeLaReserve : partPendantLeTutoriel;
   const maximum = reserveMax(idBatiment);
   const arrete = Boolean(ficheActive(idBatiment).consommationDeBase) && manqueUneMatiere(idBatiment);
-  const pretes = Object.entries(recoltePossible(idBatiment)).filter(([id, n]) => arrete || n >= maximum[id] * partDeLaReserve);
+  const pretes = Object.entries(recoltePossible(idBatiment)).filter(([id, n]) => arrete || n >= maximum[id] * part);
   return pretes.length ? pretes[0][0] : null;
 }
 

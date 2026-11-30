@@ -642,11 +642,23 @@ export class VueVille extends Phaser.Scene {
     const occupes = visibles.filter((e) => batimentOccupe(e.id)).map((emplacement) => ({
       zone: `occupe:${emplacement.id}`,
       cible: { batiment: emplacement.id },
-      places: [{ id: emplacement.id, ...this.centre(emplacement), rayon: brouillard.occupe.rayonCases * casePx }],
+      places: [this.placeDuVoile(emplacement, brouillard.occupe, casePx)],
       titre: { nom: texte(ZONE, 'brouillard.occupe', { batiment: nomDuBatiment(emplacement.id) }), action: texte(ZONE, 'brouillard.liberer') },
       ennemis: liste({ batiment: emplacement.id }),
     }));
     return [...quartiers, ...occupes];
+  }
+
+  // Le voile d'un bâtiment occupé suit son image peinte (un ovale à sa taille, marge comprise), pas un rond autour de sa
+  // case : le rond débordait vers le bas et assombrissait le toit du bâtiment libre d'en dessous, où marchaient aussi les
+  // silhouettes (retour du 30 nov. 2026). Sans image posée, le rond d'avant.
+  placeDuVoile(emplacement, occupe, casePx) {
+    if (!this.images.has(emplacement.id) || estUnSvg(visuelActuel(emplacement.id).chemin)) return { id: emplacement.id, ...this.centre(emplacement), rayon: occupe.rayonCases * casePx };
+    const cadre = this.cadreDeLImage(emplacement);
+    return {
+      id: emplacement.id, x: (cadre.gauche + cadre.droite) / 2, y: (cadre.haut + cadre.bas) / 2,
+      rayon: ((cadre.droite - cadre.gauche) / 2) * occupe.margeDuVoile, rayonY: ((cadre.bas - cadre.haut) / 2) * occupe.margeDuVoile,
+    };
   }
 
   // ----- La scène de révélation (phase 8, mission Jorys 3, retour T17) -----
@@ -1096,14 +1108,15 @@ export class VueVille extends Phaser.Scene {
     if (idBulle && !this.surUneAutreImage(idBulle, x, y)) return bulleDe(idBulle)?.auTap();
     const garde = this.brouillard.gardeTouchee(x, y);
     if (garde && this.tapPourLaGarde(garde, x, y)) return ouvrirLaLiberation(this.brouillard.gardes.get(garde).cible);
+    // Un objet à déblayer n'est dessiné que sur le terrain dégagé : on le touche sur tout son dessin, même là où la
+    // brume en couvre le haut. Il passe avant la défense de la bordure : un arbre ou un rocher collé aux remparts
+    // ouvrait les remparts au lieu de se déblayer (retour du 30 nov. 2026).
+    const objet = this.deblayage.objetTouche(x, y);
+    if (objet) return this.deblayage.toucherLObjet(objet);
     if (this.brouillard.estDegage(x, y)) {
       const defense = this.defenses.touchee(x, y);
       if (defense) return emettre('batiment_touche', { id: defense });
     }
-    // Un objet à déblayer n'est dessiné que sur le terrain dégagé : on le touche sur tout son dessin, même là où la
-    // brume en couvre le haut.
-    const objet = this.deblayage.objetTouche(x, y);
-    if (objet) return this.deblayage.toucherLObjet(objet);
     const lieu = this.dehors.lieuTouche(x, y);
     if (lieu) return this.dehors.toucher(lieu);
     const touche = this.emplacementTouche(x, y);

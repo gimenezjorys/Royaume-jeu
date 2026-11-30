@@ -1059,7 +1059,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .compte-regles { margin: 0; font-size: calc(12 * var(--u)); opacity: 0.8; }
 
 /* ===== Page d'accueil du jeu (phase 8, mission Paulin 1 ; src/socle/interface/accueilDuJeu.js) =====
-   Plein écran, sous les fenêtres (voile 40) : le sol peint, assombri sur la gauche, le manoir à droite ; à gauche le
+   Plein écran, sous les fenêtres (voile 40) : la scène vivante (le manoir, le village, le ciel qui tourne), assombrie sur la gauche ; à gauche le
    titre, Solo ou Multijoueur, le gros bouton, Nouvelle partie et Charger, puis le compte ; Paramètres en haut à droite. */
 .accueil-jeu {
   position: absolute; inset: 0; z-index: 35; overflow: hidden;
@@ -1068,11 +1068,12 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   background-size: auto, calc(256 * var(--u));
   color: #FDF3D3;
 }
-.accueil-image {
-  position: absolute; right: calc(10 * var(--u)); bottom: calc(-6 * var(--u));
-  height: calc(330 * var(--u)); width: auto;
-  filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(10, 6, 2, 0.5));
-  pointer-events: none;
+/* La scène vivante (sceneDAccueil.js) : deux canevas plein écran, assombris à gauche sous les boutons ; le doigt y glisse. */
+.accueil-scene { position: absolute; inset: 0; touch-action: none; }
+.accueil-toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.accueil-scene::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(20, 12, 5, 0.74) 0%, rgba(20, 12, 5, 0.5) 38%, rgba(20, 12, 5, 0) 62%);
 }
 .accueil-colonne {
   position: absolute; top: 0; bottom: 0;
