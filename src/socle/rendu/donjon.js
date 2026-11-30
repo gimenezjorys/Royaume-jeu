@@ -14,7 +14,7 @@ import { creer, surTap } from '../interface/interface.js';
 import { choisirBonus, combattreLEtage, descenteEnCours, etagesDuDonjon, etapesDeLaCarte, imageDuCombattant, imagesDuPersonnage, membre, oublierLaDescente, sortirDuDonjon } from '../../guerre/guerre.js';
 import { CLE_COMBAT, CLE_DONJON, CLE_VUE_VILLE, chargerUneImage, densite } from './jeu.js';
 import { directionsDuPersonnage } from './personnage.js';
-import { bouger, directionsChargees, nouvelleAllure, orienter } from './mouvement.js';
+import { bouger, directionsChargees, nouvelleAllure, orienter, imagesDesDirections } from './mouvement.js';
 import { ecran, selonLEcran } from './format.js';
 import { PALETTE } from './palette.js';
 import { chargerLeStyleDesScenes } from './sceneHtml.js';
@@ -65,7 +65,7 @@ export class SceneDuDonjon extends Phaser.Scene {
     if (!descenteEnCours()) return;
     const taille = Math.ceil(reglages().tailleEnnemiPx * densite());
     this.directions = directionsDuPersonnage(CLE_DU_PERSONNAGE, imagesDuPersonnage());
-    for (const image of Object.values(this.directions)) if (image) chargerUneImage(this, image.cle, image.chemin, taille);
+    for (const [cle, chemin] of Object.entries(imagesDesDirections(this.directions))) chargerUneImage(this, cle, chemin, taille);
     for (const etage of etagesDuDonjon()) for (const { id } of etage.ennemis) chargerUneImage(this, imageDeLEnnemi(id), imageDuCombattant('ennemi', id), taille);
   }
 

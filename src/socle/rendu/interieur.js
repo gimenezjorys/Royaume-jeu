@@ -13,7 +13,7 @@ import { ecouter, emettre, lireDonnees, partieDe, texte } from '../noyau/noyau.j
 import { apresSynchro, jeMene, nomDeRessource, rendreAuStock } from '../economie/economie.js';
 import { imagesDuPersonnage, statistique } from '../../guerre/guerre.js';
 import { directionsDuPersonnage } from './personnage.js';
-import { bouger, directionsChargees, nouvelleAllure, orienter } from './mouvement.js';
+import { bouger, directionsChargees, nouvelleAllure, orienter, imagesDesDirections } from './mouvement.js';
 import { ficheDuBatiment, niveauDuBatiment } from './batiments.js';
 import { bloquer, creerGrille, estLibre, trouverChemin } from './grille.js';
 import { afficherResume, ouvrirHabillage } from './habillage.js';
@@ -90,7 +90,7 @@ export class Interieur extends Phaser.Scene {
   preload() {
     const taille = Math.ceil(reglages().casePx * densite());
     this.directions = directionsDuPersonnage(CLE_DU_PERSONNAGE, imagesDuPersonnage());
-    for (const image of Object.values(this.directions)) if (image) chargerUneImage(this, image.cle, image.chemin, taille);
+    for (const [cle, chemin] of Object.entries(imagesDesDirections(this.directions))) chargerUneImage(this, cle, chemin, taille);
     for (const chemin of [...imagesDeLaPiece(this.idBatiment), ...imagesPeintesDeLaPiece(this.idBatiment)]) chargerUneImage(this, chemin, chemin, taille);
     if (imageDeLaDalle()) chargerUneImage(this, CLE_DE_LA_DALLE, imageDeLaDalle(), taille);
     this.cheminDeLaPiece = imageDeLaPiece(this.famille, Boolean(this.nettoyage));

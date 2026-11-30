@@ -63,16 +63,36 @@ export function portraitDuCombattant(genre, id) {
   return imageDe(`${genre}-${id}-portrait`, imageDuCombattant(genre, id));
 }
 
+// Le corps du personnage suit le visage choisi (retour de Paulin, 30 nov. 2026) : le visage de rang n a ses images
+// personnage-v<n>, personnage-v<n>-<direction> et personnage-v<n>-<direction>-pas<k> au registre ; tant que son image de
+// face n'y est pas (et pour le premier visage), ce sont les images d'origine, sans numéro.
+function debutDesImagesDuPersonnage() {
+  const rang = lireDonnees('socle/noyau').joueur.visages.indexOf(joueur().visage) + 1;
+  return rang > 1 && imageDe(`personnage-v${rang}`, null) ? `personnage-v${rang}` : 'personnage';
+}
+
 // Le personnage en pied, de face ; ou dans une autre direction ('dos', 'gauche', 'droite') : null tant que son image
 // n'est pas au registre (la scène garde alors la face, retournée vers la gauche s'il le faut).
 export function imageDuPersonnage(direction = 'face') {
-  if (direction === 'face') return imageDe('personnage', ANCIEN_PERSONNAGE);
-  return imageDe(`personnage-${direction}`, null);
+  const debut = debutDesImagesDuPersonnage();
+  if (direction === 'face') return imageDe(debut, ANCIEN_PERSONNAGE);
+  return imageDe(`${debut}-${direction}`, null);
 }
 
 // Les quatre directions d'un coup : { face, dos, gauche, droite } (chemins, ou null).
 export function imagesDuPersonnage() {
-  return Object.fromEntries(DIRECTIONS.map((direction) => [direction, imageDuPersonnage(direction)]));
+  return { ...Object.fromEntries(DIRECTIONS.map((direction) => [direction, imageDuPersonnage(direction)])), marche: imagesDeMarcheDuPersonnage() };
+}
+
+// Les images de marche du personnage (atelier, lot 6, 30 nov. 2026) : pour une direction, ses deux pas (jambe gauche
+// puis jambe droite en avant), ou rien tant que les deux ne sont pas au registre : { face: [chemin, chemin], … }.
+export function imagesDeMarcheDuPersonnage() {
+  const marche = {};
+  for (const direction of DIRECTIONS) {
+    const pas = [1, 2].map((n) => imageDe(`${debutDesImagesDuPersonnage()}-${direction}-pas${n}`, null));
+    if (pas.every(Boolean)) marche[direction] = pas;
+  }
+  return marche;
 }
 
 // L'image d'un visage du personnage (un id de data/socle/noyau, clé joueur.visages ; par défaut, celui du joueur), ou
