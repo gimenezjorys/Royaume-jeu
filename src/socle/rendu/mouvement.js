@@ -86,13 +86,19 @@ function directionDuPas(dx, dy, avant, seuil) {
 
 // L'image d'une direction et si elle est retournée : celle de la direction, sinon celle de l'autre côté retournée ;
 // face ou dos (sinon la face), retournés quand on va vers la gauche, comme avant.
-function imageDeLaDirection(directions, direction, sens) {
+// pas : null à l'arrêt, sinon 0 ou 1 (le pas de la foulée) : une direction qui a ses images de marche (pas) montre
+// alors celle de ce pas. Un côté sans images de marche prend celles de l'autre côté, retournées.
+function imageDeLaDirection(directions, direction, sens, pas = null) {
+  const cleDe = (image) => (pas !== null && image.pas ? image.pas[pas].cle : image.cle);
   if (COTES[direction]) {
-    if (directions[direction]) return { cle: directions[direction].cle, retourne: false };
-    if (directions[COTES[direction]]) return { cle: directions[COTES[direction]].cle, retourne: true };
+    const ici = directions[direction];
+    const enFace = directions[COTES[direction]];
+    if (pas !== null && !ici?.pas && enFace?.pas) return { cle: cleDe(enFace), retourne: true };
+    if (ici) return { cle: cleDe(ici), retourne: false };
+    if (enFace) return { cle: cleDe(enFace), retourne: true };
   }
   const image = (direction === 'dos' && directions.dos) || directions.face;
-  return { cle: image.cle, retourne: sens < 0 };
+  return { cle: cleDe(image), retourne: sens < 0 && !image.pas };
 }
 
 // Le personnage regarde où il va. directions : { face, dos, gauche, droite }, chacune { cle } ou null (la face est
@@ -107,7 +113,9 @@ export function orienter(image, directions, allure, { dx = 0, dy = 0, deltaMs = 
   } else if ((allure.immobileMs += deltaMs) >= retourDeFaceMs) {
     allure.direction = 'face';
   }
-  const { cle, retourne } = imageDeLaDirection(directions, allure.direction, allure.sens);
+  // En marche, les images de ses pas alternent avec la foulée (allure.pas avance d'un par pas, bouger).
+  const pas = dx || dy ? Math.floor(allure.pas) % 2 : null;
+  const { cle, retourne } = imageDeLaDirection(directions, allure.direction, allure.sens, pas);
   if (image.texture.key !== cle) image.setTexture(cle);
   image.setFlipX(retourne);
 }
@@ -116,10 +124,12 @@ export function orienter(image, directions, allure, { dx = 0, dy = 0, deltaMs = 
 // face reste toujours, comme avant.
 export function directionsChargees(scene, directions) {
   const chargee = (direction, image) => direction === 'face' || (image && scene.textures.exists(image.cle));
-  return Object.fromEntries(Object.entries(directions).map(([direction, image]) => [direction, chargee(direction, image) ? image : null]));
+  // Les pas d'une direction ne servent que si ses deux images sont chargées.
+  const avecSesPas = (image) => (image?.pas && !image.pas.every((pas) => scene.textures.exists(pas.cle)) ? { ...image, pas: null } : image);
+  return Object.fromEntries(Object.entries(directions).map(([direction, image]) => [direction, chargee(direction, image) ? avecSesPas(image) : null]));
 }
 
 // Toutes les images de ces directions, { cle: chemin } (pour les charger d'un coup).
 export function imagesDesDirections(directions) {
-  return Object.fromEntries(Object.values(directions).filter(Boolean).map(({ cle, chemin }) => [cle, chemin]));
+  return Object.fromEntries(Object.values(directions).filter(Boolean).flatMap((image) => [image, ...(image.pas ?? [])]).map(({ cle, chemin }) => [cle, chemin]));
 }

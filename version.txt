@@ -1,1 +1,1 @@
-Jeu publié : jeu-du-royaume main 8d3e9fb (correction des arrêts sur iPhone, jeu en fichiers séparés, retours de Paulin, ville vivante, succès, colporteur), 30 nov. 2026
+Jeu publié : jeu-du-royaume main 9b6ed01 (marche du personnage en images, corps selon le visage ; correction des arrêts sur iPhone, ville vivante, succès, colporteur), 30 nov. 2026

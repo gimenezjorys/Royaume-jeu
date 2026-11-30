@@ -61,5 +61,9 @@ export function directionsDuPersonnage(cleDeLaScene, peintes) {
   for (const direction of ['dos', 'gauche', 'droite']) {
     if (peintes[direction]) directions[direction] = { cle: `${cleDeLaScene}-${direction}`, chemin: peintes[direction] };
   }
+  // Les pas de la marche (peintes.marche : deux images par direction) : orienter les alterne quand il avance.
+  for (const [direction, chemins] of Object.entries(peintes.marche ?? {})) {
+    if (directions[direction]) directions[direction].pas = chemins.map((chemin, rang) => ({ cle: `${cleDeLaScene}-${direction}-pas${rang + 1}`, chemin }));
+  }
   return directions;
 }
