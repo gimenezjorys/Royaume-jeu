@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Moulin, visuel du niveau 4, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="36" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M38 100 L44 50 L76 50 L82 100 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="53" y="78" width="14" height="22" rx="5" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 53 L60.0 28 L88 53 L80 53 L60.0 38 L40 53 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 53 L60.0 38 L80 53 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60.0 34.0 L74.1 56.6 L78.4 52.4 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M60.0 34.0 L37.4 48.1 L41.6 52.4 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M60.0 34.0 L45.9 11.4 L41.6 15.6 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M60.0 34.0 L82.6 19.9 L78.4 15.6 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="34" r="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="84" y="86" width="14" height="14" rx="3" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="18" y="88" width="14" height="12" rx="3" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

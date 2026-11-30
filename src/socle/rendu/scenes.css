@@ -1,0 +1,211 @@
+/* HTML par-dessus les scènes de combat et de donjon (src/socle/rendu/combat.js, donjon.js). */
+/* var(--u) vaut 1 px de la maquette (docs/contrats.md) ; couleurs de la charte. Les taps passent vers la scène, sauf sur les boutons. */
+#interface > .scene-html { position: absolute; inset: 0; pointer-events: none; }
+.scene-titre {
+  position: absolute;
+  top: calc(124 * var(--u));
+  left: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(22 * var(--u));
+  font-weight: 900;
+  color: var(--clair);
+  -webkit-text-stroke: calc(5 * var(--u)) var(--encre);
+  paint-order: stroke fill;
+}
+/* Les titres h2 de l'interface sont bruns (interface.css, « #interface h2 ») : sur une scène, le titre et la ligne de
+   l'équipe restent clairs, cernés d'un contour d'encre dessiné derrière les lettres (text-shadow) : le contour de
+   -webkit-text-stroke est peint par-dessus et mange les lettres fines de la police des titres. */
+#interface .scene-titre, #interface .scene-equipe {
+  color: var(--clair);
+  -webkit-text-stroke: 0;
+  --contour: calc(2 * var(--u));
+  text-shadow:
+    var(--contour) 0 0 var(--encre), calc(-1 * var(--contour)) 0 0 var(--encre), 0 var(--contour) 0 var(--encre), 0 calc(-1 * var(--contour)) 0 var(--encre),
+    var(--contour) var(--contour) 0 var(--encre), calc(-1 * var(--contour)) var(--contour) 0 var(--encre),
+    var(--contour) calc(-1 * var(--contour)) 0 var(--encre), calc(-1 * var(--contour)) calc(-1 * var(--contour)) 0 var(--encre),
+    0 calc(3 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.45);
+}
+.scene-equipe {
+  position: absolute;
+  top: calc(156 * var(--u));
+  left: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(14 * var(--u));
+  font-weight: 800;
+  color: var(--clair);
+  -webkit-text-stroke: calc(4 * var(--u)) var(--encre);
+  paint-order: stroke fill;
+}
+.scene-pied {
+  position: absolute;
+  left: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  bottom: calc(96 * var(--u));
+  display: grid;
+  gap: calc(8 * var(--u));
+  pointer-events: auto;
+}
+.scene-boutons { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(6 * var(--u)); }
+.scene-boutons .scene-bouton { font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)); }
+.scene-bouton { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); }
+.scene-bouton:disabled { opacity: 0.45; cursor: default; }
+.scene-secondaire { justify-self: center; min-width: calc(160 * var(--u)); background: var(--clair); }
+.scene-resultat, .scene-carte-liste {
+  display: grid;
+  gap: calc(6 * var(--u));
+  padding: calc(12 * var(--u));
+  border: calc(3 * var(--u)) solid var(--encre);
+  border-radius: calc(16 * var(--u));
+  background: var(--clair);
+  color: var(--encre);
+  text-align: center;
+}
+.scene-issue { margin: 0; font-size: calc(20 * var(--u)); font-weight: 900; }
+.scene-victoire .scene-issue { color: #3E8E41; }
+.scene-defaite .scene-issue { color: #D9534F; }
+.scene-detail { margin: 0; font-size: calc(14 * var(--u)); font-weight: 700; }
+.scene-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(6 * var(--u)); }
+.scene-carte {
+  display: grid;
+  gap: calc(4 * var(--u));
+  min-height: calc(88 * var(--u));
+  padding: calc(8 * var(--u)) calc(4 * var(--u));
+  border: calc(3 * var(--u)) solid var(--encre);
+  border-radius: calc(14 * var(--u));
+  background: #fff;
+  color: var(--encre);
+  font: inherit;
+}
+.scene-carte-nom { font-size: calc(15 * var(--u)); font-weight: 900; }
+.scene-carte-texte { font-size: calc(12 * var(--u)); font-weight: 700; }
+/* Ville gardée (src/socle/rendu/villeGardee.js) : le nom entre deux flèches pour passer d'une ville à l'autre. */
+.ville-titre {
+  position: absolute;
+  top: calc(118 * var(--u));
+  left: calc(12 * var(--u));
+  right: calc(12 * var(--u));
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  pointer-events: auto;
+}
+.ville-titre .ville-nom { position: static; }
+.ville-fleche { min-width: calc(48 * var(--u)); }
+.ville-fleche:disabled { opacity: 0.35; }
+.ville-infos { gap: calc(2 * var(--u)); padding: calc(8 * var(--u)); }
+
+/* Paysage (phase 6) : la scène occupe la gauche, les boutons une colonne à droite. --cadre-haut, --cadre-bas et
+   --cadre-droite (px de la maquette, posés par src/socle/rendu/format.js) : la place laissée à l'interface, comptée
+   depuis les bords de l'écran, qui ajoutent leurs encoches (--encoche-*, interface.css). */
+@container (orientation: landscape) {
+  .scene-titre {
+    top: calc((var(--cadre-haut) + 2) * var(--u) + var(--encoche-haut));
+    left: calc(12 * var(--u) + var(--encoche-gauche));
+    right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
+    font-size: calc(18 * var(--u));
+  }
+  .scene-equipe {
+    top: calc((var(--cadre-haut) + 26) * var(--u) + var(--encoche-haut));
+    left: calc(12 * var(--u) + var(--encoche-gauche));
+    right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
+    font-size: calc(12 * var(--u));
+  }
+  .scene-pied {
+    left: auto;
+    right: calc(8 * var(--u) + var(--encoche-droite));
+    top: calc((var(--cadre-haut) + 2) * var(--u) + var(--encoche-haut));
+    bottom: calc((var(--cadre-bas) + 4) * var(--u) + var(--encoche-bas));
+    width: calc((var(--cadre-droite) - 12) * var(--u));
+    align-content: end;
+    overflow-y: auto;
+  }
+  .scene-secondaire { min-width: 0; justify-self: stretch; }
+  .scene-cartes { grid-template-columns: 1fr; }
+  .scene-carte { min-height: 0; padding: calc(4 * var(--u)) calc(8 * var(--u)); }
+  /* À gauche, la place du bouton Aide (portrait du mentor, 44 px à 8 px du bord) : la flèche « ville précédente » commence
+     après lui. */
+  .ville-titre {
+    top: calc((var(--cadre-haut) + 2) * var(--u) + var(--encoche-haut));
+    left: calc(60 * var(--u) + var(--encoche-gauche));
+    right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
+  }
+  .ville-titre .ville-nom { font-size: calc(18 * var(--u)); }
+}
+
+/* Panneau « libérer » (src/socle/rendu/liberation.js) : la carte de l'écran « pendant ton absence », deux boutons côte à côte. */
+.liberation-carte p { margin: 0; font-weight: 700; }
+.liberation-boutons { display: flex; gap: calc(10 * var(--u)); justify-content: center; }
+.liberation-plus-tard { background: var(--clair); }
+/* Fenêtre « Intercepter » (src/socle/rendu/interception.js) : la même carte, avec une ligne d'aide plus discrète. */
+.liberation-carte .interception-aide { font-weight: 400; font-size: calc(14 * var(--u)); }
+/* Phase 8 (DEMANDE de Jorys 3) : l'équipe qui part, et le héros proposé dans un encart doré avec son bouton. Le choix de
+   l'équipe (corrections de la guerre) : un portrait par membre au repos, doré quand il part, grisé quand l'équipe est pleine. */
+.liberation-equipe { display: grid; gap: calc(6 * var(--u)); justify-items: center; justify-self: stretch; }
+.liberation-carte .liberation-qui, .liberation-carte .liberation-aide { font-weight: 400; font-size: calc(14 * var(--u)); }
+.liberation-carte .liberation-aide { font-size: calc(12 * var(--u)); }
+.liberation-membres { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); justify-content: center; }
+.liberation-membres[hidden], .liberation-carte .liberation-aide[hidden] { display: none; }
+.liberation-membre {
+  display: grid;
+  justify-items: center;
+  gap: calc(2 * var(--u));
+  min-width: calc(64 * var(--u));
+  min-height: calc(44 * var(--u));
+  padding: calc(4 * var(--u)) calc(6 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre);
+  border-radius: calc(12 * var(--u));
+  background: #fff;
+  color: var(--encre);
+  font: inherit;
+  font-size: calc(12 * var(--u));
+  font-weight: 700;
+  cursor: pointer;
+}
+.liberation-membre.choisi { background: #FFF3C4; border-color: #C98A12; box-shadow: 0 0 0 calc(2 * var(--u)) var(--or); }
+.liberation-membre:disabled { opacity: 0.45; cursor: default; }
+.liberation-portrait { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; }
+.liberation-offre { display: grid; gap: calc(6 * var(--u)); justify-items: center; padding: calc(8 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--or, #F2B84B); border-radius: calc(12 * var(--u)); background: rgba(242, 184, 75, 0.18); text-align: center; }
+.liberation-offre[hidden] { display: none; }
+.liberation-offre p { font-weight: 700; }
+
+/* Un bouton de scène caché (fin d'un combat) garde sa place dans le document : on ne retire pas ce qu'un doigt peut toucher. */
+.scene-pied [hidden] { display: none; }
+
+/* « Tout ramasser » sur la ville (phase 8, mission Romain 5, P19 ; toutRamasser.js) : un bouton rond, à la place que la
+   barre lui réserve (placeDansLaBarre('ramasser'), Paulin 3 ; en paysage, interface.css le pose au-dessus de la Carte) ;
+   l'icône de la récolte, le mot, et combien de bâtiments ont une récolte prête. */
+#interface > .ville-tout-ramasser {
+  position: absolute;
+  right: calc(16 * var(--u) + var(--encoche-droite, 0px));
+  bottom: calc(16 * var(--u) + var(--encoche-bas, 0px));
+  display: grid;
+  place-items: center;
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+  padding: calc(6 * var(--u));
+  border-radius: 50%;
+  font-size: calc(13 * var(--u));
+  line-height: 1.05;
+  text-align: center;
+  pointer-events: auto;
+  z-index: 3;
+}
+#interface > .ville-tout-ramasser[hidden] { display: none; }
+.ville-tout-ramasser-icone { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.ville-tout-ramasser-nombre {
+  position: absolute;
+  top: calc(-4 * var(--u));
+  right: calc(-4 * var(--u));
+  min-width: calc(26 * var(--u));
+  padding: calc(2 * var(--u)) calc(6 * var(--u));
+  border: calc(2 * var(--u)) solid var(--encre);
+  border-radius: calc(13 * var(--u));
+  background: var(--or, #FFD166);
+  font-weight: 900;
+  font-size: calc(14 * var(--u));
+}

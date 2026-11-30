@@ -1,0 +1,488 @@
+{
+  "_note": "Valeurs de départ, à régler en jouant. Les tailles sont en px de la maquette : 390 de haut, et la largeur de l'écran du moment (clé ecran).",
+  "ecran": {
+    "_note": "Le format de la maquette (phase 7, mission Romain 1 : plein écran, sans bandes ; src/socle/rendu/format.js). La hauteur est fixe ; la largeur suit la forme réelle de l'écran (hauteur x largeur de la fenêtre / sa hauteur), entre largeurMin et largeurMax : au-delà, le jeu reste centré et le reste de la page prend la couleur du sol. largeur : celle de la maquette de référence, remplacée au démarrage par la largeur mesurée.",
+    "largeur": 844, "hauteur": 390, "largeurMin": 700, "largeurMax": 1000
+  },
+  "ecrans": {
+    "_note": "Les deux formats de la maquette. Le jeu est en paysage (clé ecran, dont la largeur suit l'écran) ; l'adresse ?paysage=0 remet l'ancien portrait, fixe, pour un essai (il n'est plus soigné). Dans les réglages d'une scène, la clé paysage remplace les valeurs du portrait quand l'écran est plus large que haut.",
+    "portrait": { "largeur": 390, "hauteur": 844 },
+    "paysage": { "largeur": 844, "hauteur": 390 }
+  },
+  "cadre": {
+    "_note": "La place que les scènes laissent à l'interface, en px de la maquette comptés depuis les bords de l'écran (elle ne change pas avec sa largeur) : hautPx (barre du haut), basPx (boutons du bas), droitePx (en paysage, la colonne des boutons des scènes de combat, de donjon et de ville gardée, ancrée au bord droit).",
+    "hautPx": 110, "basPx": 96, "droitePx": 0,
+    "paysage": { "hautPx": 56, "basPx": 72, "droitePx": 290 }
+  },
+  "affichage": {
+    "_note": "densiteMax : au plus ce nombre de points réels par px de la maquette, pour un rendu net sans épuiser les vieux téléphones.",
+    "densiteMax": 2,
+    "_noteEconomie": "imagesEnEconomie : images par seconde quand le réglage « Économie de batterie » est mis (Paramètres).",
+    "imagesEnEconomie": 30
+  },
+  "ville": {
+    "_note": "La carte est une grille de cases. bordureCases : cases laissées libres tout autour pour les remparts (phase 4). Seuls les emplacements révélés par la guerre sont dessinés (phase 7, mission Romain 2) : un bâtiment qui a une fiche, ou un objet de la carte ; un emplacement sans id n'est jamais dessiné.",
+    "casePx": 128,
+    "colonnes": 7,
+    "lignes": 8,
+    "bordureCases": 1,
+    "tailleBatimentPx": 108,
+    "niveauxDesVisuels": [1, 4, 7, 10],
+    "quartiers": {
+      "_note": "Les quartiers : un rectangle de cases (colonne, ligne de départ, largeur, hauteur en cases). Ce sont les zones de la guerre (brouillard des quartiers gardés) et les cibles des attaques de nuit ; le nom vient des textes (quartier.<id>). Ils ne sont plus dessinés au sol (phase 7, mission Romain 2 : de l'herbe sous tout, des chemins de terre).",
+      "militaire": { "colonne": 1, "ligne": 1, "largeur": 3, "hauteur": 2 },
+      "vie": { "colonne": 4, "ligne": 1, "largeur": 2, "hauteur": 2 },
+      "centre": { "colonne": 2, "ligne": 3, "largeur": 3, "hauteur": 1 },
+      "economie": { "colonne": 1, "ligne": 4, "largeur": 5, "hauteur": 3 }
+    },
+    "emplacements": [
+      { "id": "armurerie", "colonne": 1, "ligne": 1 },
+      { "id": "camp_entrainement", "colonne": 2, "ligne": 1 },
+      { "id": "menagerie", "colonne": 3, "ligne": 1 },
+      { "id": "alchimiste", "colonne": 1, "ligne": 2 },
+      { "id": "porte_des_expeditions", "colonne": 2, "ligne": 2 },
+      { "id": "tour_de_guet", "colonne": 3, "ligne": 2 },
+      { "id": "logements", "colonne": 4, "ligne": 1 },
+      { "id": "taverne", "colonne": 5, "ligne": 1 },
+      { "id": "temple", "colonne": 4, "ligne": 2 },
+      { "id": "hopital", "colonne": 5, "ligne": 2 },
+      { "id": "manoir", "colonne": 3, "ligne": 3 },
+      { "id": "ferme", "colonne": 1, "ligne": 4 },
+      { "id": "entrepot", "colonne": 2, "ligne": 4 },
+      { "id": "magasin", "colonne": 3, "ligne": 4 },
+      { "id": "marche", "colonne": 4, "ligne": 4 },
+      { "id": "banque", "colonne": 5, "ligne": 4 },
+      { "id": "scierie", "colonne": 1, "ligne": 5 },
+      { "id": "carriere", "colonne": 2, "ligne": 5 },
+      { "id": "mine", "colonne": 3, "ligne": 5 },
+      { "id": "tableau_des_commandes", "objet": true, "image": "assets/tycoon/tableau-des-commandes.webp", "taillePx": 64, "colonne": 4, "ligne": 5 },
+      { "id": "poteau_de_la_carte", "objet": true, "image": "assets/socle/rendu/carte/poteau-de-la-carte.webp", "taillePx": 64, "colonne": 4, "ligne": 3 },
+      { "id": "blason_des_villes", "objet": true, "image": "assets/socle/rendu/carte/blason-des-villes.webp", "taillePx": 64, "colonne": 2, "ligne": 3 },
+      { "id": "moulin", "colonne": 1, "ligne": 6 },
+      { "id": "boulangerie", "colonne": 2, "ligne": 6 },
+      { "id": "forgeron", "colonne": 3, "ligne": 6 }
+    ],
+    "camera": {
+      "_note": "Caméra de la ville (phase 7, mission Romain 2 ; src/socle/rendu/camera.js). zoomDepart : le zoom d'une partie neuve, rapproché (ensuite la caméra reprend sa place et son zoom quand on revient sur la ville). Ses limites suivent la zone révélée (et, pendant une attaque, la porte et le chemin des ennemis) : margeAutourPx de brouillard autour, margeHautPx et margeBasPx pour la sortir de sous les barres de l'interface ; sur les côtés (et en hauteur), la marge grandit pour que tout l'écran du moment y tienne au zoom de départ fois recul (on peut toujours reculer un peu ; un écran large montre plus de brouillard autour, et non une ville agrandie). Le zoom minimum ne montre jamais plus que ces limites, ni moins que zoomMin. On zoome autour des doigts (pincement) ou du pointeur (molette, zoomParCranDeMolette). Un doigt qui a bougé de moins de seuilDeGlissementPx est un tap. glissementMs : la caméra qui glisse d'elle-même vers ce qui vient d'être révélé hors de vue, ou vers la porte quand une attaque est lancée ; rangementMs : elle se range en douceur dans des limites plus petites (après une attaque). Phase 7, mission Romain 3 : la zone révélée comprend les lieux sortis du brouillard au-delà des remparts (clé dehors) ; zoomMin est le plus loin qu'on puisse reculer quand tout est révélé, le zoom minimum suit d'abord les limites.",
+      "zoomDepart": 1,
+      "zoomMin": 0.25,
+      "zoomMax": 1.6,
+      "zoomParCranDeMolette": 0.1,
+      "seuilDeGlissementPx": 10,
+      "margeHautPx": 120,
+      "margeBasPx": 110,
+      "margeAutourPx": 56,
+      "recul": 0.85,
+      "glissementMs": 700,
+      "rangementMs": 500,
+      "paysage": { "zoomDepart": 0.7, "zoomMin": 0.15, "margeHautPx": 64, "margeBasPx": 80, "recul": 0.6 }
+    },
+    "apparition": { "_note": "Un emplacement qui sort du brouillard (phase 7, mission Romain 2) : il apparaît en dureeMs, de echelle fois sa taille à sa taille, avec un petit rebond.", "dureeMs": 700, "echelle": 0.55 },
+    "revelation": {
+      "_note": "Scène de révélation (phase 8, mission Jorys 3, retour T17 ; src/socle/rendu/vueVille.js) : chaque emplacement révélé attend sa scène sous sa tache de brouillard. Elle attend qu'aucune fenêtre ne couvre la ville (relue toutes les attenteMs), puis la caméra glisse vers lui en glissementMs, attend pauseMs, et le brouillard s'ouvre autour de lui en ouvertureMs (sa tache se dissipe en brouillard.dissipationMs) pendant qu'il apparaît en apparitionMs ; son nom s'affiche au-dessus de lui (nom : à hauteurCases cases au-dessus du centre de sa case, taillePx, couleur, contour de contourPx ; il monte de monteePx en fonduMs, reste tenueMs, s'efface en fonduMs). À la fin de l'ouverture, le voile d'un bâtiment occupé apparaît ; tenueMs plus tard, la scène suivante. Des bâtiments révélés ensemble passent dans la même scène s'ils sont à voisinsCases cases au plus l'un de l'autre, de proche en proche. Après la dernière scène, la caméra revient en retourMs. Au retour d'un combat de libération gagné, les boutons du bâtiment libéré s'ouvrent après actionsApresMs.",
+      "attenteMs": 400, "glissementMs": 900, "pauseMs": 250, "ouvertureMs": 2500, "apparitionMs": 1600, "tenueMs": 900, "retourMs": 900, "voisinsCases": 1.6, "actionsApresMs": 450,
+      "nom": { "hauteurCases": 0.95, "taillePx": 22, "couleur": "#FFF4D6", "contour": "#2B1A33", "contourPx": 5, "monteePx": 12, "fonduMs": 450, "tenueMs": 2200 }
+    },
+    "chemins": { "_note": "Chemins de terre qui relient les emplacements révélés au manoir (phase 7, mission Romain 2 ; peints en phase 8, chantier « ville plus belle » ; src/socle/rendu/chemins.js), dessinés en code : du pied d'un emplacement (piedCases sous le centre de sa case, juste sous le bas de son image peinte ; piedCasesDesSvg pour un bâtiment en SVG, sous le bas de son carré) au pied du plus proche déjà relié, en courbe (courbure : 0 part à la verticale et arrive à l'horizontale, 0.5 va tout droit), le long de points espacés de pasDuTracePx. couches : traits opaques de largeur (fois largeurPx) et de couleur, de la plus large à la plus étroite, chacune sur tous les chemins (herbe foulée, bord, terre, milieu clair) ; une couche qui a ondulationPx a ses deux bords qui s'écartent (ou rentrent) d'au plus autant, chacun à sa façon, en vagues de ondePx, avec un point tous les pasDuPeintPx (en Canvas, toute la couche ondule d'un bloc). Sans couches, l'ancien rendu revient (largeurPx de terre couleur, bordPx de bord couleurDuBord, bouts ronds). Deux chemins qui partent d'un même noeud à moins de angleDeFourcheDeg l'un de l'autre font une fourche : ils partent ensemble dans la direction du milieu sur un tronc commun d'environ troncCommunPx, puis se séparent, et s'enfoncent ensemble sous le bâtiment. Aux autres noeuds : deux chemins font un coude adouci sur rayonDesCoudesPx qui passe par le noeud ; à trois et plus, les deux plus opposés passent l'un dans l'autre et les autres rejoignent le plus proche ; un bout libre s'enfonce de enfoncementPx sous son bâtiment (ou s'arrête autant avant s'il arrive par le haut) et s'effile sur finEffileePx, en autant de marches que largeursEffilees (part de la largeur à chaque marche, jusqu'à la pointe) ; un coude reçoit au noeud un rond de cotesDesRonds côtés par couche, qui bouche son coin extérieur (sans rayonDesCoudesPx, ces ronds bouchent les creux). taches : des ovales à plat sur la terre (parCentPx par 100 px, taillePx de large, aplatis par aplatissement, à au plus ecart fois largeurPx du milieu, de couleurs à l'opacité opacite, polygones de cotes côtés, au plus maxTaches par vue). cailloux : parCentPx par 100 px de chemin, taillePx, polygones de cotes côtés, couleurs, posés à au plus ecart fois largeurPx du milieu, aplatis (aplatissement), irréguliers (irregularite), avec une ombre décalée de decalageOmbrePx. touffes : parCentPx, brins triangles de hauteurPx et d'epaisseurPx en éventail (anglesDeg, -90 vers le haut), couleurs, posées au bord (entre bord[0] et bord[1] fois largeurPx du milieu, jamais sur la terre d'un chemin). Les détails suivent le parcours d'origine de chaque chemin (toujours les mêmes), hors des finEffileePx de chaque bout ; au plus maxCailloux et maxTouffes par vue (les routes du dehors ont les leurs dans ville.dehors.chemins, avec leurs cailloux, leurs touffes et enfoncementPx). Le brouillard s'écarte aussi le long des chemins : des clairières de degagementCases de rayon, tous les pasDuDegagementPx. profondeur : sur l'herbe, sous les bâtiments.", "piedCases": 0.14, "piedCasesDesSvg": 0.4, "courbure": 0.35, "angleDeFourcheDeg": 60, "troncCommunPx": 64, "largeurPx": 20, "bordPx": 2, "couleur": "#D3B686", "couleurDuBord": "#A2845A", "couches": [{ "largeur": 1.32, "couleur": "#80902A", "ondulationPx": 5 }, { "largeur": 1.14, "couleur": "#B39566", "ondulationPx": 2 }, { "largeur": 1.0, "couleur": "#D3B686", "ondulationPx": 2 }, { "largeur": 0.5, "couleur": "#DCC59A", "ondulationPx": 4 }], "ondePx": 40, "pasDuPeintPx": 20, "finEffileePx": 18, "largeursEffilees": [0.85, 0.65, 0.45], "rayonDesCoudesPx": 64, "enfoncementPx": 30, "cotesDesRonds": 12, "taches": { "parCentPx": 5, "taillePx": [8, 20], "aplatissement": 0.45, "ecart": 0.3, "couleurs": ["#C4A576", "#E0CB9E"], "opacite": 0.28, "cotes": 10, "maxTaches": 400 }, "cailloux": { "parCentPx": 2.0, "taillePx": [2, 5], "cotes": 6, "couleurs": ["#BDB39A", "#D9CFB4", "#A89F86"], "ecart": 0.4, "aplatissement": 0.7, "irregularite": 0.3, "ombre": "#9C8F70", "decalageOmbrePx": 0.8 }, "touffes": { "parCentPx": 1.6, "hauteurPx": [5, 10], "brins": 3, "anglesDeg": [-110, -70], "epaisseurPx": 1.4, "bord": [0.58, 0.76], "couleurs": ["#5A6C1A", "#8FA02A"] }, "maxCailloux": 160, "maxTouffes": 200, "pasDuTracePx": 16, "degagementCases": 0.85, "pasDuDegagementPx": 56, "profondeur": -5 },
+    "rebond": { "amplitude": 0.18, "dureeMs": 320 },
+    "etiquettes": {
+      "_note": "Les noms des bâtiments rénovés (V1.1, mission Paulin 1 ; src/socle/rendu/etiquettes.js) : une banderole (fond, bord, rayonPx, margeXPx, margeYPx, bordurePx) au-dessus du toit (ecartAuToitPx), texte en Cinzel de taillePx et de couleur. Elle garde la même taille à l'écran en zoomant, entre echelleMin et echelleMax fois sa taille ; deux banderoles qui se touchent (ecartEntreNomsPx) : celle du bâtiment le plus haut s'efface. En réglage « seulement au toucher », le nom du bâtiment touché reste tenueMs. rafraichissementMs : au plus un calcul par intervalle.",
+      "taillePx": 11, "couleur": "#3A2412", "fond": "#F2E4BC", "bord": "#8A6A2E", "bordurePx": 1.5, "rayonPx": 5, "margeXPx": 6, "margeYPx": 2,
+      "ecartAuToitPx": 4, "ecartEntreNomsPx": 4, "echelleMin": 0.7, "echelleMax": 2.5, "tenueMs": 2500, "rafraichissementMs": 100, "profondeur": 12
+    },
+    "bulles": { "_note": "Les bulles « prêt » au-dessus des emplacements (src/socle/rendu/vueVille.js) : taillePx, iconePx (l'icône de la ressource), rayonDeTapPx, balancement de balancementPx en balancementMs. Au-dessus d'une image peinte, la bulle se pose ecartAuToitPx au-dessus du haut de son cadre opaque, sans monter à plus de hauteurMaxPx au-dessus du centre de sa case ; au-dessus d'un SVG ou d'un objet de la carte, juste au-dessus de sa case. Une bulle qui tomberait sur l'image d'un autre emplacement dessiné descend juste sous elle, sur son propre toit (jamais sous le centre de sa case) ; un tap sur l'image d'un autre emplacement va à cet emplacement, jamais à la bulle. Phase 8 (mission Romain 5, P18) : plus grosses (taillePx 58, iconePx 30), cernées (contour), un petit saut de temps en temps (saut) et le nombre qui attend sur une pastille (nombre).", "taillePx": 58, "iconePx": 30, "rayonDeTapPx": 34, "contour": { "epaisseurPx": 3, "couleur": "#2B1A33", "retraitPx": 6 }, "saut": { "toutesLesMs": 2800, "hauteurPx": 10, "dureeMs": 180 }, "nombre": { "taillePx": 14, "couleur": "#2B1A33", "fond": "#FFD166" }, "balancementPx": 3, "balancementMs": 700, "ecartAuToitPx": 4, "hauteurMaxPx": 116 },
+    "remparts": { "_note": "Le trait de terre de la bordure libre des remparts (src/socle/rendu/vueVille.js) : epaisseurPx, opacite ; à 0, pas de trait (chantier « ville plus belle » : il faisait un faux chemin tout autour de la ville).", "epaisseurPx": 26, "opacite": 0 },
+    "lisiere": {
+      "_note": "La forêt autour de la ville (chantier « ville plus belle » ; src/socle/rendu/lisiere.js) : les arbres peints de la clé decors posés autour de ce qui est révélé, recalculés quand le terrain change. Une grille de pasPx couvre le dégagé (rectangleDegage du brouillard) et debordPx autour, sans sortir de la ville de plus de horsDeLaVillePx ; chaque case tire une place (décalée de decalage fois pasPx au plus), une chance, une taille et une espèce, toujours les mêmes. Le brouillard au pied (0 dégagé, 1 plein) donne la sorte de l'arbre : bosquet sous densiteMin, anneau (la lisière qui sort de la brume) sous seuilProfond, brume au-delà (une silhouette posée sur le brouillard, auDessusDuBrouillard, à l'opacité et la teinte données, seulement si le haut et les côtés de son houppier sont à densiteDuHouppier au moins ; le bas de son image s'efface en dégradé sur fonduSousLePied jusqu'à coupeSousLePied sous son pied (en part de l'image) : sans l'îlot d'herbe ni bord coupé droit, elle sort de la brume ; elle est retournée avec la probabilité retournee, tirée par sa place). Chaque sorte garde l'arbre avec sa probabilite, à ses écarts (ecartDesCadresPx, ecartDesCheminsPx) ; un arbre de bosquet ou d'anneau dont le haut du houppier est sous plus de densiteMaxDuHouppier de brouillard n'est pas posé (pas de tronc sans tête à la sortie de la brume). Taille dans taillePx, sauf une part de petits (petits.taillePx) ; espèces : rangs des images de decors (0 chêne, 1 sapin, 2 bouleaux), la liste fond au-delà de seuilDuFond de brouillard (avec la teinte teinteDuFond), la liste bord en deçà. Un arbre n'est jamais : à moins de ecartDesCadresPx du cadre opaque d'une image posée (bâtiment, objet de la carte, défense, lieu du dehors), rallongé vers le haut de la taille d'une bulle, ni de la place de la bulle d'un emplacement ; à moins de ecartDesCheminsPx (du pied au milieu du chemin, points tous les pasDesCheminsPx) d'un chemin ou d'une route du dehors, ni avec un chemin sous son houppier (à demiLargeurDesCheminsPx près) ; à moins de ecartDesObjetsPx d'une place du déblayage, quel que soit son état ; à moins de ecartDesDefensesPx d'une défense ou de la porte. Les plus dégagés d'abord (les silhouettes dans un ordre tiré), à ecartEntreArbresPx au moins entre deux pieds (ou à celui de leur sorte, s'il en a un), au plus maxArbres. buissons : quelques buissons fleuris (images de ville.decors.buissons) sur la même grille, chacun avec sa chance (probabilite), seulement dans le dégagé (moins de densiteMin de brouillard), à sa taille affichée taillePx, aux écarts des bosquets (ecartDesCadresPx, ecartDesCheminsPx, ecartDesObjetsPx, ecartDesDefensesPx) et à ecartEntreArbresPx des arbres gardés, dans un ordre tiré, au plus max. accompagnement : derrière et à côté de chaque bâtiment peint (pas un SVG), places en part de sa largeur affichée depuis son milieu et son pied (toutes montées ou descendues ensemble d'au plus decalageDy, tiré pour le bâtiment), essayées dans un ordre tiré pour le bâtiment, parBatiment au plus (max en tout), taillePx, espèce tirée par sa place dans rangs ; mêmes règles que l'anneau, sauf le cadre d'un bâtiment peint dont il est assez loin derrière (son pied piedPlusHautPx au moins au-dessus de celui du bâtiment : il passe derrière lui) ; les bulles restent libres. Profondeur : celle du pied remonté de decalageDeProfondeurPx (l'arbre passe derrière un bâtiment un peu plus bas). Un arbre nouveau apparaît en fondu avec l'ouverture du brouillard ; celui qui n'a plus sa place s'efface en departMs. cadres : le cadre opaque d'une texture, mesuré une fois dans un canevas de canevasPx de côté, pixels d'alpha au-dessus de alphaOpaque (0 à 255).",
+      "pasPx": 40, "decalage": 0.45, "debordPx": 96, "horsDeLaVillePx": 64,
+      "densiteMin": 0.12, "seuilProfond": 0.97, "seuilDuFond": 0.55,
+      "sortes": {
+        "bosquet": { "probabilite": 0.35, "ecartDesCadresPx": 22, "ecartDesCheminsPx": 39, "densiteMaxDuHouppier": 0.6 },
+        "anneau": { "probabilite": 0.8, "ecartDesCadresPx": 14, "ecartDesCheminsPx": 33, "densiteMaxDuHouppier": 0.6 },
+        "brume": { "probabilite": 0.55, "ecartDesCadresPx": 14, "ecartDesCheminsPx": 33, "densiteDuHouppier": 0.9, "auDessusDuBrouillard": 0.5, "opacite": 0.28, "teinte": "#BFC4AA", "coupeSousLePied": -0.07, "fonduSousLePied": 0.14, "retournee": 0.5, "ecartEntreArbresPx": 46 }
+      },
+      "taillePx": [56, 92], "petits": { "part": 0.25, "taillePx": [34, 46] },
+      "especes": { "fond": [1, 0, 2, 1, 0, 2], "bord": [0, 2, 0, 2, 1] },
+      "teinteDuFond": "#E6E8DA",
+      "pasDesCheminsPx": 12, "demiLargeurDesCheminsPx": 16, "ecartDesObjetsPx": 120, "ecartDesDefensesPx": 40, "ecartEntreArbresPx": 34,
+      "maxArbres": 140,
+      "accompagnement": { "places": [[-0.46, -0.38], [0.36, -0.2], [-0.18, -0.6], [0.24, -0.56], [0.52, -0.04]], "decalageDy": 0.06, "parBatiment": 2, "max": 12, "taillePx": [36, 54], "rangs": [0, 2, 1, 2, 0], "piedPlusHautPx": 40 },
+      "buissons": { "probabilite": 0.12, "taillePx": [44, 60], "max": 8, "ecartDesCadresPx": 24, "ecartDesCheminsPx": 40, "ecartEntreArbresPx": 44 },
+      "decalageDeProfondeurPx": 35,
+      "departMs": 600,
+      "cadres": { "canevasPx": 96, "alphaOpaque": 128 }
+    },
+    "defenses": {
+      "_note": "Défenses dans la bordure (phase 4) : remparts au milieu de chaque case du tour sauf aux coins et à la porte, tours aux quatre coins, pièges aux places données (colonne, ligne en cases, la case 0,0 en haut à gauche ; les demi-cases tombent sur le tour). porte : là où entrent les attaques. Une défense à 0 n'est pas dessinée. ordre : les ids des fiches de la guerre, dessinés dans cet ordre.",
+      "ordre": ["pieges", "remparts", "tours"],
+      "porte": { "colonne": 3.5, "ligne": 7.5 },
+      "remparts": { "taillePx": 70 },
+      "tours": { "taillePx": 92 },
+      "pieges": { "taillePx": 44, "places": [[1.5, 7.95], [2.5, 7.95], [4.5, 7.95], [5.5, 7.95], [0.0, 2.5], [7.0, 2.5], [0.0, 5], [7.0, 5], [2, -0.1], [5, -0.1]] },
+      "profondeur": 100
+    },
+    "attaque": {
+      "_note": "Attaques de nuit sur la ville (phase 4 ; phase 7, mission Jorys 3 : pilotées par le plan de la guerre). Chaque groupe d'ennemis part sous la porte (departSousLaPorteCases) et avance vers sa cible (phase 8, mission Jorys 2 : le bâtiment visé ; le quartier pour un plan plus ancien) selon son avancement, donné par la guerre (le retard entre deux groupes est dans data/guerre). groupes : maxParGroupe ennemis dessinés par groupe ; ecartPx entre les trajets de deux groupes (ecartSurLaCiblePx autour d'un bâtiment visé, où ils s'arrêtent devantLaCiblePx sous son milieu) ; partDeLEntree : part du trajet pour passer la porte ; anneauPx, traitPx, battement, opaciteMin, battementMs : l'anneau qui dit qu'on peut toucher le groupe ; rayonDuTapPx : un tap prend le groupe le plus proche du doigt, à moins de ce rayon ; quinconcePx : décalage d'un ennemi sur deux. marche (phase 8) : le personnage qui part du manoir intercepter un groupe avance de vitesse (sa statistique, cases par seconde dans un intérieur) × casesParSecondeParVitesse cases par seconde de jeu ; il rejoint le groupe à rencontrePx ; taillePx, et derrière lui les héros qui l'accompagnent (tailleDesMembresPx, tous les ecartDesMembresPx, decalageDesMembresPx plus bas), sautillementPx tous les pasMs ; disparitionMs quand la marche s'arrête. cadrage (phase 8) : pendant la marche, la caméra suit le personnage et garde les groupes dans le cadre (autourPx autour d'eux, margePx des côtés de l'écran, sousLAlertePx sous la barre du haut pour le compteur de l'alerte, sans jamais rapprocher) ; le reste de l'attaque, elle recadre un groupe sorti de l'écran si personne n'a touché la carte depuis reprendreApresMs ; suiviParSeconde : la part du chemin faite en une seconde. espacementPx : entre deux ennemis d'un groupe ; leur marche (mission Jorys 8, src/socle/rendu/mouvement.js) : un pas tous les pasMs (chacun décalé de decalageMs), un balancement de balancementDegres, un rebond de rebondPart de leur taille, penchés de penchementDegres vers où ils vont ; un groupe glisse en douceur vers la place que donne l'horloge (mouvement.suiviMs). Le personnage aussi (marche : un rebond de sautillementPx tous les pasMs) ; il regarde où il va, ses héros derrière lui. fleche : la flèche qui montre la porte à l'annonce (taillePx, traitPx, hauteurPx au-dessus de la porte, margePx du bord de l'écran quand la porte n'est pas visible, battementPx et battementMs). Les tours tirent toutes les tirMs ; un piège claque sur un groupe à moins de porteeDesPiegesPx. zone : le quartier visé bat en rouge. Durées en ms réelles.",
+      "groupes": { "maxParGroupe": 4, "ecartPx": 70, "ecartSurLaCiblePx": 45, "devantLaCiblePx": 50, "partDeLEntree": 0.15, "anneauPx": 120, "traitPx": 4, "battement": 1.12, "opaciteMin": 0.45, "battementMs": 600, "rayonDuTapPx": 70, "quinconcePx": 10 },
+      "marche": { "casesParSecondeParVitesse": 0.25, "rencontrePx": 40, "taillePx": 56, "tailleDesMembresPx": 40, "ecartDesMembresPx": 26, "decalageDesMembresPx": 6, "sautillementPx": 5, "pasMs": 180, "disparitionMs": 400 },
+      "cadrage": { "autourPx": 90, "margePx": 40, "sousLAlertePx": 44, "reprendreApresMs": 2500, "suiviParSeconde": 3 },
+      "fleche": { "montree": false, "taillePx": 34, "traitPx": 3, "hauteurPx": 90, "margePx": 96, "battementPx": 8, "battementMs": 420 },
+      "taillePx": 48,
+      "sacPx": 22,
+      "profondeur": 1100,
+      "departSousLaPorteCases": 1,
+      "espacementPx": 30,
+      "decalageMs": 120,
+      "pasMs": 220,
+      "balancementDegres": 6,
+      "penchementDegres": 3,
+      "rebondPart": 0.05,
+      "tirMs": 650,
+      "hauteurDuTirPx": 30,
+      "projectilePx": 10,
+      "projectileMs": 380,
+      "clignotementMs": 160,
+      "porteeDesPiegesPx": 150,
+      "secousseDegres": 8,
+      "secousseMs": 90,
+      "chuteMs": 700,
+      "fuiteMs": 1500,
+      "zone": { "opacite": 0.22, "opaciteMin": 0.35, "traitPx": 4, "battementMs": 520 }
+    },
+    "nuit": { "opacite": 0.45, "fonduMs": 1500 },
+    "flammes": { "_note": "Flammes et fumée sur les remparts pendant la scène d'arrivée (phase 7, mission Jorys 1) : foyers = leur place sur le tour de la bordure (0 à 1, en partant du coin en haut à gauche, dans le sens des aiguilles) ; largeurPx et hauteurPx d'une flamme, danse (étirement) en danseMs ; bouffees de fumée de fumeePx qui montent de monteePx en fumeeMs, dérivent de derivePx et grossissent ; fonduMs quand elles s'éteignent. Durées en ms réelles.", "foyers": [0.04, 0.13, 0.22, 0.34, 0.47, 0.58, 0.71, 0.83, 0.93], "largeurPx": 34, "hauteurPx": 58, "danse": 1.25, "danseMs": 260, "decalageMs": 70, "bouffees": 3, "fumeePx": 30, "monteePx": 110, "derivePx": 26, "grossissement": 2.2, "opaciteDeLaFumee": 0.55, "fumeeMs": 2400, "fonduMs": 1800, "profondeur": 900 },
+    "vie": {
+      "_note": "La vie dans la ville (30 nov. 2026 ; src/socle/rendu/vie.js). passants : images (ids du registre), un passant pour habitantsParPassant habitants, entre min et max ; taillePx, origineY (ses pieds), vitessePx (px du monde par seconde, tirée entre les deux), pasPx (un pas de la foulée), pasDuTrajetPx (finesse du trajet), pauseMs au bout d'un chemin, fonduMs, arriveeMs entre deux arrivées. oiseaux : un vol toutes les intervalleMs (tiré), de nombre oiseaux, qui traverse en traverseeMs. lucioles : la nuit, nombre points de rayonPx qui dérivent à vitessePx et clignotent. trouvaille : images (ids du registre que les trouvailles peuvent montrer), taillePx, sautPx et battementMs de son rebond, rayonDeTapPx.",
+      "passants": { "images": ["villageois"], "herosMax": 4, "charge": { "_note": "Un habitant sur chancePart porte au-dessus de lui l'icône d'une ressource que le royaume a en stock (taillePx, hauteurPart de sa taille au-dessus de ses pieds).", "chancePart": 0.45, "taillePx": 11, "hauteurPart": 1.02 }, "habitantsParPassant": 2, "min": 1, "max": 8, "taillePx": 30, "origineY": 0.96, "vitessePx": [14, 22], "pasPx": 9, "pasDuTrajetPx": 10, "pauseMs": [400, 2200], "fonduMs": 700, "arriveeMs": 1800 },
+      "oiseaux": { "intervalleMs": [22000, 48000], "nombre": [3, 5], "taillePx": 5, "traitPx": 1.6, "opacite": 0.7, "traverseeMs": 9000, "battementMs": 260 },
+      "pluie": { "_note": "Une averse de jour toutes les intervalleMs (tiré), pendant dureeMs : gouttes traits (largeurPx x longueurPx à l'écran, penchés de angle degrés) qui traversent la vue en chuteMs, sous un voile gris d'opacité voile.", "intervalleMs": [240000, 540000], "dureeMs": [30000, 55000], "gouttes": 40, "largeurPx": 1.2, "longueurPx": 13, "angle": 12, "opacite": 0.45, "chuteMs": 520, "voile": 0.14, "fonduMs": 2500 },
+      "lucioles": { "nombre": 14, "rayonPx": [1.2, 2.2], "vitessePx": 9, "virage": 0.5, "clignotementMs": 700 },
+      "trouvaille": { "images": ["icone-or", "coffre-commun", "icone-gemme", "coffre-rare", "etoile-de-heros"], "taillePx": 30, "sautPx": 6, "battementMs": 650, "rayonDeTapPx": 28 }
+    },
+    "sol": {"_note": "Le sol sous la ville : une image répétée (tuilePx de côté dans le monde), qui déborde de debordCases autour de la carte. Sans image, le fond uni du jeu reste. L'herbe est peinte en code par docs/refonte-graphique/atelier/sol.py (graine 7) : tuile de 1024 px montrée à tuilePx 512, soit 0.5 px du monde par px, la finesse des bâtiments peints. Pour revenir à l'ancien sol : image assets/socle/rendu/sol-herbe.png et tuilePx 256.", "image": "assets/socle/rendu/sol-herbe.webp", "tuilePx": 512, "debordCases": 8},
+    "images": {"_note": "Registre des images peintes des bâtiments (chantier graphique, docs/refonte-graphique). Pour un bâtiment et un visuel (ruine, 1, 4, 7, 10) : chemin de l'image, echelle (taille par rapport à tailleBatimentPx) et origineY (0 = haut, 1 = bas : la hauteur de l'image posée au centre de la case) ; porte (facultative) : où le chemin arrive, en part de case depuis le centre de la case ([x, y], sinon sous le milieu de l'image). Un visuel absent d'ici garde son SVG assets/<zone>/<id>-<visuel>.svg. Les défenses de la bordure (remparts, tours, pieges) ont leurs lignes ici comme les autres bâtiments (mission Jorys 8 ; src/socle/rendu/bordure.js) : leur taille est ville.defenses.<id>.taillePx fois echelle ; une ligne <visuel>-cote (facultative) donne l'image des pans de rempart des côtés gauche et droit, une ligne <visuel>-gauche (facultative) celle des tours des coins de gauche (tour à gauche, bout de mur à droite). Planches (atelier, decouper.py) : les 4 images d'un bâtiment sont à la même échelle, donc la même echelle pour ses 5 lignes ; le visuel 7 reprend l'image du niveau 4.", "ferme": {"ruine": {"chemin": "assets/tycoon/ferme-ruine.webp", "echelle": 2.3, "origineY": 0.78, "porte": [-0.28, 0.1]}, "1": {"chemin": "assets/tycoon/ferme-1.webp", "echelle": 2.3, "origineY": 0.78, "porte": [-0.28, 0.1]}, "4": {"chemin": "assets/tycoon/ferme-4.webp", "echelle": 2.3, "origineY": 0.78}, "7": {"chemin": "assets/tycoon/ferme-7.webp", "echelle": 2.3, "origineY": 0.78}, "10": {"chemin": "assets/tycoon/ferme-10.webp", "echelle": 2.3, "origineY": 0.78}}, "magasin": {"ruine": {"chemin": "assets/tycoon/magasin-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.01, 0.1]}, "1": {"chemin": "assets/tycoon/magasin-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.01, 0.1]}, "4": {"chemin": "assets/tycoon/magasin-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "7": {"chemin": "assets/tycoon/magasin-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "10": {"chemin": "assets/tycoon/magasin-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.18, 0.1]}}, "marche": {"ruine": {"chemin": "assets/tycoon/marche-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.03, 0.1]}, "1": {"chemin": "assets/tycoon/marche-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "4": {"chemin": "assets/tycoon/marche-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.01, 0.1]}, "7": {"chemin": "assets/tycoon/marche-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.01, 0.1]}, "10": {"chemin": "assets/tycoon/marche-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}}, "alchimiste": {"ruine": {"chemin": "assets/tycoon/alchimiste-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}, "1": {"chemin": "assets/tycoon/alchimiste-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}, "4": {"chemin": "assets/tycoon/alchimiste-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.11, 0.1]}, "7": {"chemin": "assets/tycoon/alchimiste-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.11, 0.1]}, "10": {"chemin": "assets/tycoon/alchimiste-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.11, 0.1]}}, "banque": {"ruine": {"chemin": "assets/tycoon/banque-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.11, 0.1]}, "1": {"chemin": "assets/tycoon/banque-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.14, 0.1]}, "4": {"chemin": "assets/tycoon/banque-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.13, 0.1]}, "7": {"chemin": "assets/tycoon/banque-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.13, 0.1]}, "10": {"chemin": "assets/tycoon/banque-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.15, 0.1]}}, "manoir": {"ruine": {"chemin": "assets/ville/manoir-ruine.webp", "echelle": 1.9, "origineY": 0.78, "porte": [-0.01, 0.1]}, "1": {"chemin": "assets/ville/manoir-1.webp", "echelle": 1.9, "origineY": 0.78, "porte": [-0.01, 0.1]}, "4": {"chemin": "assets/ville/manoir-4.webp", "echelle": 1.9, "origineY": 0.78, "porte": [-0.05, 0.1]}, "7": {"chemin": "assets/ville/manoir-7.webp", "echelle": 1.9, "origineY": 0.78, "porte": [-0.05, 0.1]}, "10": {"chemin": "assets/ville/manoir-10.webp", "echelle": 1.9, "origineY": 0.78, "porte": [-0.17, 0.1]}}, "entrepot": {"ruine": {"chemin": "assets/tycoon/entrepot-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.17, 0.1]}, "1": {"chemin": "assets/tycoon/entrepot-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.17, 0.1]}, "4": {"chemin": "assets/tycoon/entrepot-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.18, 0.1]}, "7": {"chemin": "assets/tycoon/entrepot-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.18, 0.1]}, "10": {"chemin": "assets/tycoon/entrepot-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.13, 0.1]}}, "logements": {"ruine": {"chemin": "assets/ville/logements-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.18, 0.1]}, "1": {"chemin": "assets/ville/logements-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.18, 0.1]}, "4": {"chemin": "assets/ville/logements-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.18, 0.1]}, "7": {"chemin": "assets/ville/logements-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.18, 0.1]}, "10": {"chemin": "assets/ville/logements-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.19, 0.1]}}, "taverne": {"ruine": {"chemin": "assets/ville/taverne-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.15, 0.1]}, "1": {"chemin": "assets/ville/taverne-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.18, 0.1]}, "4": {"chemin": "assets/ville/taverne-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.23, 0.1]}, "7": {"chemin": "assets/ville/taverne-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.23, 0.1]}, "10": {"chemin": "assets/ville/taverne-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.24, 0.1]}}, "scierie": {"ruine": {"chemin": "assets/tycoon/scierie-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}, "1": {"chemin": "assets/tycoon/scierie-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}, "4": {"chemin": "assets/tycoon/scierie-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}, "7": {"chemin": "assets/tycoon/scierie-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}, "10": {"chemin": "assets/tycoon/scierie-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.1, 0.1]}}, "carriere": {"ruine": {"chemin": "assets/tycoon/carriere-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "1": {"chemin": "assets/tycoon/carriere-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "4": {"chemin": "assets/tycoon/carriere-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "7": {"chemin": "assets/tycoon/carriere-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "10": {"chemin": "assets/tycoon/carriere-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}}, "moulin": {"ruine": {"chemin": "assets/tycoon/moulin-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}, "1": {"chemin": "assets/tycoon/moulin-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}, "4": {"chemin": "assets/tycoon/moulin-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}, "7": {"chemin": "assets/tycoon/moulin-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}, "10": {"chemin": "assets/tycoon/moulin-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.09, 0.1]}}, "boulangerie": {"ruine": {"chemin": "assets/tycoon/boulangerie-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.15, 0.1]}, "1": {"chemin": "assets/tycoon/boulangerie-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.06, 0.1]}, "4": {"chemin": "assets/tycoon/boulangerie-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.19, 0.1]}, "7": {"chemin": "assets/tycoon/boulangerie-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.19, 0.1]}, "10": {"chemin": "assets/tycoon/boulangerie-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.13, 0.1]}}, "temple": {"ruine": {"chemin": "assets/ville/temple-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.05, 0.1]}, "1": {"chemin": "assets/ville/temple-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.06, 0.1]}, "4": {"chemin": "assets/ville/temple-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.12, 0.1]}, "7": {"chemin": "assets/ville/temple-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.12, 0.1]}, "10": {"chemin": "assets/ville/temple-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.11, 0.1]}}, "tour_de_guet": {"ruine": {"chemin": "assets/guerre/tour_de_guet-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.07, 0.1]}, "1": {"chemin": "assets/guerre/tour_de_guet-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.06, 0.1]}, "4": {"chemin": "assets/guerre/tour_de_guet-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.06, 0.1]}, "7": {"chemin": "assets/guerre/tour_de_guet-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.06, 0.1]}, "10": {"chemin": "assets/guerre/tour_de_guet-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.07, 0.1]}}, "hopital": {"ruine": {"chemin": "assets/ville/hopital-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.18, 0.1]}, "1": {"chemin": "assets/ville/hopital-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.2, 0.1]}, "4": {"chemin": "assets/ville/hopital-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "7": {"chemin": "assets/ville/hopital-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "10": {"chemin": "assets/ville/hopital-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.18, 0.1]}}, "armurerie": {"ruine": {"chemin": "assets/guerre/armurerie-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.03, 0.1]}, "1": {"chemin": "assets/guerre/armurerie-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "4": {"chemin": "assets/guerre/armurerie-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "7": {"chemin": "assets/guerre/armurerie-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "10": {"chemin": "assets/guerre/armurerie-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.03, 0.1]}}, "camp_entrainement": {"ruine": {"chemin": "assets/guerre/camp_entrainement-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "1": {"chemin": "assets/guerre/camp_entrainement-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "4": {"chemin": "assets/guerre/camp_entrainement-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "7": {"chemin": "assets/guerre/camp_entrainement-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}, "10": {"chemin": "assets/guerre/camp_entrainement-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.21, 0.1]}}, "menagerie": {"ruine": {"chemin": "assets/guerre/menagerie-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "1": {"chemin": "assets/guerre/menagerie-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "4": {"chemin": "assets/guerre/menagerie-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "7": {"chemin": "assets/guerre/menagerie-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "10": {"chemin": "assets/guerre/menagerie-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}}, "porte_des_expeditions": {"ruine": {"chemin": "assets/guerre/porte_des_expeditions-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "1": {"chemin": "assets/guerre/porte_des_expeditions-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "4": {"chemin": "assets/guerre/porte_des_expeditions-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "7": {"chemin": "assets/guerre/porte_des_expeditions-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}, "10": {"chemin": "assets/guerre/porte_des_expeditions-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.04, 0.1]}}, "mine": {"ruine": {"chemin": "assets/tycoon/mine-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "1": {"chemin": "assets/tycoon/mine-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "4": {"chemin": "assets/tycoon/mine-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "7": {"chemin": "assets/tycoon/mine-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}, "10": {"chemin": "assets/tycoon/mine-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [-0.05, 0.1]}}, "remparts": {"ruine": {"chemin": "assets/guerre/remparts-ruine.webp", "echelle": 2.9, "origineY": 0.81}, "1": {"chemin": "assets/guerre/remparts-1.webp", "echelle": 2.9, "origineY": 0.81}, "4": {"chemin": "assets/guerre/remparts-4.webp", "echelle": 2.9, "origineY": 0.81}, "7": {"chemin": "assets/guerre/remparts-4.webp", "echelle": 2.9, "origineY": 0.81}, "10": {"chemin": "assets/guerre/remparts-10.webp", "echelle": 2.9, "origineY": 0.81}, "ruine-cote": {"chemin": "assets/guerre/remparts-ruine-cote.webp", "echelle": 2.9, "origineY": 0.7}, "1-cote": {"chemin": "assets/guerre/remparts-1-cote.webp", "echelle": 2.9, "origineY": 0.7}, "4-cote": {"chemin": "assets/guerre/remparts-4-cote.webp", "echelle": 2.9, "origineY": 0.7}, "7-cote": {"chemin": "assets/guerre/remparts-4-cote.webp", "echelle": 2.9, "origineY": 0.7}, "10-cote": {"chemin": "assets/guerre/remparts-10-cote.webp", "echelle": 2.9, "origineY": 0.7}}, "forgeron": {"ruine": {"chemin": "assets/tycoon/forgeron-ruine.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "1": {"chemin": "assets/tycoon/forgeron-1.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "4": {"chemin": "assets/tycoon/forgeron-4.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "7": {"chemin": "assets/tycoon/forgeron-7.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}, "10": {"chemin": "assets/tycoon/forgeron-10.webp", "echelle": 1.5, "origineY": 0.78, "porte": [0.0, 0.1]}}, "tours": {"ruine": {"chemin": "assets/guerre/tours-ruine.webp", "echelle": 3.0, "origineY": 0.85}, "1": {"chemin": "assets/guerre/tours-1.webp", "echelle": 3.0, "origineY": 0.85}, "4": {"chemin": "assets/guerre/tours-4.webp", "echelle": 3.0, "origineY": 0.85}, "7": {"chemin": "assets/guerre/tours-4.webp", "echelle": 3.0, "origineY": 0.85}, "10": {"chemin": "assets/guerre/tours-10.webp", "echelle": 3.0, "origineY": 0.85}, "ruine-gauche": {"chemin": "assets/guerre/tours-ruine-gauche.webp", "echelle": 3.0, "origineY": 0.85}, "1-gauche": {"chemin": "assets/guerre/tours-1-gauche.webp", "echelle": 3.0, "origineY": 0.85}, "4-gauche": {"chemin": "assets/guerre/tours-4-gauche.webp", "echelle": 3.0, "origineY": 0.85}, "7-gauche": {"chemin": "assets/guerre/tours-4-gauche.webp", "echelle": 3.0, "origineY": 0.85}, "10-gauche": {"chemin": "assets/guerre/tours-10-gauche.webp", "echelle": 3.0, "origineY": 0.85}}, "pieges": {"ruine": {"chemin": "assets/guerre/pieges-ruine.webp", "echelle": 2.6, "origineY": 0.7}, "1": {"chemin": "assets/guerre/pieges-1.webp", "echelle": 2.6, "origineY": 0.7}, "4": {"chemin": "assets/guerre/pieges-4.webp", "echelle": 2.6, "origineY": 0.7}, "7": {"chemin": "assets/guerre/pieges-4.webp", "echelle": 2.6, "origineY": 0.7}, "10": {"chemin": "assets/guerre/pieges-10.webp", "echelle": 2.6, "origineY": 0.7}}},
+    "echafaudage": {"_note": "Les chantiers se voient sur la ville (phase 8, mission Romain 5, P20 ; echafaudages.js) : un échafaudage dessiné en code devant le bâtiment (largeurPart, hauteurPart de son image ; piedPart : il part un peu au-dessus du bas de l'image ; poteaux, planches à ces hauteurs, couleurs, epaisseurPx), un peu de poussière (toutes les toutesLesMs), et une barre avec le temps qui reste (ecartPx sous le pied). À la fin, il tombe de chutePx en chuteMs. devantPx : sa profondeur devant le bâtiment. Une image d'échafaudage au registre (imageDe('echafaudage')) remplacera le dessin.", "largeurPart": 0.78, "hauteurPart": 0.8, "piedPart": 0.14, "poteaux": 4, "planches": [0.33, 0.66, 0.95], "plancheHauteurPx": 6, "epaisseurPx": 5, "couleurPoteau": "#B07A44", "couleurPlanche": "#D9A866", "couleurBord": "#2B1A33", "devantPx": 2, "poussiere": {"toutesLesMs": 900, "taillePx": 6, "couleur": "#E8DCC4", "monteePx": 26, "dureeMs": 900}, "barre": {"largeurPx": 70, "hauteurPx": 10, "ecartPx": 10, "couleurFond": "#F2F6EE", "couleurPlein": "#8FD16A", "couleurBord": "#2B1A33", "taillePx": 14}, "chuteMs": 420, "chutePx": 30},
+    "brouillard": {
+      "_note": "Brouillard continu (phase 7, mission Romain 2 ; src/socle/rendu/brouillard.js) : un calque opaque (couleur, opacite) sur la ville et debordPx autour, à la résolution pasPx, troué de clairières aux bords doux autour de ce qui est révélé (rayon : rayonCases de la révélation, data/guerre ; douceur : la part du rayon où le brouillard revient peu à peu) et le long des chemins (clé chemins) ; une clairière nouvelle s'ouvre en ouvertureMs. Un point compte comme dégagé (on y voit les arbres à déblayer, on peut y toucher) sous seuilDegage de brouillard. nuages : densite (par million de px² du calque), taillePx (de, à), couleurs, opacite, aplatissement (hauteur sur largeur), vitessePx par seconde (variation : écart d'un nuage à l'autre) vers directionDegres (0 : vers la droite, 90 : vers le bas) ; marge : part de sa taille où un nuage s'efface déjà près d'une clairière. garde : le calque plus sombre d'un quartier gardé par des ennemis (et d'un bâtiment occupé, clé occupe) (couleur, opacite) ; au plus silhouettes de ses ennemis (silhouettePx, couleurDesSilhouettes), en rang à avantCases devant ses emplacements (espacement en tailles, quinconcePx), qui se balancent ; son bouton « Libérer » (boutonPx : largeur et hauteur ; couleurs, bord, texte et nom du quartier au-dessus) à decalageDuBoutonCases au-dessus de ses emplacements, qui bat doucement ; des boutons voisins qui se toucheraient (nom compris, plus ecartEntreGardesPx) montent d'un rang. ennemiPx : la taille où sont chargées les images des ennemis. Taches (phase 8, Romain 1, T17) : un emplacement pas encore révélé dont le centre est moins couvert que seuilDesTaches × opacite (il tombe dans une clairière ou sur un chemin) garde une tache de brouillard de rayonDesTachesCases cases, qui se dissipe en dissipationMs à sa révélation. Teinte chaude (chantier « ville plus belle ») : une brume claire beige-vert, accordée à l'herbe et aux arbres peints, au lieu de l'ancien gris-bleu froid. profondeur : celle du calque (nuages, calque des gardés, silhouettes et boutons juste au-dessus ; bulles 500, flammes 900, nuit 1000 et attaques 1100 passent devant).",
+      "couleur": "#DAD8C8", "opacite": 1, "douceur": 0.45, "pasPx": 8, "debordPx": 768, "ouvertureMs": 1000, "seuilDegage": 0.5,
+      "dissipationMs": 2500, "couleurDesTaches": "#F7F4EA", "douceurDesTaches": 0.85, "zone": { "_note": "Décision de Jorys du 23 novembre 2026 : forme « clairieres » (le brouillard reste partout et ne s'écarte qu'autour de chaque emplacement révélé et le long des chemins, avec le bord zone.douceur ; aucune tache). Avant, phase 8 (mission Romain 5, E12 recommandation A) : forme « ovale » : une seule zone claire, le plus petit ovale dont la partie nette (jusqu'à 1 - douceur du rayon, son bord propre) contient l'emprise de chaque emplacement montré (emprise, en cases autour du centre : cote, haut, bas), plus margeCases ; taches faux : pas de tache de brume sur les emplacements cachés dans la zone (ils n'ont pas d'image) ; « clairieres » : l'ancienne forme (un trou par emplacement et le long des chemins).", "forme": "clairieres", "margeCases": 0.25, "douceur": 0.3, "emprise": { "cote": 0.75, "haut": 1.25, "bas": 0.7 }, "taches": false }, "couronne": { "_note": "La couronne de nuages qui borde la zone claire (phase 8, mission Romain 5) : nombre de nuages, taillePx (de, à), opacite, dehorsPart (leur centre au-delà du bord, en part de leur taille : ils couvrent le bord, pas les bâtiments), desordre (écart de leurs angles), bercement (bercementPx en bercementMs).", "nombre": 26, "taillePx": [200, 330], "opacite": 0.85, "dehorsPart": 0.3, "desordre": 0.6, "bercementPx": 6, "bercementMs": 2600 }, "rayonDesTachesCases": 0.5, "seuilDesTaches": 0.9,
+      "nuages": { "densite": 4, "taillePx": [240, 420], "couleurs": ["#F6F2E4", "#C6C5B2"], "opacite": 0.6, "aplatissement": 0.6, "vitessePx": 6, "variation": 0.5, "directionDegres": 195, "marge": 0.35 },
+      "garde": { "couleur": "#2A2140", "opacite": 0.6, "silhouettes": 3, "silhouettePx": 50, "couleurDesSilhouettes": "#1C1529", "avantCases": 0.4, "espacement": 0.85, "quinconcePx": 8, "balancementDegres": 5, "balancementMs": 520, "decalageMs": 90, "boutonPx": [150, 40], "couleurDuBouton": "#FFD166", "couleurDuBord": "#2B1A33", "bordDuBoutonPx": 3, "couleurDuTexte": "#2B1A33", "tailleDuTextePx": 20, "tailleDuTitrePx": 15, "ecartDuTitrePx": 6, "decalageDuBoutonCases": 0.72, "ecartEntreGardesPx": 8, "battement": 1.06, "battementMs": 700 },
+      "occupe": { "_note": "Un bâtiment occupé (phase 8, mission Jorys 3) : le voile et les silhouettes de garde, sur rayonCases cases autour du centre de sa case, son bouton « Libérer » au-dessus.", "rayonCases": 0.85 },
+      "ennemiPx": 46,
+      "profondeur": 300
+    },
+    "decors": {
+      "_note": "Images peintes du décor (phase 8, mission Jorys 7 ; atelier d'images, docs/refonte-graphique/atelier) : les arbres à déblayer, ceux des forêts et ceux des bosquets du dehors prennent une de ces images, choisie par leur place (toujours la même au même endroit). Sans image ici, l'arbre dessiné en code revient. echelle : taille de l'image par rapport à celle de l'arbre en code ; pied : la hauteur du pied de l'arbre dans l'image (0 haut, 1 bas), le bas du tronc mesuré sur les images à l'îlot fondu (docs/refonte-graphique/atelier/fondre.py : chêne 0.83, sapin 0.86, bouleau de devant 0.86) ; ce qui reste de l'îlot dépasse dessous. buissons : les buissons fleuris semés dans le dégagé (ville.lisiere.buissons), posés à leur pied piedDuBuisson (0 haut, 1 bas : le bas des tiges).",
+      "arbres": ["assets/socle/rendu/arbre-a.webp", "assets/socle/rendu/arbre-b.webp", "assets/socle/rendu/arbre-c.webp", "assets/socle/rendu/arbre-d.webp", "assets/socle/rendu/arbre-e.webp", "assets/socle/rendu/arbre-f.webp"],
+      "echelle": 1.6, "pied": 0.85,
+      "buissons": ["assets/socle/rendu/buisson.webp", "assets/socle/rendu/buisson-b.webp", "assets/socle/rendu/buisson-c.webp", "assets/socle/rendu/buisson-d.webp"], "piedDuBuisson": 0.77
+    },
+    "deblayage": {
+      "_note": "Arbres, rochers et forêts à déblayer (phase 6) : place de chaque objet en cases (centre ; la case 0,0 en haut à gauche), taille dessinée par type. Les objets, leurs coûts et leurs gains sont dans data/socle/economie (clé deblayage). En paysage : clé ville.paysage.deblayage. Un objet n'est dessiné que sur le terrain sorti du brouillard (phase 7, mission Romain 2) ; il apparaît en apparitionMs (quand son endroit est révélé, ou quand il repousse). rafraichissementMs : tous les combien on relit le temps qui reste et ce qui a repoussé. especes : l'image peinte de chaque arbre (rang dans ville.decors.arbres : 0 chêne, 1 sapin, 2 bouleaux), une liste pour les arbres d'une forêt ; un objet absent garde l'image choisie par sa place. foret.arbres : les arbres d'une forêt, posés du fond vers l'avant (dx, dy : décalage du centre, taille : leur taille, en tailles de forêt). variationTaille : chaque arbre est plus grand ou plus petit d'au plus cette part, toujours la même pour lui. imageDuRocher : une image peinte (png, webp) pour le rocher, posée son pied (piedDuRocher : 0 haut, 1 bas) au centre de sa place, à sa taille fois ville.decors.echelle ; null : le rocher dessiné (SVG). marque : au-dessus d'un objet qu'on peut déblayer (de son arbre le plus haut, pour un bois), l'icône image de taillePx sur un disque fond (couleur, bord de bordPx, margePx autour de l'icône), posée ecartPx au-dessus du haut de son dessin, à l'opacité opacite (elle le distingue des arbres du décor) ; pendant son déblayage, le temps qui reste la remplace. Un objet se touche sur son dessin et sa marque, ou dans le cercle de sa taille autour de sa place.",
+      "taillesPx": { "arbre": 64, "rocher": 52, "foret": 104 },
+      "opaciteEnCours": 0.45,
+      "apparitionMs": 600,
+      "rafraichissementMs": 250,
+      "especes": { "arbre1": 1, "arbre2": 1, "arbre3": 2, "arbre4": 1, "foret1": [2, 2, 0, 2], "foret2": [1, 1, 0, 1] },
+      "foret": { "arbres": [{ "dx": -0.3, "dy": -0.16, "taille": 0.62 }, { "dx": 0.12, "dy": -0.22, "taille": 0.7 }, { "dx": 0.34, "dy": 0.02, "taille": 0.56 }, { "dx": -0.08, "dy": 0.08, "taille": 0.54 }] },
+      "variationTaille": 0.06,
+      "imageDuRocher": "assets/socle/rendu/rocher.webp",
+      "piedDuRocher": 0.8,
+      "marque": { "image": "assets/socle/economie/outils.svg", "taillePx": 26, "ecartPx": 4, "opacite": 1, "fond": { "couleur": "#F2F6EE", "bord": "#2B1A33", "bordPx": 2, "margePx": 3 } },
+      "places": {
+        "foret1": [5.5, 6.0], "foret2": [1.5, 3.45], "arbre1": [4.5, 6.5], "arbre2": [5.3, 3.25], "arbre3": [5.75, 3.75],
+        "arbre4": [4.2, 6.85], "rocher1": [5.4, 5.05], "rocher2": [4.8, 6.9]
+      }
+    },
+    "dehors": {
+      "_note": "Au-delà des remparts (phase 7, mission Romain 3 : la carte est dans la ville ; src/socle/rendu/dehors.js). Les lieux de la guerre (étapes et villes ennemies) sont à leur place de data/guerre (clé carte.places, en cases depuis le milieu de la ville), sur l'herbe de la ville, avec des bosquets d'arbres dessinés en code autour d'eux et une tache du sol de son biome sous une ville d'un autre biome (clé biomes). Rien n'est dessiné dehors avant que revelePar (un emplacement de la ville) soit révélé ; ensuite une étape sort du brouillard quand la précédente est franchie (la première tout de suite), une ville quand son étape est franchie, et le brouillard s'écarte de rayonCases autour d'elle. Un lieu sans place dans les données est posé à ecartParDefautCases au-delà de celui d'où part sa route. chemins : la route de terre de la porte des remparts à la première étape, d'une étape à la suivante et d'une étape à la ville qu'elle ouvre (largeurPx, bordPx, degagementCases du brouillard le long de la route ; cailloux, touffes, leurs plafonds maxCailloux et maxTouffes et enfoncementPx des bouts sont ceux des routes, ici ; les autres réglages, couches comprises, viennent de ville.chemins), qui s'écarte vers l'extérieur de bombement fois sa longueur. tailleEtapePx, tailleVillePx : les images ; le numéro d'une étape (rayonDuNumeroPx, tailleDuNumeroPx), le drapeau d'un lieu franchi ou gardé (tailleMarquePx) ; un lieu ouvert bat (pulsation). noms : le nom d'un lieu, et l'état d'une ville, sous son image (ecartPx), à taille fixe à l'écran (taillePx, sur largeurPx au plus), lisible à partir de zoomMin (fondu sur fonduZoom). foret : bosquetsParLieu (de, à) à distanceCases du lieu (de, à), arbresParBosquet (de, à) dans rayonPx, taillePx (de, à) et couleurs du feuillage, à ecartDesCheminsPx des routes et ecartDesLieuxPx des lieux au moins. vueDEnsemble (bouton Carte) : la caméra recule en dureeMs jusqu'à voir tout ce qui est révélé, revient sur la ville en retourMs ; on y est tant que le zoom reste sous le zoom minimum fois (1 + tolerance). zoomDuLieu : le zoom de la caméra qui va voir un lieu (poteau de la carte, blason des villes, en glissementMs ; retour d'un combat, d'un donjon ou d'une ville gardée, tout de suite). L'état des villes est relu toutes les rafraichissementMs (murs, occupation).",
+      "revelePar": "porte_des_expeditions",
+      "_noteSurLaCarteDuMonde": "surLaCarteDuMonde (29 nov. 2026, retour de Paulin) : vrai, rien ne se dessine plus sous la ville ; étapes et villes sont sur la carte du monde (data/guerre, monde.etapes) et les boutons qui y menaient ouvrent la carte.",
+      "surLaCarteDuMonde": true,
+      "rayonCases": 1.6,
+      "ecartParDefautCases": 3,
+      "tailleEtapePx": 160,
+      "tailleVillePx": 200,
+      "tailleMarquePx": 46,
+      "rayonDuNumeroPx": 24,
+      "tailleDuNumeroPx": 26,
+      "pulsation": { "amplitude": 0.1, "dureeMs": 700 },
+      "noms": { "taillePx": 13, "largeurPx": 150, "ecartPx": 4, "zoomMin": 0.33, "fonduZoom": 0.05 },
+      "chemins": { "largeurPx": 26, "bordPx": 4, "degagementCases": 0.9, "bombement": 0.25, "cailloux": { "parCentPx": 1.0, "taillePx": [2, 5], "cotes": 6, "couleurs": ["#BDB39A", "#D9CFB4", "#A89F86"], "ecart": 0.4, "aplatissement": 0.7, "irregularite": 0.3, "ombre": "#9C8F70", "decalageOmbrePx": 0.8 }, "touffes": { "parCentPx": 0.8, "hauteurPx": [5, 10], "brins": 3, "anglesDeg": [-110, -70], "epaisseurPx": 1.4, "bord": [0.58, 0.76], "couleurs": ["#5A6C1A", "#8FA02A"] }, "maxCailloux": 80, "maxTouffes": 100, "enfoncementPx": 0 },
+      "foret": { "bosquetsParLieu": [1, 3], "distanceCases": [1.3, 2.1], "arbresParBosquet": [3, 6], "rayonPx": 80, "taillePx": [60, 92], "couleurs": ["#5E9150", "#4C7D44"], "ecartDesCheminsPx": 60, "ecartDesLieuxPx": 130 },
+      "vueDEnsemble": { "dureeMs": 900, "retourMs": 700, "tolerance": 0.12 },
+      "zoomDuLieu": 0.5,
+      "glissementMs": 800,
+      "rafraichissementMs": 5000
+    },
+    "histoire": {
+      "_note": "Le début de l'histoire sur la ville (phase 8, mission Jorys 5 ; src/socle/rendu/histoire.js) : une route droite monte de longueurCases sous le pied du manoir jusqu'à lui (son dessin commence prolongementCases plus bas, sous le brouillard : elle vient de loin) ; arrets : où le personnage se tient (part de la route, 0 en bas, 1 au manoir) ; bandes : où se tiennent les deux bandes d'ennemis (ecartDesEnnemisPx entre deux, quinconcePx un sur deux plus bas, ennemiPx de haut). Aubin attend au bord de la route (aubinAuBordPx de l'arrêt aubin), puis suit le personnage (aubinDerrierePx) ; tailles taillePx et tailleDAubinPx. La marche : vitessePxParSeconde (ms réelles), un sautillement de sautillementPx tous les pasMs, avec le balancement et le penchement de mouvement.marche (src/socle/rendu/mouvement.js) ; reposDesEnnemis : les bandes qui attendent respirent et piétinent (comme mouvement.repos ; decalageDePhase en radians entre deux ennemis). La caméra se rapproche jusqu'à zoom (si elle est plus loin), glisse en glissementMs vers le personnage et le suit pendant la marche (decalageCameraPx : le personnage un peu plus bas que le milieu, pour voir la route devant). Le brouillard s'écarte le long de la part dégagée de la route : une clairière de degagementCases tous les pasDuDegagementPx. securiteMs : si la marche n'est pas arrivée au bout de ce temps (ms réelles), elle arrive d'elle-même.",
+      "longueurCases": 4.2,
+      "prolongementCases": 2.5,
+      "arrets": { "depart": 0.02, "aubin": 0.22, "bande1": 0.37, "bande2": 0.6, "manoir": 0.84 },
+      "bandes": { "bande1": 0.5, "bande2": 0.73 },
+      "aubinAuBordPx": [-44, -4],
+      "aubinDerrierePx": [-34, 14],
+      "taillePx": 52,
+      "tailleDAubinPx": 50,
+      "ennemiPx": 46,
+      "ecartDesEnnemisPx": 36,
+      "quinconcePx": 10,
+      "vitessePxParSeconde": 95,
+      "sautillementPx": 5,
+      "pasMs": 180,
+      "reposDesEnnemis": { "periodeMs": 1500, "etirementPart": 0.03, "balancementDegres": 3, "rebondPart": 0.04, "decalageDePhase": 1.7 },
+      "zoom": 1.2,
+      "glissementMs": 500,
+      "decalageCameraPx": -40,
+      "degagementCases": 1.3,
+      "pasDuDegagementPx": 48,
+      "securiteMs": 6000
+    },
+    "paysage": {
+      "_note": "Disposition large de la ville en paysage (refaite le 26 novembre 2026, demande de Jorys) : 11 x 5 cases, le royaume entier tient dans l'écran. Chaque clé remplace celle du portrait. Le manoir est au centre du fond, face à la porte (même colonne) ; l'allée qui les relie reste libre (le tableau des commandes, le blason et le poteau la bordent). À gauche l'économie, en trois rangées qui partent du manoir : les vivres (ferme, moulin, boulangerie, forgeron au bout, au-dessus de la mine), les matières (scierie, carrière, mine), le commerce près de la porte (magasin au bord de l'allée, entrepôt, marché, banque). À droite la vie au fond (logements, taverne, temple, hôpital) et l'armée devant, près des remparts (camp, armurerie, ménagerie, alchimiste ; porte des expéditions contre l'allée, tour de guet devant). Chaque niveau du manoir ouvre une rangée ou un bloc au bord de ce qui est déjà révélé, jamais un trou au milieu. Les coins de devant sont les bosquets et les rochers à déblayer.",
+      "colonnes": 11,
+      "lignes": 5,
+      "quartiers": {
+        "centre": { "colonne": 5, "ligne": 1, "largeur": 1, "hauteur": 3 },
+        "economie": { "colonne": 1, "ligne": 1, "largeur": 4, "hauteur": 3 },
+        "vie": { "colonne": 6, "ligne": 1, "largeur": 4, "hauteur": 1 },
+        "militaire": { "colonne": 6, "ligne": 2, "largeur": 4, "hauteur": 2 }
+      },
+      "emplacements": [
+        { "id": "manoir", "colonne": 5, "ligne": 1 },
+        { "id": "ferme", "colonne": 3.82, "ligne": 1 },
+        { "id": "moulin", "colonne": 2.88, "ligne": 1 },
+        { "id": "boulangerie", "colonne": 1.94, "ligne": 1 },
+        { "id": "forgeron", "colonne": 1, "ligne": 1 },
+        { "id": "magasin", "colonne": 3.82, "ligne": 2 },
+        { "id": "scierie", "colonne": 2.88, "ligne": 2 },
+        { "id": "carriere", "colonne": 1.94, "ligne": 2 },
+        { "id": "mine", "colonne": 1, "ligne": 2 },
+        { "id": "entrepot", "colonne": 3.82, "ligne": 3 },
+        { "id": "marche", "colonne": 2.88, "ligne": 3 },
+        { "id": "banque", "colonne": 1.94, "ligne": 3 },
+        { "id": "tableau_des_commandes", "objet": true, "image": "assets/tycoon/tableau-des-commandes.webp", "taillePx": 64, "colonne": 4.6, "ligne": 2.2 },
+        { "id": "logements", "colonne": 6.18, "ligne": 1 },
+        { "id": "taverne", "colonne": 7.12, "ligne": 1 },
+        { "id": "temple", "colonne": 8.06, "ligne": 1 },
+        { "id": "hopital", "colonne": 9, "ligne": 1 },
+        { "id": "camp_entrainement", "colonne": 6.18, "ligne": 2 },
+        { "id": "armurerie", "colonne": 7.12, "ligne": 2 },
+        { "id": "menagerie", "colonne": 8.06, "ligne": 2 },
+        { "id": "alchimiste", "colonne": 9, "ligne": 2 },
+        { "id": "porte_des_expeditions", "colonne": 6.18, "ligne": 3 },
+        { "id": "tour_de_guet", "colonne": 7.12, "ligne": 3 },
+        { "id": "poteau_de_la_carte", "objet": true, "image": "assets/socle/rendu/carte/poteau-de-la-carte.webp", "taillePx": 64, "colonne": 5.4, "ligne": 2.2 },
+        { "id": "blason_des_villes", "objet": true, "image": "assets/socle/rendu/carte/blason-des-villes.webp", "taillePx": 64, "colonne": 5.4, "ligne": 3.05 }
+      ],
+      "defenses": {
+        "porte": { "colonne": 5.5, "ligne": 4.5 },
+        "pieges": { "taillePx": 44, "places": [[1.5, 4.95], [2.5, 4.95], [3.5, 4.95], [4.5, 4.95], [6.5, 4.95], [7.5, 4.95], [8.5, 4.95], [9.5, 4.95], [0.0, 1.5], [11.0, 1.5], [0.0, 3.0], [11.0, 3.0], [3.0, -0.1], [8.0, -0.1]] }
+      },
+      "deblayage": {
+        "places": {
+          "foret1": [1.5, 3.45], "arbre1": [1.12, 3.82], "rocher1": [1.88, 3.85],
+          "foret2": [8.55, 3.45], "arbre2": [9.45, 3.35], "arbre3": [9.75, 3.85], "arbre4": [8.1, 3.85], "rocher2": [9.05, 3.88]
+        }
+      }
+    }
+  },
+  "autresJoueurs": { "_note": "Phase 9 (mission Romain 9-1 ; autresJoueurs.js) : les personnages des autres joueurs d'une partie commune, dans la ville et dans une pièce : taillePx, pseudo au-dessus (nomPx), glissement vers chaque nouvelle position (glissementMs). Ma position part au plus toutes les positionMs ; dans la ville, mon personnage se tient au pied du dernier bâtiment touché (piedCases sous son centre).", "taillePx": 46, "nomPx": 13, "glissementMs": 400, "positionMs": 500, "piedCases": 0.45 },
+  "interieur": {
+    "_note": "Moule commun des intérieurs. La pièce est centrée dans la place laissée par les marges, comptées depuis les bords de l'écran du moment et réservées à l'habillage (portrait : retour et bonus en haut, inventaire et bouton d'action en bas ; paysage : retour et titre à gauche, inventaire et action à droite). Une pièce trop grande pour cette place (bordPx compris) est réduite à l'affichage, jamais agrandie. La forme de chaque pièce est dans les données de son domaine, clé interieurs.",
+    "casePx": 48,
+    "margeHautPx": 120,
+    "margeBasPx": 190,
+    "margeGauchePx": 0,
+    "margeDroitePx": 0,
+    "bordPx": 8,
+    "paysage": { "margeHautPx": 50, "margeBasPx": 6, "margeGauchePx": 150, "margeDroitePx": 210 },
+    "taillePostePx": 48,
+    "taillePersonnagePx": 46,
+    "deplacement": {"_note": "Phase 8 (mission Romain 2) : marche libre. facteurDeVitesse : multiplie la vitesse du personnage (sa statistique, en cases par seconde) dans les intérieurs, pour aller d'un poste au suivant en moins de 2 s. rayonPart : la demi-largeur du personnage pour les collisions, en part de case. porteeCases : un poste est à portée de main à cette distance (centre à centre). imageMaxMs : une image lente ne fait pas sauter le personnage à travers un mur.", "facteurDeVitesse": 1.5, "rayonPart": 0.3, "porteeCases": 1.3, "imageMaxMs": 50},
+    "joystick": {"_note": "Le joystick (joystick.js) : il s'ouvre sous un pouce posé dans la part gauche de l'écran (zonePart), rayonPx du rond, poucePx du pouce, seuilPx : au-delà de ce glissement, ce n'est plus un tap ; mortPart : le centre du rond où il ne fait rien.", "zonePart": 0.5, "rayonPx": 46, "poucePx": 20, "seuilPx": 10, "mortPart": 0.18},
+    "fleche": {"_note": "La petite flèche autour du personnage vers le prochain poste utile (P11).", "distancePx": 30, "taillePx": 11, "couleur": "#F2B84B", "opacite": 0.9},
+    "postesPeints": {"_note": "Les images peintes des postes (phase 8, mission Jorys 8, lot 4 de l'atelier ; src/socle/rendu/postesPeints.js) : un poste dont le type est dans parType prend l'image du registre général (data/socle/effets, clé images) poste-<id>-<état>-<propre|sale> si elle y est (état : ce que dit le domaine, parmi etats), sinon <id>-<propre|sale>, sinon le dessin de son domaine ; sale pendant un nettoyage. echelle : sa taille en part de taillePostePx (sa largeur ; la hauteur suit l'image) ; decalageYPart : sa place, en part de case depuis le milieu de sa case (négatif : plus haut). Un état listé dans etatsEnAttente qui n'a pas d'image à lui (un champ qui pousse, une étagère vide) garde l'image du poste, teintée de teinteEnAttente.", "parType": {"champ": {"id": "poste-champ", "etats": ["mur", "pousse"], "echelle": 1.2, "decalageYPart": -0.06}, "grenier": {"id": "poste-grenier", "echelle": 1.25, "decalageYPart": -0.1}, "etagere": {"id": "poste-etal", "etats": ["pleine", "vide"], "echelle": 1.25, "decalageYPart": -0.1}, "comptoir": {"id": "poste-comptoir", "echelle": 1.25, "decalageYPart": -0.1}, "reserve": {"id": "poste-reserve", "echelle": 1.25, "decalageYPart": -0.1}, "production_apport": {"id": "poste-apport", "echelle": 1.25, "decalageYPart": -0.1}, "production_atelier": {"id": "poste-atelier", "echelle": 1.25, "decalageYPart": -0.1}, "production_sortie": {"id": "poste-sortie", "echelle": 1.25, "decalageYPart": -0.1}, "comptoir_taverne": {"id": "poste-comptoir_taverne", "echelle": 1.25, "decalageYPart": -0.1}, "tableau_gerants": {"id": "poste-tableau_gerants", "echelle": 1.25, "decalageYPart": -0.1}, "table": {"id": "poste-table", "echelle": 1.25, "decalageYPart": -0.1}, "avis_heros": {"id": "poste-avis_heros", "echelle": 1.25, "decalageYPart": -0.1}}, "etatsEnAttente": ["pousse", "vide"], "teinteEnAttente": "#B5AA98"},
+    "decors": {"_note": "Décor des pièces (phase 8, mission Romain 2 ; decorInterieur.js), en attendant les images de Jorys 8 (registre : interieur-<famille>-propre et -sale, qui remplacent ce dessin). familles : sol (si la pièce n'en dit pas), fenetres (parts de la largeur du mur du haut), objets le long d'un bord (bord haut, bas, gauche, droite ; part : où sur ce bord ; taille : en part de tailleObjetPart). parBatiment : la famille d'un bâtiment ou d'une pièce toute faite (production) ; parDefaut sinon. murPx, murHautPx : l'épaisseur des murs (celui du haut porte les fenêtres).", "murPx": 12, "murHautPx": 30, "tailleObjetPart": 0.55, "parBatiment": {"ferme": "ferme", "magasin": "magasin", "taverne": "taverne", "production": "atelier"}, "parDefaut": "atelier", "couleurs": {"joint": "#5A3A22", "moucheture": "#7A5A3A", "mur": "#8A6A4A", "murOmbre": "#5A4030", "cadre": "#4A2E1E", "vitre": "#BFE3F2", "bois": "#B07A44", "toile": "#E2CFA0", "corde": "#7A5A3A", "cercle": "#5A5A5A", "pot": "#B5643A", "feuille": "#5E9150", "manche": "#8A5A2E", "metal": "#9AA4AE", "foin": "#E8C860"}, "familles": {"ferme": {"sol": "terre", "fenetres": [0.25, 0.75], "objets": [{"forme": "foin", "bord": "gauche", "part": 0.85}, {"forme": "sac", "bord": "droite", "part": 0.85}, {"forme": "sac", "bord": "droite", "part": 0.68, "taille": 0.8}, {"forme": "outil", "bord": "haut", "part": 0.06}, {"forme": "tonneau", "bord": "haut", "part": 0.94}]}, "magasin": {"sol": "bois", "fenetres": [0.3, 0.7], "objets": [{"forme": "pots", "bord": "haut", "part": 0.5}, {"forme": "caisse", "bord": "gauche", "part": 0.85}, {"forme": "plante", "bord": "droite", "part": 0.12}, {"forme": "tonneau", "bord": "bas", "part": 0.9}]}, "atelier": {"sol": "bois", "fenetres": [0.5], "objets": [{"forme": "caisse", "bord": "gauche", "part": 0.85}, {"forme": "caisse", "bord": "gauche", "part": 0.68, "taille": 0.8}, {"forme": "outil", "bord": "haut", "part": 0.08}, {"forme": "tonneau", "bord": "droite", "part": 0.85}]}, "taverne": {"sol": "bois", "fenetres": [0.25, 0.75], "objets": [{"forme": "tonneau", "bord": "gauche", "part": 0.85}, {"forme": "tonneau", "bord": "droite", "part": 0.85}, {"forme": "plante", "bord": "haut", "part": 0.5}]}}},
+    "nettoyage": {"_note": "Nettoyage à la main (phase 8, mission Romain 2, E2 recommandation C ; nettoyage.js). pointsDeBase points de saleté pour le premier bâtiment (moins de 30 s), plus pointsEnPlusParRang par niveau du manoir qui débloque le bâtiment, au plus pointsMax. sortes : dans l'ordre des points (poussière, toile, gravats, tache). rayonDuToucherCases : un toucher nettoie la saleté à cette distance ; rayonDuPassageCases : le personnage nettoie en passant à cette distance. voile : la pièce assombrie au début, qui s'éclaircit. balai : le coup de balai (nuages, éclat). retourMs : après le dernier point, le retour à la ville.", "pointsDeBase": 8, "pointsEnPlusParRang": 1, "pointsMax": 12, "sortes": ["poussiere", "toile", "gravats", "tache"], "rayonDuToucherCases": 0.75, "rayonDuPassageCases": 0.45, "voile": {"couleur": "#3A2A1A", "opacite": 0.35}, "couleurs": {"poussiere": "#A89A86", "toile": "#E8E8E8", "gravats": "#7A6A5A", "tache": "#5A4632"}, "balai": {"dureeMs": 450, "nuages": 6, "nuagePx": 7, "ecartPx": 26, "eclatPx": 16, "couleurNuage": "#D8CFC0", "couleurEclat": "#FFF2A8"}, "retourMs": 1400},
+    "rafraichissementMs": 150,
+    "resumeMs": 4000,
+    "reperes": {
+      "_note": "Phase 7, mission Romain 4 (intérieurs clairs). seuilDeTapPx : un doigt qui a bougé de plus n'est pas un tap (comme la ville). marche : balancement et penchement vers où l'on va (degrés), rebond (part de la taille du personnage), pasParCase (rythme de l'animation) ; à l'arrêt, on respire (mouvement.repos, src/socle/rendu/mouvement.js). marque : l'anneau de la case où va le personnage, qui s'efface à l'arrivée. refus : le petit « non » d'un tap hors d'une case utile. signe : le rond qui bat au-dessus d'un poste où il y a quelque chose à faire (ecartPx : au-dessus de l'image du poste). etiquettes : taille du nom des postes et de la case d'attente.",
+      "seuilDeTapPx": 10,
+      "marche": { "balancementDegres": 2, "penchementDegres": 4, "rebondPart": 0.07, "ecrasementPart": 0.07, "etirementPart": 0.05, "pasParCase": 2 },
+      "marque": { "rayonPx": 15, "epaisseurPx": 3, "battementMs": 500 },
+      "refus": { "rayonPx": 13, "epaisseurPx": 4, "dureeMs": 550 },
+      "signe": { "rayonPx": 9, "battementMs": 420, "ecartPx": 2 },
+      "etiquettes": { "taillePx": 13 }
+    },
+    "dalles": {
+      "_note": "V1 (mission Romain R2, dalles.js) : la dalle d'un poste à acheter. Tant que le personnage est dessus, l'or part par tranches : tranchePart du prix toutes les trancheMs (au moins 1 or) ; ce qui est versé reste versé. coteVisePart : côté de la dalle (part de la case), pointillePx et epaisseurPx : son bord, jaugeHauteurPx : la jauge sous le prix, prixTaillePx : le texte du prix. rebondMs : la pose du meuble.",
+      "tranchePart": 0.1, "trancheMs": 120,
+      "coteVisePart": 0.86, "pointillePx": 6, "epaisseurPx": 2, "jaugeHauteurPx": 5, "prixTaillePx": 12,
+      "rebondMs": 380
+    }
+  },
+  "modeles": {
+    "_note": "Pièces toutes faites. Un bâtiment dont la fiche dit « interieur »: \"production\" reçoit celle-ci, sans rien écrire d'autre. Un poste marqué « si » n'est posé que si le domaine répond oui (entree : le bâtiment prend des matières).",
+    "production": {
+      "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "postes": [
+        { "id": "apport", "type": "production_apport", "colonne": 1, "ligne": 2, "si": "entree" },
+        { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
+        { "id": "sortie", "type": "production_sortie", "colonne": 5, "ligne": 2 }
+      ]
+    }
+  },
+  "visiteurs": { "vitesseCasesParSeconde": 2.5 },
+  "villeGardee": {
+    "_note": "Une ville gardée vue de près (phase 5) : la ville (tailleVillePx) au milieu de la place laissée à gauche de la colonne des boutons (margeDroitePx, sur la largeur de l'écran du moment), à la hauteur centreY ; sa garnison en rangs dessous, une ligne par type de troupe, au plus soldatsMaxParType images espacées de ecartPx.",
+    "centreY": 330,
+    "margeDroitePx": 0,
+    "tailleVillePx": 190,
+    "tailleSoldatPx": 34,
+    "soldatsMaxParType": 8,
+    "ecartPx": 36,
+    "paysage": { "centreY": 168, "margeDroitePx": 304, "tailleVillePx": 124, "tailleSoldatPx": 28, "ecartPx": 30 }
+  },
+  "biomes": {
+    "_note": "Biomes (document §6, C2 : un nouveau biome en phase 5 pour tester : le désert, pour les villes des pillards). Au-delà des remparts de la ville (phase 7, mission Romain 3 : la carte est dans la ville), une ville ennemie dont le biome n'est pas celui par défaut est posée sur une tache de son sol (tacheSurLaCartePx : largeur et hauteur en px du monde), semée de decorsSurLaTache décors de son biome. Une fiche par biome : sol et taches (couleurs de la palette), decors (image, nombre), posés au hasard mais toujours aux mêmes places pour une même ville, hors de la zone libre autour de la ville (zoneLibre : demi-côtés autour du milieu de la ville et de centreY ; droite : la colonne des boutons, sans décor). parVille : le biome de chaque ville gardée ; les autres prennent parDefaut.",
+    "parDefaut": "prairie",
+    "parVille": { "fort_des_pillards": "desert", "bastion_du_seigneur": "desert" },
+    "tailleDecorPx": 48,
+    "tacheSurLaCartePx": [470, 300],
+    "decorsSurLaTache": 9,
+    "taches": { "nombre": 26, "largeurPx": 90, "hauteurPx": 40, "opacite": 0.35 },
+    "zoneLibre": { "haut": 170, "bas": 300, "centreY": 380, "demiLargeur": 140, "demiHauteur": 200 },
+    "paysage": {
+      "zoneLibre": { "haut": 60, "bas": 76, "centreY": 200, "demiLargeur": 190, "demiHauteur": 130, "droite": 300 }
+    },
+    "fiches": {
+      "prairie": { "sol": "herbe", "taches": "herbeFoncee", "decors": [] },
+      "desert": {
+        "sol": "sable", "taches": "sableFonce",
+        "decors": [
+          { "image": "assets/socle/rendu/decor-cactus.webp", "nombre": 12 },
+          { "image": "assets/socle/rendu/decor-rocher.svg", "nombre": 6 },
+          { "image": "assets/socle/rendu/decor-touffe.webp", "nombre": 14 }
+        ]
+      }
+    }
+  },
+  "combat": {
+    "_note": "Scène de combat (src/socle/rendu/combat.js ; phase 8, mission Jorys 4), en px de la maquette, en paysage. Le terrain est dessiné en code selon le lieu (terrains : route, camp, rempart, donjon, interieur ; couleurs) ; horizonPx : la ligne du fond (ciel, forêt, mur). Les unités se tiennent entre hautDuChampPx (sous la barre du haut) et la place des cartes (hauteurDesCartesPx, en bas). colonnes : en parts de la largeur de l'écran ; notre ligne avant à avant, puis vers la gauche de pas par colonne (et ecartDesLignes avant la ligne arrière), les ennemis à partir de ennemis vers la droite ; parColonne unités par colonne, une sur deux décalée de decalagePx. glissementMs : le temps d'aller à sa place après un échange dans Préparer. coup : l'attaquant s'élance, la cible clignote, les dégâts montent (couleurDonne sur un ennemi, couleurRecu sur l'un des nôtres) ; soin : le chiffre vert ; capacité : un cercle de lumière qui grossit ; ultime : éclair, secousse, grand cercle et nom au centre. Les règles du combat sont dans data/guerre. mouvement (P34, Jorys 8 ; src/socle/rendu/mouvement.js) : au repos, chacun respire : il se balance de balancementDegres, rebondit d'une part rebondPart de sa taille et s'étire en hauteur de etirementPart, sur une période de periodeMs (decalageDePhase en radians entre deux combattants, pour qu'ils ne bougent pas ensemble) ; en frappant, il se penche de penchementDegres vers sa cible, qui recule de reculDegres, sur coup.dureeMs. barre : la vie au-dessus de chacun (bordPx, couleurEquipe, couleurEnnemi) ; unite : l'ombre sous chacun (parts de taillePx ; ombreDescente sous son centre) et son nom (nomEcartPx sous lui) ; le chiffre d'un coup ou d'un soin part de chiffreHauteur fois la taille au-dessus du centre, étalé de chiffreEtalement fois la taille ; ultime : eclair (la couleur de l'éclair, rouge, vert, bleu de 0 à 255) et son nom, qui grandit de nomDepart à 1 en nomApparitionMs, reste nomResteAvant de dureeMs puis monte de nomMonteePx en s'effaçant. decor : le terrain dessiné en code (sa note).",
+    "taillePx": 58,
+    "tailleDuNomPx": 11,
+    "opaciteTombe": 0.3,
+    "horizonPx": 96,
+    "hautDuChampPx": 92,
+    "hauteurDesCartesPx": 134,
+    "glissementMs": 260,
+    "mouvement": { "periodeMs": 1600, "balancementDegres": 2.5, "rebondPart": 0.03, "etirementPart": 0.035, "decalageDePhase": 1.9, "penchementDegres": 12, "reculDegres": 6 },
+    "colonnes": { "avant": 0.4, "ennemis": 0.6, "pas": 0.1, "ecartDesLignes": 0.03, "parColonne": 2, "decalagePx": 10 },
+    "barre": { "largeurPx": 52, "hauteurPx": 8, "ecartPx": 8, "bordPx": 2, "couleurEquipe": "#5BBF4A", "couleurEnnemi": "#E0524A" },
+    "unite": { "ombre": "#000000", "ombreLargeur": 0.8, "ombreHauteur": 0.22, "ombreOpacite": 0.28, "ombreDescente": 0.46, "nomEcartPx": 2, "nomContourPx": 3 },
+    "coup": { "elanPx": 16, "dureeMs": 140, "tailleDuChiffrePx": 20, "monteePx": 36, "dureeDuChiffreMs": 750, "couleurDonne": "#FFE08A", "couleurRecu": "#FF6B5E", "chiffreContourPx": 4, "chiffreHauteur": 0.33, "chiffreEtalement": 0.4 },
+    "soin": { "couleur": "#7BD25A" },
+    "capacite": { "grossissement": 2.2, "dureeMs": 600, "couleur": "#FFD166", "opacite": 0.5, "contourPx": 3 },
+    "ultime": {
+      "grossissement": 4, "dureeMs": 1100, "couleur": "#C77DFF", "flashMs": 220, "eclair": [255, 244, 214], "secousseMs": 260, "secousseForce": 0.008, "opacite": 0.45, "contourPx": 4,
+      "tailleDuNomPx": 28, "couleurDuNom": "#FFE08A", "contourDuNom": "#2B1440", "contourDuNomPx": 6, "nomDepart": 0.6, "nomApparitionMs": 220, "nomMonteePx": 14, "nomResteAvant": 0.6
+    },
+    "decor": {
+      "_note": "Le terrain dessiné en code quand le lieu n'a pas d'image peinte (src/socle/rendu/combat.js ; corrections de la guerre : ces chiffres étaient dans le code), en px de la maquette. debordPx : le fond (ciel, mur) descend de debordPx sous l'horizon. Une paire [min, max] est tirée entre ses deux bornes, par un hasard toujours le même pour un lieu (graine plus le rang du lieu dans terrains) : le décor ne bouge pas quand la scène se redessine. parts : en parts de la largeur de l'écran. sol : des taches plus sombres (taches, à partir de ecartPx sous l'horizon) ; foret : une rangée de cimes rondes par couleur du terrain, sur l'horizon (chaque rangée commence decalageParRangPx plus loin, ses cimes sont rayonParRangPx plus petites et hautParRangPx plus hautes), puis une bande à sa base ; chemin : la bande de terre où se tiennent les deux camps, descentePx sous le milieu du champ, haute de demiHauteur fois le champ de chaque côté, aux bords ondulés (points, frequence, ondulationPx, bruitPx ; bordPx de bord plus sombre), et ses cailloux ; rochers au-dessus (dessusPx, une fois sur 1 ÷ partDessus) ou au-dessous (dessousPx) du champ, avec leur ombre et leur reflet ; herbes : des touffes de brins ; tentes et pieux du camp (pieux jusqu'à la part jusqua de la largeur) ; mur crénelé des remparts ; torches (plus haut au donjon) ; murs de pierre et dalles en perspective du donjon ; mur à poutres et plancher de l'intérieur.",
+      "graine": 7,
+      "debordPx": 4,
+      "sol": { "taches": 26, "ecartPx": 20, "largeurPx": [40, 100], "hauteurPx": [8, 16], "opacite": 0.35 },
+      "foret": { "departPx": -20, "decalageParRangPx": 13, "finPx": 30, "pasPx": [26, 38], "rayonPx": [14, 24], "rayonParRangPx": 2, "hautPx": 10, "hautParRangPx": 6, "ecartPx": 8, "bandeHautPx": 12, "bandeHauteurPx": 16 },
+      "chemin": { "descentePx": 18, "demiHauteur": 0.32, "points": 23, "frequence": 0.9, "ondulationPx": 5, "bruitPx": 4, "bordPx": 3, "cailloux": 30, "etalement": 1.6, "rayonDesCaillouxPx": [1.5, 3.5], "opaciteDesCailloux": 0.5 },
+      "rochers": { "nombre": 7, "partDessus": 0.5, "dessusPx": [-8, 10], "dessousPx": [6, 36], "taillePx": [14, 32], "aplati": 0.7, "ombreDecalagePx": 3, "ombreDescente": 0.3, "ombreLargeur": 1.1, "ombreHauteur": 0.35, "ombre": "#000000", "ombreOpacite": 0.2, "reflet": "#FFFFFF", "refletDecalage": 0.15, "refletLargeur": 0.5, "refletHauteur": 0.25, "refletOpacite": 0.25 },
+      "herbes": { "touffes": 46, "epaisseurPx": 2, "ecartPx": 14, "brinsPx": [-4, 0, 4], "hauteurPx": [6, 10] },
+      "tentes": { "parts": [0.58, 0.74, 0.9], "descentePx": 6, "basPx": 8, "demiLargeurPx": 34, "hauteurPx": 34, "porteDemiLargeurPx": 8, "porteHauteurPx": 14 },
+      "pieux": { "jusqua": 0.46, "departPx": 4, "pasPx": 14, "largeurPx": 10, "hauteurPx": [16, 20] },
+      "mur": { "dessusPx": 36, "hauteurPx": 40, "creneauPasPx": 30, "creneauLargeurPx": 18, "creneauHautPx": 50, "creneauHauteurPx": 16, "rangsDePierres": 3, "pierreLargeurPx": 24, "pierreHauteurPx": 12, "pierresHautPx": 34, "jointPx": 1, "opaciteDesJoints": 0.6 },
+      "torches": { "parts": [0.12, 0.5, 0.88], "hautPx": 20, "hautAuDonjonPx": 30, "haloPx": 22, "opaciteDuHalo": 0.25, "manche": "#4A3220", "mancheLargeurPx": 4, "mancheHauteurPx": 16, "flammeBasPx": 2, "flammeDemiLargeurPx": 5, "flammeHautPx": 10 },
+      "donjon": { "pierreLargeurPx": 40, "pierreHauteurPx": 20, "jointPx": 2, "premiereDallePx": 16, "dalleEnPlusPx": 6, "pasDesJointsPx": 60, "perspective": 0.35 },
+      "interieur": { "poutreDepartPx": 30, "poutrePasPx": 140, "poutreLargeurPx": 12, "cornicheHautPx": 6, "cornicheHauteurPx": 10, "premiereLattePx": 14, "lattePasPx": 18, "jointPx": 2 }
+    },
+    "terrains": {
+      "route": { "ciel": ["#8FCBEA", "#E4F3F4"], "foret": ["#2F5D3A", "#3E7A47", "#55945A"], "solLoin": "#8DBA6A", "sol": "#6FA458", "solFonce": "#4E8540", "chemin": "#D9BC82", "cheminBord": "#B08A52", "rocher": "#8F8B85", "herbe": "#3F7434" },
+      "camp": { "ciel": ["#F2B880", "#F8E2C0"], "foret": ["#3A4F33", "#4A6640", "#5C7A4C"], "solLoin": "#9DAF6A", "sol": "#87A05A", "solFonce": "#6A8246", "chemin": "#CFAE78", "cheminBord": "#A5804B", "herbe": "#55703A", "tente": "#C8553D", "toile": "#F1DDB0", "pieu": "#6B4423" },
+      "rempart": { "ciel": ["#1E2B55", "#4A5590"], "mur": "#A3A8B3", "murFonce": "#646A79", "solLoin": "#56704A", "sol": "#4A633F", "solFonce": "#34492D", "chemin": "#8C7A5C", "cheminBord": "#6B5B42", "rocher": "#7C7F86", "flamme": "#FFB347" },
+      "donjon": { "mur": "#3B3242", "joint": "#221B29", "sol": "#4A4054", "flamme": "#FFB347" },
+      "interieur": { "mur": "#D7B98E", "poutre": "#6B4423", "sol": "#A57A4C", "joint": "#7E5A35" }
+    }
+  },
+  "donjon": {
+    "_note": "Moule des donjons (src/socle/rendu/donjon.js), en px de la maquette : une salle par étage, empilées du bas vers le haut, reliées par une porte, larges comme l'écran du moment moins margeDroitePx (en paysage, la colonne de droite est aux boutons). Le personnage marche de salle en salle en dureeMarcheMs (un pas tous les pasMs, src/socle/rendu/mouvement.js ; les ennemis qui attendent respirent) ; la caméra le suit, décalée vers le haut. ennemisMax : ennemis dessinés au plus par groupe.",
+    "margeDroitePx": 0,
+    "hauteurSallePx": 360,
+    "margeHautPx": 200,
+    "margeCotePx": 20,
+    "murPx": 12,
+    "largeurPortePx": 70,
+    "taillePersonnagePx": 54,
+    "tailleEnnemiPx": 60,
+    "ennemisMax": 3,
+    "dureeMarcheMs": 900,
+    "pasMs": 200,
+    "decalageCameraPx": 40,
+    "paysage": { "margeDroitePx": 294, "hauteurSallePx": 232, "margeHautPx": 80, "tailleEnnemiPx": 52, "taillePersonnagePx": 48, "decalageCameraPx": 62 }
+  },
+  "mouvement": {
+    "_note": "Le mouvement doux des personnages, héros, bêtes et ennemis (phase 8, mission Jorys 8, retour P34 ; src/socle/rendu/mouvement.js), fait par le code à chaque image : jamais une image qui saute de place. repos : à l'arrêt, il respire une fois par periodeMs : il s'étire en hauteur de etirementPart de sa taille, se balance de balancementDegres et monte de rebondPart. marche : à chaque pas, il se balance de balancementDegres, rebondit de rebondPart de sa taille et penche de penchementDegres vers où il va. Une scène peut avoir les siens (combat.mouvement, interieur.reperes.marche, ville.attaque, ville.histoire). lissageMs : le temps de passer de l'arrêt à la marche et retour. suiviMs : une image qui suit une place donnée par l'horloge (dix fois par seconde : groupes de la nuit, interception) la rejoint en douceur, en à peu près ce temps ; sous vitesseDArretPx par seconde, elle est à l'arrêt. directions : le personnage regarde où il va (images personnage-dos, -gauche et -droite du registre ; sans image de côté, la face retournée ; sans image de dos, la face) ; il faut aller seuil fois plus vite sur un axe que sur l'autre pour changer de direction ; à l'arrêt, il se retourne vers nous au bout de retourDeFaceMs.",
+    "lissageMs": 160,
+    "suiviMs": 110,
+    "vitesseDArretPx": 4,
+    "repos": { "periodeMs": 2400, "etirementPart": 0.03, "balancementDegres": 1.2, "rebondPart": 0 },
+    "marche": { "balancementDegres": 2, "penchementDegres": 4, "rebondPart": 0.07, "ecrasementPart": 0.07, "etirementPart": 0.05 },
+    "directions": { "seuil": 1.3, "retourDeFaceMs": 400 }
+  },
+  "essai": {
+    "_note": "Réglages de l'essai Phaser de la phase 0 (src/socle/rendu/essai), gardé comme exemple.",
+    "ville": {
+      "casePx": 96,
+      "emplacements": [
+        { "id": "manoir", "colonne": 1, "ligne": 1, "ruine": false },
+        { "id": "ferme", "colonne": 0, "ligne": 2, "ruine": false },
+        { "id": "magasin", "colonne": 2, "ligne": 2, "ruine": true },
+        { "id": "entrepot", "colonne": 1, "ligne": 3, "ruine": true }
+      ]
+    },
+    "interieur": { "casePx": 48, "colonnes": 7, "lignes": 9 },
+    "personnage": { "vitesseCasesParSeconde": 4 }
+  },
+  "monde": {
+    "_note": "La carte du monde (V1, mission Romain 5 ; src/socle/rendu/monde.js, conception §12.9) : une scène à part, ouverte par ouvrirLeMonde(). largeurPx et hauteurPx : le monde en px ; les lieux y sont posés par leurs x et y (de 0 à 1). Le royaume au centre (centre, de 0 à 1) : une image selon le niveau du manoir (paliers : le niveau minimum de chaque allure, et l'id de son image au registre général ; sans image, celle du manoir agrandie), tailleRoyaumePx, rayonDuPreRoyaumePx (le pré autour). Sols : un secteur par contrée (sa couleur de la palette, couleurs ; parDefaut sinon), autour du pré, et des taches plus sombres (taches). Chemins : un réseau qui relie le royaume et les lieux des sortes choisies, chacun à son plus proche voisin déjà relié (chemins.sortes, couleur, largeurPx). Lieux : tailleLieuPx, opaciteFerme (un lieu à l'état ferme), etiquette (taille du texte, en px du monde), rayonDuTapPx (en px de l'écran). Sans fournisseur déclaré (declarerLieuDuMonde), les villages et les places fortes se lisent dans data/guerre, clé monde : placeForte.recul éloigne la place forte du centre, depuis le milieu de ses villages. camera : comme celle de la ville (zoomArrivee : le zoom d'où la vue recule à l'ouverture, en reculMs, jusqu'à zoomDepart).",
+    "largeurPx": 2400,
+    "hauteurPx": 1600,
+    "centre": [0.5, 0.5],
+    "tailleRoyaumePx": 420,
+    "rayonDuPreRoyaumePx": 300,
+    "paliers": [
+      { "niveau": 0, "image": "royaume-1" },
+      { "niveau": 4, "image": "royaume-2" },
+      { "niveau": 7, "image": "royaume-3" },
+      { "niveau": 9, "image": "royaume-4" }
+    ],
+    "sols": { "_noteHerbe": "Sous les couleurs, l'herbe peinte de la ville (ville.sol), agrandie tuileAgrandie fois ; les couleurs des contrées la voilent à opaciteSurLHerbe.", "tuileAgrandie": 2, "opaciteSurLHerbe": 0.58, 
+      "parDefaut": "herbe",
+      "couleurs": { "pillards": "sable", "ruche": "herbeFoncee", "roche": "militaire", "bastion": "sableFonce" },
+      "pre": "herbe",
+      "bord": "encre",
+      "opaciteDuBord": 0.25
+    },
+    "taches": { "nombre": 60, "largeurPx": [80, 220], "hauteurPx": [40, 110], "opacite": 0.06, "couleur": "encre" },
+    "chemins": { "_note": "Chemins de terre de la carte (29 nov. 2026) : un bord sombre (bordPx de plus, couleurDuBord, opaciteDuBord), la terre, un filet clair au milieu (partDuFilet de la largeur).", "sortes": ["village", "placeForte", "etape"], "couleur": "terre", "largeurPx": 16, "bordPx": 7, "couleurDuBord": "encre", "opaciteDuBord": 0.28, "couleurDuFilet": "sable", "partDuFilet": 0.35, "opaciteDuFilet": 0.55 },
+    "placeForte": { "recul": 1.55, "image": "capitale-prise" },
+    "village": { "image": "village-pris" },
+    "tailleLieuPx": 150,
+    "opaciteFerme": 0.55,
+    "etiquette": { "taillePx": 22, "ecartPx": 8 },
+    "rayonDuTapPx": 44,
+    "camera": { "zoomDepart": 0.4, "zoomArrivee": 1.3, "zoomMin": 0.2, "zoomMax": 1.6, "zoomParCranDeMolette": 0.1, "seuilDeGlissementPx": 10, "reculMs": 1100, "fonduMs": 250 }
+  },
+  "couleursDuPersonnage": { "enJeu": false, "_note": "enJeu (phase 8, DEMANDE de Paulin 2) : vrai quand l'image du personnage a des zones de couleur ; les scènes (intérieurs, donjons, interceptions, histoire) montrent alors le dessin aux couleurs du joueur (personnageEnJeu), sinon l'image peinte de Jorys 8. Les couleurs du personnage du joueur sur le dessin actuel (phase 8, mission Paulin 2 ; src/socle/rendu/personnage.js) : image, le dessin ; parties, la couleur de chaque partie dans ce dessin (peau : le visage, cheveux : la mèche sur le front, tenue : la tunique), remplacée par celle que le joueur a choisie (etat.socle.noyau.joueur.couleurs) ; coiffure : des cheveux de la même couleur que la mèche, posés derrière la tête (svg, ajouté juste avant le morceau avant du dessin : le visage) ; yeux : les yeux du dessin, remplacés par le visage choisi (visages : un morceau de SVG par modèle de data/socle/noyau, clé joueur.visages). Intérieurs, donjons et interceptions la montrent ; l'image peinte de Jorys 8 (registre, ligne personnage) n'a pas encore de zones de couleur.", "image": "assets/socle/rendu/personnage.svg", "parties": {"peau": "#F2C9A0", "cheveux": "#E0B64A", "tenue": "#5FA8D3"}, "coiffure": {"avant": "<circle cx=\"32\" cy=\"21\" r=\"12\"", "svg": "<path d=\"M13 35 Q11 6 32 5 Q53 6 51 35 Q44 33 43 24 L21 24 Q20 33 13 35 Z\" fill=\"#E0B64A\" stroke=\"#2B1A33\" stroke-width=\"2\" stroke-linejoin=\"round\"/>"}, "yeux": "<circle cx=\"27.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/><circle cx=\"36.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/>", "visages": {"rond": "<circle cx=\"27.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/><circle cx=\"36.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/>", "souriant": "<circle cx=\"27.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/><circle cx=\"36.5\" cy=\"22\" r=\"2\" fill=\"#2B1A33\"/><path d=\"M27.5 26.5 Q32 30.5 36.5 26.5\" fill=\"none\" stroke=\"#2B1A33\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "rieur": "<path d=\"M25 23 Q27.5 19.5 30 23 M34 23 Q36.5 19.5 39 23\" fill=\"none\" stroke=\"#2B1A33\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M28 26.5 Q32 31 36 26.5 Z\" fill=\"#2B1A33\"/>", "calme": "<path d=\"M25.5 22.5 H29.5 M34.5 22.5 H38.5 M30 28 H34\" fill=\"none\" stroke=\"#2B1A33\" stroke-width=\"2\" stroke-linecap=\"round\"/>"}}
+}

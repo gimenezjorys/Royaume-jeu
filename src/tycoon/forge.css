@@ -1,0 +1,19 @@
+/* L'écran de la forge (src/tycoon/forgeVue.js), dans une grande fenêtre de l'interface : trois colonnes en paysage. */
+.forge-panneau { display: grid; gap: calc(8 * var(--u)); }
+.forge-contenu { display: grid; gap: calc(8 * var(--u)); align-content: start; }
+.forge-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(8 * var(--u)); align-items: start; }
+.forge-colonne { display: grid; gap: calc(6 * var(--u)); align-content: start; }
+.forge-sous-titre { margin: 0; font-size: calc(16 * var(--u)); font-weight: 800; }
+.forge-liste { display: grid; gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.forge-ligne { display: grid; grid-template-columns: auto 1fr; gap: calc(6 * var(--u)); align-items: center; font-weight: 700; }
+.forge-ligne .forge-bouton { grid-column: 1 / -1; }
+.forge-stock { border-top: calc(2 * var(--u)) solid currentColor; padding-top: calc(6 * var(--u)); }
+.forge-icone { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+.forge-infos { min-width: 0; }
+.forge-nom, .forge-detail, .forge-refus, .forge-note { margin: 0; }
+.forge-nom { font-size: calc(14 * var(--u)); }
+.forge-detail { font-size: calc(12 * var(--u)); font-weight: 600; }
+.forge-refus { font-size: calc(12 * var(--u)); font-weight: 600; opacity: 0.7; }
+.forge-note { font-size: calc(14 * var(--u)); }
+.forge-encours { display: flex; gap: calc(8 * var(--u)); align-items: center; justify-content: space-between; }
+.forge-panneau .bouton { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); }

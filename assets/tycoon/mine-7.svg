@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Mine, visuel du niveau 7, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M8 100 Q20 30 60 24 Q100 30 112 100 Z" fill="#C8A070" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 100 L40 66 Q60 50 80 66 L80 100 Z" fill="#2B1A33" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 100 L36 64 L84 64 L84 100 L78 100 L78 70 L42 70 L42 100 Z" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="36" y="58" width="48" height="9" rx="3" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M46 100 L56 76 M74 100 L64 76" fill="none" stroke="#5E6367" stroke-width="3"/>
+  <rect x="86" y="82" width="22" height="14" rx="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="91" cy="98" r="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="103" cy="98" r="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="8" y="70" width="22" height="30" rx="4" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M0 73 L19.0 56 L38 73 L30 73 L19.0 66 L8 73 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M8 73 L19.0 66 L30 73 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

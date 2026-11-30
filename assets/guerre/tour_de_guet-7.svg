@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Tour de guet, visuel du niveau 7, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <path d="M44 100 L52 40 h16 L76 100 z" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 84 l24 -20 M48 64 l24 20" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <rect x="40" y="26" width="40" height="16" rx="3" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 28 L60 8 L84 28 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="60" cy="34" r="4" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M84 22 v-14" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M84 8 l12 4 l-12 4 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30 34 q-10 -8 0 -16 M90 34 q10 -8 0 -16" fill="none" stroke="#FFD166" stroke-width="3"/>
+</svg>

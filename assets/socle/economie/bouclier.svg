@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de l'équipement bouclier : un écu de bois cerclé de fer. -->
+  <path d="M5 5 L27 5 L27 15 C27 22 22 27 16 29 C10 27 5 22 5 15 Z" fill="#A0703F" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9 9 L23 9 L23 15 C23 20 20 23 16 25 C12 23 9 20 9 15 Z" fill="#8E867B" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="16" cy="15" r="2.5" fill="#C9C2B8" stroke="#2B1A33" stroke-width="1.5"/>
+</svg>

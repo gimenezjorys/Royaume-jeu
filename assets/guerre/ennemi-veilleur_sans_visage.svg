@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : Veilleur sans visage (revenants), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M14 58 q4 -40 18 -46 q14 6 18 46 q-6 -4 -9 0 q-3 -4 -9 0 q-3 -4 -9 0 q-4 -4 -9 0 z" fill="#3F6563" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="24" rx="8" ry="10" fill="#2B1A33"/>
+  <circle cx="32" cy="24" r="3" fill="#9EF01A"/>
+  <path d="M50 20 l6 -10 M50 20 l4 4" stroke="#2B1A33" stroke-width="2.5"/>
+  <circle cx="56" cy="8" r="4" fill="#9EF01A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Cadenas posé sur une étape fermée de la carte du monde. -->
+  <path d="M10 14 L10 10 C10 3 22 3 22 10 L22 14" fill="none" stroke="#2B1A33" stroke-width="3"/>
+  <rect x="6" y="14" width="20" height="15" rx="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2"/>
+  <circle cx="16" cy="21" r="2.5" fill="#2B1A33"/>
+</svg>

@@ -1,0 +1,331 @@
+{
+  "_note": "Messages courts : 3 à la fois et 2,2 s chacun, comme dans Fort Boutique. Barres et écrans qui se relisent (actions d'un bâtiment, fenêtres Améliorer et Infos, habitants, gérants, héros, manoir, village) : rafraîchissement en millisecondes réelles.",
+  "messages": {
+    "maximum": 3,
+    "dureeSecondes": 2.2
+  },
+  "chantiers": { "_note": "« À améliorer » (src/socle/interface/chantiers.js) : le bouton et la fenêtre se relisent toutes les rafraichissementMs.", "rafraichissementMs": 2000 },
+  "barres": {
+    "rafraichissementMs": 250,
+    "principales": ["or", "ble", "bois", "gemme"],
+    "ecartMinPx": 6,
+    "_note_masquer": "Phase 8, mission Paulin 3 (places.js) : masquerLesBarres(raison) cache la barre du bas, le bandeau de l'objectif et les boutons des places réservées ; une raison de tout cache aussi le haut (ressources, portrait). places : les places réservées de placeDansLaBarre(id, element), posées par interface.css (data-place).",
+    "_note_fixes": "Phase 8, mission Paulin 5 (E10, recommandation A) : les ressources toujours visibles, hors de la bande qui défile ; avant : à gauche de la bande, apres : à sa droite, avant les habitants (qui ont déjà leur place).",
+    "fixes": { "avant": ["or"], "apres": ["gemme"] },
+    "_note_nombres": "Phase 8, mission Jorys 9 (nombres.js) : les grands nombres raccourcis des compteurs et du volet. Le nombre s'écrit entier sous le premier seuil atteint (9 870) ; sinon dans l'unité de ce seuil (unites, de la plus grande à la plus petite : seuil, taille de l'unité, texte), tronqué, avec decimales chiffres après la virgule tant qu'il vaut moins de decimalesSous dans cette unité (12,4 k, 245 k, 1,2 M).",
+    "nombres": {
+      "unites": [
+        { "seuil": 1000000, "unite": 1000000, "texte": "nombre.millions" },
+        { "seuil": 10000, "unite": 1000, "texte": "nombre.milliers" }
+      ],
+      "decimales": 1,
+      "decimalesSous": 100
+    },
+    "_note_production": "Phase 8, mission Jorys 9 : la production nette à l'heure sous chaque ressource (« +520/h », productionNetteParHeure de l'économie : un atelier qui manque de matières ne compte que pour ce qu'il peut faire), relue toutes les productionMs millisecondes réelles et à chaque bâtiment amélioré, arrondie à productionChiffres chiffres significatifs ; rien quand elle est nulle.",
+    "productionMs": 1000,
+    "productionChiffres": 2,
+    "masquer": { "tout": ["histoire"] },
+    "places": ["aide", "ramasser", "chantiers", "colporteur"],
+    "icones": {
+      "jour": "assets/socle/interface/soleil.svg",
+      "nuit": "assets/socle/interface/lune.svg",
+      "habitants": "assets/socle/interface/habitants.svg"
+    },
+    "boutonsDuBas": [
+      {
+        "id": "ville",
+        "disponible": true
+      },
+      {
+        "id": "heros",
+        "disponible": true
+      },
+      {
+        "id": "carte",
+        "disponible": true
+      },
+      {
+        "id": "quetes",
+        "disponible": true
+      }
+    ]
+  },
+  "ecrans": {
+    "rafraichissementMs": 250
+  },
+  "actions": {
+    "_note": "Actions d'un bâtiment (phase 7, mission Paulin 2 ; src/socle/interface/actions.js) : un tap sur un bâtiment de la ville pose sous son image ses petits boutons ronds (une icône et un mot), dans l'ordre : les actions du domaine nommées dans enTete (Ramasser, retours de Romain 5), Améliorer, Infos, Entrer (s'il a une pièce), puis les autres de son domaine (infosDuBatiment(id).actions) ; au plus max : au-delà, Infos se range dans Plus, le dernier bouton, qui ouvre la même fenêtre Infos, où ils sont tous (on voit ainsi au moins une action du domaine). En px de la maquette : largeurPx et hauteurPx d'un bouton (le rond et son mot), rondPx (le rond), ecartPx entre deux boutons, decalagePx entre le bas de l'image et les boutons (au-dessus de l'image s'il n'y a pas la place dessous), margePx gardée aux bords de l'écran, barres du haut et du bas comprises (cadre de socle/rendu). Les boutons suivent la caméra quand on glisse la carte et se cachent tant que le bâtiment est hors de l'écran. attenteMs : le temps laissé à la ville pour se montrer quand on les ouvre depuis ailleurs (Montrer depuis un intérieur). halo : le halo léger autour de l'image du bâtiment touché, sa taille par rapport à l'image (facteur) plus margePx. icones : celles des boutons de l'interface (un caractère simple, ou le chemin d'une image existante).",
+    "max": 4,
+    "enTete": ["ramasser"],
+    "largeurPx": 72,
+    "hauteurPx": 66,
+    "rondPx": 46,
+    "ecartPx": 4,
+    "decalagePx": 2,
+    "margePx": 6,
+    "attenteMs": 2000,
+    "halo": {
+      "_note": "Phase 8, mission Paulin 5 (P24) : le repère du bâtiment touché est une ellipse plate, d'un trait fin et clair, posée au pied du bâtiment ; facteur : sa largeur, en part de celle de l'image, plus margePx ; aplatissement : sa hauteur, en part de sa largeur ; piedPart : de combien elle remonte au-dessus du bas de l'image, en part de sa hauteur (l'image d'un bâtiment a son îlot d'herbe sous lui). Elle apparaît d'un petit rebond, sans battement (interface.css).",
+      "facteur": 0.62,
+      "margePx": 10,
+      "aplatissement": 0.32,
+      "piedPart": 0.17
+    },
+    "icones": {
+      "ameliorer": "▲",
+      "infos": "i",
+      "entrer": "➜",
+      "plus": "+"
+    }
+  },
+  "arrivee": {
+    "_note": "Scène d'arrivée du tutoriel (phase 7, mission Jorys 1 ; phase 8, mission Jorys 1, T10) : chaque phrase reste jusqu'au toucher ; elle se lit au moins lectureMinMs (un toucher avant est ignoré, y compris pendant son apparition), puis « Touche pour continuer » apparaît (sa place : interface.css, .arrivee-indication). fonduMs pour apparaître et pour le fondu final vers la ville. verificationMs : tous les combien la scène regarde si l'on peut lire (téléphone tenu droit ou page cachée : elle attend).",
+    "lectureMinMs": 1800,
+    "fonduMs": 900,
+    "verificationMs": 100
+  },
+  "absence": {
+    "_note": "Fenêtre « Pendant ton absence » (phase 7, mission Paulin 3 ; src/socle/interface/absence.js) : elle s'ouvre au retour après une absence d'au moins minutesMin (comme horsLigne.minutesAvantGains de l'économie), s'il y a quelque chose à dire. calcul : l'ordre dans lequel les zones rattrapent l'absence et comptent leur partie (le temps d'abord, puis les nuits, puis les gains, enfin ce qui attend). sections : l'ordre d'affichage des parties, et celles qui s'ouvrent dépliées (ouverte) ; titres : textes absence.section.<id>. priorites : l'action proposée en bas est la première de cette liste parmi celles que les parties proposent (ids des actions).",
+    "minutesMin": 15,
+    "calcul": [
+      "chantiers",
+      "expeditions",
+      "gerants",
+      "nuits",
+      "gains",
+      "place",
+      "attente"
+    ],
+    "sections": [
+      {
+        "id": "attaques",
+        "ouverte": true
+      },
+      {
+        "id": "gains",
+        "ouverte": true
+      },
+      {
+        "id": "place",
+        "ouverte": true
+      },
+      {
+        "id": "nuits",
+        "ouverte": true
+      },
+      {
+        "id": "gerants",
+        "ouverte": false
+      },
+      {
+        "id": "expeditions",
+        "ouverte": true
+      },
+      {
+        "id": "chantiers",
+        "ouverte": true
+      },
+      {
+        "id": "attente",
+        "ouverte": true
+      }
+    ],
+    "priorites": [
+      "expeditions",
+      "defenses",
+      "entrepot",
+      "quetes",
+      "route",
+      "calendrier",
+      "coffre"
+    ]
+  },
+  "alerte": {
+    "_note": "Alerte d'attaque (phase 4) : le bandeau recalcule son compte à rebours toutes les rafraichissementSecondes de jeu.",
+    "rafraichissementSecondes": 1
+  },
+  "notifications": {
+    "_note": "Notifications sur le téléphone, jeu fermé (phase 7, Paulin 4 ; src/socle/interface/notifications.js). questionSecondes : après la fin du tutoriel (ou au lancement d'une partie dont le tutoriel est fini), le mentor attend ce temps, puis que rien ne soit ouvert, avant de proposer les notifications, une fois par téléphone. feminins et pluriels : les bâtiments dont on dit « ta … » ou « tes … » dans « a fini son amélioration » ; les autres prennent « ton … », comme un nom féminin qui commence par une voyelle (« ton armurerie »). Limite par jour, heures calmes et types de moments : data/socle/noyau, clé notifications.",
+    "questionSecondes": 3,
+    "feminins": [
+      "ferme",
+      "scierie",
+      "carriere",
+      "mine",
+      "boulangerie",
+      "banque",
+      "taverne",
+      "menagerie",
+      "porte_des_expeditions",
+      "tour_de_guet"
+    ],
+    "pluriels": [
+      "logements",
+      "remparts",
+      "tours",
+      "pieges"
+    ]
+  },
+  "village": {
+    "_note": "Écran du village partagé (phase 5) : attenteMs, temps avant de dire que le village ne répond pas.",
+    "attenteMs": 4000
+  },
+  "discussion": {
+    "_note": "Messages entre joueurs du village (phase 5 ; B17 non tranchée, recommandation A : messages prédéfinis seulement, avec blocage et signalement). messages : les ids permis, dans l'ordre des boutons (texte : clé discussion.message.<id>) ; le serveur lit cette liste et refuse tout le reste. gardes : messages reçus montrés à l'écran. scoreSecondes : envoi de la puissance du royaume au classement, au plus une fois par période (une hausse trop tôt part à la fin de la période).",
+    "messages": [
+      "bonjour",
+      "merci",
+      "bravo",
+      "aide",
+      "attaque",
+      "vote",
+      "bientot",
+      "au_revoir"
+    ],
+    "gardes": 30,
+    "scoreSecondes": 30
+  },
+  "fenetres": {
+    "_note": "Fenêtres (phase 7, mission Paulin 1 ; src/socle/interface/panneaux.js) : chaque panneau s'ouvre dans une fenêtre au milieu de l'écran, sur un voile qui assombrit le jeu. tailles : largeur et hauteur la plus grande, en part de la place disponible (l'écran sans les encoches ni une marge de 8 px tout autour) ; la hauteur suit le contenu jusque-là, puis le corps défile. taille : celle d'un panneau sans réglage. fermerDehors : un tap sur le voile, à côté de la fenêtre, la ferme. panneaux : la taille ou fermerDehors propre à un panneau (le village garde sa fenêtre ouverte quand on touche à côté : on y tape son pseudo, et toucher à côté ferme le clavier ; de même pour le compte, le choix de la partie, la confirmation qui fait taper le nom du royaume, la création du personnage, et, pour la partie commune, le code, Rejoindre et la fin de l'entraînement). Un appel à ouvrirPanneau(nom, donnees, { taille, fermerDehors }) passe devant.",
+    "tailles": {
+      "petite": {
+        "largeur": 0.56,
+        "hauteur": 1
+      },
+      "moyenne": {
+        "largeur": 0.72,
+        "hauteur": 1
+      },
+      "grande": {
+        "largeur": 0.92,
+        "hauteur": 1
+      }
+    },
+    "taille": "moyenne",
+    "fermerDehors": true,
+    "panneaux": {
+      "amelioration": {
+        "taille": "petite"
+      },
+      "infos": {
+        "taille": "petite"
+      },
+      "absence": {
+        "taille": "moyenne"
+      },
+      "rapport_de_combat": {
+        "taille": "petite"
+      },
+      "retour_expedition": {
+        "taille": "petite"
+      },
+      "liberer_zone": {
+        "taille": "petite"
+      },
+      "intercepter_groupe": {
+        "taille": "petite"
+      },
+      "village": {
+        "fermerDehors": false
+      },
+      "quetes": {
+        "taille": "grande"
+      },
+      "profil": {
+        "taille": "moyenne"
+      },
+      "lieu": {
+        "taille": "moyenne"
+      },
+      "gel": {
+        "taille": "petite"
+      },
+      "rapport": {
+        "taille": "moyenne"
+      },
+      "gemmes": {
+        "taille": "grande"
+      },
+      "album": {
+        "taille": "grande"
+      },
+      "etal_du_butin": {
+        "taille": "grande"
+      },
+      "marche": {
+        "taille": "grande"
+      },
+      "tableau": {
+        "taille": "grande"
+      },
+      "expeditions": {
+        "taille": "grande"
+      },
+      "compte": {
+        "taille": "petite",
+        "fermerDehors": false
+      },
+      "parametres": {
+        "taille": "petite"
+      },
+      "nouvelle_partie": {
+        "taille": "petite",
+        "fermerDehors": false
+      },
+      "parties": {
+        "taille": "grande"
+      },
+      "creation_personnage": {
+        "taille": "grande",
+        "fermerDehors": false
+      },
+      "choix_de_partie": {
+        "taille": "petite",
+        "fermerDehors": false
+      },
+      "code_commune": {
+        "taille": "petite",
+        "fermerDehors": false
+      },
+      "rejoindre_commune": {
+        "taille": "petite",
+        "fermerDehors": false
+      },
+      "fin_d_entrainement": {
+        "taille": "petite",
+        "fermerDehors": false
+      }
+    }
+  },
+  "accueilDuJeu": {
+    "_note": "La page d'accueil du jeu (phase 8, mission Paulin 1 ; src/socle/interface/accueilDuJeu.js) : fond (une image peinte du sol, répétée) et image (le manoir peint) ; attenteEnvoiMs : combien attendre l'envoi de la partie au serveur avant de se déconnecter ou de revenir à l'accueil (on n'attend jamais plus). volumes : les curseurs de la musique et des bruitages vont de 0 à pas fois le nombre de crans. version : ce que montrent les Paramètres.",
+    "fond": "assets/socle/rendu/sol-herbe.webp",
+    "image": "assets/ville/manoir-1.webp",
+    "attenteEnvoiMs": 8000,
+    "crans": 10,
+    "version": "phase 8"
+  },
+  "profil": {
+    "_note": "Phase 8, mission Paulin 3 (profil.js) : la fenêtre ouverte par le blason ; ses onglets, dans l'ordre (le premier s'ouvre par défaut).",
+    "onglets": ["personnage", "partie", "rang", "parametres", "accueil"]
+  },
+  "lieu": {
+    "_note": "V1, mission Paulin 6 (lieu.js) : la fenêtre d'un lieu du monde. seuils : la force comparée est verte quand on a au moins vert fois la force conseillée, orange au moins orange fois, rouge en dessous. Valeurs de départ, à équilibrer.",
+    "seuils": { "vert": 1, "orange": 0.8 }
+  },
+  "commune": {
+    "_note": "Phase 9, Paulin 9-2 (multijoueur.js) : renvoyer un joueur de la partie commune (créateur seulement) se fait en deux touchers ; le bouton attend le second pendant confirmerMs.",
+    "confirmerMs": 3000
+  },
+  "voisin": {
+    "_note": "V1, mission Paulin 8 (voisins.js) : la fiche d'un royaume voisin. allure : l'image du manoir selon son niveau (le palier le plus haut atteint). classementMax : les lignes du classement de la saison.",
+    "allure": [
+      { "niveau": 0, "image": "assets/ville/manoir-ruine.webp" },
+      { "niveau": 1, "image": "assets/ville/manoir-1.webp" },
+      { "niveau": 4, "image": "assets/ville/manoir-4.webp" },
+      { "niveau": 7, "image": "assets/ville/manoir-7.webp" },
+      { "niveau": 10, "image": "assets/ville/manoir-10.webp" }
+    ],
+    "classementMax": 20
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi des camps : maraudeur (pillards), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M16 58 q0 -20 16 -20 q16 0 16 20 z" fill="#E63946" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="25" r="12" fill="#E63946" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="27" r="8" fill="#E8B48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M26 26 h4 M34 26 h4" stroke="#2B1A33" stroke-width="2.5"/>
+  <path d="M27 32 q5 -3 10 0" fill="none" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M48 30 v22 M44 48 h8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
+</svg>

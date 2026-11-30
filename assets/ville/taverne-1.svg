@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Taverne, visuel du niveau 1, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="28.0" y="58" width="64" height="42" rx="5" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20.0 61 L60 26 L100.0 61 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="51" y="76" width="18" height="24" rx="6" fill="#8C4A25" stroke="#2B1A33" stroke-width="3"/>
+  <path d="M86.0 66 L102.0 66" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
+  <rect x="94.0" y="68" width="12" height="14" rx="2" fill="#FFD166" stroke="#2B1A33" stroke-width="2.5"/>
+  <path d="M106.0 71 q5 0 5 4 q0 4 -5 4" fill="none" stroke="#2B1A33" stroke-width="2.5"/>
+</svg>

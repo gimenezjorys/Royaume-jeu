@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Client pressé : habit rouge, mèche au vent. -->
+  <ellipse cx="32" cy="57" rx="15" ry="4" fill="#2B1A33" opacity=".2"/>
+  <rect x="19" y="30" width="26" height="24" rx="10" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="21" r="12" fill="#F2C9A0" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 10 L40 7 L36 13 Z" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="27.5" cy="22" r="2" fill="#2B1A33"/><circle cx="36.5" cy="22" r="2" fill="#2B1A33"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ennemi : Os errant (revenants), selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M22 58 l4 -18 h12 l4 18" fill="none" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 42 h16 M25 47 h14 M26 52 h12" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M32 40 V30" stroke="#2B1A33" stroke-width="3"/>
+  <circle cx="32" cy="20" r="11" fill="#E8E2D0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="28" cy="19" r="3" fill="#2B1A33"/><circle cx="36" cy="19" r="3" fill="#2B1A33"/>
+  <path d="M28 26 h8" stroke="#2B1A33" stroke-width="2"/>
+  <circle cx="28" cy="19" r="1" fill="#9EF01A"/><circle cx="36" cy="19" r="1" fill="#9EF01A"/>
+</svg>

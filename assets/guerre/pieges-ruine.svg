@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Pièges en ruine, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
+  <ellipse cx="60" cy="88" rx="44" ry="14" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 86 l8 -6 l6 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+</svg>

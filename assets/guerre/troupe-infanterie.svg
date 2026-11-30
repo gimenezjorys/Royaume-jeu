@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fantassins : deux soldats casqués, lance et grand bouclier, selon la charte. -->
+  <ellipse cx="32" cy="58" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M40 56 V36 q0 -6 6 -6 q6 0 6 6 V56 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="46" cy="24" r="6" fill="#F2C9A0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/><path d="M39 23 q7 -10 14 0 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 56 V36 q0 -6 7 -6 q7 0 7 6 V56 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="21" cy="23" r="7" fill="#F2C9A0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 22 q8 -12 16 0 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M8 6 V56" stroke="#2B1A33" stroke-width="2.5"/><path d="M5 10 l3 -8 l3 8 z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M22 34 h14 v14 q-7 8 -14 0 z" fill="#D9534F" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

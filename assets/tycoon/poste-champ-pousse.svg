@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Champ de la ferme qui pousse : terre labourée et jeunes pousses. -->
+  <rect x="6" y="10" width="52" height="46" rx="8" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 22 L52 22" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 33 L52 33" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 44 L52 44" stroke="#B86B3C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 22 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 22 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46 22 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18 33 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 33 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46 33 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18 44 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 44 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46 44 q-4 -6 0 -9 q4 3 0 9" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

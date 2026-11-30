@@ -1,0 +1,26 @@
+/* Écran de l'album (src/socle/economie/albumVue.js), dans une grande fenêtre de l'interface (socle/interface : la
+   fenêtre donne la place, le cadre, le titre et la croix, et fait défiler le contenu). */
+/* var(--u) vaut 1 px de la maquette (docs/contrats.md) ; couleurs de la charte. */
+.album-panneau { display: grid; gap: calc(8 * var(--u)); }
+.album-contenu { display: grid; gap: calc(10 * var(--u)); align-content: start; }
+.album-sous-titre { margin: 0 0 calc(4 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 800; }
+.album-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.album-case {
+  display: grid;
+  justify-items: center;
+  gap: calc(2 * var(--u));
+  padding: calc(6 * var(--u)) calc(2 * var(--u));
+  border: calc(3 * var(--u)) solid var(--encre);
+  border-radius: calc(12 * var(--u));
+  background: #fff;
+  text-align: center;
+}
+.album-image { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; }
+.album-nom { font-size: calc(12 * var(--u)); font-weight: 700; line-height: 1.1; }
+.album-cachee { background: #E9E1D2; }
+.album-cachee .album-image { filter: brightness(0); opacity: 0.25; }
+
+/* Paysage (phase 6) : huit cases par ligne. */
+@container (orientation: landscape) {
+  .album-grille { grid-template-columns: repeat(8, 1fr); }
+}

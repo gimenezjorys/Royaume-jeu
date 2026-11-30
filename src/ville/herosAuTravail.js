@@ -1,0 +1,109 @@
+// Les héros vivent en ville (V1, mission P4, conception §12.3 point 3). Chaque héros a un métier (data/guerre, clé metier
+// de sa fiche) ; posté dans un bâtiment de ce métier (data/ville, clé herosAuTravail), il ajoute du travail au bâtiment,
+// compté comme celui des villageois, plus fort avec ses étoiles. Un héros posté est occupé pour la guerre : il ne part
+// pas au combat ; un héros déjà parti ne peut pas être posté.
+// L'état est etat.ville.herosAuTravail : { idBatiment: uid } (une place de héros par bâtiment).
+
+import { emettre, lireDonnees, partieDe } from '../socle/noyau/noyau.js';
+import { niveauDe } from './batiments.js';
+import { domaine } from './domaines.js';
+import { declarerMembresOccupes } from './provisoire.js';
+
+const ZONE = 'ville';
+
+function reglages() {
+  return lireDonnees(ZONE).herosAuTravail;
+}
+
+function postes() {
+  return partieDe(ZONE).herosAuTravail;
+}
+
+function guerre() {
+  return domaine('guerre');
+}
+
+export function herosAuTravailDeDepart() {
+  return {};
+}
+
+// Une ancienne partie n'a aucun héros posté.
+export function migrerLesHerosAuTravail(anciens) {
+  return { ...anciens };
+}
+
+// Le métier d'un héros (« champs »), ou null.
+export function metierDuHeros(uid) {
+  const heros = guerre()?.herosDe(uid);
+  return heros ? guerre().ficheDuHeros(heros.id).metier ?? null : null;
+}
+
+// Les bâtiments où un héros de ce métier peut être posté.
+export function batimentsDuMetier(metier) {
+  return reglages().batiments[metier] ?? [];
+}
+
+// Le métier de héros dont ce bâtiment a besoin, ou null.
+export function metierDeHerosDuBatiment(idBatiment) {
+  return Object.keys(reglages().batiments).find((metier) => batimentsDuMetier(metier).includes(idBatiment)) ?? null;
+}
+
+// L'uid du héros posté dans ce bâtiment, ou null (un héros qui n'existe plus ne compte pas).
+export function herosPosteA(idBatiment) {
+  const uid = postes()[idBatiment] ?? null;
+  return uid && guerre()?.herosDe(uid) ? uid : null;
+}
+
+// Le bâtiment où travaille ce héros, ou null.
+export function posteDuHeros(uid) {
+  return Object.keys(postes()).find((id) => herosPosteA(id) === uid) ?? null;
+}
+
+// Le travail qu'ajoute un héros posté, compté en villageois moyens (étoiles d'A3 ; absentes : 0).
+export function travailDuHeros(uid) {
+  const etoiles = guerre()?.etoilesDuHeros?.(uid) ?? 0;
+  return reglages().travail + reglages().parEtoile * etoiles;
+}
+
+// Le travail du héros posté dans ce bâtiment, 0 s'il n'y en a pas : il s'ajoute à celui des villageois.
+export function travailDuHerosPoste(idBatiment) {
+  const uid = herosPosteA(idBatiment);
+  return uid ? travailDuHeros(uid) : 0;
+}
+
+function herosPostes() {
+  return Object.keys(postes()).map(herosPosteA).filter(Boolean);
+}
+
+// Les héros libres qui peuvent travailler ici : du bon métier, non postés, ni partis au combat. Le plus étoilé d'abord.
+export function herosPostables(idBatiment) {
+  const metier = metierDeHerosDuBatiment(idBatiment);
+  if (!metier || niveauDe(idBatiment) <= 0 || !guerre()) return [];
+  const occupes = guerre().membresOccupes();
+  return guerre().listeDesHeros()
+    .filter((heros) => metierDuHeros(heros.uid) === metier && !occupes.has(heros.uid))
+    .map((heros) => heros.uid)
+    .sort((a, b) => travailDuHeros(b) - travailDuHeros(a));
+}
+
+// Poste un héros dans ce bâtiment (le meilleur libre si uid manque). Renvoie faux si c'est impossible.
+export function posterUnHeros(idBatiment, uid = herosPostables(idBatiment)[0]) {
+  if (herosPosteA(idBatiment) || !uid || !herosPostables(idBatiment).includes(uid)) return false;
+  postes()[idBatiment] = uid;
+  emettre('heros_poste', { id: idBatiment, uid });
+  return true;
+}
+
+// Retire le héros de ce bâtiment : il redevient libre pour se battre. Renvoie faux s'il n'y en a pas.
+export function retirerLeHeros(idBatiment) {
+  const uid = herosPosteA(idBatiment);
+  delete postes()[idBatiment];
+  if (!uid) return false;
+  emettre('heros_poste', { id: idBatiment, uid: null });
+  return true;
+}
+
+// Branché quand la guerre est déclarée : les héros postés sont occupés pour elle.
+export function brancherLesHerosAuTravail() {
+  declarerMembresOccupes(herosPostes);
+}

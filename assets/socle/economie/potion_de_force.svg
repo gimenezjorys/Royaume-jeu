@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de la potion de force : une fiole au liquide orange. -->
+  <path d="M13 3 L19 3 L19 10 L27 24 C29 28 26 30 22 30 L10 30 C6 30 3 28 5 24 L13 10 Z" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9 19 L23 19 L27 24 C29 28 26 30 22 30 L10 30 C6 30 3 28 5 24 Z" fill="#F2A33A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="11" y="1" width="10" height="4" rx="1" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M11 23 L13 21" stroke="#F2F6EE" stroke-width="2" stroke-linecap="round"/>
+</svg>

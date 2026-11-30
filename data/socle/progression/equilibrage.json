@@ -1,0 +1,378 @@
+{
+  "_note": "Valeurs de départ reprises de Fort Boutique, à équilibrer. Les fiches de quêtes se remplissent en phase 2.",
+  "serie": {
+    "_note": "Série de jours joués (B5, recommandation A) : +2 % par jour sur les récompenses des quêtes du jour et du calendrier, jusqu'à 20 %. Un bouclier gagné tous les 7 jours (2 au plus) couvre un jour raté.",
+    "bonusParJour": 0.02,
+    "bonusMax": 0.2,
+    "bouclierTousLesJours": 7,
+    "bouclierMax": 2
+  },
+  "quetesDuJour": {
+    "_note": "3 quêtes par jour réel (le jour change à minuit en temps universel), tirées parmi les fiches, 1 changement gratuit par jour. Une fiche compte un événement : mesure « nombre » (une fois par événement) ou « quantite » (la somme d'un champ des données, par exemple la variation de ressource_changee) ; filtre facultatif sur les données. Cible = base + parPalier × palier, où palier = niveau du manoir − 1. Récompense augmentée par le bonus de série. Textes : quete.<id>.objectif. montrer (phase 7, mission Jorys 5) : la cible du bouton « Montrer » de la quête, { batiment: id d'un emplacement de la carte } ou { fenetre: nom, onglet } ; icone : { ressource: id } quand l'icône de la carte n'est pas celle de la cible.",
+    "parJour": 3,
+    "changementsGratuits": 1,
+    "accelerateurs": {
+      "_note": "Phase 8 (mission Jorys 6, T26) : une quête du jour donne parfois en plus un petit accélérateur, gain rare pour que le jeu reste fluide sans devenir trop simple. Tirage fixé par le jour et la quête (le même pour tout le monde, connu d'avance et montré sur la carte) : les tirages sont essayés dans l'ordre, chance cumulée ; le lot n'est pas augmenté par la série.",
+      "tirages": [
+        { "chance": 0.08, "lot": { "accelerateur_5": 1 } },
+        { "chance": 0.22, "lot": { "accelerateur_1": 1 } }
+      ]
+    },
+    "fiches": [
+      { "id": "recolter", "evenement": "recolte_faite", "mesure": "nombre", "base": 3, "parPalier": 1, "montrer": { "batiment": "ferme" }, "recompense": { "or": 30, "gemme": 1 } },
+      { "id": "vendre", "evenement": "mise_en_vente", "mesure": "nombre", "base": 2, "parPalier": 1, "montrer": { "batiment": "magasin" }, "recompense": { "or": 30, "gemme": 1 } },
+      { "id": "commandes", "evenement": "commande_remplie", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "tableau_des_commandes" }, "recompense": { "or": 60, "gemme": 1 } },
+      { "id": "ameliorer", "evenement": "batiment_ameliore", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 50, "gemme": 1 } },
+      { "id": "chantiers", "evenement": "chantier_lance", "mesure": "nombre", "base": 2, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 40, "gemme": 1 } },
+      { "id": "gagner_or", "evenement": "ressource_changee", "filtre": { "id": "or" }, "mesure": "quantite", "champ": "variation", "base": 100, "parPalier": 80, "montrer": { "batiment": "magasin" }, "icone": { "ressource": "or" }, "recompense": { "or": 40, "gemme": 1 } }
+    ]
+  },
+  "calendrier": {
+    "_note": "Calendrier de connexion sur 7 jours (B5, recommandation A) : une récompense par jour réel où l'on joue, à réclamer ; un jour raté ne fait rien perdre, on reprend où on en était ; après le 7e, on repart au 1er.",
+    "recompenses": [
+      { "or": 50 }, { "or": 80 }, { "or": 120 }, { "or": 160 }, { "or": 200 }, { "or": 250 }, { "or": 400 }
+    ]
+  },
+  "histoire": {
+    "_note": "L'onglet Histoire du panneau des quêtes (phase 8, mission Jorys 6 ; src/socle/progression/ongletHistoire.js). bandeau : le bandeau de l'objectif du haut (dessiné par socle/interface, barres.js) ; un toucher dessus, vu en capture, ouvre l'onglet sur la carte de l'objectif en cours (pas pendant une étape guidée du tutoriel).",
+    "bandeau": "#interface > .carnet .carnet-corps"
+  },
+  "rangs": [
+    { "id": "heritier", "contrees": 0, "lot": {} },
+    { "id": "seigneur", "contrees": 1, "lot": { "or": 200, "gemme": 3 } },
+    { "id": "baron", "contrees": 2, "lot": { "or": 500, "gemme": 5, "accelerateur_5": 1 } },
+    { "id": "comte", "contrees": 3, "lot": { "or": 1000, "gemme": 8, "accelerateur_15": 1 } },
+    { "id": "duc", "contrees": 4, "lot": { "or": 2000, "gemme": 12, "accelerateur_15": 2 } },
+    { "id": "roi", "contrees": 5, "lot": { "or": 5000, "gemme": 25, "accelerateur_60": 1 } }
+  ],
+  "_rangs": "Les rangs du joueur (V1, mission B1, src/socle/progression/rang.js) : id, contrees (contrées à libérer ; les places fortes tombées et la capitale (contreesLiberees de la guerre, A5) : 5 font un Roi), lot (donné au passage du rang ; clés comme les récompenses du carnet). Valeurs de départ, à équilibrer.",
+  "actes": [
+    { "id": "pillards", "ville": "fort_des_pillards", "seigneur": "brasque", "portrait": "portrait-seigneur-pillard" },
+    { "id": "ruche", "ville": "ruche_creuse", "seigneur": "orvane", "portrait": "portrait-seigneur-ruche" },
+    { "id": "roche", "ville": "citadelle_de_roche", "seigneur": "odrin", "portrait": "portrait-seigneur-carrier" },
+    { "id": "bastion", "ville": "bastion_du_seigneur", "seigneur": "halbrecht", "portrait": "portrait-seigneur-bastion" },
+    { "id": "capitale", "ville": "capitale", "seigneur": "regent", "portrait": "portrait-regent" }
+  ],
+  "_actes": "Les 5 actes de l'histoire (V1, mission B3, src/socle/progression/actes.js) : un par contrée, puis la capitale. ville : la place forte de la contrée (id de data/guerre ; « capitale » est provisoire, A5 le remplace par l'id de la capitale du Régent). seigneur : id du seigneur (phrases acte.<id>.* de textes.fr.json et dialogues.fr.json). portrait : id du registre d'images (data/socle/effets) ; sans lui, une silhouette en code. La scène d'ouverture (3 phrases du mentor) passe quand l'acte devient le courant ; la réplique du seigneur, au début du siège de sa ville.",
+  "pages": [
+    { "id": "pillards_1", "acte": "pillards", "lieu": "village", "bonus": { "butin": 0.01 } },
+    { "id": "pillards_2", "acte": "pillards", "lieu": "village", "bonus": { "butin": 0.01 } },
+    { "id": "pillards_3", "acte": "pillards", "lieu": "village", "bonus": { "butin": 0.01 } },
+    { "id": "pillards_fort", "acte": "pillards", "lieu": "place", "bonus": { "butin": 0.02 } },
+    { "id": "ruche_1", "acte": "ruche", "lieu": "village", "bonus": { "production": 0.01 } },
+    { "id": "ruche_2", "acte": "ruche", "lieu": "village", "bonus": { "production": 0.01 } },
+    { "id": "ruche_3", "acte": "ruche", "lieu": "village", "bonus": { "production": 0.01 } },
+    { "id": "ruche_fort", "acte": "ruche", "lieu": "place", "bonus": { "production": 0.02 } },
+    { "id": "roche_1", "acte": "roche", "lieu": "village", "bonus": { "stock": 0.01 } },
+    { "id": "roche_2", "acte": "roche", "lieu": "village", "bonus": { "stock": 0.01 } },
+    { "id": "roche_3", "acte": "roche", "lieu": "village", "bonus": { "stock": 0.01 } },
+    { "id": "roche_fort", "acte": "roche", "lieu": "place", "bonus": { "stock": 0.02 } },
+    { "id": "bastion_1", "acte": "bastion", "lieu": "village", "bonus": { "experience": 0.01 } },
+    { "id": "bastion_2", "acte": "bastion", "lieu": "village", "bonus": { "experience": 0.01 } },
+    { "id": "bastion_3", "acte": "bastion", "lieu": "village", "bonus": { "experience": 0.01 } },
+    { "id": "bastion_fort", "acte": "bastion", "lieu": "place", "bonus": { "experience": 0.02 } },
+    { "id": "capitale", "acte": "capitale", "lieu": "place", "bonus": { "production": 0.05 } }
+  ],
+  "_pages": "Les 17 pages du journal du grand-père (V1, mission B3, src/socle/progression/pages.js) : 12 villages (3 par contrée), 4 places fortes et la capitale. acte : l'acte de la contrée ; lieu : village (gagnée à village_libere, la prochaine page de la contrée) ou place (gagnée à ville_prise). bonus : { type: part } pour toujours, lu par bonusDesPages() (butin : butin des combats ; production : production du tycoon ; stock : place dans les entrepôts ; experience : expérience des héros). La phrase de la page est page.<id> de textes.fr.json. Valeurs de départ, à équilibrer.",
+  "pagesDuJournal": {
+    "_note": "La fenêtre d'une page trouvée (fenetres.js) : son = id du catalogue de data/socle/effets ; image = id du registre d'images (sans lui, un parchemin en CSS).",
+    "son": "quete",
+    "image": "page-du-journal"
+  },
+  "devoilement": {
+    "_note": "Le dévoilement (V1, mission B2 ; src/socle/progression/devoilement.js) : chaque bouton ou système de l'interface apparaît quand le tutoriel atteint son étape (etape : id d'une étape de tutoriel.json), jamais avant ; selecteur : où il est dans l'interface (lu par provisoire.js tant que l'interface ne lit pas estDevoile). Une ancienne partie a tout de dévoilé. verrouRayonPx : sur la carte, à une étape verrou, le toucher répond dans ce rayon autour du bâtiment visé (px de la maquette). provisoire.batimentsDuTravail : les intérieurs où la pastille provisoire « Toi : × n » s'affiche.",
+    "verrouRayonPx": 70,
+    "systemes": {
+      "or": { "selecteur": ".barre-haut .compteur[data-ressource=\"or\"]", "etape": "bienvenue" },
+      "gemme": { "selecteur": ".barre-haut .compteur[data-ressource=\"gemme\"]", "etape": "bienvenue" },
+      "ble": { "selecteur": ".barre-haut .compteur[data-ressource=\"ble\"]", "etape": "recolter" },
+      "ville": { "selecteur": ".barre-bas [data-bouton=\"ville\"]", "etape": "sortir_ferme" },
+      "blason": { "selecteur": "#interface button.blason", "etape": "carnet" },
+      "quetes": { "selecteur": ".barre-bas [data-bouton=\"quetes\"]", "etape": "carnet" },
+      "bois": { "selecteur": ".barre-haut .compteur[data-ressource=\"bois\"]", "etape": "commande" },
+      "heros": { "selecteur": ".barre-bas [data-bouton=\"heros\"]", "etape": "entrepot_revele" },
+      "habitants": { "selecteur": ".barre-haut .compteur-habitants", "etape": "entrepot_revele" },
+      "volet": { "selecteur": ".barre-haut .volet-fleche", "etape": "entrepot_revele" },
+      "carte": { "selecteur": ".barre-bas [data-bouton=\"carte\"]", "etape": "fin" },
+      "aide": { "selecteur": ".aide-bouton", "etape": "fin" }
+    },
+    "provisoire": { "batimentsDuTravail": ["ferme", "magasin"] }
+  },
+  "fenetres": {
+    "_note": "Les fenêtres qui s'ouvrent seules (phase 8, mission Jorys 6 ; src/socle/progression/fenetres.js) : le calendrier au premier lancement d'un nouveau jour réel (P29) et la fin d'un chapitre. Elles attendent leur moment : aucune fenêtre ouverte (« Pendant ton absence » d'abord), ni étape guidée du tutoriel, ni boîte du mentor, ni attaque ou combat. verificationSecondes : tous les combien de secondes réelles le moment est relu. taille : leur taille de fenêtre (socle/interface). lueurMs : la case du jour brille ce temps-là, en boucle.",
+    "verificationSecondes": 0.25,
+    "taille": "petite",
+    "lueurMs": 1200
+  },
+  "carnets": {
+    "_note": "Les carnets du grand-père (phase 8, mission Jorys 6 : réécrits, un chapitre par niveau du manoir) : des chapitres d'objectifs faits dans l'ordre, montrés dans l'onglet Histoire du panneau des quêtes et dans le bandeau du haut. Un chapitre : id, manoir (le niveau du manoir qui le termine : ce qu'il débloque est lu dans la grille du manoir de data/ville et la place de gérant de ce niveau, jamais écrit ici), recompense (donnée à la fin du chapitre), objectifs. Un objectif est de type « evenement » (compter cible fois l'événement depuis le début de la partie, vus ; filtre facultatif sur ses données) ou « niveau » (un bâtiment atteint un niveau). recompense : lot donné quand l'objectif est atteint ; une clé accelerateur_<minutes> donne des accélérateurs (socle/economie, jamais achetés, E4), les autres clés sont des ressources. Textes : carnet.<chapitre>.titre et .intro, carnet.<objectif>.objectif et .note. montrer : la cible des boutons Montrer, { batiment } ou { fenetre, onglet } ; un objectif de niveau montre son bâtiment sans l'écrire ; icone : { ressource: id } si besoin. Seuls des événements déjà comptés par l'ancien carnet et des niveaux de bâtiment : une ancienne partie retrouve son avancée (forme). forme : la forme des chapitres ; une partie d'une autre forme repasse sans récompense ce qu'elle a déjà fait. sonDeFin : le son de l'écran de chapitre terminé. Valeurs de départ, à équilibrer.",
+    "icone": "assets/socle/effets/icones/carnet.webp",
+    "forme": 2,
+    "sonDeFin": "fanfare",
+    "chapitres": [
+      {
+        "id": "chapitre1", "manoir": 2, "recompense": { "or": 60, "gemme": 3, "accelerateur_1": 2 },
+        "objectifs": [
+          { "id": "premiere_recolte", "type": "evenement", "evenement": "recolte_faite", "cible": 1, "montrer": { "batiment": "ferme" }, "recompense": { "or": 10 } },
+          { "id": "premiere_vente", "type": "evenement", "evenement": "mise_en_vente", "cible": 1, "montrer": { "batiment": "magasin" }, "recompense": { "or": 15 } },
+          { "id": "ferme_niveau_2", "type": "niveau", "batiment": "ferme", "niveau": 2, "recompense": { "or": 20, "gemme": 1 } },
+          { "id": "premiere_commande", "type": "evenement", "evenement": "commande_remplie", "cible": 1, "montrer": { "batiment": "tableau_des_commandes" }, "recompense": { "or": 30 } },
+          { "id": "magasin_niveau_2", "type": "niveau", "batiment": "magasin", "niveau": 2, "recompense": { "or": 30 } },
+          { "id": "manoir_niveau_2", "type": "niveau", "batiment": "manoir", "niveau": 2, "recompense": { "or": 40, "gemme": 1, "accelerateur_1": 1 } }
+        ]
+      },
+      {
+        "id": "chapitre2", "manoir": 3, "recompense": { "or": 120, "gemme": 5, "accelerateur_5": 1 },
+        "objectifs": [
+          { "id": "entrepot_renove", "type": "niveau", "batiment": "entrepot", "niveau": 1, "recompense": { "or": 50 } },
+          { "id": "premiere_nuit", "type": "evenement", "evenement": "nuit_commencee", "cible": 1, "montrer": { "batiment": "manoir" }, "recompense": { "or": 40 } },
+          { "id": "remparts_construits", "type": "niveau", "batiment": "remparts", "niveau": 1, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 50, "gemme": 1 } },
+          { "id": "ferme_niveau_3", "type": "niveau", "batiment": "ferme", "niveau": 3, "recompense": { "or": 60 } },
+          { "id": "entrepot_niveau_2", "type": "niveau", "batiment": "entrepot", "niveau": 2, "recompense": { "or": 80 } },
+          { "id": "premiere_quete", "type": "evenement", "evenement": "quete_reclamee", "cible": 1, "montrer": { "fenetre": "quetes", "onglet": "jour" }, "recompense": { "or": 60, "gemme": 1 } },
+          { "id": "manoir_niveau_3", "type": "niveau", "batiment": "manoir", "niveau": 3, "recompense": { "or": 120, "gemme": 1, "accelerateur_1": 2 } }
+        ]
+      },
+      {
+        "id": "chapitre3", "manoir": 4, "recompense": { "or": 200, "bois": 40, "pierre": 40, "gemme": 5, "accelerateur_5": 2 },
+        "objectifs": [
+          { "id": "logements_renoves", "type": "niveau", "batiment": "logements", "niveau": 1, "recompense": { "or": 80 } },
+          { "id": "scierie_renovee", "type": "niveau", "batiment": "scierie", "niveau": 1, "recompense": { "or": 80 } },
+          { "id": "carriere_renovee", "type": "niveau", "batiment": "carriere", "niveau": 1, "recompense": { "or": 80, "gemme": 1 } },
+          { "id": "taverne_renovee", "type": "niveau", "batiment": "taverne", "niveau": 1, "recompense": { "or": 100 } },
+          { "id": "premier_heros", "type": "evenement", "evenement": "heros_recrute", "cible": 1, "montrer": { "batiment": "taverne" }, "recompense": { "or": 100 } },
+          { "id": "premier_palier", "type": "evenement", "evenement": "route_palier_reclame", "cible": 1, "montrer": { "fenetre": "quetes", "onglet": "route" }, "recompense": { "or": 80, "gemme": 1 } },
+          { "id": "scierie_niveau_2", "type": "niveau", "batiment": "scierie", "niveau": 2, "recompense": { "or": 100 } },
+          { "id": "carriere_niveau_2", "type": "niveau", "batiment": "carriere", "niveau": 2, "recompense": { "or": 100 } },
+          { "id": "logements_niveau_2", "type": "niveau", "batiment": "logements", "niveau": 2, "recompense": { "or": 120, "gemme": 1 } },
+          { "id": "manoir_niveau_4", "type": "niveau", "batiment": "manoir", "niveau": 4, "recompense": { "or": 200, "accelerateur_5": 1 } }
+        ]
+      },
+      {
+        "id": "chapitre4", "manoir": 5, "recompense": { "or": 300, "gemme": 8, "accelerateur_15": 1 },
+        "objectifs": [
+          { "id": "moulin_renove", "type": "niveau", "batiment": "moulin", "niveau": 1, "recompense": { "or": 150 } },
+          { "id": "forgeron_renove", "type": "niveau", "batiment": "forgeron", "niveau": 1, "recompense": { "or": 150 } },
+          { "id": "porte_renovee", "type": "niveau", "batiment": "porte_des_expeditions", "niveau": 1, "recompense": { "or": 150, "gemme": 1 } },
+          { "id": "premiere_etape_vue", "type": "evenement", "evenement": "etape_touchee", "cible": 1, "montrer": { "fenetre": "carte" }, "recompense": { "or": 150 } },
+          { "id": "premiere_expedition", "type": "evenement", "evenement": "route_montee", "cible": 1, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 200 } },
+          { "id": "camp_renove", "type": "niveau", "batiment": "camp_entrainement", "niveau": 1, "recompense": { "or": 200, "gemme": 1 } },
+          { "id": "taverne_niveau_2", "type": "niveau", "batiment": "taverne", "niveau": 2, "recompense": { "or": 150 } },
+          { "id": "moulin_niveau_2", "type": "niveau", "batiment": "moulin", "niveau": 2, "recompense": { "or": 150 } },
+          { "id": "forgeron_niveau_2", "type": "niveau", "batiment": "forgeron", "niveau": 2, "recompense": { "or": 150, "gemme": 1 } },
+          { "id": "remparts_niveau_2", "type": "niveau", "batiment": "remparts", "niveau": 2, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 150 } },
+          { "id": "manoir_niveau_5", "type": "niveau", "batiment": "manoir", "niveau": 5, "recompense": { "or": 300, "gemme": 1, "accelerateur_5": 2 } }
+        ]
+      },
+      {
+        "id": "chapitre5", "manoir": 6, "recompense": { "or": 450, "gemme": 10, "accelerateur_15": 1, "accelerateur_5": 2 },
+        "objectifs": [
+          { "id": "marche_renove", "type": "niveau", "batiment": "marche", "niveau": 1, "recompense": { "or": 250 } },
+          { "id": "premiere_vente_au_marche", "type": "evenement", "evenement": "vente_au_marche", "cible": 1, "montrer": { "batiment": "marche" }, "recompense": { "or": 200 } },
+          { "id": "premier_niveau_de_heros", "type": "evenement", "evenement": "heros_niveau_gagne", "cible": 1, "montrer": { "fenetre": "equipe" }, "recompense": { "or": 200, "gemme": 1 } },
+          { "id": "tour_de_guet_renovee", "type": "niveau", "batiment": "tour_de_guet", "niveau": 1, "recompense": { "or": 250 } },
+          { "id": "ferme_niveau_5", "type": "niveau", "batiment": "ferme", "niveau": 5, "recompense": { "or": 250 } },
+          { "id": "taverne_niveau_4", "type": "niveau", "batiment": "taverne", "niveau": 4, "recompense": { "or": 300, "gemme": 1 } },
+          { "id": "logements_niveau_4", "type": "niveau", "batiment": "logements", "niveau": 4, "recompense": { "or": 300 } },
+          { "id": "manoir_niveau_6", "type": "niveau", "batiment": "manoir", "niveau": 6, "recompense": { "or": 400, "gemme": 1, "accelerateur_15": 1 } }
+        ]
+      },
+      {
+        "id": "chapitre6", "manoir": 7, "recompense": { "or": 700, "gemme": 12, "accelerateur_30": 1 },
+        "objectifs": [
+          { "id": "armurerie_renovee", "type": "niveau", "batiment": "armurerie", "niveau": 1, "recompense": { "or": 300 } },
+          { "id": "expeditions", "type": "evenement", "evenement": "route_montee", "cible": 3, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 300, "gemme": 1 } },
+          { "id": "forgeron_niveau_4", "type": "niveau", "batiment": "forgeron", "niveau": 4, "recompense": { "or": 350 } },
+          { "id": "camp_niveau_3", "type": "niveau", "batiment": "camp_entrainement", "niveau": 3, "recompense": { "or": 350, "gemme": 1 } },
+          { "id": "manoir_niveau_7", "type": "niveau", "batiment": "manoir", "niveau": 7, "recompense": { "or": 600, "gemme": 2, "accelerateur_15": 1 } }
+        ]
+      }
+    ]
+  },
+  "montrer": {
+    "_note": "Bouton « Montrer » et guidage du tutoriel (phase 7, missions Jorys 5 et 1 ; src/socle/progression/montrer.js) : la caméra glisse vers l'emplacement en glissementMs (centrerSur de socle/rendu).",
+    "glissementMs": 450
+  },
+  "conseils": {
+    "_note": "Les conseils du mentor (phase 7, mission Jorys 6 ; src/socle/progression/conseils.js). nombre : combien de conseils le mentor donne au plus quand on touche son portrait. longueAbsenceSecondes : à partir de cette absence, il accueille le joueur au retour. regles : par priorité, la plus urgente d'abord ; mesure = la lecture de l'état (par les contrats, sans règle de jeu à elle) ; les autres clés sont ses seuils ; montrer = la cible de « Montre-moi » quand elle est toujours la même ({ batiment } ou { fenetre, onglet } ; sinon la mesure la donne). La phrase est dans dialogues.fr.json (conseil.<id>). La dernière règle (objectif) répond toujours : jamais de conseil vide.",
+    "nombre": 3,
+    "longueAbsenceSecondes": 14400,
+    "regles": [
+      { "id": "attaque_en_cours", "mesure": "attaque_en_cours" },
+      { "id": "nuit_proche", "mesure": "nuit_proche", "seuilSecondes": 60 },
+      { "id": "expedition_revenue", "mesure": "expedition_revenue", "montrer": { "batiment": "porte_des_expeditions" } },
+      { "id": "quete_a_reclamer", "mesure": "quete_a_reclamer", "montrer": { "fenetre": "quetes", "onglet": "jour" } },
+      { "id": "palier_a_reclamer", "mesure": "palier_a_reclamer", "montrer": { "fenetre": "quetes", "onglet": "route" } },
+      { "id": "bulle_a_ramasser", "mesure": "bulle_a_ramasser" },
+      { "id": "chantier_termine", "mesure": "chantier_termine", "secondes": 45 },
+      { "id": "stock_plein", "mesure": "stock_plein", "part": 0.9 },
+      { "id": "villageois_sans_metier", "mesure": "villageois_sans_metier", "montrer": { "fenetre": "habitants" } },
+      { "id": "bonheur_bas", "mesure": "bonheur_bas", "seuil": 40 },
+      { "id": "manoir_pret", "mesure": "manoir_pret", "montrer": { "batiment": "manoir" } },
+      { "id": "manoir_batiment", "mesure": "manoir_batiment" },
+      { "id": "manoir_ressource", "mesure": "manoir_ressource" },
+      { "id": "zone_a_liberer", "mesure": "zone_a_liberer" },
+      { "id": "ruine_occupee", "mesure": "ruine_occupee" },
+      { "id": "commande_possible", "mesure": "commande_possible", "montrer": { "batiment": "tableau_des_commandes" } },
+      { "id": "heros_a_recruter", "mesure": "heros_a_recruter", "herosVoulus": 4, "montrer": { "batiment": "taverne" } },
+      { "id": "heros_a_equiper", "mesure": "heros_a_equiper", "montrer": { "fenetre": "equipe" } },
+      { "id": "renovation_possible", "mesure": "renovation_possible" },
+      { "id": "amelioration_possible", "mesure": "amelioration_possible" },
+      { "id": "chantier_en_cours", "mesure": "chantier_en_cours" },
+      { "id": "objectif", "mesure": "objectif" }
+    ]
+  },
+  "succes": {
+    "_note": "Les succès (30 nov. 2026 ; src/socle/progression/succes.js) : buts de long terme en paliers. liste : une fiche comptée (evenement, filtre, mesure nombre ou quantite avec champ) ou mesurée (niveau : un bâtiment) ; paliers : les seuils, dans l'ordre. recompenses : le lot du palier de rang n (le dernier vaut pour les suivants). Points de départ, à régler au test.",
+    "recompenses": [{ "gemme": 2 }, { "gemme": 4, "accelerateur_1": 1 }, { "gemme": 6, "accelerateur_5": 1 }, { "gemme": 10, "coffre_rare": 1 }, { "gemme": 20, "coffre_epique": 1 }],
+    "liste": [
+      {"id": "recoltes", "record": true, "evenement": "recolte_faite", "mesure": "nombre", "paliers": [10, 100, 500, 2000, 10000]},
+      {"id": "ventes", "record": true, "evenement": "mise_en_vente", "mesure": "nombre", "paliers": [10, 100, 500, 2000, 10000]},
+      {"id": "or", "record": true, "evenement": "ressource_changee", "filtre": {"id": "or"}, "mesure": "quantite", "champ": "variation", "paliers": [1000, 10000, 100000, 1000000, 10000000]},
+      {"id": "commandes", "record": true, "evenement": "commande_remplie", "mesure": "nombre", "paliers": [5, 25, 100, 400]},
+      {"id": "batisseur", "evenement": "batiment_ameliore", "mesure": "nombre", "paliers": [5, 25, 75, 150]},
+      {"id": "victoires", "record": true, "evenement": "combat_termine", "filtre": {"issue": "victoire"}, "mesure": "nombre", "paliers": [5, 25, 100, 400]},
+      {"id": "defenses", "record": true, "evenement": "attaque_terminee", "filtre": {"issue": "victoire"}, "mesure": "nombre", "paliers": [3, 15, 50, 150]},
+      {"id": "villages", "evenement": "village_libere", "mesure": "nombre", "paliers": [1, 4, 8, 12]},
+      {"id": "villes", "evenement": "ville_prise", "mesure": "nombre", "paliers": [1, 2, 4, 5]},
+      {"id": "heros", "evenement": "heros_recrute", "mesure": "nombre", "paliers": [3, 8, 15, 25]},
+      {"id": "betes", "evenement": "bete_adoptee", "mesure": "nombre", "paliers": [1, 2, 4]},
+      {"id": "coffres", "evenement": "coffre_taverne_ouvert", "mesure": "nombre", "paliers": [3, 15, 50, 150]},
+      {"id": "deblayage", "evenement": "deblayage_fini", "mesure": "nombre", "paliers": [5, 20, 50]},
+      {"id": "quetes", "evenement": "quete_terminee", "mesure": "nombre", "paliers": [10, 50, 200, 600]},
+      {"id": "caravanes", "evenement": "caravane_revenue", "mesure": "nombre", "paliers": [3, 15, 50]},
+      {"id": "routes", "evenement": "route_montee", "mesure": "nombre", "paliers": [3, 10, 20, 40]},
+      {"id": "jours", "evenement": "jour_commence", "mesure": "nombre", "paliers": [3, 10, 30, 100]},
+      {"id": "trouvailles", "record": true, "evenement": "trouvaille_ramassee", "mesure": "nombre", "paliers": [3, 15, 50, 200]},
+      {"id": "echanges", "record": true, "evenement": "echange_fait", "mesure": "nombre", "paliers": [3, 15, 50, 150]},
+      {"id": "manoir", "niveau": "manoir", "paliers": [3, 5, 8, 10]}
+    ]
+  },
+  "colporteur": {
+    "_note": "Le colporteur (30 nov. 2026 ; src/socle/progression/colporteur.js) : chaque matin du jeu, nombre offres tirées parmi offres (seulement celles dont le joueur a déjà de quoi payer, ou payées en or), pendant dureeSecondes de jeu ; un échange par offre. Les quantités sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1, sauf ce qui commence par un mot de fixes. Points de départ.",
+    "nombre": 3, "dureeSecondes": 240, "parNiveauDuManoir": 0.5, "fixes": ["gemme", "cle_", "coffre_", "accelerateur_"],
+    "offres": [
+      { "id": "ble_or", "cout": { "ble": 40 }, "lot": { "or": 90 } },
+      { "id": "bois_or", "cout": { "bois": 30 }, "lot": { "or": 110 } },
+      { "id": "pierre_or", "cout": { "pierre": 30 }, "lot": { "or": 130 } },
+      { "id": "pain_or", "cout": { "pain": 10 }, "lot": { "or": 160 } },
+      { "id": "or_bois", "cout": { "or": 120 }, "lot": { "bois": 30 } },
+      { "id": "or_pierre", "cout": { "or": 140 }, "lot": { "pierre": 30 } },
+      { "id": "or_accelerateur", "cout": { "or": 150 }, "lot": { "accelerateur_5": 1 } },
+      { "id": "or_cle", "cout": { "or": 250 }, "lot": { "cle_commune": 1 } },
+      { "id": "gemme_coffre", "cout": { "gemme": 8 }, "lot": { "coffre_rare": 1 } },
+      { "id": "gemme_accelerateur", "cout": { "gemme": 3 }, "lot": { "accelerateur_15": 1 } }
+    ]
+  },
+  "trouvailles": {
+    "_note": "Les trouvailles (30 nov. 2026 ; src/socle/progression/trouvailles.js, dessinées par src/socle/rendu/vie.js) : de jour, tutoriel fini, quelque chose apparaît sur un chemin de la ville toutes les attenteSecondes de jeu (tiré entre les deux bornes) et y reste dureeSecondes ; le toucher donne son lot, multiplié par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1 (pas les gemmes ni les coffres : fixe vrai). sortes : poids du tirage, image (id du registre), lot ; nuit vrai : une sorte de la nuit (étoile filante), quand aucune attaque n'est annoncée.",
+    "attenteSecondes": [150, 330], "dureeSecondes": 60, "parNiveauDuManoir": 0.5,
+    "sortes": [
+      { "id": "bourse", "poids": 60, "image": "icone-or", "lot": { "or": 40 } },
+      { "id": "coffre", "poids": 25, "image": "coffre-commun", "lot": { "or": 60, "ble": 20, "bois": 10 } },
+      { "id": "gemme", "poids": 12, "image": "icone-gemme", "fixe": true, "lot": { "gemme": 1 } },
+      { "id": "tresor", "poids": 3, "image": "coffre-rare", "fixe": true, "lot": { "gemme": 3, "coffre_commun": 1 } },
+      { "id": "etoile", "nuit": true, "poids": 1, "image": "etoile-de-heros", "fixe": true, "lot": { "gemme": 2 } }
+    ]
+  },
+  "route": {
+    "_note": "La route du royaume (document §4) : une longue piste de récompenses qui avance avec la puissance globale (la somme des niveaux des bâtiments, data/guerre clé puissance). Un palier se réclame quand la puissance atteint son seuil, dans l'ordre ; les seuils sont croissants. Phase 8 (mission Jorys 6, P30) : revus avec la feuille de rythme de Romain 4 pour qu'un palier tombe toutes les une à trois minutes au début (puissance 5 à ferme 2 et magasin 2, 9 au manoir 3, 18 au manoir 4) ; une clé accelerateur_<minutes> donne des accélérateurs. Valeurs de départ, à équilibrer.",
+    "paliers": [
+      { "puissance": 5, "recompense": { "or": 40, "gemme": 2 } },
+      { "puissance": 7, "recompense": { "or": 50, "gemme": 2 } },
+      { "puissance": 9, "recompense": { "or": 60, "gemme": 2 } },
+      { "puissance": 11, "recompense": { "or": 80, "gemme": 2 } },
+      { "puissance": 13, "recompense": { "or": 100, "gemme": 5, "accelerateur_5": 1 } },
+      { "puissance": 15, "recompense": { "or": 120, "gemme": 2 } },
+      { "puissance": 18, "recompense": { "or": 150, "gemme": 2 } },
+      { "puissance": 22, "recompense": { "or": 180, "gemme": 2 } },
+      { "puissance": 26, "recompense": { "or": 220, "gemme": 2 } },
+      { "puissance": 30, "recompense": { "or": 260, "gemme": 5, "accelerateur_15": 1 } },
+      { "puissance": 36, "recompense": { "or": 330, "gemme": 2 } },
+      { "puissance": 42, "recompense": { "or": 400, "gemme": 2 } },
+      { "puissance": 50, "recompense": { "or": 500, "gemme": 2 } },
+      { "puissance": 60, "recompense": { "or": 650, "gemme": 2 } },
+      { "puissance": 70, "recompense": { "or": 800, "gemme": 5, "accelerateur_15": 1 } },
+      { "puissance": 80, "recompense": { "or": 1000, "gemme": 2 } },
+      { "puissance": 100, "recompense": { "or": 1300, "gemme": 2 } }
+    ]
+  },
+  "saisons": {
+    "_note": "Saisons (phase 5, mode solo en attendant le serveur de Paulin) : une saison dure joursParSaison jours réels (numeroDuJour, minuit en temps universel). Chacune a sa faction : elle attaque la nuit chanceDeLaFaction fois plus souvent (si elle est déjà apparue). Toute renommée gagnée (renommee.js : village, étoile, nuit repoussée, route, rang) compte aussi en points de saison. Les autres victoires rapportent des points (points : événement → points ; une attaque de nuit ne compte que si elle est repoussée, un donjon que s'il est franchi). Les paliers se réclament dans l'ordre ; à la fin de la saison, les paliers atteints mais pas réclamés sont donnés d'office (rien n'est perdu), puis les points repartent de zéro.",
+    "joursParSaison": 14,
+    "factions": ["pillards", "nuees", "monstres", "revenants", "rouages"],
+    "chanceDeLaFaction": 2,
+    "points": {
+      "combat_gagne": 2,
+      "donjon_termine": 5,
+      "route_montee": 1,
+      "ville_prise": 10,
+      "ville_tenue": 3,
+      "ville_gardee": 8
+    },
+    "paliers": [
+      {
+        "points": 10,
+        "recompense": { "or": 150, "cle_commune": 1 }
+      },
+      {
+        "points": 25,
+        "recompense": { "or": 300, "bois": 60, "coffre_commun": 1 }
+      },
+      {
+        "points": 45,
+        "recompense": { "or": 500, "pierre": 80, "cle_commune": 1 }
+      },
+      {
+        "points": 70,
+        "recompense": { "or": 800, "fer": 40, "coffre_rare": 1 }
+      },
+      {
+        "points": 100,
+        "recompense": { "or": 1200, "cristal": 1, "cle_rare": 1 }
+      },
+      {
+        "points": 140,
+        "recompense": { "or": 1800, "herbe_de_lune": 2, "coffre_rare": 1 }
+      },
+      {
+        "points": 190,
+        "recompense": { "or": 2600, "graine_doree": 2, "cle_rare": 1, "coffre_commun": 1 }
+      },
+      {
+        "points": 250,
+        "recompense": { "or": 3600, "cristal": 3, "coffre_epique": 1, "cle_epique": 1 }
+      }
+    ]
+  },
+  "renommee": {
+    "_note": "La renommée du joueur (V1, mission B5 ; src/socle/progression/renommee.js). bareme : ce que rapporte chaque geste (village : par contrée, villageParDefaut pour une contrée inconnue ; etoile : par étoile gagnée ; nuit : par attaque de nuit repoussée ; route : par niveau de route monté ; rang : par rang passé ; defi : par défi de roi réclamé ; couronnement : une fois). Chaque point de renommée compte aussi en point de saison. Valeurs de départ, à équilibrer au test de la V1.",
+    "bareme": {
+      "village": { "pillards": 10, "ruche": 15, "roche": 20, "bastion": 25 },
+      "villageParDefaut": 10,
+      "etoile": 2,
+      "nuit": 3,
+      "route": 5,
+      "rang": 25,
+      "defi": 15,
+      "couronnement": 100
+    }
+  },
+  "couronnement": {
+    "_note": "Le couronnement (V1, mission B5 ; couronnement.js) : le rang `rang` (le Roi) le déclenche ; la fête du rang est remplacée par la scène (trois phrases du mentor, dialogues.fr.json couronnement.scene.*) puis la fenêtre « Tu es Roi ». lot : le grand lot, donné en plus du lot du rang (clés coffre_<rareté> et cle_<rareté>, comme les récompenses du carnet). image : l'id de la planche `couronnement` du registre d'images (sans elle, le blason du rang Roi, puis un écusson). Le son et l'éclat : la célébration `couronnement` de data/socle/effets.",
+    "rang": "roi",
+    "lot": { "or": 5000, "gemme": 25, "coffre_epique": 1, "cle_epique": 1 },
+    "image": "couronne"
+  },
+  "defisDeRoi": {
+    "_note": "Les défis de roi (V1, mission B5 ; defisDeRoi.js) : après le couronnement, un défi par saison, tiré dans `liste` par le numéro de la saison (liste[numero % taille]). genre : liberer, tenir ou amasser (titre et note dans textes.fr.json, defi.<id>.*). mesure `evenement` : l'événement compte `pas` (1 par défaut), ou les étoiles gagnées en plus quand `compte` vaut `etoiles` ; `si` : valeurs que ses données doivent avoir. mesure `stock` : la quantité de la ressource en stock. Le défi fini se réclame dans l'onglet Saison ; sinon, il est donné d'office à la fin de la saison (rien n'est perdu). Valeurs de départ, à équilibrer.",
+    "liste": [
+      { "id": "etoiles", "genre": "liberer", "mesure": "evenement", "evenement": "etoiles_gagnees", "compte": "etoiles", "cible": 6, "recompense": { "or": 3000, "gemme": 5, "coffre_rare": 1 } },
+      { "id": "nuits", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 3, "recompense": { "or": 3500, "gemme": 6, "cle_rare": 1 } },
+      { "id": "or", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 15000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
+      { "id": "combats", "genre": "liberer", "mesure": "evenement", "evenement": "combat_gagne", "cible": 12, "recompense": { "or": 2500, "gemme": 5, "cle_rare": 1 } },
+      { "id": "nuits_dures", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 6, "recompense": { "or": 6000, "gemme": 10, "coffre_rare": 1 } },
+      { "id": "grand_tresor", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 40000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône de l'engrais : un petit sac de terre d'où sort une pousse. -->
+  <path d="M7 12 L25 12 L28 29 L4 29 Z" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M7 12 L25 12 L22 8 L10 8 Z" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 8 L16 2" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16 4 C11 4 9 1 10 0 C13 0 16 2 16 4 Z" fill="#9AD48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 5 C21 5 23 2 22 1 C19 1 16 3 16 5 Z" fill="#9AD48A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="12" cy="21" r="1.5" fill="#2B1A33"/><circle cx="19" cy="24" r="1.5" fill="#2B1A33"/>
+</svg>

@@ -1,0 +1,285 @@
+{
+  "_note": "chapitres (phase 8, mission Jorys 9) : le tutoriel est montré en petits chapitres dans le carnet du mentor (nom du chapitre, chapitre n sur m, avancée dans le chapitre) ; chacun commence à l'étape debut, son nom est dialogues.fr.json, chapitre.<id>. Le tutoriel (phase 7, mission Jorys 1 ; document §3.9) : une étape à la fois, dans l'ordre. Les phrases sont dans dialogues.fr.json (clé de l'étape : dialogue). mentor : le héros qui guide (D1, recommandation A : le héros compagnon ; son nom est son texte de data/guerre, heros.<id>.nom) et son portrait. arrivee : les phrases de la scène d'ouverture. phraseDeReprise : ce que dit la première étape quand on rejoue. verificationSecondes : tous les combien de secondes de jeu l'étape en cours est relue (conditions, variantes). margeDuHaloPx : de combien le halo grandit quand il bat (px de la maquette) ; la boîte du mentor s'écarte s'il la toucherait à sa plus grande taille. fenetresSansMentor : les fenêtres que le tutoriel ne guide jamais (village partagé, messages, classement, compte, quêtes) : tant que l'une est ouverte, la boîte du mentor et le halo se retirent, et reviennent à sa fermeture. donsSiPasse : les étapes dont le don est fait aussi quand le joueur passe le tutoriel (s'il ne l'est pas déjà ; D8 : 10 gemmes dès le départ). Une étape : id ; dialogue ; cibles (ce que le halo et la flèche montrent : la première qu'on peut montrer maintenant ; une étape en plusieurs taps liste d'abord le dernier bouton à toucher, puis celui d'avant, enfin le bâtiment : le halo passe de l'un à l'autre ; bouton = sélecteur d'un élément de l'interface, offre = le bouton d'un groupe de l'écran des gemmes, batiment = emplacement de la carte, bulle = la bulle « prêt » d'un emplacement, quartier, poste = id ou type d'un poste de la pièce, groupe = un groupe d'ennemis en marche) ; valide (les événements qui la terminent, avec un filtre facultatif sur leurs données) ; suite (étape de parole : le bouton Suite la termine) ; attente (le joueur continue à jouer : la boîte se ferme, le bandeau de l'objectif revient) ; dejaFait (déjà fait dans cette partie : l'étape est passée, sauf quand on rejoue) ; sansObjet (rien à faire maintenant : toujours passée) ; enAvance (son événement compte même s'il arrive avant elle ; une liste de règles : seules celles-là comptent d'avance, comme la prise sur l'étagère, faite d'elle-même juste après « Mettre en rayon » quand la réserve touche une étagère) ; donne (ce que le mentor donne en arrivant à l'étape, une seule fois, jamais quand on rejoue : ressources, heros = un héros qui rejoint l'équipe, revele = un emplacement que l'histoire révèle avant le manoir) ; ferme (les panneaux à refermer en arrivant : noms de panneaux de l'interface, comme amelioration et infos, les fenêtres d'un bâtiment, ou tableau pour le tableau des commandes ; les boutons d'un bâtiment, sous lui sur la ville, s'en vont d'eux-mêmes à chaque étape) ; variantes (une autre phrase tant qu'une condition est vraie) ; quand (une autre phrase et d'autres cibles après un événement) ; fermeToujours (vrai : ferme vaut aussi en mode objectif ; l'étape qui révèle l'entrepôt referme la fenêtre du manoir pour que sa scène se voie) ; eteint (les flammes des remparts s'éteignent) ; nuit (les attaques de nuit sont permises à partir d'ici) ; ombre (faux : pas d'assombrissement) ; fleche (la flèche du halo : par défaut, oui pour une étape qui attend un geste, non pour une étape de parole) ; bandeau (vrai : le bandeau de l'objectif reste visible pendant l'étape). Phase 8 (mission Jorys 1) : toute étape qui a une cible a un valide ; une règle de valide peut être { touche: sélecteur } (un toucher sur cet élément de l'interface). modeObjectif.aPartirDe : la première étape du mode objectif (après le manoir 2) : la boîte se ferme par « D'accord », ou d'elle-même après lectureMs de lecture (sauf une étape de parole ; le halo reste ; le portrait du mentor la rappelle), le bandeau de l'objectif revient, pas d'ombre, pas de fenêtre refermée d'office (ferme ignoré). formeDesEtapes : la forme actuelle des étapes ; une partie sauvegardée avant (forme plus petite) et arrêtée sur une étape de etapesChangees reprend à l'étape suivante, sans rien redonner. donne.accelerateurs : { minutes: nombre } (Romain 3, provisoire). premieresFois : les bulles des premières rencontres (src/socle/progression/premieresFois.js) : ecartSecondes de jeu entre deux bulles, verificationSecondes (relecture des conditions), sourceDeLaVille (la source de recolte_faite d'une récolte ramassée depuis la ville) ; une bulle : id (phrase premiere.<id> de dialogues.fr.json ; parRessource : une par ressource de la barre, phrase premiere.ressource.<idRessource>, {id} dans la cible), quand (événements qui la déclenchent, filtre, hausse : variation positive), si (conditions relues : bulle, groupe, fenetre, jourMin, nuit, debloque, niveauMax, affiche = sélecteur d'un élément affiché), cible (comme une étape), valide (ce qui la ferme, en plus du toucher d'une cible bouton), montrer (un bouton « Montre-moi »), etapes (étapes du tutoriel qui disent déjà la même chose : la bulle compte comme dite). Conditions : niveau { batiment, min }, interieur (id d'un bâtiment, vrai ou faux), zoneLiberee (id), combat (vrai ou faux), attaque (annoncee : annoncée ou en cours ; enCours ; aucune), sansFenetre (nom d'une fenêtre qui n'est pas celle du dessus). D16 (décidée le 21 novembre 2026) : les gemmes sont proposées, jamais imposées : chaque étape qui finit un chantier passe aussi quand il finit tout seul ; D8 (recommandation B, P7) : 10 gemmes dès l'accueil du mentor, 20 à l'étape gemmes, qui dit pourquoi ; D4 : un combat perdu se recommence sans rien perdre. Phase 8, mission Jorys 5 (le début de l'histoire) : les premières étapes jouent des plans sur la ville ; scene : { joueur (l'arrêt de la route où se tient le personnage), aubin ('bord' ou 'suit'), bandes (celles encore sur la route), degage (part de la route sortie du brouillard), marcher (l'arrêt où il va : l'étape se termine à l'arrivée) }, barres cachées pendant les étapes à scène ; combat : une bande d'apprentissage (data/guerre, clé apprentissage), lancée à l'étape et relancée après une défaite ; nommer : la carte du nom du royaume (royaume : propositions, le nombre de noms proposés royaume.proposition.<n> ; longueurMax du nom) ; une étape sans dialogue n'ouvre pas la boîte (la marche) ; une réaction (quand) peut mettre le combat en pause (pause), se fermer par « D'accord » (daccord) et ne venir qu'une fois par étape (uneFois) ; la réaction est effacée quand le combat d'apprentissage est relancé ; conditions libre (bâtiment pas ou plus occupé) et royaumeNomme ; donne.revele peut être une liste. V1, mission B2 (la prise en main) : verrou (vrai : tant que l'étape guide, rien d'autre ne répond au doigt que ses cibles, la boîte du mentor et ce qu'elles ouvrent ; sur la carte, seul le bâtiment visé répond, dans un rayon de devoilement.verrouRayonPx) ; ouvre (l'id d'un bâtiment : ses boutons restent ouverts sous lui en arrivant à l'étape, touchés à l'étape d'avant) ; l'étape voir_double montre la pastille « Toi : × n » (.toi-double) ; ce que l'interface montre se dévoile à son étape (equilibrage.json, devoilement).",
+  "mentor": { "heros": "compagnon", "portrait": "assets/guerre/personnages/heros-compagnon.webp" },
+  "arrivee": { "lignes": ["arrivee.1", "arrivee.2", "arrivee.3"] },
+  "phraseDeReprise": "tutoriel.rejoue",
+  "formeDesEtapes": 3,
+  "etapesChangees": ["bienvenue", "carnet", "entrepot_revele", "fin", "entrer_ferme", "gemmes", "ameliorer_ferme", "finir_ferme"],
+  "modeObjectif": { "aPartirDe": "entrepot_revele", "lectureMs": 9000 },
+  "verificationSecondes": 0.3,
+  "margeDuHaloPx": 10,
+  "royaume": { "propositions": 5, "longueurMax": 24 },
+  "fenetresSansMentor": ["village", "messages_village", "classement", "compte", "choix_de_partie", "parametres", "nouvelle_partie", "quetes"],
+  "donsSiPasse": ["bienvenue"],
+  "chapitres": [{"id": "route", "debut": "route_arrivee"}, {"id": "manoir", "debut": "route_manoir"}, {"id": "ferme", "debut": "toucher_ferme"}, {"id": "magasin", "debut": "entrer_magasin"}, {"id": "ameliorer", "debut": "gemmes"}, {"id": "defendre", "debut": "entrepot_revele"}],
+  "etapes": [
+    { "id": "route_arrivee", "scene": { "joueur": "depart", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45, "marcher": "aubin" } },
+    { "id": "aubin", "dialogue": "histoire.aubin", "suite": true, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
+    { "id": "royaume", "nommer": true, "sansObjet": { "royaumeNomme": true }, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
+    { "id": "rudiments", "dialogue": "histoire.rudiments", "suite": true, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
+    { "id": "route_bande1", "scene": { "joueur": "aubin", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45, "marcher": "bande1" } },
+    { "id": "bande1", "dialogue": "histoire.bande1", "suite": true, "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
+    {
+      "id": "demo", "combat": "bande1", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45 },
+      "valide": [{ "evenement": "combat_termine", "filtre": { "issue": "victoire" } }],
+      "quand": [
+        { "evenement": "combat_commence", "uneFois": true, "dialogue": "histoire.demo.vie", "cibles": [{ "bouton": ".combat-carte .combat-vie" }], "pause": true, "daccord": true },
+        { "evenement": "capacite_lancee", "uneFois": true, "dialogue": "histoire.demo.competence", "cibles": [{ "bouton": ".combat-carte .combat-competence" }], "pause": true, "daccord": true },
+        { "evenement": "ultime_lance", "uneFois": true, "dialogue": "histoire.demo.ultime", "cibles": [{ "bouton": ".combat-carte .combat-ultime" }], "pause": true, "daccord": true },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] }
+      ]
+    },
+    { "id": "apres_demo", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande2"], "degage": 0.45 } },
+    { "id": "route_bande2", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75, "marcher": "bande2" } },
+    { "id": "bande2", "dialogue": "histoire.bande2", "suite": true, "scene": { "joueur": "bande2", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75 } },
+    {
+      "id": "combat2", "combat": "bande2", "scene": { "joueur": "bande2", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75 },
+      "valide": [{ "evenement": "combat_termine", "filtre": { "issue": "victoire" } }],
+      "quand": [
+        { "evenement": "ultime_pret", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.combat2.ultime", "cibles": [{ "bouton": ".combat-carte[data-uid=\"personnage\"] .combat-ultime" }], "pause": true },
+        { "evenement": "ultime_lance", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.combat2.bravo", "daccord": true },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] }
+      ]
+    },
+    { "id": "apres_combat2", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "bande2", "aubin": "suit", "bandes": [], "degage": 0.75 } },
+    { "id": "route_manoir", "scene": { "joueur": "bande2", "aubin": "suit", "bandes": [], "degage": 1, "marcher": "manoir" } },
+    {
+      "id": "manoir_occupe", "dialogue": "histoire.manoir", "sansObjet": { "libre": "manoir" }, "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 },
+      "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }],
+      "valide": [{ "evenement": "batiment_libere", "filtre": { "id": "manoir" } }],
+      "quand": [
+        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }] }
+      ]
+    },
+    { "id": "apres_manoir", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 } },
+    { "id": "nettoyer_manoir", "dialogue": "histoire.nettoyer", "suite": true, "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 } },
+    { "id": "bienvenue", "dialogue": "tutoriel.bienvenue", "suite": true, "donne": { "gemme": 10, "or": 25, "revele": ["ferme", "magasin"] } },
+    {
+      "id": "toucher_ferme", "dialogue": "tutoriel.toucher_ferme", "eteint": true, "verrou": true,
+      "cibles": [{ "batiment": "ferme" }],
+      "valide": [{ "evenement": "actions_ouvertes", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "ameliorer_ferme", "dialogue": "tutoriel.ameliorer_ferme", "enAvance": true, "verrou": true, "ouvre": "ferme",
+      "dejaFait": { "niveau": { "batiment": "ferme", "min": 2 } },
+      "cibles": [{ "bouton": ".amelioration[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "batiment": "ferme" }],
+      "valide": [{ "evenement": "chantier_lance", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "finir_ferme", "dialogue": "tutoriel.finir_ferme", "verrou": true,
+      "dejaFait": { "niveau": { "batiment": "ferme", "min": 2 } },
+      "cibles": [{ "offre": "chantiers" }, { "bouton": ".amelioration[data-batiment=\"ferme\"] [data-action=\"finir\"]" }, { "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "batiment": "ferme" }],
+      "valide": [{ "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "entrer_ferme", "dialogue": "tutoriel.entrer_ferme", "ferme": ["gemmes", "amelioration", "infos"],
+      "cibles": [{ "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"entrer\"]" }, { "batiment": "ferme" }],
+      "valide": [{ "evenement": "interieur_ouvert", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "recolter", "dialogue": "tutoriel.recolter", "enAvance": true,
+      "variantes": [{ "si": { "interieur": false }, "dialogue": "tutoriel.retour_ferme" }],
+      "cibles": [{ "poste": "champ" }, { "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"entrer\"]" }, { "batiment": "ferme" }],
+      "valide": [{ "evenement": "poste_utilise", "filtre": { "id": "ferme", "type": "champ" } }]
+    },
+    {
+      "id": "deposer", "dialogue": "tutoriel.deposer",
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "poste": "grenier" }],
+      "valide": [{ "evenement": "poste_utilise", "filtre": { "id": "ferme", "type": "grenier" } }, { "evenement": "interieur_ferme", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "voir_double", "dialogue": "tutoriel.voir_double", "suite": true, "ombre": false,
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "bouton": ".toi-double" }]
+    },
+    {
+      "id": "sortir_ferme", "dialogue": "tutoriel.sortir_ferme",
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "bouton": ".interieur-retour" }],
+      "valide": [{ "evenement": "interieur_ferme", "filtre": { "id": "ferme" } }]
+    },
+    {
+      "id": "bulle_ferme", "dialogue": "tutoriel.bulle_ferme", "enAvance": true,
+      "cibles": [{ "bulle": "ferme" }, { "batiment": "ferme" }],
+      "valide": [{ "evenement": "recolte_faite", "filtre": { "id": "ferme", "source": "reserve" } }]
+    },
+    {
+      "id": "entrer_magasin", "dialogue": "tutoriel.entrer_magasin",
+      "cibles": [{ "bouton": ".actions[data-batiment=\"magasin\"] [data-action=\"entrer\"]" }, { "batiment": "magasin" }],
+      "valide": [{ "evenement": "interieur_ouvert", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "remplir_rayon", "dialogue": "tutoriel.remplir_rayon", "enAvance": true,
+      "variantes": [{ "si": { "interieur": false }, "dialogue": "tutoriel.retour_magasin" }],
+      "cibles": [{ "bouton": ".interieur-action[data-type=\"reserve\"]" }, { "poste": "reserve" }, { "bouton": ".actions[data-batiment=\"magasin\"] [data-action=\"entrer\"]" }, { "batiment": "magasin" }],
+      "valide": [{ "evenement": "mise_en_vente", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "prendre_etagere", "dialogue": "tutoriel.prendre_etagere", "enAvance": [{ "evenement": "poste_utilise", "filtre": { "id": "magasin", "type": "etagere" } }],
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "poste": "etagere" }],
+      "valide": [{ "evenement": "poste_utilise", "filtre": { "id": "magasin", "type": "etagere" } }, { "evenement": "interieur_ferme", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "servir_client", "dialogue": "tutoriel.servir_client",
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "bouton": ".interieur-action[data-type=\"comptoir\"]" }, { "poste": "comptoir" }],
+      "valide": [{ "evenement": "poste_utilise", "filtre": { "id": "magasin", "type": "comptoir" } }, { "evenement": "interieur_ferme", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "sortir_magasin", "dialogue": "tutoriel.sortir_magasin",
+      "sansObjet": { "interieur": false },
+      "cibles": [{ "bouton": ".interieur-retour" }],
+      "valide": [{ "evenement": "interieur_ferme", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "carnet", "dialogue": "tutoriel.carnet", "bandeau": true, "ombre": false,
+      "cibles": [{ "bouton": "#interface > .carnet" }],
+      "valide": [{ "touche": "#interface > .carnet" }, { "touche": ".barre-bas [data-bouton=\"quetes\"]" }, { "evenement": "fenetre_fermee", "filtre": { "nom": "quetes" } }]
+    },
+    { "id": "gemmes", "dialogue": "tutoriel.gemmes", "suite": true, "donne": { "gemme": 20, "accelerateurs": { "1": 2 } } },
+    {
+      "id": "commande", "dialogue": "tutoriel.commande", "enAvance": true, "ferme": ["gemmes", "amelioration", "infos"], "donne": { "ble": 20, "pierre": 30, "bois": 30, "revele": "tableau_des_commandes" },
+      "cibles": [{ "bouton": ".tableau-livrer" }, { "batiment": "tableau_des_commandes" }],
+      "valide": [{ "evenement": "commande_remplie" }]
+    },
+    {
+      "id": "ameliorer_magasin", "dialogue": "tutoriel.ameliorer_magasin", "enAvance": true, "ferme": ["tableau"],
+      "dejaFait": { "niveau": { "batiment": "magasin", "min": 2 } },
+      "cibles": [{ "bouton": ".amelioration[data-batiment=\"magasin\"] [data-action=\"ameliorer\"]" }, { "bouton": ".actions[data-batiment=\"magasin\"] [data-action=\"ameliorer\"]" }, { "batiment": "magasin" }],
+      "valide": [{ "evenement": "chantier_lance", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "finir_magasin", "dialogue": "tutoriel.finir_magasin",
+      "dejaFait": { "niveau": { "batiment": "magasin", "min": 2 } },
+      "cibles": [{ "offre": "chantiers" }, { "bouton": ".amelioration[data-batiment=\"magasin\"] [data-action=\"finir\"]" }, { "bouton": ".actions[data-batiment=\"magasin\"] [data-action=\"ameliorer\"]" }, { "batiment": "magasin" }],
+      "valide": [{ "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "magasin" } }]
+    },
+    {
+      "id": "ameliorer_manoir", "dialogue": "tutoriel.ameliorer_manoir", "enAvance": true, "ferme": ["gemmes", "amelioration", "infos"], "donne": { "or": 60 },
+      "dejaFait": { "niveau": { "batiment": "manoir", "min": 2 } },
+      "cibles": [{ "bouton": ".amelioration[data-batiment=\"manoir\"] [data-action=\"ameliorer\"]" }, { "bouton": ".actions[data-batiment=\"manoir\"] [data-action=\"ameliorer\"]" }, { "batiment": "manoir" }],
+      "valide": [{ "evenement": "chantier_lance", "filtre": { "id": "manoir" } }]
+    },
+    {
+      "id": "attendre_manoir", "dialogue": "tutoriel.attendre_manoir",
+      "dejaFait": { "niveau": { "batiment": "manoir", "min": 2 } },
+      "cibles": [{ "bouton": ".amelioration[data-batiment=\"manoir\"] [data-action=\"finir\"]" }, { "batiment": "manoir" }], "ombre": false,
+      "valide": [{ "evenement": "batiment_ameliore", "filtre": { "id": "manoir" } }, { "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }]
+    },
+    {
+      "id": "entrepot_revele", "dialogue": "tutoriel.entrepot_revele", "enAvance": true, "ferme": ["gemmes", "amelioration", "infos"], "fermeToujours": true,
+      "cibles": [{ "bouton": ".liberation-accueillir" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }],
+      "valide": [{ "evenement": "batiment_libere", "filtre": { "id": "entrepot" } }, { "evenement": "actions_ouvertes", "filtre": { "id": "entrepot" } }, { "evenement": "renovation_etape", "filtre": { "id": "entrepot" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "entrepot" } }],
+      "quand": [
+        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }] }
+      ]
+    },
+    {
+      "id": "combat", "dialogue": "tutoriel.combat", "donne": { "heros": "compagnon", "revele": "logements" },
+      "dejaFait": { "zoneLiberee": "vie" },
+      "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }],
+      "valide": [{ "evenement": "zone_liberee", "filtre": { "zone": "vie" } }],
+      "quand": [
+        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }] }
+      ]
+    },
+    {
+      "id": "apres_combat", "dialogue": "tutoriel.apres_combat",
+      "sansObjet": { "combat": false },
+      "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }]
+    },
+    {
+      "id": "nuit_attente", "dialogue": "tutoriel.nuit_attente", "attente": true, "nuit": true,
+      "sansObjet": { "attaque": "annoncee" },
+      "valide": [{ "evenement": "attaque_annoncee" }, { "evenement": "attaque_lancee" }]
+    },
+    {
+      "id": "nuit_compteur", "dialogue": "tutoriel.nuit_compteur", "nuit": true, "ombre": false,
+      "sansObjet": { "attaque": "enCours" },
+      "cibles": [{ "bouton": "#interface > .alerte" }],
+      "valide": [{ "evenement": "attaque_lancee" }, { "evenement": "attaque_terminee" }]
+    },
+    {
+      "id": "nuit_groupes", "dialogue": "tutoriel.nuit_groupes", "nuit": true, "ombre": false,
+      "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }],
+      "valide": [{ "evenement": "groupe_arrete" }, { "evenement": "attaque_terminee" }],
+      "quand": [
+        { "evenement": "combat_commence", "dialogue": "tutoriel.nuit.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.nuit.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }] },
+        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.nuit.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }] }
+      ]
+    },
+    {
+      "id": "apres_nuit", "dialogue": "tutoriel.apres_nuit", "nuit": true,
+      "sansObjet": { "combat": false },
+      "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }]
+    },
+    {
+      "id": "fin_de_nuit", "dialogue": "tutoriel.fin_de_nuit", "nuit": true, "ombre": false,
+      "sansObjet": { "attaque": "aucune" },
+      "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }],
+      "valide": [{ "evenement": "attaque_terminee" }]
+    },
+    {
+      "id": "rapport_nuit", "dialogue": "tutoriel.rapport_nuit", "nuit": true, "ombre": false,
+      "sansObjet": { "sansFenetre": "rapport_de_combat" },
+      "cibles": [{ "bouton": ".combat-ok" }],
+      "valide": [{ "evenement": "fenetre_fermee", "filtre": { "nom": "rapport_de_combat" } }]
+    },
+    {
+      "id": "fin", "dialogue": "tutoriel.fin", "suite": true, "fleche": true, "nuit": true,
+      "cibles": [{ "bouton": ".aide-bouton" }],
+      "valide": [{ "touche": ".aide-bouton" }, { "touche": "#interface > .dialogue .dialogue-portrait" }]
+    }
+  ],
+  "premieresFois": {
+    "ecartSecondes": 6,
+    "verificationSecondes": 0.5,
+    "sourceDeLaVille": "reserve",
+    "bulles": [
+      { "id": "ressource", "parRessource": true, "quand": [{ "evenement": "ressource_changee", "hausse": true }], "cible": { "bouton": ".barre-haut .compteur[data-ressource=\"{id}\"]" } },
+      { "id": "recolte_ville", "si": { "bulle": "magasin" }, "cible": { "bulle": "magasin" }, "valide": [{ "evenement": "recolte_faite", "filtre": { "id": "magasin" } }] },
+      { "id": "interieur", "quand": [{ "evenement": "interieur_ouvert" }], "cible": { "bouton": ".interieur-retour" } },
+      { "id": "puissance", "quand": [{ "evenement": "puissance_changee", "hausse": true }], "cible": { "bouton": ".barre-bas [data-bouton=\"quetes\"]" } },
+      { "id": "habitants", "quand": [{ "evenement": "villageois_arrive" }], "cible": { "bouton": ".compteur-habitants" } },
+      { "id": "tout_ramasser", "si": { "affiche": ".ville-tout-ramasser" }, "cible": { "bouton": ".ville-tout-ramasser" } },
+      { "id": "heros", "si": { "fenetre": "liberer_zone" }, "cible": { "bouton": ".liberation-equipe" }, "valide": [{ "touche": ".liberation-combattre" }, { "touche": ".liberation-plus-tard" }, { "touche": ".liberation-accueillir" }, { "touche": ".liberation-membre" }] },
+      { "id": "pillage", "quand": [{ "evenement": "attaque_annoncee" }], "cible": { "bouton": "#interface > .alerte" }, "valide": [{ "evenement": "attaque_lancee" }] },
+      { "id": "competence", "enCombat": true, "quand": [{ "evenement": "competence_prete" }], "cible": { "bouton": ".combat-carte .combat-competence:not(:disabled)" }, "valide": [{ "evenement": "capacite_lancee" }, { "evenement": "combat_termine" }] },
+      { "id": "ultime", "enCombat": true, "quand": [{ "evenement": "ultime_pret" }], "cible": { "bouton": ".combat-carte .combat-ultime.combat-pleine" }, "valide": [{ "evenement": "ultime_lance" }, { "evenement": "combat_termine" }] },
+      { "id": "groupe", "si": { "groupe": true }, "cible": { "groupe": true }, "valide": [{ "evenement": "groupe_touche" }, { "evenement": "attaque_terminee" }], "etapes": ["nuit_groupes", "fin_de_nuit"] },
+      { "id": "armee", "quand": [{ "evenement": "combat_termine", "filtre": { "issue": "defaite" } }, { "evenement": "batiment_renove", "filtre": { "id": "taverne" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"heros\"]" } },
+      { "id": "jour_nuit", "quand": [{ "evenement": "jour_commence" }] },
+      { "id": "devoile.heros", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "heros" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"heros\"]" } },
+      { "id": "devoile.habitants", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "habitants" } }], "cible": { "bouton": ".barre-haut .compteur-habitants" } },
+      { "id": "devoile.carte", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "carte" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"carte\"]" } },
+      { "id": "monde", "quand": [{ "evenement": "carte_du_monde_ouverte" }] },
+      { "id": "lieu", "si": { "fenetre": "lieu" } },
+      { "id": "chantiers", "si": { "affiche": ".chantiers-bouton" }, "cible": { "bouton": ".chantiers-bouton" } },
+      { "id": "gerants", "si": { "fenetre": "gerants" } },
+      { "id": "batiment.marche", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "marche" } }], "montrer": { "batiment": "marche" } },
+      { "id": "batiment.banque", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "banque" } }], "montrer": { "batiment": "banque" } },
+      { "id": "batiment.alchimiste", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "alchimiste" } }], "montrer": { "batiment": "alchimiste" } },
+      { "id": "batiment.temple", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "temple" } }], "montrer": { "batiment": "temple" } },
+      { "id": "batiment.hopital", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "hopital" } }], "montrer": { "batiment": "hopital" } },
+      { "id": "batiment.menagerie", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "menagerie" } }], "montrer": { "batiment": "menagerie" } },
+      { "id": "batiment.camp_entrainement", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "camp_entrainement" } }], "montrer": { "batiment": "camp_entrainement" } },
+      { "id": "batiment.armurerie", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "armurerie" } }], "montrer": { "batiment": "armurerie" } },
+      { "id": "batiment.tour_de_guet", "quand": [{ "evenement": "batiment_renove", "filtre": { "id": "tour_de_guet" } }], "montrer": { "batiment": "tour_de_guet" } },
+      { "id": "colporteur", "si": { "affiche": ".colporteur-bouton" }, "cible": { "bouton": ".colporteur-bouton" } },
+      { "id": "palissade", "si": { "jourMin": 2, "nuit": false, "debloque": "remparts", "niveauMax": { "batiment": "remparts", "max": 0 } }, "montrer": { "batiment": "tableau_des_commandes" } }
+    ]
+  },
+  "entrainement": {"_note": "Partie d'entraînement (phase 9, mission Jorys 9-1 ; décision F3) : à l'étape communes.tutorielJusqua (data/socle/noyau), le mentor dit cette phrase (dialogues.fr.json) au lieu de celle de l'étape.", "phrase": "tutoriel.essentiel"},
+  "commune": {"_note": "Partie commune (phase 9, mission Jorys 9-1 ; décision F3 ; src/socle/progression/arrivee.js) : la présentation du mentor à celui qui rejoint, phrase après phrase (dialogues.fr.json) : court pour la version courte, complet après la partie d'entraînement. Puis le halo montre le bouton Aide pendant haloMs millisecondes. attenteMs : au plus, l'attente du personnage dans l'état commun (pour dire son nom).", "court": ["commune.court.bienvenue", "commune.court.commun", "commune.court.faire"], "complet": ["commune.complet.bienvenue"], "haloMs": 5000, "attenteMs": 3000}
+}

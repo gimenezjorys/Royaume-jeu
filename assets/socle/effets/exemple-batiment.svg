@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Exemple de la charte : un bâtiment niveau 1 (bois, toit de chaume). Pas un bâtiment du jeu. -->
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
+  <!-- Façade -->
+  <rect x="24" y="56" width="72" height="44" rx="6" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Porte -->
+  <rect x="50" y="72" width="20" height="28" rx="6" fill="#8C4A25" stroke="#2B1A33" stroke-width="3"/>
+  <!-- Toit vu de dessus, légèrement incliné -->
+  <path d="M14 60 L60 18 L106 60 L96 60 L60 30 L24 60 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 60 L60 30 L96 60 Z" fill="#F2C14E" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+</svg>

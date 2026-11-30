@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Bête de combat : aigle, selon la charte (64 x 64). -->
+  <ellipse cx="32" cy="58" rx="16" ry="4" fill="#2B1A33" opacity=".2"/>
+  <path d="M6 30 q14 -6 26 6 q12 -12 26 -6 q-12 10 -26 14 q-14 -4 -26 -14 z" fill="#B86B3C" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="30" r="7" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 32 l6 3 l-6 2 z" fill="#FFD166" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="34" cy="29" r="1.4" fill="#2B1A33"/>
+</svg>

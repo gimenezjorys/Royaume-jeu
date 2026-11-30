@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Décor du désert : une touffe d'herbe sèche, selon la charte. -->
+  <ellipse cx="32" cy="56" rx="14" ry="3" fill="#2B1A33" opacity=".2"/>
+  <path d="M32 56 L24 34 M32 56 L32 28 M32 56 L40 34 M32 56 L18 42 M32 56 L46 42" fill="none" stroke="#B59A4A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 56 L24 34 M32 56 L32 28 M32 56 L40 34 M32 56 L18 42 M32 56 L46 42" fill="none" stroke="#2B1A33" stroke-width="1" stroke-linecap="round" opacity=".4"/>
+</svg>

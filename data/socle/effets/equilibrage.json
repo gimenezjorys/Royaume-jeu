@@ -1,0 +1,1217 @@
+{
+  "_note": "Valeurs de départ, à régler à l'oreille. Tout est synthétisé (charte : assets/socle/effets/charte.md), aucun fichier audio.",
+  "volumes": {
+    "principal": 1,
+    "effets": 0.9,
+    "interface": 0.7,
+    "musique": 0.5
+  },
+  "voixMax": 16,
+  "variationHauteur": 0.03,
+  "vibrationActive": true,
+  "sons": {
+    "_format": {
+      "bus": "effets | interface | musique",
+      "maxParSeconde": 8,
+      "duree": 0.2,
+      "couches": [
+        {
+          "type": "bruit (sinon une note)",
+          "forme": "sine | triangle | square | sawtooth",
+          "frequence": 440,
+          "frequenceFin": 660,
+          "gain": 0.2,
+          "attaque": 0.005,
+          "duree": 0.1,
+          "debut": 0,
+          "filtre": "bandpass",
+          "q": 1
+        }
+      ]
+    },
+    "tap": {
+      "bus": "interface",
+      "maxParSeconde": 12,
+      "duree": 0.13,
+      "couches": [
+        {
+          "forme": "triangle",
+          "frequence": 620,
+          "frequenceFin": 880,
+          "gain": 0.22,
+          "duree": 0.05
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/tap-1.mp3",
+        "assets/socle/effets/sons/tap-2.mp3",
+        "assets/socle/effets/sons/tap-3.mp3"
+      ]
+    },
+    "pieces": {
+      "bus": "effets",
+      "maxParSeconde": 8,
+      "duree": 0.89,
+      "couches": [
+        {
+          "forme": "square",
+          "frequence": 988,
+          "gain": 0.1,
+          "duree": 0.07
+        },
+        {
+          "forme": "square",
+          "frequence": 1319,
+          "gain": 0.1,
+          "duree": 0.18,
+          "debut": 0.07
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/pieces-1.mp3",
+        "assets/socle/effets/sons/pieces-2.mp3"
+      ]
+    },
+    "construction": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.81,
+      "couches": [
+        {
+          "type": "bruit",
+          "filtre": "bandpass",
+          "frequence": 900,
+          "q": 2,
+          "gain": 0.5,
+          "duree": 0.06
+        },
+        {
+          "forme": "sine",
+          "frequence": 150,
+          "frequenceFin": 90,
+          "gain": 0.35,
+          "duree": 0.09
+        },
+        {
+          "type": "bruit",
+          "filtre": "bandpass",
+          "frequence": 1100,
+          "q": 2,
+          "gain": 0.45,
+          "duree": 0.06,
+          "debut": 0.14
+        },
+        {
+          "forme": "sine",
+          "frequence": 170,
+          "frequenceFin": 100,
+          "gain": 0.3,
+          "duree": 0.09,
+          "debut": 0.14
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/construction-1.mp3",
+        "assets/socle/effets/sons/construction-2.mp3",
+        "assets/socle/effets/sons/construction-3.mp3"
+      ]
+    },
+    "scie": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.37,
+      "couches": [
+        {
+          "type": "bruit",
+          "filtre": "bandpass",
+          "frequence": 2200,
+          "q": 4,
+          "gain": 0.3,
+          "duree": 0.09
+        },
+        {
+          "type": "bruit",
+          "filtre": "bandpass",
+          "frequence": 1800,
+          "q": 4,
+          "gain": 0.3,
+          "duree": 0.09,
+          "debut": 0.13
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/scie-1.mp3",
+        "assets/socle/effets/sons/scie-2.mp3",
+        "assets/socle/effets/sons/scie-3.mp3"
+      ]
+    },
+    "pierre": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.97,
+      "couches": [
+        {
+          "type": "bruit",
+          "filtre": "lowpass",
+          "frequence": 700,
+          "q": 1,
+          "gain": 0.55,
+          "duree": 0.07
+        },
+        {
+          "forme": "sine",
+          "frequence": 130,
+          "frequenceFin": 80,
+          "gain": 0.3,
+          "duree": 0.12
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/pierre-1.mp3",
+        "assets/socle/effets/sons/pierre-2.mp3",
+        "assets/socle/effets/sons/pierre-3.mp3"
+      ]
+    },
+    "villageois": {
+      "bus": "effets",
+      "maxParSeconde": 3,
+      "duree": 0.25,
+      "couches": [
+        {
+          "forme": "triangle",
+          "frequence": 660,
+          "gain": 0.18,
+          "duree": 0.08
+        },
+        {
+          "forme": "triangle",
+          "frequence": 880,
+          "gain": 0.18,
+          "duree": 0.12,
+          "debut": 0.09
+        }
+      ]
+    },
+    "gerant": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 0.5,
+      "couches": [
+        {
+          "forme": "square",
+          "frequence": 523,
+          "gain": 0.1,
+          "duree": 0.1
+        },
+        {
+          "forme": "square",
+          "frequence": 659,
+          "gain": 0.1,
+          "duree": 0.1,
+          "debut": 0.1
+        },
+        {
+          "forme": "square",
+          "frequence": 784,
+          "gain": 0.1,
+          "duree": 0.22,
+          "debut": 0.2
+        }
+      ]
+    },
+    "quete": {
+      "bus": "interface",
+      "maxParSeconde": 3,
+      "duree": 0.32,
+      "couches": [
+        {
+          "forme": "triangle",
+          "frequence": 784,
+          "gain": 0.2,
+          "duree": 0.08
+        },
+        {
+          "forme": "triangle",
+          "frequence": 1047,
+          "gain": 0.2,
+          "duree": 0.2,
+          "debut": 0.08
+        }
+      ]
+    },
+    "coup": {
+      "bus": "effets",
+      "maxParSeconde": 10,
+      "duree": 0.68,
+      "couches": [
+        {
+          "type": "bruit",
+          "filtre": "bandpass",
+          "frequence": 1200,
+          "q": 1.5,
+          "gain": 0.35,
+          "duree": 0.04
+        },
+        {
+          "forme": "triangle",
+          "frequence": 220,
+          "frequenceFin": 110,
+          "gain": 0.25,
+          "duree": 0.07
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/coup-1.mp3",
+        "assets/socle/effets/sons/coup-2.mp3",
+        "assets/socle/effets/sons/coup-3.mp3",
+        "assets/socle/effets/sons/coup-4.mp3"
+      ]
+    },
+    "capacite": {
+      "bus": "effets",
+      "maxParSeconde": 3,
+      "duree": 0.45,
+      "couches": [
+        {
+          "forme": "sawtooth",
+          "frequence": 330,
+          "frequenceFin": 990,
+          "gain": 0.12,
+          "duree": 0.3
+        },
+        {
+          "type": "bruit",
+          "filtre": "highpass",
+          "frequence": 3000,
+          "q": 1,
+          "gain": 0.2,
+          "duree": 0.2,
+          "debut": 0.15
+        }
+      ]
+    },
+    "defaite": {
+      "bus": "effets",
+      "maxParSeconde": 1,
+      "duree": 0.9,
+      "couches": [
+        {
+          "forme": "triangle",
+          "frequence": 392,
+          "gain": 0.18,
+          "duree": 0.25
+        },
+        {
+          "forme": "triangle",
+          "frequence": 330,
+          "gain": 0.18,
+          "duree": 0.25,
+          "debut": 0.25
+        },
+        {
+          "forme": "triangle",
+          "frequence": 262,
+          "gain": 0.18,
+          "duree": 0.45,
+          "debut": 0.5
+        }
+      ]
+    },
+    "alarme": {
+      "bus": "effets",
+      "maxParSeconde": 1,
+      "duree": 1.2,
+      "couches": [
+        {
+          "forme": "triangle",
+          "frequence": 880,
+          "gain": 0.2,
+          "duree": 0.25
+        },
+        {
+          "forme": "triangle",
+          "frequence": 660,
+          "gain": 0.2,
+          "duree": 0.25,
+          "debut": 0.3
+        },
+        {
+          "forme": "triangle",
+          "frequence": 880,
+          "gain": 0.2,
+          "duree": 0.25,
+          "debut": 0.6
+        },
+        {
+          "forme": "triangle",
+          "frequence": 660,
+          "gain": 0.2,
+          "duree": 0.3,
+          "debut": 0.9
+        }
+      ]
+    },
+    "cloche": {
+      "bus": "effets",
+      "maxParSeconde": 1,
+      "duree": 1,
+      "couches": [
+        {
+          "forme": "sine",
+          "frequence": 1046,
+          "gain": 0.22,
+          "duree": 0.9
+        },
+        {
+          "forme": "sine",
+          "frequence": 1568,
+          "gain": 0.08,
+          "duree": 0.6
+        }
+      ]
+    },
+    "fanfare": {
+      "bus": "effets",
+      "maxParSeconde": 1,
+      "duree": 6.5,
+      "couches": [
+        {
+          "forme": "square",
+          "frequence": 523,
+          "gain": 0.09,
+          "duree": 0.11
+        },
+        {
+          "forme": "square",
+          "frequence": 659,
+          "gain": 0.09,
+          "duree": 0.11,
+          "debut": 0.12
+        },
+        {
+          "forme": "square",
+          "frequence": 784,
+          "gain": 0.09,
+          "duree": 0.11,
+          "debut": 0.24
+        },
+        {
+          "forme": "square",
+          "frequence": 1047,
+          "gain": 0.1,
+          "duree": 0.35,
+          "debut": 0.36
+        },
+        {
+          "forme": "sine",
+          "frequence": 131,
+          "gain": 0.25,
+          "duree": 0.7
+        }
+      ],
+      "fichiers": [
+        "assets/socle/effets/sons/fanfare-1.mp3"
+      ]
+    },
+    "recolte": {
+      "bus": "effets",
+      "maxParSeconde": 6,
+      "duree": 0.63,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/recolte-1.mp3",
+        "assets/socle/effets/sons/recolte-2.mp3"
+      ]
+    },
+    "etalage": {
+      "bus": "effets",
+      "maxParSeconde": 6,
+      "duree": 0.39,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/etalage-1.mp3",
+        "assets/socle/effets/sons/etalage-2.mp3",
+        "assets/socle/effets/sons/etalage-3.mp3"
+      ]
+    },
+    "parchemin": {
+      "bus": "interface",
+      "maxParSeconde": 4,
+      "duree": 0.81,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/parchemin-1.mp3",
+        "assets/socle/effets/sons/parchemin-2.mp3",
+        "assets/socle/effets/sons/parchemin-3.mp3"
+      ]
+    },
+    "porte_ouverte": {
+      "bus": "effets",
+      "maxParSeconde": 3,
+      "duree": 1.46,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/porte_ouverte-1.mp3",
+        "assets/socle/effets/sons/porte_ouverte-2.mp3"
+      ]
+    },
+    "porte_fermee": {
+      "bus": "effets",
+      "maxParSeconde": 3,
+      "duree": 0.76,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/porte_fermee-1.mp3",
+        "assets/socle/effets/sons/porte_fermee-2.mp3",
+        "assets/socle/effets/sons/porte_fermee-3.mp3"
+      ]
+    },
+    "equipement": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.78,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/equipement-1.mp3",
+        "assets/socle/effets/sons/equipement-2.mp3",
+        "assets/socle/effets/sons/equipement-3.mp3"
+      ]
+    },
+    "lame": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.52,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/lame-1.mp3",
+        "assets/socle/effets/sons/lame-2.mp3",
+        "assets/socle/effets/sons/lame-3.mp3"
+      ]
+    },
+    "coffre": {
+      "bus": "effets",
+      "maxParSeconde": 3,
+      "duree": 0.31,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/coffre-1.mp3"
+      ]
+    },
+    "metal": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.39,
+      "couches": [],
+      "fichiers": [
+        "assets/socle/effets/sons/metal-1.mp3",
+        "assets/socle/effets/sons/metal-2.mp3",
+        "assets/socle/effets/sons/metal-3.mp3"
+      ]
+    },
+    "competence": {
+      "bus": "effets",
+      "maxParSeconde": 6,
+      "duree": 0.3,
+      "couches": [
+        { "type": "bruit", "filtre": "bandpass", "frequence": 1800, "q": 1, "gain": 0.4, "duree": 0.04 },
+        { "forme": "triangle", "frequence": 180, "frequenceFin": 90, "gain": 0.3, "duree": 0.09 },
+        { "forme": "sawtooth", "frequence": 660, "frequenceFin": 1320, "gain": 0.08, "duree": 0.12, "debut": 0.02 }
+      ]
+    },
+    "etoile_1": {
+      "bus": "interface",
+      "maxParSeconde": 4,
+      "duree": 0.5,
+      "couches": [
+        { "forme": "triangle", "frequence": 1047, "gain": 0.18, "duree": 0.28 },
+        { "forme": "sine", "frequence": 2093, "gain": 0.07, "duree": 0.35 }
+      ]
+    },
+    "etoile_2": {
+      "bus": "interface",
+      "maxParSeconde": 4,
+      "duree": 0.5,
+      "couches": [
+        { "forme": "triangle", "frequence": 1319, "gain": 0.18, "duree": 0.28 },
+        { "forme": "sine", "frequence": 2637, "gain": 0.07, "duree": 0.35 }
+      ]
+    },
+    "etoile_3": {
+      "bus": "interface",
+      "maxParSeconde": 4,
+      "duree": 0.7,
+      "couches": [
+        { "forme": "triangle", "frequence": 1568, "gain": 0.2, "duree": 0.4 },
+        { "forme": "sine", "frequence": 3136, "gain": 0.08, "duree": 0.5 }
+      ]
+    },
+    "menee": {
+      "bus": "effets",
+      "maxParSeconde": 1,
+      "duree": 0.9,
+      "couches": [
+        { "forme": "triangle", "frequence": 523, "gain": 0.16, "duree": 0.09 },
+        { "forme": "triangle", "frequence": 659, "gain": 0.16, "duree": 0.09, "debut": 0.09 },
+        { "forme": "triangle", "frequence": 784, "gain": 0.16, "duree": 0.09, "debut": 0.18 },
+        { "forme": "triangle", "frequence": 1047, "gain": 0.2, "duree": 0.4, "debut": 0.27 },
+        { "forme": "sine", "frequence": 131, "gain": 0.2, "duree": 0.5, "debut": 0.27 }
+      ]
+    },
+    "point": {
+      "bus": "interface",
+      "maxParSeconde": 8,
+      "duree": 0.2,
+      "couches": [
+        { "forme": "triangle", "frequence": 880, "frequenceFin": 1175, "gain": 0.18, "duree": 0.07 },
+        { "forme": "sine", "frequence": 1760, "gain": 0.06, "duree": 0.1, "debut": 0.03 }
+      ]
+    },
+    "achat": {
+      "bus": "effets",
+      "maxParSeconde": 4,
+      "duree": 0.45,
+      "couches": [
+        { "forme": "square", "frequence": 988, "gain": 0.1, "duree": 0.07 },
+        { "forme": "square", "frequence": 1319, "gain": 0.1, "duree": 0.12, "debut": 0.07 },
+        { "type": "bruit", "filtre": "bandpass", "frequence": 900, "q": 2, "gain": 0.35, "duree": 0.05, "debut": 0.2 },
+        { "forme": "sine", "frequence": 150, "frequenceFin": 90, "gain": 0.3, "duree": 0.09, "debut": 0.2 }
+      ]
+    },
+    "coffre_tremble": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 0.7,
+      "couches": [
+        { "type": "bruit", "filtre": "lowpass", "frequence": 300, "q": 1, "gain": 0.35, "duree": 0.55 },
+        { "forme": "sine", "frequence": 70, "frequenceFin": 110, "gain": 0.3, "duree": 0.6 }
+      ]
+    },
+    "revele_commun": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 0.5,
+      "couches": [
+        { "forme": "triangle", "frequence": 784, "gain": 0.18, "duree": 0.15 },
+        { "forme": "triangle", "frequence": 988, "gain": 0.18, "duree": 0.25, "debut": 0.12 }
+      ]
+    },
+    "revele_rare": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 0.7,
+      "couches": [
+        { "forme": "triangle", "frequence": 784, "gain": 0.18, "duree": 0.12 },
+        { "forme": "triangle", "frequence": 988, "gain": 0.18, "duree": 0.12, "debut": 0.1 },
+        { "forme": "triangle", "frequence": 1175, "gain": 0.2, "duree": 0.35, "debut": 0.2 },
+        { "forme": "sine", "frequence": 2349, "gain": 0.06, "duree": 0.4, "debut": 0.2 }
+      ]
+    },
+    "revele_epique": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 1,
+      "couches": [
+        { "forme": "triangle", "frequence": 523, "gain": 0.16, "duree": 0.12 },
+        { "forme": "triangle", "frequence": 659, "gain": 0.16, "duree": 0.12, "debut": 0.1 },
+        { "forme": "triangle", "frequence": 784, "gain": 0.16, "duree": 0.12, "debut": 0.2 },
+        { "forme": "square", "frequence": 1047, "gain": 0.1, "duree": 0.5, "debut": 0.3 },
+        { "forme": "sine", "frequence": 131, "gain": 0.25, "duree": 0.7, "debut": 0.3 }
+      ]
+    },
+    "revele_legendaire": {
+      "bus": "effets",
+      "maxParSeconde": 2,
+      "duree": 1.4,
+      "couches": [
+        { "forme": "triangle", "frequence": 523, "gain": 0.16, "duree": 0.12 },
+        { "forme": "triangle", "frequence": 659, "gain": 0.16, "duree": 0.12, "debut": 0.1 },
+        { "forme": "triangle", "frequence": 784, "gain": 0.16, "duree": 0.12, "debut": 0.2 },
+        { "forme": "triangle", "frequence": 1047, "gain": 0.18, "duree": 0.12, "debut": 0.3 },
+        { "forme": "square", "frequence": 1319, "gain": 0.1, "duree": 0.7, "debut": 0.4 },
+        { "type": "bruit", "filtre": "highpass", "frequence": 5000, "q": 1, "gain": 0.12, "duree": 0.6, "debut": 0.4 },
+        { "forme": "sine", "frequence": 131, "gain": 0.28, "duree": 0.9, "debut": 0.4 }
+      ]
+    },
+    "_note_fichiers": "fichiers : enregistrements joués à la place de la synthèse (un au hasard à chaque fois) ; tant qu'ils ne sont pas chargés, ou si le navigateur ne sait pas les lire, les couches synthétisées jouent. Un son sans couches reste muet sans ses fichiers. Sources et licences : assets/CREDITS.md."
+  },
+  "declencheurs": {
+    "_note": "Quel son part sur quel geste ou événement. tapMaxPx : un toucher qui a bougé de plus n'est pas un tap. sonDesGains : le son joué quand cette ressource entre dans le stock.",
+    "tapMaxPx": 10,
+    "sonDuTap": "tap",
+    "sonDesGains": {
+      "or": "pieces",
+      "bois": "scie",
+      "pierre": "pierre",
+      "fer": "pierre"
+    },
+    "sonDuChantier": "construction",
+    "sonDeLaDefaite": "defaite",
+    "sonsDesEvenements": {
+      "_note": "Événement → son. Un événement pas encore déclaré dans evenements.js est ignoré : villageois_affecte et gerant_recrute partiront dès que la ville les émettra.",
+      "objectif_atteint": "quete",
+      "quete_reclamee": "quete",
+      "calendrier_reclame": "quete",
+      "route_palier_reclame": "fanfare",
+      "succes_reclame": "fanfare",
+      "succes_atteint": "quete",
+      "trouvaille_ramassee": "quete",
+      "colporteur_arrive": "quete",
+      "echange_fait": "commande",
+      "coup_porte": "coup",
+      "capacite_lancee": "capacite",
+      "attaque_annoncee": "cloche",
+      "attaque_lancee": "alarme",
+      "groupe_arrete": "fanfare",
+      "heros_niveau_gagne": "fanfare",
+      "villageois_affecte": "villageois",
+      "gerant_recrute": "gerant",
+      "vente_au_marche": "pieces",
+      "caravane_revenue": "fanfare",
+      "commande_speciale_remplie": "quete",
+      "demande_satisfaite": "villageois",
+      "recolte_faite": "recolte",
+      "mise_en_vente": "etalage",
+      "commande_arrivee": "parchemin",
+      "interieur_ouvert": "porte_ouverte",
+      "interieur_ferme": "porte_fermee",
+      "heros_equipe": "equipement",
+      "heros_entraine": "lame",
+      "coffre_ouvert": "coffre",
+      "troupes_formees": "metal",
+      "engin_fabrique": "metal"
+    },
+    "themesDesInterieurs": {
+      "_note": "Bâtiment → thème joué tant qu'on est dans son intérieur.",
+      "taverne": "taverne"
+    }
+  },
+  "musique": {
+    "_note": "Motifs de notes en texte : « note:temps », séparés par des espaces ; « - » est un silence. Un thème joue ses voix en boucle au tempo donné (temps par minute). tenue : part du temps pendant laquelle la note sonne. fichier : musique enregistrée jouée en boucle à la place des voix dès qu'elle est chargée (les voix restent le secours) ; ambiance : fond sonore joué en boucle avec le thème ; gainDuFichier et gainDeLAmbiance : leur volume dans le thème. margeDeBoucleSecondes : ce qu'on retire aux deux bouts d'une boucle. Sources et licences : assets/CREDITS.md.",
+    "anticipationSecondes": 0.3,
+    "intervalleMs": 100,
+    "fonduSecondes": 1.5,
+    "themes": {
+      "jour": {
+        "tempo": 92,
+        "voix": [
+          {
+            "forme": "triangle",
+            "gain": 0.2,
+            "tenue": 0.9,
+            "motif": "E5:1 G5:1 A5:2 G5:1 E5:1 D5:2 C5:1 D5:1 E5:2 D5:1 C5:1 A4:2 C5:1 D5:1 E5:1 G5:1 E5:2 D5:2 C5:4"
+          },
+          {
+            "forme": "sine",
+            "gain": 0.22,
+            "tenue": 1,
+            "motif": "C3:4 A2:4 F2:4 G2:4 C3:4 A2:4 F2:2 G2:2 C3:4"
+          }
+        ],
+        "fichier": "assets/socle/effets/musiques/jour.mp3",
+        "ambiance": "assets/socle/effets/musiques/ambiance-jour.mp3",
+        "gainDuFichier": 0.9,
+        "gainDeLAmbiance": 0.8
+      },
+      "combat": {
+        "tempo": 138,
+        "voix": [
+          {
+            "forme": "square",
+            "gain": 0.09,
+            "tenue": 0.7,
+            "motif": "A4:0.5 A4:0.5 C5:0.5 A4:0.5 E5:1 D5:0.5 C5:0.5 B4:0.5 B4:0.5 D5:0.5 B4:0.5 E5:1 D5:0.5 B4:0.5"
+          },
+          {
+            "forme": "triangle",
+            "gain": 0.22,
+            "tenue": 0.6,
+            "motif": "A2:0.5 A2:0.5 A2:0.5 A2:0.5 F2:0.5 F2:0.5 F2:0.5 F2:0.5 G2:0.5 G2:0.5 G2:0.5 G2:0.5 E2:0.5 E2:0.5 E2:0.5 E2:0.5"
+          }
+        ],
+        "fichier": "assets/socle/effets/musiques/combat.mp3",
+        "gainDuFichier": 1
+      },
+      "nuit": {
+        "tempo": 72,
+        "voix": [
+          {
+            "forme": "sine",
+            "gain": 0.2,
+            "tenue": 0.95,
+            "motif": "A4:1.5 C5:0.5 B4:2 E4:2 -:2 A4:1.5 C5:0.5 D5:2 E5:1 D#5:1 D5:2 C5:1.5 B4:0.5 A4:2 G#4:2 A4:2"
+          },
+          {
+            "forme": "triangle",
+            "gain": 0.18,
+            "tenue": 1,
+            "motif": "A2:4 F2:4 D2:4 E2:4 A2:4 E2:4"
+          }
+        ],
+        "fichier": "assets/socle/effets/musiques/nuit.mp3",
+        "ambiance": "assets/socle/effets/musiques/ambiance-nuit.mp3",
+        "gainDuFichier": 0.9,
+        "gainDeLAmbiance": 0.7
+      },
+      "taverne": {
+        "tempo": 90,
+        "voix": [],
+        "fichier": "assets/socle/effets/musiques/taverne.mp3",
+        "ambiance": "assets/socle/effets/musiques/ambiance-taverne.mp3",
+        "gainDuFichier": 0.9,
+        "gainDeLAmbiance": 0.5
+      }
+    },
+    "margeDeBoucleSecondes": 0.05
+  },
+  "alerte": {
+    "_note": "Pendant une attaque de nuit : des bords rouges qui battent sur tout l'écran, et la musique de combat. pulsationMs : durée d'un battement ; epaisseur en px de la maquette.",
+    "pulsationMs": 900,
+    "epaisseur": 26,
+    "couleur": "#E63946"
+  },
+  "sensations": {
+    "_note": "Tailles en px de la maquette (390 x 844), durées en millisecondes. envol : les gains qui volent vers leur compteur. defilement : le compteur qui défile. celebrations : ce que fait celebrer(type) ; vibration en ms, 0 = aucune. cibleParDefaut et centreParDefaut servent tant que le compteur ou la position du bâtiment ne sont pas connus. evenements : quelle célébration part sur quel événement.",
+    "envol": {
+      "uniteParIcone": 5,
+      "iconesMax": 6,
+      "envolsMax": 24,
+      "tailleIcone": 26,
+      "tailleTexte": 20,
+      "dispersion": 34,
+      "dureeMs": 650,
+      "decalageMs": 55,
+      "monteeTexte": 46,
+      "dureeTexteMs": 800,
+      "cibleParDefaut": {
+        "x": 195,
+        "y": 40
+      }
+    },
+    "rebond": {
+      "echelle": 1.25,
+      "dureeMs": 220
+    },
+    "defilement": {
+      "dureeMs": 500
+    },
+    "halo": {
+      "_note": "Le halo qui entoure ce qu'on montre (bouton Montrer, phase 7 mission Jorys 5) : taille et trait en px de la maquette, dureeMs avant qu'il ne s'efface, battementMs pour un battement. Tutoriel (mission Jorys 1) : margeDuBouton, ce que le halo d'un bouton dépasse de lui ; fleche : la flèche qui pointe la cible (taille, ecart avec l'anneau) ; ombre : le reste de l'écran s'assombrit (opacite), à partir de marge px du halo, sur fondu px.",
+      "taille": 110,
+      "trait": 5,
+      "dureeMs": 4000,
+      "battementMs": 450,
+      "margeDuBouton": 26,
+      "fleche": { "taille": 26, "ecart": 8 },
+      "ombre": { "opacite": 0.34, "marge": 14, "fondu": 70 }
+    },
+    "eclat": {
+      "taille": 190,
+      "dureeMs": 520,
+      "etincelles": 8,
+      "tailleEtincelle": 10,
+      "portee": 90,
+      "centreParDefaut": {
+        "x": 195,
+        "y": 380
+      }
+    },
+    "celebrations": {
+      "rang": {
+        "eclat": true,
+        "echelle": 1.6,
+        "vibration": 60,
+        "son": "fanfare"
+      },
+      "couronnement": {
+        "eclat": true,
+        "echelle": 2.4,
+        "vibration": 90,
+        "son": "fanfare",
+        "ou": "milieu"
+      },
+      "amelioration": {
+        "eclat": true,
+        "vibration": 40
+      },
+      "commande": {
+        "eclat": false,
+        "vibration": 25
+      },
+      "objectif": {
+        "eclat": true,
+        "vibration": 30
+      },
+      "renovation": {
+        "eclat": true,
+        "echelle": 1.3,
+        "vibration": 50,
+        "son": "fanfare"
+      },
+      "manoir": {
+        "eclat": true,
+        "echelle": 1.7,
+        "vibration": 80,
+        "son": "fanfare"
+      },
+      "palier": {
+        "eclat": true,
+        "vibration": 30
+      },
+      "gerant": {
+        "eclat": true,
+        "echelle": 1.2,
+        "vibration": 40
+      },
+      "villageois": {
+        "eclat": false,
+        "vibration": 15
+      },
+      "competence": {
+        "eclat": true,
+        "echelle": 0.9,
+        "vibration": 20,
+        "son": "competence",
+        "secousse": { "amplitude": 3, "dureeMs": 150 },
+        "ou": "milieu"
+      },
+      "menee": {
+        "eclat": true,
+        "echelle": 1.5,
+        "vibration": 70,
+        "son": "menee",
+        "ou": "milieu"
+      },
+      "coffre": {
+        "eclat": true,
+        "echelle": 1.2,
+        "vibration": 40,
+        "ou": "milieu"
+      },
+      "point": {
+        "eclat": true,
+        "echelle": 0.5,
+        "vibration": 10,
+        "son": "point",
+        "ou": "milieu"
+      },
+      "poste": {
+        "eclat": true,
+        "echelle": 0.9,
+        "vibration": 30,
+        "son": "achat",
+        "ou": "milieu"
+      }
+    },
+    "evenements": {
+      "batiment_ameliore": "amelioration",
+      "commande_remplie": "commande",
+      "objectif_atteint": "objectif",
+      "route_palier_reclame": "palier",
+      "succes_reclame": "palier",
+      "gerant_recrute": "gerant",
+      "villageois_affecte": "villageois",
+      "commande_speciale_remplie": "commande",
+      "demande_satisfaite": "villageois",
+      "caravane_revenue": "palier",
+      "combat_gagne": "renovation",
+      "competence_lancee": "competence",
+      "coffre_ouvert": "coffre",
+      "point_place": "point",
+      "poste_achete": "poste",
+      "defi_de_roi_reclame": "palier"
+    },
+    "evenementsConditionnels": {
+      "_note": "Événement → célébration, seulement quand ses données ont ces valeurs (si). combat_joue : seule une victoire menée par le joueur (sans Auto ni Passer) a sa célébration ; une victoire ordinaire a déjà celle de combat_gagne.",
+      "combat_joue": { "type": "menee", "si": { "gagne": true, "meneParLeJoueur": true } }
+    },
+    "celebrationsParBatiment": {
+      "_note": "Sur batiment_ameliore : la célébration propre à un bâtiment, sinon « renovation » quand il sort de ruine (niveau 1), sinon celle de evenements.",
+      "manoir": "manoir"
+    },
+    "celebrationDeRenovation": "renovation",
+    "etoiles": {
+      "_note": "Les étoiles d'une victoire (etoiles_gagnees), seulement les nouvelles, tombent une à une (moments.js). image : id du registre d'images, sans elle une étoile dessinée en CSS ; sons : un par étoile (la 1re, la 2e, la 3e), de plus en plus aigu ; positions : décalage en x par rapport au milieu de l'écran, px de la maquette ; y : où l'étoile s'arrête (px de la maquette) ; hauteur : d'où elle tombe, au-dessus ; ecartMs : temps entre deux étoiles ; chuteMs : durée de la chute ; resteMs : temps qu'elle reste avant de s'effacer ; taille : px de la maquette.",
+      "image": "etoile-de-heros",
+      "sons": ["etoile_1", "etoile_2", "etoile_3"],
+      "positions": [-60, 0, 60],
+      "y": 120,
+      "hauteur": 110,
+      "ecartMs": 380,
+      "chuteMs": 420,
+      "resteMs": 1200,
+      "taille": 44,
+      "vibration": 10,
+      "echelleEclat": 0.5
+    },
+    "reveler": {
+      "_note": "L'ouverture d'un coffre en trois temps (reveler(element, rarete), moments.js) : 1. il tremble (tremblementMs, angle en degrés), 2. il s'ouvre (ouvertureMs, gonfle d'echelle), 3. le héros apparaît dans la couleur de sa rareté (data/guerre, clé raretes : couleur) : un anneau et un éclat. sons : le tremblement, l'ouverture (un son du catalogue, enregistré), et un son par rareté (sonsDeLaRarete). vibrations : durées des trois temps.",
+      "tremblementMs": 700,
+      "angle": 7,
+      "ouvertureMs": 380,
+      "echelle": 1.3,
+      "apparitionMs": 800,
+      "sons": { "tremble": "coffre_tremble", "ouvre": "coffre" },
+      "sonsDeLaRarete": { "commun": "revele_commun", "rare": "revele_rare", "epique": "revele_epique", "legendaire": "revele_legendaire" },
+      "vibrations": { "tremble": 30, "ouvre": 40, "apparition": 60 },
+      "echelleEclat": { "commun": 1, "rare": 1.3, "epique": 1.6, "legendaire": 2 },
+      "anneau": { "taille": 120, "epaisseur": 6 }
+    }
+  },
+  "commune": {"_note": "Partie commune (phase 9, mission Jorys 9-1 ; src/socle/effets/relais.js) : les effets d'un geste se jouent chez celui qui l'a fait, les autres ont un message court. Le meneur note les faits des joueurs dans l'état (les faitsMax derniers). Par événement : rejouer (ses sons, célébrations et vibrations se jouent chez l'auteur quand il ne mène pas), message (texte de socle/effets montré aux autres ; {qui} : le nom du personnage de l'auteur), variables (variable : [genre, champ des données] ; genres batiment, heros, ville, zone, etape, nombre), si (valeurs que les données doivent avoir pour le message).", "faitsMax": 24, "faits": {"ressource_changee": {"rejouer": true}, "chantier_lance": {"rejouer": true}, "batiment_ameliore": {"rejouer": true, "message": "commune.fait.batiment_ameliore", "variables": {"batiment": ["batiment", "id"], "niveau": ["nombre", "niveau"]}}, "recolte_faite": {"rejouer": true}, "mise_en_vente": {"rejouer": true}, "vente_au_marche": {"rejouer": true}, "commande_remplie": {"rejouer": true}, "commande_speciale_remplie": {"rejouer": true}, "demande_satisfaite": {"rejouer": true}, "villageois_affecte": {"rejouer": true}, "gerant_recrute": {"rejouer": true}, "heros_recrute": {"rejouer": true, "message": "commune.fait.heros_recrute", "variables": {"heros": ["heros", "id"]}}, "heros_equipe": {"rejouer": true}, "heros_entraine": {"rejouer": true}, "coffre_ouvert": {"rejouer": true}, "troupes_formees": {"rejouer": true}, "engin_fabrique": {"rejouer": true}, "quete_reclamee": {"rejouer": true, "message": "commune.fait.quete_reclamee"}, "calendrier_reclame": {"rejouer": true, "message": "commune.fait.calendrier_reclame"}, "route_palier_reclame": {"rejouer": true, "message": "commune.fait.route_palier_reclame"}, "saison_palier_reclame": {"rejouer": true, "message": "commune.fait.saison_palier_reclame"}, "expedition_partie": {"message": "commune.fait.expedition_partie", "variables": {"etape": ["etape", "etape"]}}, "etape_franchie": {"message": "commune.fait.etape_franchie", "variables": {"etape": ["etape", "numero"]}}, "zone_liberee": {"message": "commune.fait.zone_liberee", "variables": {"zone": ["zone", "zone"]}}, "batiment_libere": {"message": "commune.fait.batiment_libere", "variables": {"batiment": ["batiment", "id"]}}, "groupe_pris": {"message": "commune.fait.groupe_pris", "si": {"pris": true}}, "groupe_arrete": {"message": "commune.fait.groupe_arrete", "si": {"par": "joueur"}}, "ville_prise": {"message": "commune.fait.ville_prise", "variables": {"ville": ["ville", "ville"]}}}},
+  "images": {
+    "_note": "Registre général des images qui ne sont pas des bâtiments (phase 8, mission Jorys 7) : cadres, boutons, onglets, pastilles, icônes des ressources, décor. imageDe(id, ancienne) de src/socle/effets/images.js rend chemin si l'id est ici, sinon l'ancienne image : retirer une ligne fait revenir l'ancienne. Une ligne : chemin (depuis la racine du jeu), taille [largeur, hauteur] en px d'image, densite (px d'image par px CSS : 2, net sur téléphone), puis soit bords [haut, droite, bas, gauche] en px d'image (border-image-slice : la pièce s'étire ; remplir : le centre est peint, mot-clé fill ; repetition : stretch par défaut), soit ancrage [x, y] (0 à 1 : le point de l'image posé sur sa place) ; licence (aussi dans assets/CREDITS.md). Ids rangés par genre : cadre-, bouton-, onglet-, pastille, capsule, bande-, medaillon, puis icone-<ressource> et decor-<nom> quand leurs images arrivent (lot 2 de l'atelier). Les bâtiments ne sont pas ici : leurs images peintes restent dans data/socle/rendu, clé ville.images (visuel() de src/socle/rendu/batiments.js), et les arbres dans ville.decors. Mode d'emploi du kit : docs/refonte-graphique/atelier/KIT.md.",
+    "cadre-parchemin": {"chemin": "assets/socle/effets/kit/cadre-parchemin.webp", "taille": [384, 384], "densite": 2, "bords": [64, 64, 64, 64], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "cadre-bois": {"chemin": "assets/socle/effets/kit/cadre-bois.webp", "taille": [192, 192], "densite": 2, "bords": [44, 46, 46, 44], "remplir": false, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "bouton-dore": {"chemin": "assets/socle/effets/kit/bouton-dore.webp", "taille": [192, 96], "densite": 2, "bords": [30, 40, 38, 40], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "bouton-dore-appuye": {"chemin": "assets/socle/effets/kit/bouton-dore-appuye.webp", "taille": [192, 96], "densite": 2, "bords": [30, 40, 38, 40], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "bouton-dore-grise": {"chemin": "assets/socle/effets/kit/bouton-dore-grise.webp", "taille": [192, 96], "densite": 2, "bords": [30, 40, 38, 40], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "onglet-actif": {"chemin": "assets/socle/effets/kit/onglet-actif.webp", "taille": [160, 80], "densite": 2, "bords": [30, 34, 10, 34], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "onglet-inactif": {"chemin": "assets/socle/effets/kit/onglet-inactif.webp", "taille": [160, 80], "densite": 2, "bords": [30, 34, 10, 34], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "pastille": {"chemin": "assets/socle/effets/kit/pastille.webp", "taille": [72, 64], "densite": 2, "bords": [0, 32, 0, 32], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "pastille-rouge": {"chemin": "assets/socle/effets/kit/pastille-rouge.webp", "taille": [72, 64], "densite": 2, "bords": [0, 32, 0, 32], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "capsule": {"chemin": "assets/socle/effets/kit/capsule.webp", "taille": [256, 88], "densite": 2, "bords": [0, 44, 0, 44], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "bande-message": {"chemin": "assets/socle/effets/kit/bande-message.webp", "taille": [512, 96], "densite": 2, "bords": [24, 56, 24, 56], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "medaillon": {"chemin": "assets/socle/effets/kit/medaillon.webp", "taille": [192, 192], "densite": 2, "ancrage": [0.5, 0.5], "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
+    "stat-force": {"chemin": "assets/guerre/stats/force.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "stat-vitalite": {"chemin": "assets/guerre/stats/vitalite.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "stat-agilite": {"chemin": "assets/guerre/stats/agilite.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "stat-esprit": {"chemin": "assets/guerre/stats/esprit.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "etoile-de-heros": {"chemin": "assets/guerre/stats/etoile.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "portrait-regent": {"chemin": "assets/socle/progression/portrait-regent.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "portrait-seigneur-pillard": {"chemin": "assets/socle/progression/portrait-seigneur-pillard.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "portrait-seigneur-ruche": {"chemin": "assets/socle/progression/portrait-seigneur-ruche.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "portrait-seigneur-carrier": {"chemin": "assets/socle/progression/portrait-seigneur-carrier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "portrait-seigneur-bastion": {"chemin": "assets/socle/progression/portrait-seigneur-bastion.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "page-du-journal": {"chemin": "assets/socle/progression/page-du-journal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "fleche-de-niveau": {"chemin": "assets/guerre/stats/fleche-de-niveau.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-charge": {"chemin": "assets/guerre/capacites/charge.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-coup_fatal": {"chemin": "assets/guerre/capacites/coup_fatal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-coup_puissant": {"chemin": "assets/guerre/capacites/coup_puissant.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-curee": {"chemin": "assets/guerre/capacites/curee.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-deferlement": {"chemin": "assets/guerre/capacites/deferlement.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-forteresse": {"chemin": "assets/guerre/capacites/forteresse.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-grand_remede": {"chemin": "assets/guerre/capacites/grand_remede.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-morsure": {"chemin": "assets/guerre/capacites/morsure.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-pluie_de_fleches": {"chemin": "assets/guerre/capacites/pluie_de_fleches.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-remede": {"chemin": "assets/guerre/capacites/remede.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-rempart": {"chemin": "assets/guerre/capacites/rempart.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "capacite-rugissement": {"chemin": "assets/guerre/capacites/rugissement.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 27 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-commun": {"chemin": "assets/ville/coffres/coffre-commun.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-rare": {"chemin": "assets/ville/coffres/coffre-rare.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-epique": {"chemin": "assets/ville/coffres/coffre-epique.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-commun-ouvert": {"chemin": "assets/ville/coffres/coffre-commun-ouvert.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-rare-ouvert": {"chemin": "assets/ville/coffres/coffre-rare-ouvert.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "coffre-epique-ouvert": {"chemin": "assets/ville/coffres/coffre-epique-ouvert.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Paulin, 28 novembre 2026 (assets/CREDITS.md)"},
+    "icone-or": {"chemin": "assets/socle/effets/icones/or.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 22 novembre 2026 (assets/CREDITS.md)"},
+    "icone-ble": {"chemin": "assets/socle/effets/icones/ble.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-bois": {"chemin": "assets/socle/effets/icones/bois.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-gemmes": {"chemin": "assets/socle/effets/icones/gemmes.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-gemme": {"chemin": "assets/socle/effets/icones/gemmes.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-pierre": {"chemin": "assets/socle/effets/icones/pierre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-habitants": {"chemin": "assets/socle/effets/icones/habitants.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-jour": {"chemin": "assets/socle/effets/icones/jour.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-nuit": {"chemin": "assets/socle/effets/icones/nuit.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-onglet-ville": {"chemin": "assets/socle/effets/icones/onglet-ville.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-onglet-heros": {"chemin": "assets/socle/effets/icones/onglet-heros.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-onglet-quetes": {"chemin": "assets/socle/effets/icones/onglet-quetes.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "icone-onglet-carte": {"chemin": "assets/socle/effets/icones/onglet-carte.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
+    "personnage": {"chemin": "assets/guerre/personnage.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 22 novembre 2026 (assets/CREDITS.md)"},
+    "personnage-portrait": {"chemin": "assets/guerre/personnage-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 22 novembre 2026 (assets/CREDITS.md)"},
+    "personnage-dos": {"chemin": "assets/guerre/personnages/personnage-dos.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys (Claude), 24 novembre 2026, à partir de l'essai validé (assets/CREDITS.md)"},
+    "personnage-gauche": {"chemin": "assets/guerre/personnages/personnage-gauche.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys (Claude), 24 novembre 2026, à partir de l'essai validé (assets/CREDITS.md)"},
+    "personnage-droite": {"chemin": "assets/guerre/personnages/personnage-droite.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys (Claude), 24 novembre 2026, à partir de l'essai validé (assets/CREDITS.md)"},
+    "heros-compagnon": {"chemin": "assets/guerre/personnages/heros-compagnon.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "Gemini gratuit, Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-maraudeur": {"chemin": "assets/guerre/personnages/ennemi-maraudeur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-grouillant": {"chemin": "assets/guerre/personnages/ennemi-grouillant.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-frondeur": {"chemin": "assets/guerre/personnages/ennemi-frondeur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-brute": {"chemin": "assets/guerre/personnages/ennemi-brute.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "heros-compagnon-portrait": {"chemin": "assets/guerre/personnages/heros-compagnon-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "Gemini gratuit, Paulin, 24 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-maraudeur-portrait": {"chemin": "assets/guerre/personnages/ennemi-maraudeur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-frondeur-portrait": {"chemin": "assets/guerre/personnages/ennemi-frondeur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-grouillant-portrait": {"chemin": "assets/guerre/personnages/ennemi-grouillant-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "Canva gratuit (IA de Canva), Paulin, 23 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-brute-portrait": {"chemin": "assets/guerre/personnages/ennemi-brute-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "fond-combat-route": {"chemin": "assets/guerre/fonds/route.webp", "taille": [1280, 720], "densite": 1.5, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "fond-combat-camp": {"chemin": "assets/guerre/fonds/camp.webp", "taille": [1280, 720], "densite": 1.5, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "fond-combat-rempart": {"chemin": "assets/guerre/fonds/rempart.webp", "taille": [1280, 720], "densite": 1.5, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "fond-combat-interieur": {"chemin": "assets/guerre/fonds/interieur.webp", "taille": [1280, 720], "densite": 1.5, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "bete-loup": {"chemin": "assets/guerre/personnages/bete-loup.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "troupe-infanterie": {"chemin": "assets/guerre/personnages/troupe-infanterie.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "troupe-infanterie-portrait": {"chemin": "assets/guerre/personnages/troupe-infanterie-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "troupe-cavalerie": {"chemin": "assets/guerre/personnages/troupe-cavalerie.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "troupe-cavalerie-portrait": {"chemin": "assets/guerre/personnages/troupe-cavalerie-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "troupe-archers": {"chemin": "assets/guerre/personnages/troupe-archers.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "troupe-archers-portrait": {"chemin": "assets/guerre/personnages/troupe-archers-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "client-villageois": {"chemin": "assets/tycoon/personnages/client-villageois.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "client-gourmand": {"chemin": "assets/tycoon/personnages/client-gourmand.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "client-presse": {"chemin": "assets/tycoon/personnages/client-presse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "client-riche": {"chemin": "assets/tycoon/personnages/client-riche.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "villageois": {"chemin": "assets/ville/personnages/villageois.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "bete-aigle": {"chemin": "assets/guerre/personnages/bete-aigle.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "bete-aigle-portrait": {"chemin": "assets/guerre/personnages/bete-aigle-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "bete-ours": {"chemin": "assets/guerre/personnages/bete-ours.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "bete-ours-portrait": {"chemin": "assets/guerre/personnages/bete-ours-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-chef_de_camp": {"chemin": "assets/guerre/personnages/ennemi-chef_de_camp.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-chef_de_camp-portrait": {"chemin": "assets/guerre/personnages/ennemi-chef_de_camp-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-chevalier_creux": {"chemin": "assets/guerre/personnages/ennemi-chevalier_creux.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-chevalier_creux-portrait": {"chemin": "assets/guerre/personnages/ennemi-chevalier_creux-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-colosse_de_boue": {"chemin": "assets/guerre/personnages/ennemi-colosse_de_boue.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-colosse_de_boue-portrait": {"chemin": "assets/guerre/personnages/ennemi-colosse_de_boue-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-colosse_de_fer": {"chemin": "assets/guerre/personnages/ennemi-colosse_de_fer.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-colosse_de_fer-portrait": {"chemin": "assets/guerre/personnages/ennemi-colosse_de_fer-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-gardien_de_pierre": {"chemin": "assets/guerre/personnages/ennemi-gardien_de_pierre.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-gardien_de_pierre-portrait": {"chemin": "assets/guerre/personnages/ennemi-gardien_de_pierre-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-goule_des_tertres": {"chemin": "assets/guerre/personnages/ennemi-goule_des_tertres.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-goule_des_tertres-portrait": {"chemin": "assets/guerre/personnages/ennemi-goule_des_tertres-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-mere_colonie": {"chemin": "assets/guerre/personnages/ennemi-mere_colonie.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-mere_colonie-portrait": {"chemin": "assets/guerre/personnages/ennemi-mere_colonie-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-os_errant": {"chemin": "assets/guerre/personnages/ennemi-os_errant.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-os_errant-portrait": {"chemin": "assets/guerre/personnages/ennemi-os_errant-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-reine_de_l_essaim": {"chemin": "assets/guerre/personnages/ennemi-reine_de_l_essaim.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-reine_de_l_essaim-portrait": {"chemin": "assets/guerre/personnages/ennemi-reine_de_l_essaim-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-seigneur_des_pillards": {"chemin": "assets/guerre/personnages/ennemi-seigneur_des_pillards.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-seigneur_des_pillards-portrait": {"chemin": "assets/guerre/personnages/ennemi-seigneur_des_pillards-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-tisseuse_geante": {"chemin": "assets/guerre/personnages/ennemi-tisseuse_geante.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-tisseuse_geante-portrait": {"chemin": "assets/guerre/personnages/ennemi-tisseuse_geante-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-titan_de_roche": {"chemin": "assets/guerre/personnages/ennemi-titan_de_roche.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-titan_de_roche-portrait": {"chemin": "assets/guerre/personnages/ennemi-titan_de_roche-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-veilleuse": {"chemin": "assets/guerre/personnages/heros-veilleuse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-veilleuse-portrait": {"chemin": "assets/guerre/personnages/heros-veilleuse-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-veilleur_sans_visage": {"chemin": "assets/guerre/personnages/ennemi-veilleur_sans_visage.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-veilleur_sans_visage-portrait": {"chemin": "assets/guerre/personnages/ennemi-veilleur_sans_visage-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-roi_des_tertres": {"chemin": "assets/guerre/personnages/ennemi-roi_des_tertres.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-roi_des_tertres-portrait": {"chemin": "assets/guerre/personnages/ennemi-roi_des_tertres-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-rouage_fureteur": {"chemin": "assets/guerre/personnages/ennemi-rouage_fureteur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-rouage_fureteur-portrait": {"chemin": "assets/guerre/personnages/ennemi-rouage_fureteur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-arbaletrier_a_ressort": {"chemin": "assets/guerre/personnages/ennemi-arbaletrier_a_ressort.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-arbaletrier_a_ressort-portrait": {"chemin": "assets/guerre/personnages/ennemi-arbaletrier_a_ressort-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-golem_a_vapeur": {"chemin": "assets/guerre/personnages/ennemi-golem_a_vapeur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-golem_a_vapeur-portrait": {"chemin": "assets/guerre/personnages/ennemi-golem_a_vapeur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-foreuse_de_siege": {"chemin": "assets/guerre/personnages/ennemi-foreuse_de_siege.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-foreuse_de_siege-portrait": {"chemin": "assets/guerre/personnages/ennemi-foreuse_de_siege-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "bete-loup-portrait": {"chemin": "assets/guerre/personnages/bete-loup-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "personnage-visage-3": {"chemin": "assets/guerre/personnages/personnage-visage-3.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "personnage-visage-1": {"chemin": "assets/guerre/personnages/personnage-visage-1.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "personnage-visage-2": {"chemin": "assets/guerre/personnages/personnage-visage-2.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
+    "personnage-visage-4": {"chemin": "assets/guerre/personnages/personnage-visage-4.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 27 novembre 2026 (assets/CREDITS.md)"},
+    "heros-garde": {"chemin": "assets/guerre/personnages/heros-garde.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-garde-portrait": {"chemin": "assets/guerre/personnages/heros-garde-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "heros-archere": {"chemin": "assets/guerre/personnages/heros-archere.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "heros-archere-portrait": {"chemin": "assets/guerre/personnages/heros-archere-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "heros-bucheron": {"chemin": "assets/guerre/personnages/heros-bucheron.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "heros-bucheron-portrait": {"chemin": "assets/guerre/personnages/heros-bucheron-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "bete-sanglier": {"chemin": "assets/guerre/personnages/bete-sanglier.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "bete-sanglier-portrait": {"chemin": "assets/guerre/personnages/bete-sanglier-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-rodeur_des_grottes": {"chemin": "assets/guerre/personnages/ennemi-rodeur_des_grottes.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-rodeur_des_grottes-portrait": {"chemin": "assets/guerre/personnages/ennemi-rodeur_des_grottes-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-piqueuse": {"chemin": "assets/guerre/personnages/ennemi-piqueuse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-piqueuse-portrait": {"chemin": "assets/guerre/personnages/ennemi-piqueuse-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "icone-fer": {"chemin": "assets/socle/effets/icones/fer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-farine": {"chemin": "assets/socle/effets/icones/farine.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-pain": {"chemin": "assets/socle/effets/icones/pain.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-outils": {"chemin": "assets/socle/effets/icones/outils.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-herbe_de_lune": {"chemin": "assets/socle/effets/icones/herbe_de_lune.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-graine_doree": {"chemin": "assets/socle/effets/icones/graine_doree.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-cristal": {"chemin": "assets/socle/effets/icones/cristal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-epee": {"chemin": "assets/socle/effets/icones/epee.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-arc": {"chemin": "assets/socle/effets/icones/arc.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-bouclier": {"chemin": "assets/socle/effets/icones/bouclier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-armure_de_cuir": {"chemin": "assets/socle/effets/icones/armure_de_cuir.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "piece-arme-fer": {"chemin": "assets/tycoon/forge/piece-arme-fer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-plastron-fer": {"chemin": "assets/tycoon/forge/piece-plastron-fer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-casque-fer": {"chemin": "assets/tycoon/forge/piece-casque-fer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-arme-acier": {"chemin": "assets/tycoon/forge/piece-arme-acier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-plastron-acier": {"chemin": "assets/tycoon/forge/piece-plastron-acier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-casque-acier": {"chemin": "assets/tycoon/forge/piece-casque-acier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-arme-royal": {"chemin": "assets/tycoon/forge/piece-arme-royal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-plastron-royal": {"chemin": "assets/tycoon/forge/piece-plastron-royal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "piece-casque-royal": {"chemin": "assets/tycoon/forge/piece-casque-royal.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "icone-amulette": {"chemin": "assets/socle/effets/icones/amulette.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-engrais": {"chemin": "assets/socle/effets/icones/engrais.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-potion_de_soin": {"chemin": "assets/socle/effets/icones/potion_de_soin.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "icone-potion_de_force": {"chemin": "assets/socle/effets/icones/potion_de_force.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "fond-combat-donjon": {"chemin": "assets/guerre/fonds/donjon.webp", "taille": [1280, 720], "densite": 1.5, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-eclaireur": {"chemin": "assets/guerre/personnages/heros-eclaireur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-eclaireur-portrait": {"chemin": "assets/guerre/personnages/heros-eclaireur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-chevaliere": {"chemin": "assets/guerre/personnages/heros-chevaliere.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-chevaliere-portrait": {"chemin": "assets/guerre/personnages/heros-chevaliere-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-herboriste": {"chemin": "assets/guerre/personnages/heros-herboriste.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-herboriste-portrait": {"chemin": "assets/guerre/personnages/heros-herboriste-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "echafaudage": {"chemin": "assets/socle/rendu/echafaudage.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 1], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 23 novembre 2026 (assets/CREDITS.md)"},
+    "interieur-ferme-propre": {"chemin": "assets/tycoon/interieurs/ferme-propre.webp", "taille": [720, 660], "densite": 2, "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Romain, 24 novembre 2026 (assets/CREDITS.md)"},
+    "interieur-ferme-sale": {"chemin": "assets/tycoon/interieurs/ferme-sale.webp", "taille": [720, 660], "densite": 2, "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Romain, 24 novembre 2026 (assets/CREDITS.md)"},
+    "interieur-magasin-propre": {"chemin": "assets/tycoon/interieurs/magasin-propre.webp", "taille": [720, 660], "densite": 2, "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Romain, 24 novembre 2026 (assets/CREDITS.md)"},
+    "interieur-magasin-sale": {"chemin": "assets/tycoon/interieurs/magasin-sale.webp", "taille": [720, 660], "densite": 2, "licence": "ChatGPT (OpenAI, gpt-image), Romain à la main, 24 novembre 2026 (assets/CREDITS.md)"},
+    "poste-champ-propre": {"chemin": "assets/tycoon/interieurs/champ-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-champ-sale": {"chemin": "assets/tycoon/interieurs/champ-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-grenier-propre": {"chemin": "assets/tycoon/interieurs/grenier-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-grenier-sale": {"chemin": "assets/tycoon/interieurs/grenier-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-etal-propre": {"chemin": "assets/tycoon/interieurs/etal-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-etal-sale": {"chemin": "assets/tycoon/interieurs/etal-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-comptoir-propre": {"chemin": "assets/tycoon/interieurs/comptoir-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-comptoir-sale": {"chemin": "assets/tycoon/interieurs/comptoir-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-apport-propre": {"chemin": "assets/tycoon/interieurs/apport-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-apport-sale": {"chemin": "assets/tycoon/interieurs/apport-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-atelier-propre": {"chemin": "assets/tycoon/interieurs/atelier-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-atelier-sale": {"chemin": "assets/tycoon/interieurs/atelier-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-sortie-propre": {"chemin": "assets/tycoon/interieurs/sortie-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-sortie-sale": {"chemin": "assets/tycoon/interieurs/sortie-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-reserve-propre": {"chemin": "assets/tycoon/interieurs/reserve-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-reserve-sale": {"chemin": "assets/tycoon/interieurs/reserve-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-comptoir_taverne-propre": {"chemin": "assets/ville/interieurs/comptoir-taverne-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-comptoir_taverne-sale": {"chemin": "assets/ville/interieurs/comptoir-taverne-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-tableau_gerants-propre": {"chemin": "assets/ville/interieurs/tableau-gerants-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-tableau_gerants-sale": {"chemin": "assets/ville/interieurs/tableau-gerants-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-table-propre": {"chemin": "assets/ville/interieurs/table-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-table-sale": {"chemin": "assets/ville/interieurs/table-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-avis_heros-propre": {"chemin": "assets/ville/interieurs/avis-heros-propre.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poste-avis_heros-sale": {"chemin": "assets/ville/interieurs/avis-heros-sale.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-grand_horloger": {"chemin": "assets/guerre/personnages/ennemi-grand_horloger.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "engin-belier": {"chemin": "assets/guerre/personnages/engin-belier.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "engin-catapulte": {"chemin": "assets/guerre/personnages/engin-catapulte.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ville-fort_des_pillards": {"chemin": "assets/guerre/villes/ville-fort_des_pillards.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ville-ruche_creuse": {"chemin": "assets/guerre/villes/ville-ruche_creuse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ville-citadelle_de_roche": {"chemin": "assets/guerre/villes/ville-citadelle_de_roche.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ville-bastion_du_seigneur": {"chemin": "assets/guerre/villes/ville-bastion_du_seigneur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "royaume-1": {"chemin": "assets/socle/rendu/monde/royaume-1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.75], "licence": "ElevenLabs gratuit (gpt-image-2.5), non commercial, Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "royaume-2": {"chemin": "assets/socle/rendu/monde/royaume-2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.75], "licence": "ElevenLabs gratuit (gpt-image-2.5), non commercial, Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "royaume-3": {"chemin": "assets/socle/rendu/monde/royaume-3.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.75], "licence": "ElevenLabs gratuit (gpt-image-2.5), non commercial, Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "royaume-4": {"chemin": "assets/socle/rendu/monde/royaume-4.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.75], "licence": "ElevenLabs gratuit (gpt-image-2.5), non commercial, Romain, 28 novembre 2026 (assets/CREDITS.md)"},
+    "village-pris": {"chemin": "assets/guerre/monde/village-pris.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "village-libere": {"chemin": "assets/guerre/monde/village-libere.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "capitale-prise": {"chemin": "assets/guerre/monde/capitale-prise.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "capitale-liberee": {"chemin": "assets/guerre/monde/capitale-liberee.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-bete_des_ronces": {"chemin": "assets/guerre/personnages/ennemi-bete_des_ronces.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-golem_de_mousse": {"chemin": "assets/guerre/personnages/ennemi-golem_de_mousse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-grand_corbeau": {"chemin": "assets/guerre/personnages/ennemi-grand_corbeau.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-tortue_des_marais": {"chemin": "assets/guerre/personnages/ennemi-tortue_des_marais.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-heritier": {"chemin": "assets/socle/progression/rang-heritier.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-seigneur": {"chemin": "assets/socle/progression/rang-seigneur.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-baron": {"chemin": "assets/socle/progression/rang-baron.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-comte": {"chemin": "assets/socle/progression/rang-comte.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-duc": {"chemin": "assets/socle/progression/rang-duc.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "rang-roi": {"chemin": "assets/socle/progression/rang-roi.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "couronne": {"chemin": "assets/socle/progression/couronne.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "trone": {"chemin": "assets/socle/progression/trone.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "banniere-royale": {"chemin": "assets/socle/progression/banniere-royale.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "medaille-de-renommee": {"chemin": "assets/socle/progression/medaille-de-renommee.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT ou Gemini (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-borne": {"chemin": "assets/guerre/routes/route-borne.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-poste-tenu": {"chemin": "assets/guerre/routes/route-poste-tenu.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-poste-repris": {"chemin": "assets/guerre/routes/route-poste-repris.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-chariot": {"chemin": "assets/guerre/routes/route-chariot.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-pont": {"chemin": "assets/guerre/routes/route-pont.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "route-coffre": {"chemin": "assets/guerre/routes/route-coffre.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "ville-capitale": {"chemin": "assets/guerre/monde/capitale-prise.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (gpt-image-2), non commercial, Jorys, 28 novembre 2026 (assets/CREDITS.md)"},
+    "etape-camp": {"chemin": "assets/socle/rendu/carte/etape-camp.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "etape-donjon": {"chemin": "assets/socle/rendu/carte/etape-donjon.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "etape-ruine": {"chemin": "assets/socle/rendu/carte/etape-ruine.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "poteau-de-la-carte": {"chemin": "assets/socle/rendu/carte/poteau-de-la-carte.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "blason-des-villes": {"chemin": "assets/socle/rendu/carte/blason-des-villes.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "tableau-des-commandes": {"chemin": "assets/tycoon/tableau-des-commandes.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "drapeau-etape": {"chemin": "assets/socle/rendu/carte/drapeau.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-cadenas": {"chemin": "assets/socle/effets/icones/cadenas.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "decor-cactus": {"chemin": "assets/socle/rendu/decor-cactus.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "decor-touffe": {"chemin": "assets/socle/rendu/decor-touffe.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-reputation": {"chemin": "assets/socle/effets/icones/reputation.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-carnet": {"chemin": "assets/socle/effets/icones/carnet.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-recruter": {"chemin": "assets/socle/effets/icones/recruter.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-accelerer": {"chemin": "assets/socle/effets/icones/accelerer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-pret": {"chemin": "assets/socle/effets/icones/pret.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-nettoyer": {"chemin": "assets/socle/effets/icones/nettoyer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "icone-jeu": {"chemin": "assets/socle/interface/icone-jeu.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"},
+    "ennemi-grand_horloger-portrait": {"chemin": "assets/guerre/personnages/ennemi-grand_horloger-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Jorys, 26 novembre 2026 (assets/CREDITS.md)"}
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Icône des habitants : deux villageois, selon la charte. -->
+  <circle cx="11" cy="11" r="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M3 28 C3 20 19 20 19 28 Z" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="22" cy="12" r="4.5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2"/>
+  <path d="M15 28 C15 21 29 21 29 28 Z" fill="#7FB069" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+</svg>

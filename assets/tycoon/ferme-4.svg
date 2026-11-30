@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Ferme, visuel du niveau 4, selon la charte. -->
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
+  <rect x="20" y="54" width="80" height="46" rx="6" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="47.0" y="72" width="26" height="28" rx="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60.0 72 L60.0 100" stroke="#2B1A33" stroke-width="2"/>
+  <circle cx="60.0" cy="63" r="5" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M10 58 L60.0 10 L110 58 L100 58 L60.0 22 L20 58 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/><path d="M20 58 L60.0 22 L100 58 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M90 104 L90 92" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="90" cy="91" rx="3" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><path d="M98 104 L98 92" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="98" cy="91" rx="3" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><path d="M106 104 L106 92" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/><ellipse cx="106" cy="91" rx="3" ry="5" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 100 L8 88 M8 94 L18 94" fill="none" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
+</svg>
