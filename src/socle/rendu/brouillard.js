@@ -267,7 +267,10 @@ export class Brouillard {
     this.calqueDesGardes.clear();
     const disques = [];
     for (const garde of this.gardes.values()) {
-      for (const place of garde.places) disques.push({ x: place.x, y: place.y, rayon: place.rayon * (this.clairieres.get(place.id)?.ouverture ?? 1), alpha: garde.presence });
+      for (const place of garde.places) {
+        const ouverture = this.clairieres.get(place.id)?.ouverture ?? 1;
+        disques.push({ x: place.x, y: place.y, rayon: place.rayon * ouverture, rayonY: (place.rayonY ?? place.rayon) * ouverture, alpha: garde.presence });
+      }
     }
     if (disques.length) this.peindre(this.calqueDesGardes, PINCEAU_DES_GARDES, disques, false);
   }

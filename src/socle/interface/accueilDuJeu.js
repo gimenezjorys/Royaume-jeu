@@ -18,6 +18,7 @@
 import { ecouter, effacerLEmplacement, emplacementEnCours, lireDonnees, noterLeDernierJoue, partiesEnLigne, pseudoConnecte, resumeDeLaPartie, resumesDesEmplacements, serveurConnu, texte } from '../noyau/noyau.js';
 import { changerDeCompte, connecterDepuisLAccueil, seDeconnecterDuJeu } from './compte.js';
 import { creer } from './elements.js';
+import { creerLaSceneDAccueil } from './sceneDAccueil.js';
 import { demander, multijoueurARouvrir, ouvrirLeMultijoueur, texteDuRefus } from './multijoueur.js';
 import { PANNEAU_DE_NOUVELLE_PARTIE, PANNEAU_DES_PARAMETRES, PANNEAU_DES_PARTIES } from './noms.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
@@ -210,7 +211,7 @@ function sousTitre(avis) {
 }
 
 function fabriquerLaPage(partieExiste, avis) {
-  const { fond, image } = lireDonnees(ZONE).accueilDuJeu;
+  const { fond } = lireDonnees(ZONE).accueilDuJeu;
   const principal = boutonPrincipal(partieExiste);
   const nouvelle = bouton('secondaire.accueil-secondaire.accueil-nouvelle', texte(ZONE, 'accueil.nouvelle'), null);
   const charger = bouton('secondaire.accueil-secondaire.accueil-charger', texte(ZONE, 'accueil.charger'), null);
@@ -220,7 +221,7 @@ function fabriquerLaPage(partieExiste, avis) {
   const compte = creer('div.accueil-compte');
   remplirLeCompte(compte);
   const page = creer('div.accueil-jeu', { style: `--accueil-fond: url("${adresse(fond)}")` }, [
-    creer('img.accueil-image', { src: adresse(image), alt: '' }),
+    creerLaSceneDAccueil(partieExiste ? resumeDeLaPartie()?.manoir ?? null : null),
     creer('div.accueil-colonne', {}, [
       creer('h1.accueil-titre', { texte: texte(ZONE, 'accueil.titre') }),
       sousTitre(avis),

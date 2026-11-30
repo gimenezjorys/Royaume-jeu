@@ -298,9 +298,39 @@
     }
   },
   "accueilDuJeu": {
-    "_note": "La page d'accueil du jeu (phase 8, mission Paulin 1 ; src/socle/interface/accueilDuJeu.js) : fond (une image peinte du sol, répétée) et image (le manoir peint) ; attenteEnvoiMs : combien attendre l'envoi de la partie au serveur avant de se déconnecter ou de revenir à l'accueil (on n'attend jamais plus). volumes : les curseurs de la musique et des bruitages vont de 0 à pas fois le nombre de crans. version : ce que montrent les Paramètres.",
+    "_note": "La page d'accueil du jeu (phase 8, mission Paulin 1 ; src/socle/interface/accueilDuJeu.js) : fond (une image peinte du sol, répétée, sous la scène) ; scene : la scène vivante (voir sa note) ; attenteEnvoiMs : combien attendre l'envoi de la partie au serveur avant de se déconnecter ou de revenir à l'accueil (on n'attend jamais plus). volumes : les curseurs de la musique et des bruitages vont de 0 à pas fois le nombre de crans. version : ce que montrent les Paramètres.",
     "fond": "assets/socle/rendu/sol-herbe.webp",
-    "image": "assets/ville/manoir-1.webp",
+    "scene": {
+      "_note": "La scène vivante derrière les boutons (sceneDAccueil.js). À chaque ouverture, un tirage : une saison, une météo (poids), des voisins, des héros. dureeDuJourS : un tour complet aube, jour, crépuscule, nuit, en secondes. regardMax : jusqu'où le doigt déplace le regard (px de maquette). manoirs : l'image par niveau du manoir (celui de la partie en cours, le palier juste en dessous). fumee : où sort la fumée, en part de l'image [x, y] (absent : ni fumée ni lueur la nuit). marcheurs : les deux pas de chaque marcheur. nombres : combien de chaque chose.",
+      "dureeDuJourS": 150,
+      "regardMax": 70,
+      "saisons": ["printemps", "ete", "automne", "hiver"],
+      "meteos": { "clair": 6, "nuageux": 3, "pluie": 1 },
+      "manoirs": {
+        "0": { "image": "assets/ville/manoir-ruine.webp" },
+        "1": { "image": "assets/ville/manoir-1.webp", "fumee": [0.78, 0.2] },
+        "4": { "image": "assets/ville/manoir-4.webp", "fumee": [0.73, 0.26] },
+        "7": { "image": "assets/ville/manoir-7.webp", "fumee": [0.72, 0.24] },
+        "10": { "image": "assets/ville/manoir-10.webp", "fumee": [0.69, 0.2] }
+      },
+      "voisins": [
+        { "image": "assets/ville/taverne-4.webp", "fumee": [0.39, 0.36] },
+        { "image": "assets/tycoon/boulangerie-4.webp", "fumee": [0.37, 0.37] },
+        { "image": "assets/ville/logements-4.webp", "fumee": [0.5, 0.3] },
+        { "image": "assets/ville/temple-4.webp" },
+        { "image": "assets/tycoon/banque-4.webp" },
+        { "image": "assets/tycoon/alchimiste-4.webp", "fumee": [0.5, 0.3] }
+      ],
+      "arbres": ["assets/socle/rendu/arbre-a.webp", "assets/socle/rendu/arbre-b.webp", "assets/socle/rendu/arbre-c.webp", "assets/socle/rendu/arbre-d.webp", "assets/socle/rendu/arbre-e.webp", "assets/socle/rendu/arbre-f.webp"],
+      "buissons": ["assets/socle/rendu/buisson.webp", "assets/socle/rendu/buisson-b.webp", "assets/socle/rendu/buisson-c.webp", "assets/socle/rendu/buisson-d.webp"],
+      "heros": ["assets/guerre/personnages/heros-archere.webp", "assets/guerre/personnages/heros-bucheron.webp", "assets/guerre/personnages/heros-chevaliere.webp", "assets/guerre/personnages/heros-compagnon.webp", "assets/guerre/personnages/heros-eclaireur.webp", "assets/guerre/personnages/heros-garde.webp", "assets/guerre/personnages/heros-herboriste.webp", "assets/guerre/personnages/heros-veilleuse.webp", "assets/ville/personnages/villageois.webp"],
+      "marcheurs": [
+        ["assets/guerre/personnages/personnage-droite-pas1.webp", "assets/guerre/personnages/personnage-droite-pas2.webp"],
+        ["assets/guerre/personnages/personnage-v2-droite-pas1.webp", "assets/guerre/personnages/personnage-v2-droite-pas2.webp"],
+        ["assets/guerre/personnages/personnage-v3-droite-pas1.webp", "assets/guerre/personnages/personnage-v3-droite-pas2.webp"]
+      ],
+      "nombres": { "arbres": 11, "heros": 4, "marcheurs": 4, "oiseaux": 6, "lucioles": 22, "volants": 26 }
+    },
     "attenteEnvoiMs": 8000,
     "crans": 10,
     "version": "phase 8"

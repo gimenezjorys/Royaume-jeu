@@ -292,8 +292,9 @@
     "secondesMax": 1800
   },
   "bulles": {
-    "_note": "Une bulle « prêt » apparaît sur un bâtiment quand sa réserve atteint cette part de son maximum.",
-    "partDeLaReserve": 0.2
+    "_note": "Une bulle « prêt » apparaît sur un bâtiment quand sa réserve atteint partDeLaReserve de son maximum (0,6 depuis le 30 nov. 2026 : moins de bulles sur la ville) ; pendant le tutoriel, partPendantLeTutoriel (il montre la première bulle). Un bâtiment arrêté faute de matières montre toujours ce qu'il reste à prendre.",
+    "partDeLaReserve": 0.6,
+    "partPendantLeTutoriel": 0.2
   },
   "marche": {
     "_note": "Prix variables : chaque jour de jeu, le prix d'une ressource est sa valeur (data/socle/economie) × un facteur tiré entre facteurMin et facteurMax, + bonusDePrixParNiveau par niveau du marché au-delà du premier. lot : ce que vend un tap sur « Vendre ». Commande spéciale : une par jour, quantite fois la plus grosse commande du tableau, payée primeDePrix et reputation. Caravane : emporte au plus capaciteParNiveau × niveau d'une ressource, revient après dureeSecondes de jeu avec primeDePrix fois le prix du jour.",
