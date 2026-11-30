@@ -95,8 +95,6 @@
   "role.tresorier.effet": "Tient le magasin et les commandes. Sans joueur : le trésorier gérant.",
   "role.espion.nom": "Espion",
   "role.espion.effet": "Mène les expéditions et repère les camps. Sans joueur : le capitaine.",
-  "debloque.nouvelles_factions": "les nouvelles factions",
-  "debloque.conquete": "la conquête et le multi",
   "debloque.gouverneurs": "les gouverneurs",
   "quartier.economie.nom": "Quartier Économie",
   "quartier.vie.nom": "Quartier Vie",

@@ -4,7 +4,7 @@
 // pas ici). Une fois dévoilé, il le reste (même quand on rejoue le tutoriel) ; à ce moment, l'événement systeme_devoile
 // ({ id }) part : une bulle des premières rencontres (premiere.devoile.<id>) dit la phrase d'Aubin hors du guidage.
 // État : etat.socle.progression.devoiles = [ids]. Une ancienne partie a tout de dévoilé (toutDevoile, migration).
-// Tant que l'interface ne lit pas estDevoile, provisoire.js cache les boutons par leur sélecteur.
+// L'interface (src/socle/interface/devoilement.js) cache, sans le retirer, ce qui n'est pas dévoilé.
 
 import { ecouter, emettre, jeMene, lireDonnees, partieDe } from '../noyau/noyau.js';
 import { etapeAtteinte } from './tutoriel.js';
@@ -36,7 +36,7 @@ export function estDevoile(id) {
   return etapeAtteinte(fiche.etape);
 }
 
-// Les systèmes de la table, avec leur sélecteur et s'ils sont dévoilés (pour provisoire.js).
+// Les systèmes de la table, avec leur sélecteur et s'ils sont dévoilés (pour l'interface).
 export function systemesDeLInterface() {
   return Object.entries(systemes()).map(([id, fiche]) => ({ id, selecteur: fiche.selecteur, devoile: estDevoile(id) }));
 }

@@ -20,7 +20,7 @@ import { PANNEAU_DES_HEROS } from './noms.js';
 import { declarerPanneau } from './panneaux.js';
 import { surTap } from './tap.js';
 import { texteDeDuree } from './duree.js';
-import { imageDe } from '../effets/effets.js';
+import { imageDe, reveler } from '../effets/effets.js';
 
 const ZONE = 'socle/interface';
 const GUERRE = 'guerre';
@@ -77,6 +77,7 @@ function remplir(corps, signal) {
 // ----- Onglet Coffres -----
 
 let dernierGain = null; // le résultat du dernier coffre ouvert, montré en haut de l'onglet
+let gainRevele = null; // le gain dont l'effet « révéler » (socle/effets, B4) a déjà été joué
 let chancesVues = null; // la rareté dont les chances sont dépliées
 
 function avecLaRarete(resultat, rarete) {
@@ -151,12 +152,18 @@ function remplirLesCoffres(corps, signal) {
     corps.replaceChildren(creer('p.heros-ferme', { texte: texte(ZONE, 'coffres.ferme') }));
     return;
   }
+  const gain = dernierGain ? creer('div.coffre-gain', {}, [imageDuCoffre(`coffre-${dernierGain.rarete}-ouvert`), creer('p', { texte: texteDuGain(dernierGain) })]) : null;
   corps.replaceChildren(
-    ...(dernierGain ? [creer('div.coffre-gain', {}, [imageDuCoffre(`coffre-${dernierGain.rarete}-ouvert`), creer('p', { texte: texteDuGain(dernierGain) })])] : []),
+    ...(gain ? [gain] : []),
     creer('p.heros-explication', { texte: texte(ZONE, 'coffres.explication') }),
     creer('ul.heros-liste', {}, raretesDesCoffres().map((r) => carteDuCoffre(r, signal, rafraichir))),
     creer('p.heros-prochains', { texte: texte(ZONE, 'coffres.garantie', { n: ouverturesAvantLaGarantie() }) }),
   );
+  // Le coffre tremble, s'ouvre, puis l'éclat de sa rareté (une fois par coffre ouvert).
+  if (gain && gainRevele !== dernierGain) {
+    gainRevele = dernierGain;
+    reveler(gain, dernierGain.rarete);
+  }
 }
 
 const ONGLETS = { heros: remplir, coffres: remplirLesCoffres };

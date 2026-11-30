@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Icône de la ressource outils : un marteau et une pince croisés. -->
-  <path d="M8 26 L22 8" stroke="#8C4A25" stroke-width="4" stroke-linecap="round"/>
-  <path d="M8 26 L22 8" stroke="#2B1A33" stroke-width="1" stroke-linecap="round" opacity=".4"/>
-  <rect x="16" y="3" width="12" height="7" rx="2" fill="#8E867B" stroke="#2B1A33" stroke-width="2" transform="rotate(38 22 6.5)"/>
-  <path d="M6 8 L24 26 M9 6 L26 23" fill="none" stroke="#5E6367" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 26 L22 8" stroke="#8d5324" stroke-width="4" stroke-linecap="round"/>
+  <path d="M8 26 L22 8" stroke="#21202d" stroke-width="1" stroke-linecap="round" opacity=".4"/>
+  <rect x="16" y="3" width="12" height="7" rx="2" fill="#8e867b" stroke="#21202d" stroke-width="2" transform="rotate(38 22 6.5)"/>
+  <path d="M6 8 L24 26 M9 6 L26 23" fill="none" stroke="#5e6367" stroke-width="3" stroke-linecap="round"/>
 </svg>
+<!-- palette du style unique -->

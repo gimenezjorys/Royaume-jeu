@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Tours, visuel du niveau 10, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="24" y="34" width="22" height="66" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="24" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="38" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="32" y="50" width="6" height="12" rx="3" fill="#2B1A33"/>
-  <rect x="74" y="34" width="22" height="66" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="74" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="88" y="26" width="8" height="8" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="82" y="50" width="6" height="12" rx="3" fill="#2B1A33"/>
-  <path d="M46 60 h28" stroke="#2B1A33" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M35 26 v-14 M85 26 v-14" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M35 12 l12 4 l-12 4 z M85 12 l12 4 l-12 4 z" fill="#9EF01A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="60" cy="50" r="7" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M24 34 h22 M74 34 h22" stroke="#FFD166" stroke-width="4"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="24" y="34" width="22" height="66" rx="3" fill="#cdc2b4" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="24" y="26" width="8" height="8" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="38" y="26" width="8" height="8" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="32" y="50" width="6" height="12" rx="3" fill="#21202d"/>
+  <rect x="74" y="34" width="22" height="66" rx="3" fill="#cdc2b4" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="74" y="26" width="8" height="8" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="88" y="26" width="8" height="8" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="82" y="50" width="6" height="12" rx="3" fill="#21202d"/>
+  <path d="M46 60 h28" stroke="#21202d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M35 26 v-14 M85 26 v-14" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M35 12 l12 4 l-12 4 z M85 12 l12 4 l-12 4 z" fill="#9bd139" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="50" r="7" fill="#fbd46a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 34 h22 M74 34 h22" stroke="#fbd46a" stroke-width="4"/>
 </svg>
+<!-- palette du style unique -->

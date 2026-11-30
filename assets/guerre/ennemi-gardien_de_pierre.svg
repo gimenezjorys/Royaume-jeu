@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi des donjons : gardien de pierre (monstres), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="22" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="12" y="24" width="40" height="32" rx="6" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="20" y="8" width="24" height="18" rx="4" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="25" y="14" width="5" height="4" fill="#9EF01A"/>
-  <rect x="34" y="14" width="5" height="4" fill="#9EF01A"/>
-  <rect x="4" y="28" width="10" height="20" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="50" y="28" width="10" height="20" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M22 36 l6 6 M36 40 l6 -6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="58" rx="22" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="12" y="24" width="40" height="32" rx="6" fill="#8e867b" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="20" y="8" width="24" height="18" rx="4" fill="#cdc2b4" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="25" y="14" width="5" height="4" fill="#9bd139"/>
+  <rect x="34" y="14" width="5" height="4" fill="#9bd139"/>
+  <rect x="4" y="28" width="10" height="20" rx="3" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="50" y="28" width="10" height="20" rx="3" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22 36 l6 6 M36 40 l6 -6" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

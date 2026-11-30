@@ -232,7 +232,7 @@ export class VueVille extends Phaser.Scene {
     this.camera = null;
     this.poserLeSol();
     this.dessinerLaBordure();
-    this.defenses = new DefensesDeLaBordure(this);
+    this.defenses = new DefensesDeLaBordure(this, { profondeur: (y) => y * PAS_DE_PROFONDEUR });
     this.chemins = new Chemins(this, () => reglages().chemins);
     this.dehors = new Dehors(this, {
       centre: centreDeLaVille(), casePx: reglages().casePx, ville: rectangleDeLaVille(), porte: placeDeLaPorte(), haut: mondeEntier().y,
@@ -573,11 +573,24 @@ export class VueVille extends Phaser.Scene {
   clairieres(montres, aretes) {
     const { casePx, chemins, brouillard } = reglages();
     const rayon = rayonDeRevelation() * casePx;
-    if (brouillard.zone?.forme === 'ovale' && montres.length) return [this.zoneClaire(montres, rayon)];
+    if (brouillard.zone?.forme === 'ovale' && montres.length) return [this.zoneClaire(montres, rayon), ...this.clairieresDesTours(montres)];
     // Chaque clairière a le bord net de la zone (zone.douceur) : le bâtiment est dégagé en entier, toit compris.
     const autour = montres.map((emplacement) => ({ cle: emplacement.id, ...this.centre(emplacement), rayon, douceur: brouillard.zone?.douceur ?? null }));
     const leLong = aretes.flatMap((arete) => pointsDuChemin(arete, chemins.pasDuDegagementPx).map((point, rang) => ({ cle: `${arete.cle}#${rang}`, ...point, rayon: chemins.degagementCases * casePx })));
-    return [...autour, ...leLong];
+    return [...autour, ...this.clairieresDesTours(montres), ...leLong];
+  }
+
+  // Les tours d'angle bâties sortent du brouillard avec le premier emplacement montré à leur portée (zone.tours :
+  // porteeCases, rayonCases ; V2, mission G1) : l'enceinte se voit d'un coin à l'autre. Tant que les tours sont à 0
+  // (une partie neuve), rien de plus ne se voit.
+  clairieresDesTours(montres) {
+    const { casePx, brouillard } = reglages();
+    const tours = brouillard.zone?.tours;
+    if (!tours || !(niveauDuBatiment('tours') > 0)) return [];
+    const centres = montres.map((emplacement) => this.centre(emplacement));
+    return placesDe('tours')
+      .filter((tour) => centres.some((c) => Math.hypot(c.x - tour.x, c.y - tour.y) <= tours.porteeCases * casePx))
+      .map((tour, rang) => ({ cle: `tour#${rang}`, x: tour.x, y: tour.y - tours.hausseCases * casePx, rayon: tours.rayonCases * casePx, douceur: brouillard.zone?.douceur ?? null }));
   }
 
   // La zone claire ovale (corrigée le 23 novembre 2026) : le plus petit ovale, aux proportions de la ville montrée, dont

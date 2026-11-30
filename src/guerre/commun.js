@@ -10,7 +10,7 @@
 // clés jouées, pour ne jamais jouer deux fois un même résultat).
 
 import {
-  emettre, ecouter, estEnPause, jeMene, lireDonnees, maintenant, modeDeLaPartie, partieCommune, partieDe, personnageDe, secondesAvantChangement, texte,
+  emettre, ecouter, estEnPause, jeMene, lireDonnees, maintenant, modeDeLaPartie, partieCommune, partieDe, personnageDe, secondesAvantChangement, tempsDeJeu, texte,
   vitesseDuTemps,
 } from '../socle/noyau/noyau.js';
 import { avecLAuteur } from '../socle/effets/auteurs.js';
@@ -232,6 +232,8 @@ export function suivreLEtatRecu(fonction, { avecLeStock = true } = {}) {
 
 // Ce qu'un membre occupé fait : « En combat (Bertrand) » dans une partie commune, sinon l'expédition.
 export function texteDeLOccupation(uid) {
+  const repos = Math.ceil((partie().blessures?.[uid] ?? 0) - tempsDeJeu());
+  if (repos > 0) return texte(ZONE, 'blessure.repos', { s: repos });
   const pseudo = quiCombatAvec(uid);
   return pseudo ? texte(ZONE, 'expe.en_combat', { qui: personnageDe(pseudo)?.nom || pseudo }) : texte(ZONE, 'expe.occupe');
 }

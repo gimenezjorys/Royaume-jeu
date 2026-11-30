@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Ménagerie, visuel du niveau 1, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="18" y="56" width="84" height="44" rx="5" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M10 60 L60 26 L110 60 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="30" y="68" width="60" height="32" rx="3" fill="#2B1A33" opacity=".35"/>
-  <path d="M36 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M45 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M54 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M63 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M72 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M81 68 v32" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <circle cx="60" cy="44" r="5" fill="#FFF3C4" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="53" cy="37" r="2.5" fill="#FFF3C4" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="60" cy="34" r="2.5" fill="#FFF3C4" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="67" cy="37" r="2.5" fill="#FFF3C4" stroke="#2B1A33" stroke-width="1.5" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="18" y="56" width="84" height="44" rx="5" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 60 L60 26 L110 60 Z" fill="#d86050" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="30" y="68" width="60" height="32" rx="3" fill="#21202d" opacity=".35"/>
+  <path d="M36 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M45 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M54 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M63 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M72 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M81 68 v32" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <circle cx="60" cy="44" r="5" fill="#fef0c5" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="53" cy="37" r="2.5" fill="#fef0c5" stroke="#21202d" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="60" cy="34" r="2.5" fill="#fef0c5" stroke="#21202d" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="67" cy="37" r="2.5" fill="#fef0c5" stroke="#21202d" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

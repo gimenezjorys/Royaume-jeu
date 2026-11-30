@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Décor du désert : un cactus à deux bras, selon la charte. -->
-  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M26 58 L26 14 Q26 8 32 8 Q38 8 38 14 L38 58 Z" fill="#6BAA5A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26 36 L18 36 Q14 36 14 32 L14 22 Q14 18 17 18 Q20 18 20 22 L20 30 L26 30" fill="#6BAA5A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M38 30 L44 30 L44 18 Q44 14 47 14 Q50 14 50 18 L50 30 Q50 36 46 36 L38 36" fill="#6BAA5A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 14 L32 54" fill="none" stroke="#4E8A43" stroke-width="2"/>
-  <circle cx="32" cy="7" r="3" fill="#F28AB2" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M26 58 L26 14 Q26 8 32 8 Q38 8 38 14 L38 58 Z" fill="#81b450" stroke="#21202d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26 36 L18 36 Q14 36 14 32 L14 22 Q14 18 17 18 Q20 18 20 22 L20 30 L26 30" fill="#81b450" stroke="#21202d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38 30 L44 30 L44 18 Q44 14 47 14 Q50 14 50 18 L50 30 Q50 36 46 36 L38 36" fill="#81b450" stroke="#21202d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 14 L32 54" fill="none" stroke="#63903d" stroke-width="2"/>
+  <circle cx="32" cy="7" r="3" fill="#eb9196" stroke="#21202d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
+<!-- palette du style unique -->

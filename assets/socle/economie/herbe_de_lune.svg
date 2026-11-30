@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Icône de la ressource rare herbe de lune : une tige à trois feuilles bleu argent et un petit croissant. -->
-  <path d="M16 29 L16 13" stroke="#2B1A33" stroke-width="2" stroke-linecap="round"/>
-  <path d="M16 20 C9 20 6 15 7 11 C12 11 16 15 16 20 Z" fill="#8FB8D8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M16 18 C23 18 26 13 25 9 C20 9 16 13 16 18 Z" fill="#B9D6EC" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M16 13 C13 9 14 5 16 3 C18 5 19 9 16 13 Z" fill="#8FB8D8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M25 26 A4 4 0 1 1 21 22 A3 3 0 0 0 25 26 Z" fill="#F2E6A0" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 29 L16 13" stroke="#21202d" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16 20 C9 20 6 15 7 11 C12 11 16 15 16 20 Z" fill="#8eafd9" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 18 C23 18 26 13 25 9 C20 9 16 13 16 18 Z" fill="#bbd0ea" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 13 C13 9 14 5 16 3 C18 5 19 9 16 13 Z" fill="#8eafd9" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M25 26 A4 4 0 1 1 21 22 A3 3 0 0 0 25 26 Z" fill="#f5e49d" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

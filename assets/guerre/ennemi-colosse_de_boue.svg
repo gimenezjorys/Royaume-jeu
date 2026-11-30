@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : colosse_de_boue (monstres, rang 2), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="19" y="30" width="26" height="22" rx="8" fill="#8C4A25" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="26" y="18" width="13" height="14" rx="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="30" y="23" width="4" height="4" fill="#9EF01A"/>
-  <rect x="30" y="23" width="4" height="4" fill="#9EF01A"/>
-  <circle cx="26" cy="44" r="3" fill="#6B3E22"/>
-  <circle cx="38" cy="38" r="2" fill="#6B3E22"/>
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="19" y="30" width="26" height="22" rx="8" fill="#8d5324" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="26" y="18" width="13" height="14" rx="4" fill="#8d5324" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="30" y="23" width="4" height="4" fill="#9bd139"/>
+  <rect x="30" y="23" width="4" height="4" fill="#9bd139"/>
+  <circle cx="26" cy="44" r="3" fill="#6e431f"/>
+  <circle cx="38" cy="38" r="2" fill="#6e431f"/>
 </svg>
+<!-- palette du style unique -->

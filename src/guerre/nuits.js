@@ -140,7 +140,8 @@ export function preavisSecondes() {
 // ----- Préparer l'attaque d'une nuit -----
 
 function typeDeLaNuit(jour) {
-  if (jour % donnees().vagues.bossToutesLesNuits === 0) return 'boss';
+  // Les boss suivent le manoir (verrou « boss » de la grille, décision du 30 nov. 2026) : avant, une grosse vague.
+  if (jour % donnees().vagues.bossToutesLesNuits === 0) return estDebloque('boss') ? 'boss' : 'vague';
   if (jour % reglages().vagueToutesLesNuits === 0) return 'vague';
   return 'petite';
 }

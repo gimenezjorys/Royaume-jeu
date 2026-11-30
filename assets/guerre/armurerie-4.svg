@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Armurerie, visuel du niveau 4, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="20" y="54" width="80" height="46" rx="5" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M12 58 L60 22 L108 58 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="50" y="72" width="20" height="28" rx="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 64 h14 v10 q-7 8 -14 0 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M88 62 l0 22 M83 78 h10" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M60 24 v-22" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
-  <path d="M60 2 l14 4 l-14 5 z" fill="#D9534F" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="20" y="54" width="80" height="46" rx="5" fill="#cdc2b4" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 58 L60 22 L108 58 Z" fill="#d86050" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="50" y="72" width="20" height="28" rx="4" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 64 h14 v10 q-7 8 -14 0 z" fill="#6395cf" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M88 62 l0 22 M83 78 h10" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M60 24 v-22" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+  <path d="M60 2 l14 4 l-14 5 z" fill="#d86050" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

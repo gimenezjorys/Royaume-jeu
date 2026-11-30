@@ -14,7 +14,8 @@ import { encaisser } from '../socle/economie/economie.js';
 import { avecLAuteur } from '../socle/effets/auteurs.js';
 import { donnees } from './etat.js';
 import { membre } from './heros.js';
-import { etapeNumero, etapesFranchies, franchir, lotConnu, membresOccupes } from './expeditions.js';
+import { estDebloque } from '../ville/ville.js';
+import { etapeNumero, etapes, etapesFranchies, franchir, lotConnu, membresOccupes } from './expeditions.js';
 import { combatEnCours, commencerCombatDeDonjon, finirLaMarque, viesRestantes } from './combat.js';
 import { enCommune, moi, noterUnCombatLocal, nouvelleCle, oublierUnCombatLocal } from './commun.js';
 
@@ -36,11 +37,18 @@ export function ficheDuBonus(id) {
   return reglages().bonus.find((b) => b.id === id) || null;
 }
 
-// Pourquoi on ne peut pas entrer : 'etape' (pas un donjon ouvert), 'equipe', 'occupe' (une descente ou un combat en cours), ou null.
+// Les donjons suivent le manoir (décision du 30 nov. 2026 : verrou « donjons » de la grille de la ville). Une partie
+// qui a déjà fini un donjon les garde ouverts (D18 : une ancienne partie ne perd rien).
+export function donjonsOuverts() {
+  return estDebloque('donjons') || etapes().some((etape) => etape.etages && etape.numero <= etapesFranchies());
+}
+
+// Pourquoi on ne peut pas entrer : 'manoir' (les donjons ne sont pas encore débloqués), 'etape' (pas un donjon ouvert), 'equipe', 'occupe' (une descente ou un combat en cours), ou null.
 export function raisonDeNePasEntrer(numero, uids) {
   const etape = etapeNumero(numero);
   if ((descente && descente.phase !== 'termine') || (combatEnCours() && !combatEnCours().issue)) return 'occupe';
   if (!etape?.etages || numero > etapesFranchies() + 1) return 'etape';
+  if (!donjonsOuverts()) return 'manoir';
   const occupes = membresOccupes();
   if (!uids.length || uids.length > donnees().expeditions.membresMax || uids.some((uid) => occupes.has(uid) || !membre(uid))) return 'equipe';
   return null;

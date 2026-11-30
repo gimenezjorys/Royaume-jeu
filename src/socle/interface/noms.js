@@ -7,7 +7,6 @@ export const PANNEAU_DES_GERANTS = 'gerants';
 export const PANNEAU_DES_HEROS = 'heros_taverne';
 export const PANNEAU_DE_L_EQUIPE = 'equipe';
 export const PANNEAU_DU_MEMBRE = 'membre';
-export const PANNEAU_DU_RETOUR = 'retour_expedition';
 export const PANNEAU_DU_VILLAGE = 'village';
 export const PANNEAU_DES_MESSAGES = 'messages_village';
 export const PANNEAU_DU_CLASSEMENT = 'classement';

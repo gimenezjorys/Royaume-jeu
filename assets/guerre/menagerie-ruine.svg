@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Ménagerie en ruine, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="18" y="56" width="84" height="44" rx="5" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M12 60 L36 36 L48 48 L60 40 L108 60 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="18" y="56" width="84" height="44" rx="5" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 60 L36 36 L48 48 L60 40 L108 60 Z" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Scierie, visuel du niveau 4, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="20" y="58" width="64" height="42" rx="5" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="42.0" y="74" width="20" height="26" rx="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M12 61 L52.0 28 L92 61 L84 61 L52.0 38 L20 61 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M20 61 L52.0 38 L84 61 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M39 70 L43.0 70.0 L38.5 72.7 L39.8 77.8 L34.7 76.5 L32.0 81.0 L29.3 76.5 L24.2 77.8 L25.5 72.7 L21.0 70.0 L25.5 67.3 L24.2 62.2 L29.3 63.5 L32.0 59.0 L34.7 63.5 L39.8 62.2 L38.5 67.3 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="32" cy="70" r="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="86" y="96" width="26" height="9" rx="4" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="100.5" r="3" fill="#E0B64A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="86" y="87" width="26" height="9" rx="4" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="91.5" r="3" fill="#E0B64A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="86" y="78" width="26" height="9" rx="4" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="82.5" r="3" fill="#E0B64A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="20" y="58" width="64" height="42" rx="5" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="42.0" y="74" width="20" height="26" rx="4" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 61 L52.0 28 L92 61 L84 61 L52.0 38 L20 61 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 61 L52.0 38 L84 61 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M39 70 L43.0 70.0 L38.5 72.7 L39.8 77.8 L34.7 76.5 L32.0 81.0 L29.3 76.5 L24.2 77.8 L25.5 72.7 L21.0 70.0 L25.5 67.3 L24.2 62.2 L29.3 63.5 L32.0 59.0 L34.7 63.5 L39.8 62.2 L38.5 67.3 Z" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32" cy="70" r="3" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="86" y="96" width="26" height="9" rx="4" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="100.5" r="3" fill="#eac040" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="86" y="87" width="26" height="9" rx="4" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="91.5" r="3" fill="#eac040" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="86" y="78" width="26" height="9" rx="4" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/><circle cx="108" cy="82.5" r="3" fill="#eac040" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

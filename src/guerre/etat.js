@@ -12,6 +12,7 @@
 // meilleure note du jour et le stock exposé de sa copie ; l'id du dernier rapport d'attaque subie déjà joué ; voir voisins.js),
 // diplomatie: { relations: { id: { relation, depuis, dernierTribut, fin, rompt } }, pret } (V1, mission B6 : une entrée par seigneur (id de contrée) ou voisin
 // (pseudo) qui n'est pas en guerre ; pret : le numéro du jour où l'allié a prêté un héros ; voir diplomatie.js),
+// blessures: { uid: heure de jeu de la guérison } (V2, mission S ; voir blessures.js),
 // bouclier: { reste } (V1, mission A6 : les secondes de jeu pendant lesquelles aucune attaque de nuit ; voir bouclier.js),
 // histoire : vrai pour une partie qui commence par l'histoire (phase 8, mission Jorys 5 : manoir occupé, ferme et magasin
 // sous le brouillard jusqu'à sa libération ; voir zones.js et revelation.js).
@@ -70,7 +71,7 @@ export function partieNeuve() {
   const batiments = {};
   for (const fiche of fichesDesBatiments()) batiments[fiche.id] = { niveau: fiche.niveauDeDepart, chantier: null };
   return { personnage: personnageNeuf(), batiments, heros: [], betes: [], offerts: [], prochainNumero: 0, carte: { franchies: 0 }, coffre: { secondes: 0 }, routes: routesNeuves(),
-    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0 }, histoire: true };
+    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, blessures: {}, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0 }, histoire: true };
 }
 
 // Phase 8 (mission Jorys 3) : les bâtiments libérés un par un (liberes). Une partie d'avant n'en a pas : elle est marquée
@@ -149,6 +150,11 @@ function migrerLesMonstres(ancienne = {}) {
   return { liste, prochain: Math.max(0, Number(ancienne.monstres?.prochain) || 0) };
 }
 
+// Une ancienne partie n'a aucun blessé ; une heure de guérison est un nombre.
+function migrerLesBlessures(ancienne) {
+  return Object.fromEntries(Object.entries(ancienne.blessures ?? {}).filter(([, heure]) => Number.isFinite(heure)));
+}
+
 // V1 (mission A6) : le bouclier. Une ancienne partie n'en a pas ; le temps restant est un nombre, jamais négatif.
 function migrerLeBouclier(ancienne = {}) {
   return { reste: Math.max(0, Number(ancienne.bouclier?.reste) || 0) };
@@ -201,6 +207,8 @@ export function migrer(ancienneAvecSesExpeditions = {}) {
     // V1 (mission A6) : les monstres du dehors et le bouclier.
     monstres: migrerLesMonstres(partieAncienne),
     bouclier: migrerLeBouclier(partieAncienne),
+    // V2 (mission S) : les blessures des héros.
+    blessures: migrerLesBlessures(partieAncienne),
     voisins: migrerLesVoisins(partieAncienne),
     // V1 (mission B6) : toutes les relations en guerre.
     diplomatie: migrerLaDiplomatie(partieAncienne),

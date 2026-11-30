@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Archers : un tireur en capuche verte qui bande son arc, carquois au dos, selon la charte. -->
-  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M20 56 V34 q0 -8 10 -8 q10 0 10 8 V56 z" fill="#7FB069" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M19 22 q11 -18 22 0 q-11 6 -22 0 z" fill="#7FB069" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="22" r="5" fill="#F2C9A0" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M46 14 q12 18 0 36" fill="none" stroke="#8C4A25" stroke-width="3"/><path d="M46 14 L36 32 L46 50" fill="none" stroke="#2B1A33" stroke-width="1.5"/>
-  <path d="M30 32 H56" stroke="#2B1A33" stroke-width="2"/><path d="M56 32 l-4 -3 v6 z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="12" y="28" width="6" height="16" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M20 56 V34 q0 -8 10 -8 q10 0 10 8 V56 z" fill="#8fba5f" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M19 22 q11 -18 22 0 q-11 6 -22 0 z" fill="#8fba5f" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="22" r="5" fill="#edc9a5" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M46 14 q12 18 0 36" fill="none" stroke="#8d5324" stroke-width="3"/><path d="M46 14 L36 32 L46 50" fill="none" stroke="#21202d" stroke-width="1.5"/>
+  <path d="M30 32 H56" stroke="#21202d" stroke-width="2"/><path d="M56 32 l-4 -3 v6 z" fill="#cdc2b4" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="12" y="28" width="6" height="16" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

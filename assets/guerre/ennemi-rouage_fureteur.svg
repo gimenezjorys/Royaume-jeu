@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : Rouage fureteur (rouages), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
-  <circle cx="32" cy="38" r="16" fill="#C77D2E" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M32 18 v6 M32 52 v6 M12 38 h6 M46 38 h6 M18 24 l4 4 M42 48 l4 4 M18 52 l4 -4 M42 28 l4 -4" stroke="#2B1A33" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="32" cy="38" r="6" fill="#8C5520" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="26" cy="32" r="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38" cy="32" r="3" fill="#FFD166" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#21202d" opacity=".2"/>
+  <circle cx="32" cy="38" r="16" fill="#c57b30" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 18 v6 M32 52 v6 M12 38 h6 M46 38 h6 M18 24 l4 4 M42 48 l4 4 M18 52 l4 -4 M42 28 l4 -4" stroke="#21202d" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="38" r="6" fill="#8a5622" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="26" cy="32" r="3" fill="#fbd46a" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38" cy="32" r="3" fill="#fbd46a" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

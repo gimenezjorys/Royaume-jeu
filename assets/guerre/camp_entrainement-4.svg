@@ -1,20 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Camp d'entraînement, visuel du niveau 4, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="14" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="24" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="34" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="44" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="54" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="64" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="74" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="84" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="94" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="104" y="74" width="8" height="26" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M24 92 L48 52 L72 92 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M48 52 L48 92" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <path d="M88 92 v-30 M80 70 h16" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <circle cx="88" cy="56" r="7" fill="#F2C14E" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M48 52 v-22" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
-  <path d="M48 30 l14 4 l-14 5 z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="14" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="24" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="34" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="44" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="54" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="64" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="74" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="84" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="94" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="104" y="74" width="8" height="26" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 92 L48 52 L72 92 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 52 L48 92" stroke="#21202d" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M88 92 v-30 M80 70 h16" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <circle cx="88" cy="56" r="7" fill="#f2c94e" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M48 52 v-22" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+  <path d="M48 30 l14 4 l-14 5 z" fill="#6395cf" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

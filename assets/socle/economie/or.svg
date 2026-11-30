@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Icône de la ressource or : deux pièces empilées. -->
-  <ellipse cx="16" cy="22" rx="10" ry="6" fill="#E0B64A" stroke="#2B1A33" stroke-width="2"/>
-  <ellipse cx="16" cy="18" rx="10" ry="6" fill="#FFD166" stroke="#2B1A33" stroke-width="2"/>
-  <ellipse cx="16" cy="13" rx="10" ry="6" fill="#FFD166" stroke="#2B1A33" stroke-width="2"/>
-  <ellipse cx="16" cy="13" rx="5" ry="2.5" fill="#E0B64A"/>
+  <ellipse cx="16" cy="22" rx="10" ry="6" fill="#eac040" stroke="#21202d" stroke-width="2"/>
+  <ellipse cx="16" cy="18" rx="10" ry="6" fill="#fbd46a" stroke="#21202d" stroke-width="2"/>
+  <ellipse cx="16" cy="13" rx="10" ry="6" fill="#fbd46a" stroke="#21202d" stroke-width="2"/>
+  <ellipse cx="16" cy="13" rx="5" ry="2.5" fill="#eac040"/>
 </svg>
+<!-- palette du style unique -->

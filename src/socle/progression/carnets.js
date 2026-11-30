@@ -241,7 +241,9 @@ function evenementsAEcouter() {
 
 // Les événements après lesquels l'objectif affiché a pu changer (pour le bandeau de l'objectif).
 export function evenementsDuCarnet() {
-  return [...new Set([...evenementsAEcouter(), 'objectif_atteint', 'chapitre_termine'])];
+  // Après le carnet, le bandeau suit le rang, le défi de roi et le règne (V2, mission S) : leurs événements comptent aussi.
+  const apresLeCarnet = ['ville_prise', 'rang_gagne', 'couronnement', 'defi_de_roi_reclame', 'saison_commencee', 'saison_palier_reclame', 'dynastie_fondee', 'jour_commence'];
+  return [...new Set([...evenementsAEcouter(), 'objectif_atteint', 'chapitre_termine', ...apresLeCarnet])];
 }
 
 // Branche les carnets sur les événements que leurs objectifs attendent.

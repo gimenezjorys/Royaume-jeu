@@ -50,12 +50,12 @@ import {
   attaqueAnnoncee, attaqueEnCours, batimentOccupe, combatEnCours, combattreLaBande, declarerContribution, masquerLesBarres, mettreEnPause as mettreLeCombatEnPause,
   montrerLesBarres, offrirLeHeros, revelerCeQueCacheLHistoire, revelerParLHistoire, zoneLiberee,
 } from '../../guerre/guerre.js';
-import { fermerTableauDesCommandes } from '../../tycoon/tycoon.js';
+import { facteurAvecToi, fermerTableauDesCommandes } from '../../tycoon/tycoon.js';
 import { pointDesCibles } from './cibles.js';
 import { donneesDuTutoriel, replique } from './donneesDuTutoriel.js';
 import { demanderLeNomDuRoyaume, fermerLeNomDuRoyaume } from './nomDuRoyaume.js';
 import { nomDuRoyaume } from '../noyau/noyau.js';
-import { facteurAffiche } from './provisoire.js';
+
 
 const ZONE = 'socle/progression';
 const PAUSE = 'arrivee';
@@ -316,7 +316,8 @@ function boutonsDe(etape) {
 
 // Les variables d'une phrase : ce que l'étape donne (« {gemme} gemmes »), et le facteur du travail à la main (« × 2 »).
 function variablesDe(etape) {
-  return { ...(etape.donne || {}), facteur: facteurAffiche() };
+  const facteur = String(Math.round(facteurAvecToi() * 10) / 10).replace('.', texte(ZONE, 'nombre.virgule'));
+  return { ...(etape.donne || {}), facteur };
 }
 
 // La flèche : par défaut, oui pour une étape qui attend un geste, non pour une étape de parole ; une réaction (quand)
@@ -406,6 +407,9 @@ function eviterLaCible() {
   if (placeChangee || place !== 'bas' || interieurOuvert() || paroleCedee || boiteFermee) return;
   const boite = document.querySelector('#interface > .dialogue');
   const halo = document.querySelector('.sensation-halo:not([hidden]) .sensation-halo-anneau');
+  // Elle ne couvre pas non plus le titre d'une fenêtre ouverte (la fenêtre Libérer pendant l'histoire) : réduite aussi.
+  const titre = boite && [...document.querySelectorAll('#interface .fenetre h2')].find((h2) => h2.offsetParent && seTouchent(boite.getBoundingClientRect(), h2.getBoundingClientRect(), 0));
+  if (titre) { placeChangee = true; boite.classList.add('dialogue-reduite'); return; }
   if (!boite || !halo) return;
   // px de la maquette → px de la page : la maquette a la hauteur de l'écran du jeu.
   const echelle = document.getElementById('ecran').clientHeight / formatDeLEcran().hauteur;

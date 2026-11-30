@@ -13,7 +13,7 @@ import {
   rappelsActifs, rappelsDisponibles, rappelsPossibles, secondesAvantChangement, texte,
 } from '../noyau/noyau.js';
 import { gainsHorsLigne, placeLibre, plafond, productionTotaleParMinute } from '../economie/economie.js';
-import { attaqueAnnoncee, attaquesPermises, expeditions, preavisSecondes } from '../../guerre/guerre.js';
+import { attaqueAnnoncee, attaquesPermises, preavisSecondes } from '../../guerre/guerre.js';
 import { mentor, tutorielEnCours } from '../progression/progression.js';
 import { afficherDialogue, dialogueOuvert, fermerDialogue } from './dialogue.js';
 import { creer } from './elements.js';
@@ -61,11 +61,6 @@ function chantiers() {
   return moments;
 }
 
-function retoursDExpedition() {
-  return expeditions().filter((expedition) => !expedition.revenue && expedition.reste > 0)
-    .map((expedition) => ({ type: 'expedition', dans: expedition.reste, texte: texte(ZONE, 'notification.expedition.revenue') }));
-}
-
 // Dans combien de secondes d'absence une ressource de l'entrepôt atteint son plafond, d'après les gains hors ligne
 // (la même règle que l'écran « Pendant ton absence ») ; null si ce n'est pas avant l'horizon.
 function secondesAvantLEntrepotPlein(horizon) {
@@ -106,7 +101,7 @@ function prochaineAttaque() {
 export function momentsAVenir() {
   const { types, momentsMax, horizonHeures } = reglesDuNoyau();
   const horizon = horizonHeures * SECONDES_PAR_HEURE;
-  const moments = [...chantiers(), ...retoursDExpedition(), ...entrepotPlein(horizon), ...prochaineAttaque()];
+  const moments = [...chantiers(), ...entrepotPlein(horizon), ...prochaineAttaque()];
   return moments.filter((moment) => types.includes(moment.type) && moment.dans <= horizon)
     .sort((a, b) => a.dans - b.dans)
     .slice(0, momentsMax)

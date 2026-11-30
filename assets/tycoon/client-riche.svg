@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Client riche : habit violet, couronne. -->
-  <ellipse cx="32" cy="57" rx="15" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="19" y="30" width="26" height="24" rx="10" fill="#7B2CBF" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="32" cy="21" r="12" fill="#F2C9A0" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M22 12 L22 4 L27 9 L32 3 L37 9 L42 4 L42 12 Z" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="27.5" cy="22" r="2" fill="#2B1A33"/><circle cx="36.5" cy="22" r="2" fill="#2B1A33"/>
+  <ellipse cx="32" cy="57" rx="15" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="19" y="30" width="26" height="24" rx="10" fill="#3535b6" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="21" r="12" fill="#edc9a5" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 12 L22 4 L27 9 L32 3 L37 9 L42 4 L42 12 Z" fill="#fbd46a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="27.5" cy="22" r="2" fill="#21202d"/><circle cx="36.5" cy="22" r="2" fill="#21202d"/>
 </svg>
+<!-- palette du style unique -->

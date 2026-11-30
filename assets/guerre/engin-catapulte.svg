@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Catapulte : bâti de bois, bras levé avec sa pierre, selon la charte. -->
-  <ellipse cx="60" cy="104" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="16" y="82" width="88" height="10" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M40 82 L56 52 L72 82" fill="none" stroke="#B86B3C" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M56 56 L92 20" stroke="#B86B3C" stroke-width="7" stroke-linecap="round"/>
-  <path d="M84 16 q10 -6 14 6 q-6 8 -14 4 z" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="92" cy="12" r="7" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="30" cy="96" r="9" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/><circle cx="90" cy="96" r="9" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="104" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="16" y="82" width="88" height="10" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 82 L56 52 L72 82" fill="none" stroke="#be7336" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M56 56 L92 20" stroke="#be7336" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84 16 q10 -6 14 6 q-6 8 -14 4 z" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="92" cy="12" r="7" fill="#cdc2b4" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="30" cy="96" r="9" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/><circle cx="90" cy="96" r="9" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

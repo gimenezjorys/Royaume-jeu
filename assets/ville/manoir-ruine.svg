@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Manoir en ruine : formes du niveau 1 en gris, toit troué. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="30" y="54" width="60" height="46" rx="5" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M22 57 L60.0 24 L98 57 L90 57 L60.0 34 L30 57 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 57 L60.0 34 L90 57 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="51" y="74" width="18" height="26" rx="7" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="37" y="64" width="9" height="12" rx="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="74" y="64" width="9" height="12" rx="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M48 38 L54 32 L62 35 L60 43 L51 44 Z" fill="#2B1A33" />
-  <path d="M80 54 L84 46 L90 54 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="30" y="54" width="60" height="46" rx="5" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 57 L60.0 24 L98 57 L90 57 L60.0 34 L30 57 Z" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 57 L60.0 34 L90 57 Z" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="51" y="74" width="18" height="26" rx="7" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="37" y="64" width="9" height="12" rx="3" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="74" y="64" width="9" height="12" rx="3" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M48 38 L54 32 L62 35 L60 43 L51 44 Z" fill="#21202d" />
+  <path d="M80 54 L84 46 L90 54 Z" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

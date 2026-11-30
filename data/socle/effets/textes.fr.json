@@ -6,7 +6,6 @@
   "commune.fait.calendrier_reclame": "{qui} a pris le cadeau du calendrier",
   "commune.fait.route_palier_reclame": "{qui} a pris un palier de la route du royaume",
   "commune.fait.saison_palier_reclame": "{qui} a pris un palier de la saison",
-  "commune.fait.expedition_partie": "{qui} a envoyé une expédition : {etape}",
   "commune.fait.etape_franchie": "{qui} a franchi l'étape {etape}",
   "commune.fait.zone_liberee": "{qui} a libéré le quartier {zone}",
   "commune.fait.batiment_libere": "{qui} a libéré {batiment}",

@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : Goule des tertres (revenants), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M12 58 q2 -22 20 -24 q18 2 20 24 z" fill="#5E8C8A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M14 46 l-6 8 M50 46 l6 8" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="32" cy="24" r="12" fill="#5E8C8A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M25 22 l4 2 M39 22 l-4 2" stroke="#2B1A33" stroke-width="2.5"/>
-  <path d="M26 30 l2 3 l2 -3 l2 3 l2 -3 l2 3 l2 -3" fill="none" stroke="#2B1A33" stroke-width="2"/>
-  <path d="M22 14 q10 -8 20 0" fill="none" stroke="#3F6563" stroke-width="3"/>
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M12 58 q2 -22 20 -24 q18 2 20 24 z" fill="#667884" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 46 l-6 8 M50 46 l6 8" stroke="#21202d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="24" r="12" fill="#667884" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M25 22 l4 2 M39 22 l-4 2" stroke="#21202d" stroke-width="2.5"/>
+  <path d="M26 30 l2 3 l2 -3 l2 3 l2 -3 l2 3 l2 -3" fill="none" stroke="#21202d" stroke-width="2"/>
+  <path d="M22 14 q10 -8 20 0" fill="none" stroke="#46545e" stroke-width="3"/>
 </svg>
+<!-- palette du style unique -->

@@ -11,7 +11,7 @@ import { decouperDuree, ecouter, estNuit, lireDonnees, secondesAvantChangement, 
 import { ficheRessource, nomDeRessource, plafond, quantite, ressourcesVues } from '../economie/economie.js';
 import { ficheDuBatiment, positionDeLaBulle } from '../rendu/rendu.js';
 import {
-  PANNEAU_DES_DEFENSES, attaqueEnCours, emplacementsReveles, equipementsConnus, estRevele, expeditions, groupesDeLAttaque, infosDuBatiment as infosDeLaGuerre,
+  PANNEAU_DES_DEFENSES, attaqueEnCours, emplacementsReveles, equipementsConnus, estRevele, groupesDeLAttaque, infosDuBatiment as infosDeLaGuerre,
   listeDesHeros, listeDesZones, membre, raisonDeNePasEquiper, ruinesOccupees, zoneDuBatiment, zoneLiberee,
 } from '../../guerre/guerre.js';
 import {
@@ -93,7 +93,6 @@ const MESURES = {
       montrer: defenses ? { fenetre: PANNEAU_DES_DEFENSES } : null,
     };
   },
-  expedition_revenue: () => (expeditions().some((expedition) => expedition.revenue) ? {} : null),
   quete_a_reclamer: () => (quetesPretes() > 0 || calendrierPret() ? {} : null),
   palier_a_reclamer: () => (paliersPrets() > 0 ? {} : null),
   // Phase 8 (mission Jorys 1, P18) : tant que le joueur n'a jamais ramassé une récolte depuis la ville, l'aide montre la
