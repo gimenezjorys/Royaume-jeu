@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Bélier : chariot de bois à toit, tronc à tête de fer suspendu, selon la charte. -->
-  <ellipse cx="60" cy="104" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <path d="M22 50 L60 26 L98 50 z" fill="#D9534F" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M28 50 V86 M92 50 V86" stroke="#8C4A25" stroke-width="6"/>
-  <rect x="18" y="62" width="74" height="14" rx="7" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M92 58 h14 q6 11 0 22 h-14 z" fill="#8E867B" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="20" y="84" width="80" height="8" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="34" cy="96" r="9" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="96" r="9" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="104" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <path d="M22 50 L60 26 L98 50 z" fill="#d86050" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 50 V86 M92 50 V86" stroke="#8d5324" stroke-width="6"/>
+  <rect x="18" y="62" width="74" height="14" rx="7" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M92 58 h14 q6 11 0 22 h-14 z" fill="#8e867b" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="20" y="84" width="80" height="8" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="34" cy="96" r="9" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="96" r="9" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

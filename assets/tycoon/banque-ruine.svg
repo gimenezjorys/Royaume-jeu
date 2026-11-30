@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Banque en ruine : murs gris, fronton effondré. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="16" y="92" width="76" height="8" rx="2" fill="#B5B9BD" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="20" y="52" width="68" height="42" rx="3" fill="#B5B9BD" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M16 54 L40 36 L58 48 L46 54 Z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="46" y="70" width="16" height="24" rx="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="26" y="60" width="6" height="32" rx="1" fill="#B5B9BD" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="16" y="92" width="76" height="8" rx="2" fill="#b5b9bd" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="52" width="68" height="42" rx="3" fill="#b5b9bd" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 54 L40 36 L58 48 L46 54 Z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="46" y="70" width="16" height="24" rx="3" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="26" y="60" width="6" height="32" rx="1" fill="#b5b9bd" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

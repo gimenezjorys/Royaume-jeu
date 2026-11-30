@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Le carnet du grand-père : couverture de cuir, signet rouge. Icône de la charte (32 x 32, contour 2). -->
-  <rect x="6" y="4" width="20" height="24" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="10" y="4" width="16" height="24" rx="2" fill="#B86B3C" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="13" y="9" width="10" height="6" rx="1.5" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M20 4v9l-2.5-2-2.5 2V4z" fill="#D9534F" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="6" y="4" width="20" height="24" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="10" y="4" width="16" height="24" rx="2" fill="#be7336" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="13" y="9" width="10" height="6" rx="1.5" fill="#fbd46a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20 4v9l-2.5-2-2.5 2V4z" fill="#d86050" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

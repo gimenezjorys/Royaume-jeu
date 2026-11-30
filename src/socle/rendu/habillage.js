@@ -93,7 +93,7 @@ export function ouvrirHabillage({ titre, consigne, idBatiment = null }, auRetour
   avancee.hidden = true;
   const annonce = creer('p', 'interieur-annonce');
   annonce.hidden = true;
-  const bonus = creer('p', 'interieur-bonus');
+  const bonus = creer('p', 'interieur-bonus toi-double') // toi-double : la cible de l'étape voir_double du tutoriel;
   const libelleBonus = creer('span', 'interieur-bonus-texte');
   const barreBonus = creer('span', 'interieur-bonus-barre');
   bonus.append(libelleBonus, barreBonus);

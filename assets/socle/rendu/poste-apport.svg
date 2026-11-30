@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Poste d'apport d'un atelier : un bac où l'on verse les matières venues du stock. -->
-  <ellipse cx="32" cy="57" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M8 22 L56 22 L50 54 L14 54 Z" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M8 22 L56 22" stroke="#2B1A33" stroke-width="3"/>
-  <path d="M32 4 L32 16 M24 10 L32 18 L40 10" fill="none" stroke="#2B1A33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="57" rx="24" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M8 22 L56 22 L50 54 L14 54 Z" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M8 22 L56 22" stroke="#21202d" stroke-width="3"/>
+  <path d="M32 4 L32 16 M24 10 L32 18 L40 10" fill="none" stroke="#21202d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

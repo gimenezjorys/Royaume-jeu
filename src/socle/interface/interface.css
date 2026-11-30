@@ -364,7 +364,8 @@ body { display: grid; place-items: center; }
   text-align: center; font-size: calc(14 * var(--u)); opacity: 0.75;
 }
 .arrivee-passer {
-  position: absolute; right: calc(16 * var(--u) + var(--encoche-droite)); bottom: calc(16 * var(--u) + var(--encoche-bas));
+  /* En haut à droite : en bas, le badge de l'hébergeur (Netlify) le couvrait. */
+  position: absolute; right: calc(16 * var(--u) + var(--encoche-droite)); top: calc(16 * var(--u) + var(--encoche-haut));
   min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(16 * var(--u)); font-size: calc(14 * var(--u));
 }
 
@@ -670,16 +671,6 @@ body { display: grid; place-items: center; }
 .membre-capacite { font-size: calc(14 * var(--u)); font-weight: 700; }
 .membre-case { display: grid; gap: calc(4 * var(--u)); }
 .membre-choix { padding-left: calc(12 * var(--u)); border-left: calc(3 * var(--u)) solid var(--or); }
-
-/* Rapport de retour d'expédition : la carte de « Pendant ton absence », un bloc par expédition. */
-.retour-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(10 * var(--u)); width: 100%; text-align: left; }
-.retour { display: grid; gap: calc(3 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); }
-.retour p { margin: 0; }
-.retour-etape { font-weight: 900; }
-.retour-equipe, .retour-reussite, .retour-rien { font-size: calc(14 * var(--u)); }
-.retour-butin { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)) calc(12 * var(--u)); }
-.retour-gain { display: flex; align-items: center; gap: calc(4 * var(--u)); font-weight: 800; }
-.retour-icone { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
 .retour-franchie { font-weight: 900; color: #4E8A3A; }
 
 /* Alerte d'attaque (src/socle/interface/alerte.js ; phase 7, mission Jorys 3) : un compteur en haut au centre, sous les
@@ -1777,3 +1768,6 @@ button.compteur { font: inherit; cursor: pointer; }
 #interface:has(.voile) > .messages { top: auto; bottom: calc(10 * var(--u) + var(--encoche-bas)); }
 /* - La bulle du mentor ne couvre plus la grille de préparation d'un combat : elle revient au combat. */
 #interface:has(.combat-html > .prep:not([hidden])) > .dialogue { display: none; }
+
+/* Le dévoilement (devoilement.js) : ce que le tutoriel n'a pas encore montré est caché, pas retiré. */
+#interface .pas-devoile, .pas-devoile { visibility: hidden !important; pointer-events: none !important; }

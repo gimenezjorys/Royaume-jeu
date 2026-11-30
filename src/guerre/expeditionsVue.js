@@ -7,6 +7,7 @@ import { creer, declarerPanneau, fermerPanneau, ouvrirPanneau, surTap } from '..
 import { ouvrirSceneDeCombat } from '../socle/rendu/rendu.js';
 import { ZONE, donnees } from './etat.js';
 import { declarerAction } from './batiments.js';
+import { niveauQuiDebloque } from '../ville/ville.js';
 import { membre } from './heros.js';
 import {
   contenuDuCoffre, etapeNumero, etapesDeLaCarte, forceDeLEquipe, fouillerLaRuine, membresLibres, membresOccupes, ouvrirLeCoffre,
@@ -167,7 +168,7 @@ function boutonDuDonjon(signal) {
   const donjon = etapeNumero(choix.etape ?? 1);
   if (!donjon?.etages) return null;
   const raison = raisonDeNePasEntrer(choix.etape, choix.uids);
-  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: texte(ZONE, 'donjon.entrer'), disabled: Boolean(raison) });
+  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: raison === 'manoir' ? texte(ZONE, 'donjon.manoir', { n: niveauQuiDebloque('donjons') }) : texte(ZONE, 'donjon.entrer'), disabled: Boolean(raison) });
   surTap(element, () => { const uids = [...choix.uids]; choix.uids = []; ouvrirLeDonjon(choix.etape, uids); }, signal);
   return element;
 }

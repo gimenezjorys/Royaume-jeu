@@ -63,8 +63,8 @@ export { PANNEAU_DU_CAMP, PANNEAU_DE_LA_MENAGERIE, PANNEAU_DE_L_ARMURERIE } from
 export { ceQuiManqueAuxHeros } from './cheminDesHeros.js';
 export { potionDe, donnerPotion, reprendrePotion } from './potions.js';
 export {
-  etapes, etapeNumero, etapesFranchies, etapesDeLaCarte, forceDuMembre, forceDeLEquipe, reussitePrevue, butinPrevu,
-  expeditions, expeditionsMax, membresLibres, membresOccupes, raisonDeNePasPartir, lancerExpedition, recupererExpedition, recupererToutes,
+  etapes, etapeNumero, etapesFranchies, etapesDeLaCarte, forceDuMembre, forceDeLEquipe, reussitePrevue,
+  membresLibres, membresOccupes,
   contenuDuCoffre, secondesDuCoffre, ouvrirLeCoffre, raisonDeNePasFouiller, fouillerLaRuine,
 } from './expeditions.js';
 export {
@@ -114,6 +114,8 @@ export {
 export { PANNEAU_DES_VILLES, ouvrirLesVilles } from './villesVue.js';
 export { monstresAutour, nomDuMonstre, forceDuMonstre, raisonDeNePasAttaquerLeMonstre, attaquerLeMonstre } from './monstres.js';
 export { bouclierRestant, poserUnBouclier } from './bouclier.js';
+export { blessureDe, herosBlesses, dureeDeLaBlessure } from './blessures.js';
+import { brancherLesBlessures } from './blessures.js';
 export { copieDeMonRoyaume, voisinsDuMonde, essaisRestants, attaquerLaCopie, subirLesRapports } from './voisins.js';
 export { relationAvec, changerLaRelation, raisonDeNePasChangerLaRelation, blocDeDiplomatie, tributDuSeigneur, joursDeTreveRestants, nomDuSeigneur } from './diplomatie.js';
 export {
@@ -145,6 +147,7 @@ brancherLaVueDesVilles();
 brancherLeMonde();
 brancherLesMonstres(surChaqueTic);
 brancherLeBouclier(surChaqueTic);
+brancherLesBlessures();
 brancherLesVoisins();
 brancherLaDiplomatie(surChaqueTic);
 brancherLesLieuxDuMonde();

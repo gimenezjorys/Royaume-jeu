@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : titan_de_roche (monstres, rang 5 (boss)), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="15" y="22" width="34" height="30" rx="8" fill="#7B2CBF" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="24" y="10" width="17" height="14" rx="4" fill="#7B2CBF" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="28" y="15" width="4" height="4" fill="#9EF01A"/>
-  <rect x="32" y="15" width="4" height="4" fill="#9EF01A"/>
-  <path d="M20 34 l8 6 l-4 8 M44 34 l-6 8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <path d="M22 10 l4 -6 l6 4 l6 -4 l4 6" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="58" rx="20" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="15" y="22" width="34" height="30" rx="8" fill="#3535b6" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="24" y="10" width="17" height="14" rx="4" fill="#3535b6" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="28" y="15" width="4" height="4" fill="#9bd139"/>
+  <rect x="32" y="15" width="4" height="4" fill="#9bd139"/>
+  <path d="M20 34 l8 6 l-4 8 M44 34 l-6 8" stroke="#21202d" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M22 10 l4 -6 l6 4 l6 -4 l4 6" fill="none" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

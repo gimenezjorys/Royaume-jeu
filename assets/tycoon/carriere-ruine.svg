@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Carrière en ruine : formes du niveau 1 en gris. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <path d="M10 100 L18 48 L42 34 L70 40 L96 30 L110 100 Z" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 100 L36 64 L60 56 L84 62 L92 100 Z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M40 70 L58 74 M70 66 L80 82" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M50 84 L58 78 L66 84 L60 92 Z" fill="#2B1A33" />
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <path d="M10 100 L18 48 L42 34 L70 40 L96 30 L110 100 Z" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 100 L36 64 L60 56 L84 62 L92 100 Z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 70 L58 74 M70 66 L80 82" fill="none" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 84 L58 78 L66 84 L60 92 Z" fill="#21202d" />
 </svg>
+<!-- palette du style unique -->

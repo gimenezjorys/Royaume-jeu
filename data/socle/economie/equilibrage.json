@@ -6,8 +6,8 @@
     "facteurDeNuit": 0.5
   },
   "duree": {
-    "_note": "Durée d'une amélioration en secondes de jeu (phase 8, mission Romain 4 : un début rapide). premiersNiveaux : les durées des niveaux 1 (rénovation, partagée entre ses étapes), 2 (0 : tout de suite), 3, 4… Au-delà, la durée monte en pente douce jusqu'à rejoindre, au niveau rejoindreAuNiveau, la formule base × croissance^(niveau−1), qui vaut ensuite (plafond : 8 h). Une fiche peut ajouter decalageDuRythme (un cran plus lente : le manoir) ou dureeDeRenovation (sa rénovation entière, plus longue pour les bâtiments débloqués plus tard).",
-    "premiersNiveaux": [6, 0, 5, 15, 30, 60],
+    "_note": "Durée d'une amélioration en secondes de jeu (phase 8, mission Romain 4 : un début rapide). premiersNiveaux : les durées des niveaux 1 (rénovation, partagée entre ses étapes), 2 (30 s : la première gemme du tutoriel sert à la finir, V2 mission S), 3, 4… Au-delà, la durée monte en pente douce jusqu'à rejoindre, au niveau rejoindreAuNiveau, la formule base × croissance^(niveau−1), qui vaut ensuite (plafond : 8 h). Une fiche peut ajouter decalageDuRythme (un cran plus lente : le manoir) ou dureeDeRenovation (sa rénovation entière, plus longue pour les bâtiments débloqués plus tard).",
+    "premiersNiveaux": [6, 30, 5, 15, 30, 60],
     "rejoindreAuNiveau": 9,
     "baseSecondes": 10,
     "croissance": 2.25,

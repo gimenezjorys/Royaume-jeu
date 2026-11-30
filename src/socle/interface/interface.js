@@ -16,7 +16,7 @@ export { ouvrirLesActions, fermerLesActions, actionsOuvertes } from './actions.j
 export { ouvrirLAmelioration } from './amelioration.js';
 export { ouvrirLesInfos } from './infos.js';
 export {
-  PANNEAU_DU_MANOIR, PANNEAU_DES_GERANTS, PANNEAU_DES_HEROS, PANNEAU_DE_L_EQUIPE, PANNEAU_DU_MEMBRE, PANNEAU_DU_RETOUR, PANNEAU_DU_VILLAGE, PANNEAU_DES_MESSAGES,
+  PANNEAU_DU_MANOIR, PANNEAU_DES_GERANTS, PANNEAU_DES_HEROS, PANNEAU_DE_L_EQUIPE, PANNEAU_DU_MEMBRE, PANNEAU_DU_VILLAGE, PANNEAU_DES_MESSAGES,
   PANNEAU_DU_CLASSEMENT, PANNEAU_D_AMELIORATION, PANNEAU_DES_INFOS, PANNEAU_DES_HABITANTS,
   PANNEAU_DU_LIEU,
 } from './noms.js';
@@ -26,7 +26,7 @@ export { nombreCourt } from './nombres.js';
 import './manoir.js';
 import './gerants.js';
 import './herosTaverne.js';
-import './retourExpedition.js';
 import './village.js';
 import './discussion.js';
 import './voisins.js';
+import './devoilement.js';

@@ -16,6 +16,7 @@ import {
   campDEntrainementOuvert, ceQuiManqueAuxHeros, coutDEntrainement, desequiper, donnerPotion, entrainer, equipementsConnus, equiper, herosDe,
   listeDesMembres, membre, membresOccupes, niveauMaxDesHeros, potionDe, raisonDeNePasEntrainer, raisonDeNePasEquiper, reprendrePotion,
   etoilesMax, placerUnPoint, repartirPourMoi, statsAPlacer, toutReplacer,
+  blessureDe,
 } from '../../guerre/guerre.js';
 import { imageDe } from '../effets/effets.js';
 import { metierDuHeros, posteDuHeros } from '../../ville/ville.js';
@@ -210,6 +211,7 @@ function blocDesPoints(m, signal, rafraichir) {
 // La capacité spéciale, avec ce qu'elle fait (lu dans sa fiche de la guerre). Une fois par combat.
 // Pourquoi un membre est occupé : posté en ville (V1, P4), sinon parti (expédition, donjon).
 function texteDeLOccupation(uid) {
+  if (blessureDe(uid) > 0) return texte('guerre', 'blessure.repos', { s: blessureDe(uid) });
   const poste = posteDuHeros(uid);
   return poste ? texte(ZONE, 'equipe.en_ville', { batiment: nomDuBatiment(poste) }) : texte(ZONE, 'equipe.occupe');
 }

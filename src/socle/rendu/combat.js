@@ -65,6 +65,17 @@ const DECORS = {
   interieur: (s, g, c) => { s.murInterieur(g, c); s.plancher(g, c); },
 };
 
+// La scène de combat ouverte, pour placesDuCombat().
+let sceneOuverte = null;
+
+// Où la scène pose chaque unité du combat en cours, en px de la maquette : [{ cle, x, y, taille }] ; vide hors combat.
+// La guerre y pose ses zones à toucher (la marque de la cible).
+export function placesDuCombat() {
+  if (!sceneOuverte || !combatEnCours()) return [];
+  const { taillePx } = reglages();
+  return [...sceneOuverte.places()].map(([cle, { x, y }]) => ({ cle, x, y, taille: taillePx }));
+}
+
 export class SceneDeCombat extends Phaser.Scene {
   constructor() {
     super(CLE_COMBAT);
@@ -107,7 +118,9 @@ export class SceneDeCombat extends Phaser.Scene {
       ecouter('capacite_lancee', ({ uid }) => this.montrerLaCapacite(uid)),
       ecouter('ultime_lance', (ultime) => this.montrerLUltime(ultime)),
     ];
+    sceneOuverte = this;
     this.events.once('shutdown', () => {
+      if (sceneOuverte === this) sceneOuverte = null;
       arrets.forEach((arreter) => arreter());
       this.cartes?.retirer();
       mettreEnPause(false);

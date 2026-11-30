@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Icône du jeu sur l'écran d'accueil : le manoir, selon la charte (assets/socle/effets/charte.md). -->
   <!-- Le fond remplit tout le carré et le manoir reste au centre : le téléphone peut rogner les bords. -->
-  <rect width="512" height="512" fill="#7FB069"/>
-  <ellipse cx="256" cy="392" rx="150" ry="22" fill="#2B1A33" opacity=".2"/>
+  <rect width="512" height="512" fill="#8fba5f"/>
+  <ellipse cx="256" cy="392" rx="150" ry="22" fill="#21202d" opacity=".2"/>
   <!-- Façade en pierre -->
-  <rect x="146" y="236" width="220" height="150" rx="16" fill="#C9C2B8" stroke="#2B1A33" stroke-width="13" stroke-linejoin="round"/>
+  <rect x="146" y="236" width="220" height="150" rx="16" fill="#cdc2b4" stroke="#21202d" stroke-width="13" stroke-linejoin="round"/>
   <!-- Fenêtres éclairées -->
-  <rect x="172" y="272" width="36" height="46" rx="8" fill="#FFD166" stroke="#2B1A33" stroke-width="10"/>
-  <rect x="304" y="272" width="36" height="46" rx="8" fill="#FFD166" stroke="#2B1A33" stroke-width="10"/>
+  <rect x="172" y="272" width="36" height="46" rx="8" fill="#fbd46a" stroke="#21202d" stroke-width="10"/>
+  <rect x="304" y="272" width="36" height="46" rx="8" fill="#fbd46a" stroke="#21202d" stroke-width="10"/>
   <!-- Porte -->
-  <rect x="226" y="296" width="60" height="90" rx="18" fill="#B86B3C" stroke="#2B1A33" stroke-width="13"/>
+  <rect x="226" y="296" width="60" height="90" rx="18" fill="#be7336" stroke="#21202d" stroke-width="13"/>
   <!-- Fanion -->
-  <path d="M256 132 L256 84" fill="none" stroke="#2B1A33" stroke-width="13" stroke-linecap="round"/>
-  <path d="M256 84 L306 100 L256 116 Z" fill="#FFD166" stroke="#2B1A33" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M256 132 L256 84" fill="none" stroke="#21202d" stroke-width="13" stroke-linecap="round"/>
+  <path d="M256 84 L306 100 L256 116 Z" fill="#fbd46a" stroke="#21202d" stroke-width="10" stroke-linejoin="round"/>
   <!-- Toit de tuiles vu de dessus, légèrement incliné -->
-  <path d="M116 250 L256 124 L396 250 L366 250 L256 158 L146 250 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="13" stroke-linejoin="round"/>
-  <path d="M146 250 L256 158 L366 250 Z" fill="#D9534F" stroke="#2B1A33" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M116 250 L256 124 L396 250 L366 250 L256 158 L146 250 Z" fill="#d86050" stroke="#21202d" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M146 250 L256 158 L366 250 Z" fill="#d86050" stroke="#21202d" stroke-width="13" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

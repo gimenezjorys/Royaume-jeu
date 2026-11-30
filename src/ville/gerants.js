@@ -2,7 +2,7 @@
 // à mi-vitesse du joueur (gerants.vitesse). Ils ne lancent jamais une amélioration ni une rénovation : le joueur décide.
 // - l'intendant récolte la production ;
 // - le trésorier remplit les commandes et met le surplus en vente ;
-// - le capitaine (phase 3) envoie l'équipe en expédition et attaque les camps selon les consignes du joueur ;
+// - le capitaine (phase 3) attaque les camps selon les consignes du joueur ;
 // - le général (phase 4) arme les héros au repos contre les factions que les armes contrent ;
 // - le gouverneur (phase 5) gouverne une ville gardée de la guerre (gouverneurs.js) : un par ville, sans place de gérant.
 // Chacun a une rareté, un trait et un salaire en or par heure de jeu ; non payé, il travaille à moitié.
@@ -29,6 +29,14 @@ function reglages() {
 
 function etat() {
   return partieDe(ZONE).gerants;
+}
+
+// Une ancienne partie : la consigne de durée des expéditions à minuteur (retirées par les routes) s'en va, le reste
+// est gardé tel quel. Repasser ne change rien.
+export function migrerLesGerants(anciens) {
+  const gerants = { ...gerantsDeDepart(), ...anciens };
+  const { duree, ...consignes } = { ...gerantsDeDepart().consignes, ...gerants.consignes };
+  return { ...gerants, consignes };
 }
 
 export function gerantsDeDepart() {
@@ -187,11 +195,11 @@ export function consignesDuCapitaine() {
 
 // Les valeurs permises d'une consigne du capitaine.
 function valeursDeLaConsigne(nom) {
-  const { durees, prudences } = reglages().capitaine;
-  return { duree: durees, camps: [true, false], prudence: Object.keys(prudences) }[nom] ?? [];
+  const { prudences } = reglages().capitaine;
+  return { camps: [true, false], prudence: Object.keys(prudences) }[nom] ?? [];
 }
 
-// Change une consigne : duree (id d'une durée d'expédition), camps (vrai ou faux), prudence (id d'une prudence).
+// Change une consigne : camps (vrai ou faux), prudence (id d'une prudence).
 function changerConsigneIci(nom, valeur) {
   if (!valeursDeLaConsigne(nom).includes(valeur)) return false;
   etat().consignes = { ...etat().consignes, [nom]: valeur };
@@ -230,45 +238,16 @@ function attaquerLeCamp(guerre, equipe, compte) {
   return true;
 }
 
-// Sinon, une expédition sur l'étape la plus lointaine que l'équipe peut réussir selon la prudence.
-function envoyerEnExpedition(guerre, equipe, compte) {
-  const duree = etat().consignes.duree;
-  for (let numero = guerre.etapesFranchies() + 1; numero >= 1; numero -= 1) {
-    if (guerre.raisonDeNePasPartir(numero, duree, equipe)) continue;
-    if (guerre.reussitePrevue(equipe, numero) < prudence().reussiteMinimale) continue;
-    if (guerre.lancerExpedition(numero, duree, equipe)) compte.expeditions += 1;
-    return;
-  }
-}
-
-// Vrai pendant que le capitaine agit : l'interface sait alors qu'un retour d'expédition vient de lui
-// (un message court, pas l'écran du rapport).
-let capitaineEnAction = false;
-
-export function capitaineAgit() {
-  return capitaineEnAction;
-}
-
-function recupererPourLeCapitaine(guerre) {
-  capitaineEnAction = true;
-  try {
-    return guerre.recupererToutes().length;
-  } finally {
-    capitaineEnAction = false;
-  }
-}
-
-// Le capitaine récupère ce qui est revenu, puis attaque un camp ou envoie une expédition.
+// Le capitaine attaque le prochain camp quand l'équipe est assez forte (les expéditions à minuteur n'existent plus
+// depuis les routes, V1 mission A7 ; les routes se jouent à la main : décision du 30 nov. 2026).
 // Hors ligne, il n'attaque pas : un combat se joue en temps de jeu.
 function actionDuCapitaine(compte, gerant, horsLigne = false) {
   const guerre = domaine('guerre');
   if (!guerre) return;
-  compte.retours += recupererPourLeCapitaine(guerre);
   oublierSonCombat(guerre);
   const equipe = meilleureEquipe(guerre);
   if (!equipe.length) return;
-  if (!horsLigne && attaquerLeCamp(guerre, equipe, compte)) return;
-  envoyerEnExpedition(guerre, equipe, compte);
+  if (!horsLigne) attaquerLeCamp(guerre, equipe, compte);
 }
 
 // ----- Général -----
@@ -298,7 +277,7 @@ function actionDuGeneral(compte, gerant, horsLigne = false) {
 const ACTIONS = { intendant: actionDeLIntendant, tresorier: actionDuTresorier, capitaine: actionDuCapitaine, general: actionDuGeneral, gouverneur: () => {} };
 
 export function compteVide() {
-  return { recoltes: 0, commandes: 0, ventes: 0, or: 0, garde: 0, retours: 0, expeditions: 0, combats: 0, armes: 0 };
+  return { recoltes: 0, commandes: 0, ventes: 0, or: 0, garde: 0, combats: 0, armes: 0 };
 }
 
 export function agir(gerant, compte = compteVide(), horsLigne = false) {

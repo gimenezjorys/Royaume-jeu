@@ -1,16 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Carrière, visuel du niveau 7, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <path d="M10 100 L18 48 L42 34 L70 40 L96 30 L110 100 Z" fill="#8E867B" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 100 L36 64 L60 56 L84 62 L92 100 Z" fill="#C9C2B8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M40 70 L58 74 M70 66 L80 82" fill="none" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="20" y="90" width="12" height="10" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="33" y="90" width="12" height="10" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="46" y="90" width="12" height="10" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="80" y="84" width="22" height="16" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="85" cy="100" r="4" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="97" cy="100" r="4" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M96 30 L96 6 M96 8 L72 22" fill="none" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
-  <path d="M74 22 L74 38" stroke="#2B1A33" stroke-width="2"/>
-  <rect x="68" y="38" width="12" height="9" rx="2" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <path d="M10 100 L18 48 L42 34 L70 40 L96 30 L110 100 Z" fill="#8e867b" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 100 L36 64 L60 56 L84 62 L92 100 Z" fill="#cdc2b4" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 70 L58 74 M70 66 L80 82" fill="none" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="90" width="12" height="10" rx="2" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="33" y="90" width="12" height="10" rx="2" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="46" y="90" width="12" height="10" rx="2" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="80" y="84" width="22" height="16" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="85" cy="100" r="4" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="97" cy="100" r="4" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M96 30 L96 6 M96 8 L72 22" fill="none" stroke="#21202d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M74 22 L74 38" stroke="#21202d" stroke-width="2"/>
+  <rect x="68" y="38" width="12" height="9" rx="2" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

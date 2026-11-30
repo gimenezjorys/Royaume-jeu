@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Scierie en ruine : formes du niveau 1 en gris. -->
-  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="26" y="58" width="56" height="42" rx="5" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="44.0" y="74" width="20" height="26" rx="4" fill="#5E6367" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M18 61 L54.0 28 L90 61 L82 61 L54.0 38 L26 61 Z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M26 61 L54.0 38 L82 61 Z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M39 44 L44 38 L52 41 L50 49 L42 50 Z" fill="#2B1A33" />
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="26" y="58" width="56" height="42" rx="5" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44.0" y="74" width="20" height="26" rx="4" fill="#5e6367" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 61 L54.0 28 L90 61 L82 61 L54.0 38 L26 61 Z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M26 61 L54.0 38 L82 61 Z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M39 44 L44 38 L52 41 L50 49 L42 50 Z" fill="#21202d" />
 </svg>
+<!-- palette du style unique -->

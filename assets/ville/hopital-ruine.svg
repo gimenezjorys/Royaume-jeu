@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Hôpital en ruine : murs gris, toit effondré. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="26" y="50" width="70" height="48" rx="3" fill="#B5B9BD" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M22 52 L50 34 L66 46 L56 52 Z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="52" y="76" width="16" height="22" rx="3" fill="#5E6367" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="26" y="50" width="70" height="48" rx="3" fill="#b5b9bd" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 52 L50 34 L66 46 L56 52 Z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="52" y="76" width="16" height="22" rx="3" fill="#5e6367" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

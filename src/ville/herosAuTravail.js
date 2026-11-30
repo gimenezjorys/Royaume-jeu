@@ -7,7 +7,7 @@
 import { emettre, lireDonnees, partieDe } from '../socle/noyau/noyau.js';
 import { niveauDe } from './batiments.js';
 import { domaine } from './domaines.js';
-import { declarerMembresOccupes } from './provisoire.js';
+import { declarerMembresOccupes } from '../guerre/guerre.js';
 
 const ZONE = 'ville';
 

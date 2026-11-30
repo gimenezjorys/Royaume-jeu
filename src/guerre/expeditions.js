@@ -78,37 +78,6 @@ function fois(lot, facteur) {
   return Object.fromEntries(Object.entries(lot).map(([id, n]) => [id, n * facteur]));
 }
 
-// ----- Noms d'avant les routes, gardés vides pour les autres voies (gérants, notifications, conseils : demande
-// dans journal/demandes.md ; à retirer quand elles ne s'en servent plus) -----
-
-export function expeditions() {
-  return [];
-}
-
-export function expeditionsMax() {
-  return 0;
-}
-
-export function butinPrevu() {
-  return {};
-}
-
-export function raisonDeNePasPartir() {
-  return 'routes';
-}
-
-export function lancerExpedition() {
-  return null;
-}
-
-export function recupererExpedition() {
-  return null;
-}
-
-export function recupererToutes() {
-  return [];
-}
-
 // ----- Membres -----
 
 // Ceux que d'autres activités occupent (sièges des villes) : des fonctions qui renvoient une liste d'uids.

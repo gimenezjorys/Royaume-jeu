@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Icône de la réputation : une étoile. -->
-  <path d="M16 3 L20 12 L29.5 13 L22.5 19.5 L24.5 29 L16 24 L7.5 29 L9.5 19.5 L2.5 13 L12 12 Z" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 3 L20 12 L29.5 13 L22.5 19.5 L24.5 29 L16 24 L7.5 29 L9.5 19.5 L2.5 13 L12 12 Z" fill="#fbd46a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

@@ -30,6 +30,7 @@ import { avecLAuteur } from '../socle/effets/auteurs.js';
 import { ZONE, donnees, partie } from './etat.js';
 import { facteurDeGuerre } from './bonus.js';
 import { donnerDeLExperience, experienceDesEnnemis, membre } from './heros.js';
+import { blesserLesTombes } from './blessures.js';
 import { etapeNumero, franchir, lotConnu, membresOccupes } from './expeditions.js';
 import { ennemisDuCamp } from './camps.js';
 import { boireLesPotions, potionDe } from './potions.js';
@@ -596,6 +597,7 @@ function terminer(issue) {
   combat.meneParLeJoueur = resultat.meneParLeJoueur;
   Object.assign(combat, { etoiles: resultat.etoiles, chute: resultat.chute });
   if (jeMene()) {
+    blesserLesTombes(combat);
     // Dans une partie commune, le meneur dit que c'est son combat (les autres en ont le message court).
     Object.assign(combat, avecLAuteur(moi(), () => appliquerLeResultat(resultat)));
     if (!resultat.garder) oublierUnCombatLocal(combat.cle);

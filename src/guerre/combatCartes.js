@@ -21,9 +21,8 @@ import {
   changerLaVitesse, cibleMarquee, combatEnCours, competencePrete, encoreMene, fuir, lancerCapacite, lancerUltime, marquerLaCible,
   passerLeCombat, peutPasser, peutRejouer, rejouerLeCombat, ultimePret,
 } from './combat.js';
-import { placesDesEnnemis } from './provisoire.js';
 import { ouvrirLaPreparation } from './preparation.js';
-import { ouvrirSceneDeCombat } from '../socle/rendu/rendu.js';
+import { ouvrirSceneDeCombat, placesDuCombat } from '../socle/rendu/rendu.js';
 
 // Trois étoiles dont les n premières sont pleines : l'image de l'étoile si le registre l'a, sinon ★ et ☆.
 function etoilesDeLaNote(n) {
@@ -153,7 +152,7 @@ export function monterLesCartesDuCombat({ revenir }) {
   // Chaque zone à toucher suit la place de son ennemi dans la scène ; la marque est sur l'ennemi visé.
   function mettreAJourLesCibles(enCours) {
     const marque = cibleMarquee();
-    for (const { cle, x, y, taille } of placesDesEnnemis(enCours)) {
+    for (const { cle, x, y, taille } of placesDuCombat()) {
       const cible = cibles.get(cle);
       if (!cible) continue;
       const place = `${x} ${y} ${taille}`;

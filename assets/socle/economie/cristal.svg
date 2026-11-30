@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Icône de la ressource rare cristal des profondeurs : trois pointes violettes sur un caillou. -->
-  <path d="M4 28 L8 22 L24 22 L28 28 Z" fill="#8E867B" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M10 23 L8 13 L12 9 L15 23 Z" fill="#9C6FD6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M13 23 L14 7 L18 3 L21 7 L20 23 Z" fill="#B794F0" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M19 23 L21 12 L25 15 L24 23 Z" fill="#9C6FD6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M17 8 L17 18" stroke="#E6D9FB" stroke-width="2" stroke-linecap="round"/>
+  <path d="M4 28 L8 22 L24 22 L28 28 Z" fill="#8e867b" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M10 23 L8 13 L12 9 L15 23 Z" fill="#7275d3" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M13 23 L14 7 L18 3 L21 7 L20 23 Z" fill="#9da1e7" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M19 23 L21 12 L25 15 L24 23 Z" fill="#7275d3" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M17 8 L17 18" stroke="#dddef7" stroke-width="2" stroke-linecap="round"/>
 </svg>
+<!-- palette du style unique -->

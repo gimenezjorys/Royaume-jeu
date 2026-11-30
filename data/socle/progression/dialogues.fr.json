@@ -134,7 +134,6 @@
   "conseil.attaque_en_cours": "Des ennemis marchent sur le quartier {quartier} : touche un groupe pour l'intercepter.",
   "conseil.nuit_proche": "La nuit tombe dans {s} s : prépare tes défenses.",
   "conseil.nuit_proche.sans_defense": "La nuit tombe dans {s} s. Quand les ennemis arrivent, touche un groupe pour l'intercepter.",
-  "conseil.expedition_revenue": "Une expédition est revenue : va chercher son butin.",
   "conseil.quete_a_reclamer": "Une récompense t'attend dans tes quêtes du jour.",
   "conseil.palier_a_reclamer": "Un palier de la route du royaume est atteint : réclame-le.",
   "conseil.stock_plein": "Ton stock de {ressource} est presque plein ({n} sur {max}) : améliore l'entrepôt, ou vends.",

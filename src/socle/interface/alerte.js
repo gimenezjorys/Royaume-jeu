@@ -196,6 +196,5 @@ export function brancherLAlerte() {
   ecouter('groupe_arrete', () => { if (bandeau?.enCours) montrerLeBandeau(bandeau.plan, true); });
   ecouter('attaque_terminee', surLaFin);
   ecouter('combat_oublie', apresLeCombat);
-  ecouter('expedition_revenue', () => notifier('notification.expedition', {}));
   ecouter('partie_chargee', () => { rapportEnAttente = null; cacherLeBandeau(); });
 }

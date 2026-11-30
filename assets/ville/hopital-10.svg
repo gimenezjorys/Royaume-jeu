@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Hôpital, visuel du niveau 10, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="6" y="50" width="22" height="48" rx="3" fill="#F2F6EE" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M4 52 L17 38 L30 52 Z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="26" y="50" width="70" height="48" rx="3" fill="#F2F6EE" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M20 52 L61 26 L102 52 Z" fill="#5FA8D3" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="52" y="76" width="16" height="22" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="55" y="32" width="12" height="12" rx="2" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M61 34 L61 42 M57 38 L65 38" fill="none" stroke="#D9534F" stroke-width="3" stroke-linecap="round"/>
-  <rect x="32" y="62" width="12" height="10" rx="2" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="78" y="62" width="12" height="10" rx="2" fill="#5FA8D3" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="98" y="70" width="16" height="28" rx="2" fill="#F2F6EE" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M106 76 L106 88 M100 82 L112 82" fill="none" stroke="#D9534F" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="6" y="50" width="22" height="48" rx="3" fill="#f3f7ed" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M4 52 L17 38 L30 52 Z" fill="#6395cf" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="26" y="50" width="70" height="48" rx="3" fill="#f3f7ed" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 52 L61 26 L102 52 Z" fill="#6395cf" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="52" y="76" width="16" height="22" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="55" y="32" width="12" height="12" rx="2" fill="#f3f7ed" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M61 34 L61 42 M57 38 L65 38" fill="none" stroke="#d86050" stroke-width="3" stroke-linecap="round"/>
+  <rect x="32" y="62" width="12" height="10" rx="2" fill="#6395cf" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="78" y="62" width="12" height="10" rx="2" fill="#6395cf" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="98" y="70" width="16" height="28" rx="2" fill="#f3f7ed" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M106 76 L106 88 M100 82 L112 82" fill="none" stroke="#d86050" stroke-width="3" stroke-linecap="round"/>
 </svg>
+<!-- palette du style unique -->

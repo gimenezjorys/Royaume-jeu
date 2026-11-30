@@ -12,11 +12,11 @@
 // déclaré (agir), une seule fois pour tous. Le tutoriel est celui du créateur (tutoriel.js), l'arrivée de ceux qui
 // rejoignent est dans arrivee.js.
 
-import { declarerPartieNeuve } from '../noyau/noyau.js';
+import { declarerPartieNeuve, lireDonnees, texte } from '../noyau/noyau.js';
 import { brancherCarnets, carnetNeuf, migrerLeCarnet, objectifEnCours as objectifDuCarnet } from './carnets.js';
 import { brancherLeRang, butDuRang, rangNeuf } from './rang.js';
 import { brancherLaRenommee, renommeeNeuve } from './renommee.js';
-import { brancherLeCouronnement, couronnementNeuf, migrerLeCouronnement } from './couronnement.js';
+import { brancherLeCouronnement, couronnementNeuf, estCouronne, migrerLeCouronnement } from './couronnement.js';
 import { brancherLesDefis, butDuDefi, defiNeuf } from './defisDeRoi.js';
 import { actesNeufs, brancherLesActes, migrerLesActes } from './actes.js';
 import { brancherLesPages, migrerLesPages, pagesNeuves } from './pages.js';
@@ -24,7 +24,7 @@ import { routeNeuve } from './route.js';
 import { quetesNeuves } from './quetes.js';
 import { brancherLeQuotidien, calendrierNeuf } from './quotidien.js';
 import { serieVide } from './serie.js';
-import { brancherLesSaisons, saisonNeuve } from './saisons.js';
+import { brancherLesSaisons, joursRestantsDeLaSaison, paliersDeLaSaison, pointsDeSaison, saisonNeuve } from './saisons.js';
 import { brancherLeTutoriel, migrerLeTutoriel, tutorielDUneAnciennePartie, tutorielNeuf } from './tutoriel.js';
 import { brancherLesPremieresFois, premieresNeuves } from './premieresFois.js';
 import { brancherLAide } from './aide.js';
@@ -37,12 +37,11 @@ import './ongletSucces.js';
 import { brancherLesSucces, succesNeufs } from './succes.js';
 import { brancherLesTrouvailles, trouvaillesNeuves } from './trouvailles.js';
 import { brancherLeColporteur, colporteurNeuf } from './colporteur.js';
-import { brancherLaDynastie, dynastieNeuve } from './dynastie.js';
+import { brancherLaDynastie, dynastie, dynastieNeuve } from './dynastie.js';
 import { brancherLesTrophees } from './trophees.js';
 import { brancherLesFenetres } from './fenetres.js';
 import { brancherLArrivee } from './arrivee.js';
 import { brancherLeDevoilement, devoilesNeufs, toutDevoile } from './devoilement.js';
-import { brancherLeProvisoire } from './provisoire.js';
 
 export { evenementsDuCarnet, declarerOrigineDeLaRecompense, chapitresDuCarnet } from './carnets.js';
 export { rangDuJoueur, rangSuivant, contreesLiberees } from './rang.js';
@@ -56,7 +55,7 @@ export { lotEnIcones, barreDeProgression } from './cartes.js';
 export { montrer } from './montrer.js';
 export { mentor, tutorielEnCours, tutorielIci, tutorielGuide, guidageEnCours, etapeDuTutoriel, passerLeTutoriel, rejouerLeTutoriel } from './tutoriel.js';
 export { conseilsDuMoment } from './conseils.js';
-export { estDevoile } from './devoilement.js';
+export { estDevoile, systemesDeLInterface } from './devoilement.js';
 export { ouvrirLAide } from './aide.js';
 export { paliersDeLaRoute, paliersPrets, reclamerPalier, prochainPalier } from './route.js';
 export { listeDesSucces, succesPrets, reclamerLeSucces, recordsDuRoyaume } from './succes.js';
@@ -68,9 +67,26 @@ export { numeroDeLaSaison, factionDeLaSaison, joursRestantsDeLaSaison, pointsDeS
 const ZONE = 'socle/progression';
 
 // Le but du bandeau du haut : l'objectif du carnet, et quand il n'y en a plus, le défi de roi (B5) ou le prochain pas vers
-// le rang suivant (B1).
+// le rang suivant (B1). Un Roi a toujours quelque chose à viser (V2, mission S) : son défi, puis sa dynastie à fonder,
+// puis le prochain palier de la saison, et quand tout est pris, tenir jusqu'à la saison suivante.
 export function objectifEnCours() {
-  return objectifDuCarnet() ?? butDuDefi() ?? butDuRang();
+  return objectifDuCarnet() ?? butDuDefi() ?? butDuRegne() ?? butDuRang();
+}
+
+function butDuRegne() {
+  if (!estCouronne()) return null;
+  const icone = lireDonnees(ZONE).carnets.icone;
+  const forme = { chapitre: null, titreDuChapitre: '', recompense: {}, icone };
+  if (dynastie().etat === 'pret') {
+    return { ...forme, id: 'dynastie', texte: texte(ZONE, 'regne.but.dynastie'), note: texte(ZONE, 'regne.note.dynastie'), avancee: 0, cible: 1, recompense: dynastie().suivante.lot ?? {}, montrer: { fenetre: 'trophees' } };
+  }
+  const montrer = { fenetre: 'quetes', onglet: 'saison' };
+  const palier = paliersDeLaSaison().find((p) => p.etat !== 'recu');
+  if (palier) {
+    return { ...forme, id: 'saison', texte: texte(ZONE, 'regne.but.saison', { n: palier.rang + 1 }), note: texte(ZONE, 'regne.note.saison'), avancee: Math.min(palier.points, pointsDeSaison()), cible: palier.points, recompense: palier.recompense ?? {}, montrer };
+  }
+  const jours = lireDonnees(ZONE).saisons.joursParSaison;
+  return { ...forme, id: 'saison_suivante', texte: texte(ZONE, 'regne.but.attente', { n: joursRestantsDeLaSaison() }), note: texte(ZONE, 'regne.note.attente'), avancee: jours - joursRestantsDeLaSaison(), cible: jours, montrer };
 }
 
 function partieNeuve() {
@@ -119,4 +135,3 @@ brancherLesActes();
 brancherLesFenetres();
 brancherLArrivee();
 brancherLeDevoilement();
-brancherLeProvisoire();

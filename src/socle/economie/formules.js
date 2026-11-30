@@ -22,7 +22,7 @@ function dureeDeLaFormule(base, niveau) {
 }
 
 // Durée de l'amélioration vers le niveau N, en secondes de jeu (phase 8, mission Romain 4 : un début rapide).
-// - Les premiers niveaux suivent la table premiersNiveaux (niveau 1 = la rénovation, niveau 2 = instantané, 5 s…) ;
+// - Les premiers niveaux suivent la table premiersNiveaux (niveau 1 = la rénovation, niveau 2 = 30 s pour la gemme du tutoriel, 5 s…) ;
 // - au-delà, la durée monte en pente douce jusqu'à rejoindre, au niveau rejoindreAuNiveau, la formule d'aujourd'hui,
 //   qui vaut ensuite pour les hauts niveaux ;
 // - une fiche peut être un cran plus lente (decalageDuRythme, le manoir), avoir sa propre durée de rénovation
@@ -59,7 +59,7 @@ export function productionParMinute(fiche, niveau, villageois = 0, bonheur = 1) 
   const palier = fiche.paliers ? multiplicateurDePalier(niveau) : 1;
   const facteur = niveau * (1 + bonusParVillageois * villageois) * bonheur * palier;
   const production = {};
-  for (const [id, base] of Object.entries(fiche.productionDeBase)) production[id] = base * facteur;
+  for (const [id, base] of Object.entries(fiche.productionDeBase ?? {})) production[id] = base * facteur; // sans production : rien
   return production;
 }
 

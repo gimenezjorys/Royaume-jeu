@@ -57,7 +57,6 @@ function aRapporte(butin) {
 }
 
 // Les victoires de la guerre (événements de src/guerre, docs/contrats.md).
-ecouter('expedition_recuperee', ({ etape, butin }) => { if (aRapporte(butin)) gagnerButinRare('expedition', etape); });
 // Le butin rare se tire une seule fois, chez le meneur (en solo, toujours) : un suiveur reçoit le résultat par l'état.
 ecouter('combat_termine', ({ etape, issue }) => { if (issue === 'victoire' && jeMene()) gagnerButinRare('combat', etape); });
 ecouter('donjon_termine', ({ etape, issue }) => { if (issue === 'victoire') gagnerButinRare('donjon', etape); });

@@ -3,14 +3,13 @@
 // il part en attente (un seul à la fois), qui se finit en gemmes par l'offre commune (groupe « coffres »). Un coffre donne
 // un héros (nouveau, ou une étoile s'il est déjà là : accueillirUnHeros de la guerre), sinon de l'or, des accélérateurs ou des potions, d'après les tables
 // des données ; un héros nouveau est garanti au bout de « garantie » ouvertures sans héros nouveau.
-// État : etat.ville.coffres = { possedes: { rarete: nombre }, cles: { rarete: nombre } (provisoire, mission R4),
+// État : etat.ville.coffres = { possedes: { rarete: nombre }, cles: { rarete: nombre },
 // attente: { rarete, reste } ou null, depuisNouveau }. Chiffres : data/ville/equilibrage.json, clé coffres.
 
 import { emettre, gesteCommun, lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
-import { ajouter, ajouterAccelerateur, coutPourFinir, declarerOffres } from '../socle/economie/economie.js';
+import { ajouter, ajouterAccelerateur, coutPourFinir, declarerOffres, quantite, retirer } from '../socle/economie/economie.js';
 import { niveauDe } from './batiments.js';
 import { domaine } from './domaines.js';
-import { ajouterDesCles, clesPossedees, utiliserUneCle } from './provisoire.js';
 
 const ZONE = 'ville';
 const GUERRE = 'guerre';
@@ -53,7 +52,30 @@ export function coffresPossedes(rarete) {
   return etat().possedes[rarete] ?? 0;
 }
 
-export { clesPossedees };
+// Les clés des coffres (mission R4) : un compteur dans l'état des coffres de la ville (etat.ville.coffres.cles).
+function cles() {
+  return partieDe('ville').coffres.cles;
+}
+
+// Les clés gagnées ailleurs (paliers de saison, offres en gemmes) sont dans le stock (cle_commune, cle_rare,
+// cle_epique) : elles comptent avec celles du compteur, et partent les premières.
+const CLES_DU_STOCK = { commun: 'cle_commune', rare: 'cle_rare', epique: 'cle_epique' };
+
+export function clesPossedees(rarete) {
+  return (cles()[rarete] ?? 0) + (CLES_DU_STOCK[rarete] ? quantite(CLES_DU_STOCK[rarete]) : 0);
+}
+
+function utiliserUneCle(rarete) {
+  if (clesPossedees(rarete) <= 0) return false;
+  if (CLES_DU_STOCK[rarete] && quantite(CLES_DU_STOCK[rarete]) > 0) retirer(CLES_DU_STOCK[rarete], 1);
+  else cles()[rarete] -= 1;
+  return true;
+}
+
+function ajouterDesCles(rarete, nombre = 1) {
+  cles()[rarete] = (cles()[rarete] ?? 0) + nombre;
+}
+
 
 export function coffreEnAttente() {
   return etat().attente;

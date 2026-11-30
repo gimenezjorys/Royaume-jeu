@@ -13,6 +13,7 @@ import { selonLEcran } from './format.js';
 import { ficheDuBatiment, libererLesAnciensVisuels, niveauDuBatiment, visuelActuel, visuelPret, visuelsActuels } from './batiments.js';
 
 const ZONE = 'socle/rendu';
+const DEPARTAGE = 1e-7; // à hauteur égale, le pan de droite passe devant : son pilier couvre celui du voisin
 
 function reglages() {
   return selonLEcran(lireDonnees(ZONE).ville);
@@ -38,14 +39,17 @@ function memePlace(a, b) {
   return Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
 }
 
-// Un pan de mur au milieu de chaque case du tour, sauf aux coins (les tours) et à la porte. Ceux des côtés gauche et
-// droit ont la variante cote (leur image peinte à part, si elle existe).
+// Un pan de mur au milieu de chaque case du haut et du bas du tour, sauf aux coins (les tours) et à la porte : deux pans
+// voisins partagent leur pilier (l'echelle du registre fait tomber un pilier sur chaque bord de case). Sur les côtés
+// gauche et droit, la variante cote (le mur vu qui s'éloigne) : une image par case, d'une tour d'angle à l'autre, sans
+// trou (V2, mission G1). La lumière vient de la gauche : son ombre tombe à droite des deux côtés, la même image sert
+// donc à gauche et à droite, jamais en miroir.
 function placesDesRemparts() {
   const { gauche, haut, droite, bas } = contour();
   const porte = { x: defenses().porte.colonne, y: defenses().porte.ligne };
   const places = [];
   for (let x = gauche + 1; x < droite - 0.5; x++) places.push({ x, y: haut }, { x, y: bas });
-  for (let y = haut + 1; y < bas - 0.5; y++) places.push({ x: gauche, y, variante: 'cote' }, { x: droite, y, variante: 'cote' });
+  for (let y = haut + 0.5; y < bas; y++) places.push({ x: gauche, y, variante: 'cote' }, { x: droite, y, variante: 'cote' });
   return places.filter((place) => !memePlace(place, porte));
 }
 
@@ -89,15 +93,18 @@ export function chargerLesDefenses(charger) {
 
 // Les images posées sur la carte, par défense ; à remettre à jour après une amélioration.
 export class DefensesDeLaBordure {
-  constructor(scene) {
+  // profondeur(y) : la profondeur d'une image posée en y, la même règle que les bâtiments (le mur du haut passe derrière
+  // eux, celui du bas devant).
+  constructor(scene, { profondeur }) {
     this.scene = scene;
+    this.profondeur = profondeur;
     this.images = new Map(); // idDefense → [images]
     for (const id of idsDesDefenses()) this.images.set(id, placesDe(id).map(({ x, y, variante }) => this.poser(id, x, y, variante)));
     this.afficherToutes();
   }
 
   poser(id, x, y, variante) {
-    const image = this.scene.add.image(x, y, visuelActuel(id, variante).cle).setData('variante', variante).setDepth(defenses().profondeur + y / 10000);
+    const image = this.scene.add.image(x, y, visuelActuel(id, variante).cle).setData('variante', variante).setDepth(this.profondeur(y) + x * DEPARTAGE);
     return this.habiller(id, image);
   }
 

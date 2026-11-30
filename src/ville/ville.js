@@ -14,7 +14,7 @@ import { batimentsDebloques, conditionsManquantes, niveauDuQuartier as niveauDuQ
 import { avancerLesVillageois, villageoisDeDepart, migrerLesVillageois, recevoirLesVillageois } from './villageois.js';
 import { avancerLeBonheur, bonheurDeDepart, bonheurPermetLesArrivees, decalerLeBonheur, feterLaLiberation } from './bonheur.js';
 import { avancerLesDemandes, demandesDeDepart } from './demandes.js';
-import { avancerLesGerants, efficacite as efficaciteDuGerant, gerantsDeDepart } from './gerants.js';
+import { avancerLesGerants, efficacite as efficaciteDuGerant, gerantsDeDepart, migrerLesGerants } from './gerants.js';
 import { brancherLesGouverneurs, gouverneursDeDepart } from './gouverneurs.js';
 import { declarerDomaine as declarerLeDomaine, domaine } from './domaines.js';
 import { brancherLesHerosAuTravail, herosAuTravailDeDepart, migrerLesHerosAuTravail } from './herosAuTravail.js';
@@ -43,7 +43,7 @@ export {
 export {
   emplacementsDeGerant, gerantsEmbauches, candidats, secondesAvantNouveauxCandidats, gerantsPayes, salaireParHeure,
   efficacite, raisonDeNePasEmbaucher, embaucher, renvoyer, gerantsSurLesPlaces, rattraperLAbsence,
-  consignesDuCapitaine, changerConsigne, capitaineAgit,
+  consignesDuCapitaine, changerConsigne,
 } from './gerants.js';
 export { soireeRestante, brancherLaTaverne } from './taverne.js';
 export {
@@ -114,7 +114,7 @@ export function migrer(partieAncienne = {}) {
   const villageois = migrerLesVillageois(partieAncienne.villageois);
   const bonheur = { ...neuve.bonheur, ...partieAncienne.bonheur };
   const demandes = { ...neuve.demandes, ...partieAncienne.demandes };
-  const gerants = { ...neuve.gerants, ...partieAncienne.gerants };
+  const gerants = migrerLesGerants(partieAncienne.gerants);
   const herosALaTaverne = { ...neuve.herosALaTaverne, ...partieAncienne.herosALaTaverne };
   const coffres = migrerLesCoffres(partieAncienne.coffres);
   const herosAuTravail = migrerLesHerosAuTravail(partieAncienne.herosAuTravail);

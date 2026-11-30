@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : Foreuse de siège (rouages), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="24" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="8" y="32" width="34" height="20" rx="5" fill="#C77D2E" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M42 34 L60 42 L42 50 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M46 38 l4 8 M51 40 l3 5" stroke="#2B1A33" stroke-width="2"/>
-  <circle cx="16" cy="54" r="5" fill="#8C5520" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/><circle cx="34" cy="54" r="5" fill="#8C5520" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="14" y="20" width="16" height="12" rx="3" fill="#8C5520" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="22" cy="26" r="3" fill="#FFD166"/>
+  <ellipse cx="32" cy="58" rx="24" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="8" y="32" width="34" height="20" rx="5" fill="#c57b30" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M42 34 L60 42 L42 50 z" fill="#8e867b" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M46 38 l4 8 M51 40 l3 5" stroke="#21202d" stroke-width="2"/>
+  <circle cx="16" cy="54" r="5" fill="#8a5622" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="34" cy="54" r="5" fill="#8a5622" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="14" y="20" width="16" height="12" rx="3" fill="#8a5622" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="22" cy="26" r="3" fill="#fbd46a"/>
 </svg>
+<!-- palette du style unique -->

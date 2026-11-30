@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Entrepôt, visuel du niveau 4, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="22" y="56" width="76" height="44" rx="6" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="42.0" y="72" width="36" height="28" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M60.0 72 L60.0 100" stroke="#2B1A33" stroke-width="2"/>
-  <path d="M14 60 L60.0 26 L106 60 L98 60 L60.0 38 L22 60 Z" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/><path d="M22 60 L60.0 38 L98 60 Z" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="88" y="86" width="16" height="16" rx="3" fill="#E0B64A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><path d="M88 86 L104 102 M104 86 L88 102" stroke="#8C4A25" stroke-width="2"/>
-  <rect x="14" y="88" width="14" height="14" rx="3" fill="#E0B64A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/><path d="M14 88 L28 102 M28 88 L14 102" stroke="#8C4A25" stroke-width="2"/>
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="22" y="56" width="76" height="44" rx="6" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="42.0" y="72" width="36" height="28" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60.0 72 L60.0 100" stroke="#21202d" stroke-width="2"/>
+  <path d="M14 60 L60.0 26 L106 60 L98 60 L60.0 38 L22 60 Z" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/><path d="M22 60 L60.0 38 L98 60 Z" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="88" y="86" width="16" height="16" rx="3" fill="#eac040" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/><path d="M88 86 L104 102 M104 86 L88 102" stroke="#8d5324" stroke-width="2"/>
+  <rect x="14" y="88" width="14" height="14" rx="3" fill="#eac040" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/><path d="M14 88 L28 102 M28 88 L14 102" stroke="#8d5324" stroke-width="2"/>
 </svg>
+<!-- palette du style unique -->

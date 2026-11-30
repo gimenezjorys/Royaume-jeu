@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi : grouillant (nuées, rang 1), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="13" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M25 40 l-8 6 M39 40 l8 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <path d="M25 45 l-8 6 M39 45 l8 6" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <ellipse cx="32" cy="44" rx="7" ry="5" fill="#9EF01A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="32" cy="37" r="5" fill="#9EF01A" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="29" cy="37" r="1.8" fill="#FF4F5E"/>
-  <circle cx="35" cy="37" r="1.8" fill="#FF4F5E"/>
+  <ellipse cx="32" cy="58" rx="13" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M25 40 l-8 6 M39 40 l8 6" stroke="#21202d" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M25 45 l-8 6 M39 45 l8 6" stroke="#21202d" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="32" cy="44" rx="7" ry="5" fill="#9bd139" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="37" r="5" fill="#9bd139" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="29" cy="37" r="1.8" fill="#eb6c63"/>
+  <circle cx="35" cy="37" r="1.8" fill="#eb6c63"/>
 </svg>
+<!-- palette du style unique -->

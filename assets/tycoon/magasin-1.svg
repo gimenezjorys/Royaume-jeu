@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Magasin, visuel du niveau 1, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="26" y="58" width="68" height="42" rx="6" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M16 62 L60.0 24 L104 62 L94 62 L60.0 36 L26 62 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/><path d="M26 62 L60.0 36 L94 62 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="30" y="62" width="60" height="12" rx="4" fill="#F2F6EE" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="33.8" y="63.5" width="7.5" height="9" fill="#D9534F"/>
-  <rect x="48.8" y="63.5" width="7.5" height="9" fill="#D9534F"/>
-  <rect x="63.8" y="63.5" width="7.5" height="9" fill="#D9534F"/>
-  <rect x="78.8" y="63.5" width="7.5" height="9" fill="#D9534F"/>
-  <rect x="30" y="62" width="60" height="12" rx="4" fill="none" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="34" y="78" width="26" height="12" rx="3" fill="#8C4A25" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="64" y="74" width="18" height="26" rx="5" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="26" y="58" width="68" height="42" rx="6" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 62 L60.0 24 L104 62 L94 62 L60.0 36 L26 62 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/><path d="M26 62 L60.0 36 L94 62 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="30" y="62" width="60" height="12" rx="4" fill="#f3f7ed" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="33.8" y="63.5" width="7.5" height="9" fill="#d86050"/>
+  <rect x="48.8" y="63.5" width="7.5" height="9" fill="#d86050"/>
+  <rect x="63.8" y="63.5" width="7.5" height="9" fill="#d86050"/>
+  <rect x="78.8" y="63.5" width="7.5" height="9" fill="#d86050"/>
+  <rect x="30" y="62" width="60" height="12" rx="4" fill="none" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="34" y="78" width="26" height="12" rx="3" fill="#8d5324" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="64" y="74" width="18" height="26" rx="5" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

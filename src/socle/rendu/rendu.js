@@ -6,6 +6,7 @@ import { Interieur } from './interieur.js';
 import { CLE_COMBAT, CLE_DONJON, CLE_INTERIEUR, CLE_MONDE, CLE_VILLE_GARDEE, CLE_VUE_VILLE, leJeu } from './jeu.js';
 import { Monde, demanderLeLieuDuMonde } from './monde.js';
 import { SceneDeCombat } from './combat.js';
+export { placesDuCombat } from './combat.js';
 import { SceneDuDonjon } from './donjon.js';
 import { allerVers, sceneOuverte } from './scenes.js';
 import { SceneDeLaVilleGardee } from './villeGardee.js';

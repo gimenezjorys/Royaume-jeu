@@ -48,11 +48,10 @@ function ligneDeChoix(nom, valeurs, signal, rafraichir) {
   return creer('div.gerant-ordre-bloc', {}, [creer('p.gerant-ordre-titre', { texte: texte(ZONE, `capitaine.${nom}`) }), creer('div.gerant-ordre-liste', {}, boutons)]);
 }
 
-// Les consignes du capitaine : durée des expéditions, attaquer les camps, prudence.
+// Les consignes du capitaine : attaquer les camps, prudence.
 function consignesDuCapitaineVue(signal, rafraichir) {
   const reglages = lireDonnees('ville').gerants.capitaine;
   return creer('div.gerant-consignes', {}, [
-    ligneDeChoix('duree', reglages.durees, signal, rafraichir),
     ligneDeChoix('camps', [true, false], signal, rafraichir),
     ligneDeChoix('prudence', Object.keys(reglages.prudences), signal, rafraichir),
   ]);
@@ -137,7 +136,7 @@ function monter(parametres, signal) {
 
 function texteDuTravail(ligne) {
   if (ligne.type === 'intendant') return texte(ZONE, 'rapport.intendant', { recoltes: ligne.recoltes });
-  if (ligne.type === 'capitaine') return texte(ZONE, 'rapport.capitaine', { retours: ligne.retours, expeditions: ligne.expeditions });
+  if (ligne.type === 'capitaine') return texte(ZONE, 'rapport.capitaine', { combats: ligne.combats ?? 0 });
   if (ligne.type === 'gouverneur') return texte(ZONE, 'rapport.gouverneur');
   if (ligne.type === 'general') return texte(ZONE, 'rapport.general', { armes: ligne.armes });
   return texte(ZONE, 'rapport.tresorier', { commandes: ligne.commandes, ventes: ligne.ventes, or: ligne.or });

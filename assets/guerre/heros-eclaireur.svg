@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Héros : eclaireur, portrait selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M16 58 q0 -20 16 -20 q16 0 16 20 z" fill="#8E867B" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="32" cy="24" r="12" fill="#C68E62" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M20 22 q2 -12 12 -12 q10 0 12 12 q-6 -5 -12 -5 q-6 0 -12 5 z" fill="#2B1A33" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="28" cy="25" r="1.6" fill="#2B1A33"/>
-  <circle cx="36" cy="25" r="1.6" fill="#2B1A33"/>
-  <path d="M48 26 q10 14 0 28" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round" fill="none"/>
-  <path d="M48 26 v28" stroke="#F2F6EE" stroke-width="1.5"/>
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M16 58 q0 -20 16 -20 q16 0 16 20 z" fill="#8e867b" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="12" fill="#c29266" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 22 q2 -12 12 -12 q10 0 12 12 q-6 -5 -12 -5 q-6 0 -12 5 z" fill="#21202d" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="28" cy="25" r="1.6" fill="#21202d"/>
+  <circle cx="36" cy="25" r="1.6" fill="#21202d"/>
+  <path d="M48 26 q10 14 0 28" stroke="#21202d" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M48 26 v28" stroke="#f3f7ed" stroke-width="1.5"/>
 </svg>
+<!-- palette du style unique -->

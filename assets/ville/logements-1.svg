@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Logements, visuel du niveau 1 : une maisonnette, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#2B1A33" opacity=".2"/>
-  <rect x="34" y="62" width="52" height="38" rx="4" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M28 65 L60.0 38.4 L92 65 Z" fill="#E0B64A" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="53.8" y="78.0" width="12.5" height="22.0" rx="4" fill="#8C4A25" stroke="#2B1A33" stroke-width="3"/>
+  <ellipse cx="60" cy="106" rx="44" ry="7" fill="#21202d" opacity=".2"/>
+  <rect x="34" y="62" width="52" height="38" rx="4" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 65 L60.0 38.4 L92 65 Z" fill="#eac040" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="53.8" y="78.0" width="12.5" height="22.0" rx="4" fill="#8d5324" stroke="#21202d" stroke-width="3"/>
 </svg>
+<!-- palette du style unique -->

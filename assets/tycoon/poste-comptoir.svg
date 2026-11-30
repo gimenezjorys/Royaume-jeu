@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Comptoir du magasin : la caisse où l'on sert les clients. -->
-  <ellipse cx="32" cy="57" rx="26" ry="4" fill="#2B1A33" opacity=".2"/>
-  <rect x="4" y="22" width="56" height="30" rx="6" fill="#8C4A25" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="4" y="16" width="56" height="12" rx="5" fill="#B86B3C" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="22" y="6" width="20" height="14" rx="3" fill="#C9C2B8" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="32" cy="38" r="6" fill="#FFD166" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="57" rx="26" ry="4" fill="#21202d" opacity=".2"/>
+  <rect x="4" y="22" width="56" height="30" rx="6" fill="#8d5324" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="4" y="16" width="56" height="12" rx="5" fill="#be7336" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="22" y="6" width="20" height="14" rx="3" fill="#cdc2b4" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32" cy="38" r="6" fill="#fbd46a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Ennemi des donjons : rôdeur des grottes (monstres), selon la charte (64 x 64). -->
-  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#2B1A33" opacity=".2"/>
-  <path d="M12 56 q4 -26 20 -28 q16 2 20 28 z" fill="#7B2CBF" stroke="#2B1A33" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="26" cy="38" r="4" fill="#9EF01A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="38" cy="38" r="4" fill="#9EF01A" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M24 48 l3 -3 l3 3 l3 -3 l3 3 l3 -3" fill="none" stroke="#F2F6EE" stroke-width="2"/>
-  <path d="M14 34 l-6 -8 M50 34 l6 -8" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="58" rx="18" ry="4" fill="#21202d" opacity=".2"/>
+  <path d="M12 56 q4 -26 20 -28 q16 2 20 28 z" fill="#3535b6" stroke="#21202d" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="26" cy="38" r="4" fill="#9bd139" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="38" cy="38" r="4" fill="#9bd139" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 48 l3 -3 l3 3 l3 -3 l3 3 l3 -3" fill="none" stroke="#f3f7ed" stroke-width="2"/>
+  <path d="M14 34 l-6 -8 M50 34 l6 -8" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

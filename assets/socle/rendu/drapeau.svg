@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Drapeau planté sur une étape franchie de la carte du monde. -->
-  <path d="M8 30 L8 3" stroke="#2B1A33" stroke-width="3" stroke-linecap="round"/>
-  <path d="M8 4 L27 9 L8 15 Z" fill="#3E8E41" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M8 30 L8 3" stroke="#21202d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8 4 L27 9 L8 15 Z" fill="#5c923a" stroke="#21202d" stroke-width="2" stroke-linejoin="round"/>
 </svg>
+<!-- palette du style unique -->

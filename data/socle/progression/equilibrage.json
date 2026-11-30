@@ -80,7 +80,7 @@
     "image": "page-du-journal"
   },
   "devoilement": {
-    "_note": "Le dévoilement (V1, mission B2 ; src/socle/progression/devoilement.js) : chaque bouton ou système de l'interface apparaît quand le tutoriel atteint son étape (etape : id d'une étape de tutoriel.json), jamais avant ; selecteur : où il est dans l'interface (lu par provisoire.js tant que l'interface ne lit pas estDevoile). Une ancienne partie a tout de dévoilé. verrouRayonPx : sur la carte, à une étape verrou, le toucher répond dans ce rayon autour du bâtiment visé (px de la maquette). provisoire.batimentsDuTravail : les intérieurs où la pastille provisoire « Toi : × n » s'affiche.",
+    "_note": "Le dévoilement (V1, mission B2 ; src/socle/progression/devoilement.js) : chaque bouton ou système de l'interface apparaît quand le tutoriel atteint son étape (etape : id d'une étape de tutoriel.json), jamais avant ; selecteur : où il est dans l'interface (lu par src/socle/interface/devoilement.js, qui cache sans retirer). Une ancienne partie a tout de dévoilé. verrouRayonPx : sur la carte, à une étape verrou, le toucher répond dans ce rayon autour du bâtiment visé (px de la maquette).",
     "verrouRayonPx": 70,
     "systemes": {
       "or": { "selecteur": ".barre-haut .compteur[data-ressource=\"or\"]", "etape": "bienvenue" },
@@ -95,8 +95,7 @@
       "volet": { "selecteur": ".barre-haut .volet-fleche", "etape": "entrepot_revele" },
       "carte": { "selecteur": ".barre-bas [data-bouton=\"carte\"]", "etape": "fin" },
       "aide": { "selecteur": ".aide-bouton", "etape": "fin" }
-    },
-    "provisoire": { "batimentsDuTravail": ["ferme", "magasin"] }
+    }
   },
   "fenetres": {
     "_note": "Les fenêtres qui s'ouvrent seules (phase 8, mission Jorys 6 ; src/socle/progression/fenetres.js) : le calendrier au premier lancement d'un nouveau jour réel (P29) et la fin d'un chapitre. Elles attendent leur moment : aucune fenêtre ouverte (« Pendant ton absence » d'abord), ni étape guidée du tutoriel, ni boîte du mentor, ni attaque ou combat. verificationSecondes : tous les combien de secondes réelles le moment est relu. taille : leur taille de fenêtre (socle/interface). lueurMs : la case du jour brille ce temps-là, en boucle.",
@@ -200,7 +199,6 @@
     "regles": [
       { "id": "attaque_en_cours", "mesure": "attaque_en_cours" },
       { "id": "nuit_proche", "mesure": "nuit_proche", "seuilSecondes": 60 },
-      { "id": "expedition_revenue", "mesure": "expedition_revenue", "montrer": { "batiment": "porte_des_expeditions" } },
       { "id": "quete_a_reclamer", "mesure": "quete_a_reclamer", "montrer": { "fenetre": "quetes", "onglet": "jour" } },
       { "id": "palier_a_reclamer", "mesure": "palier_a_reclamer", "montrer": { "fenetre": "quetes", "onglet": "route" } },
       { "id": "bulle_a_ramasser", "mesure": "bulle_a_ramasser" },

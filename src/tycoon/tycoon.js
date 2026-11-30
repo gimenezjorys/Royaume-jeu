@@ -25,7 +25,7 @@ import { brancherLesSpecialites } from './specialites.js';
 import { avancerLaForge, brancherLaForge } from './forge.js';
 import { declarerObjetDeCarte, ouvrirCarteDesVilles } from '../socle/rendu/rendu.js';
 
-export { facteurDeTravail } from './travail.js';
+export { facteurDeTravail, facteurAvecToi } from './travail.js';
 export { migrer } from './etat.js';
 export { ameliorer, infosDuBatiment, raisonDuBlocage, rattraperLesChantiers } from './batiments.js';
 export { recolter, recoltePossible, mettreEnVente, miseEnVentePossible } from './production.js';

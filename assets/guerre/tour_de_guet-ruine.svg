@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <!-- Tour de guet en ruine, selon la charte. -->
-  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#2B1A33" opacity=".2"/>
-  <path d="M44 100 L52 70 h16 L76 100 z" fill="#8A8F94" stroke="#2B1A33" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M48 84 l24 -20 M48 64 l24 20" stroke="#2B1A33" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="60" cy="106" rx="46" ry="7" fill="#21202d" opacity=".2"/>
+  <path d="M44 100 L52 70 h16 L76 100 z" fill="#8a8f94" stroke="#21202d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 84 l24 -20 M48 64 l24 20" stroke="#21202d" stroke-width="2" stroke-linejoin="round" fill="none"/>
 </svg>
+<!-- palette du style unique -->
