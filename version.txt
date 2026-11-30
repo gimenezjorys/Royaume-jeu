@@ -1,1 +1,1 @@
-Jeu publié : jeu-du-royaume main 9b6ed01 (marche du personnage en images, corps selon le visage ; correction des arrêts sur iPhone, ville vivante, succès, colporteur), 30 nov. 2026
+Jeu publié : jeu-du-royaume main 2f73b99 (dynastie, salle des trophées, bonus du journal appliqués, corrections des demandes ; marche en images, ville vivante, succès, colporteur, correction des arrêts sur iPhone), 30 nov. 2026

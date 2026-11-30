@@ -48,7 +48,14 @@ export function quantite(idRessource) {
 
 // Le plus qu'on peut avoir de cette ressource. Infini pour une ressource non plafonnée (l'or).
 export function plafond(idRessource) {
-  return ficheRessource(idRessource).plafonne ? partieDe(ZONE).plafond : Infinity;
+  if (!ficheRessource(idRessource).plafonne) return Infinity;
+  return Math.round(partieDe(ZONE).plafond * bonusDePlafond.reduce((produit, fonction) => produit * fonction(), 1));
+}
+
+// Une autre zone agrandit la place du stock (les pages du journal du grand-père, socle/progression : « +1 % de stock »).
+const bonusDePlafond = [];
+export function declarerBonusDePlafond(fonction) {
+  bonusDePlafond.push(fonction);
 }
 
 export function placeLibre(idRessource) {

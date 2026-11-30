@@ -30,4 +30,4 @@ export function ajouterDesCles(rarete, nombre = 1) {
 
 // V1, mission P4 : la guerre n'exporte pas encore declarerMembresOccupes depuis guerre.js (DEMANDE à Jorys A dans
 // journal/demandes.md). On le prend dans expeditions.js en attendant ; à retirer quand guerre.js l'exporte.
-export { declarerMembresOccupes } from '../guerre/expeditions.js';
+export { declarerMembresOccupes } from '../guerre/guerre.js';

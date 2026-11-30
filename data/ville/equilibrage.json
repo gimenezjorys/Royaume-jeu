@@ -703,6 +703,7 @@
     "_note": "Les boutons propres aux bâtiments de la ville, sous eux sur la ville (phase 7, mission Paulin 2 ; infosDuBatiment(id).actions) : ce qui manque pour monter le manoir, les héros à recruter à la taverne (quand le recrutement est ouvert), l'écran des habitants aux logements, Nettoyer à la main sous une ruine qui a une pièce (la taverne). icones : chemins d'images existantes.",
     "icones": {
       "manque": "assets/socle/effets/icones/cadenas.webp",
+      "trophees": "assets/guerre/stats/etoile.webp",
       "heros": "assets/socle/effets/icones/recruter.webp",
       "habitants": "assets/ville/villageois.svg", "accelerer": "assets/socle/effets/icones/accelerer.webp", "nettoyer": "assets/socle/effets/icones/nettoyer.webp", "coffres": "assets/socle/effets/icones/pret.webp"
     }

@@ -65,5 +65,14 @@ export function productionParMinute(fiche, niveau, villageois = 0, bonheur = 1) 
 
 // Ce qui multiplie la production en ce moment : réduite la nuit, entière le jour.
 export function facteurDuMoment() {
-  return estNuit() ? lireDonnees(ZONE).formules.facteurDeNuit : 1;
+  let facteur = estNuit() ? lireDonnees(ZONE).formules.facteurDeNuit : 1;
+  for (const fonction of facteursDeProduction) facteur *= fonction();
+  return facteur;
+}
+
+// Une autre zone multiplie toute la production (la dynastie de socle/progression : l'héritage d'une génération).
+// fonction() renvoie le facteur du moment (1 : rien ne change).
+const facteursDeProduction = [];
+export function declarerFacteurDeProduction(fonction) {
+  facteursDeProduction.push(fonction);
 }

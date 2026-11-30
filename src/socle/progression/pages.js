@@ -7,6 +7,8 @@
 // page, pages dont la fenêtre n'est pas encore passée. Une ancienne partie reçoit au chargement les pages de ses places
 // fortes déjà tombées et de leurs villages, sans fenêtre (rattrapage, rien ne se reverse).
 
+import { declarerBonusDePlafond, declarerFacteurDeProduction } from '../economie/economie.js';
+import { declarerFacteurDeGuerre } from '../../guerre/guerre.js';
 import { ecouter, emettre, jeMene, lireDonnees, partieDe, texte } from '../noyau/noyau.js';
 import { listeDesActes } from './actes.js';
 
@@ -111,6 +113,13 @@ function rattraper() {
 
 // À appeler une fois (progression.js le fait en se chargeant). Les pages avancent là où la partie avance (chez le meneur).
 export function brancherLesPages() {
+  // Les bonus des pages s'appliquent enfin (30 nov. 2026 : ils étaient affichés, lus par personne) : production et
+  // place du stock (économie), butin et expérience des combats (guerre). Avant qu'une partie soit chargée : rien.
+  const part = (type) => (partieDe(ZONE)?.pages ? bonusDesPages()[type] ?? 0 : 0);
+  declarerFacteurDeProduction(() => 1 + part('production'));
+  declarerBonusDePlafond(() => 1 + part('stock'));
+  declarerFacteurDeGuerre('butin', () => 1 + part('butin'));
+  declarerFacteurDeGuerre('experience', () => 1 + part('experience'));
   ecouter('ville_prise', ({ ville }) => jeMene() && pageDeLaPlaceForte(ville));
   ecouter('village_libere', (donnees) => jeMene() && pageDuVillage(donnees));
   ecouter('partie_chargee', () => jeMene() && rattraper());

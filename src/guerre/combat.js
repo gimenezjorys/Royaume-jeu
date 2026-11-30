@@ -28,6 +28,7 @@ import { agir, declarerAction, emettre, jeMene, maintenant, texte } from '../soc
 import { encaisser } from '../socle/economie/economie.js';
 import { avecLAuteur } from '../socle/effets/auteurs.js';
 import { ZONE, donnees, partie } from './etat.js';
+import { facteurDeGuerre } from './bonus.js';
 import { donnerDeLExperience, experienceDesEnnemis, membre } from './heros.js';
 import { etapeNumero, franchir, lotConnu, membresOccupes } from './expeditions.js';
 import { ennemisDuCamp } from './camps.js';
@@ -222,7 +223,7 @@ export function appliquerLeResultat(resultat, distant = false) {
   noterCommeJoue(resultat.cle);
   noterLaSorte(resultat.sorte);
   const butin = encaisser(lotConnu(resultat.butin || {}));
-  const experience = experienceDesEnnemis(resultat.tombes || []);
+  const experience = Math.round(experienceDesEnnemis(resultat.tombes || []) * facteurDeGuerre('experience'));
   for (const uid of resultat.uids || []) donnerDeLExperience(uid, experience);
   const { cle, sorte, etape, issue } = resultat;
   emettre('combat_termine', { etape, issue, butin, experience, sorte, cle, distant });
@@ -561,7 +562,12 @@ function fois(lot, facteur) {
   return Object.fromEntries(Object.entries(lot).map(([id, n]) => [id, n * facteur]));
 }
 
+// Le butin de l'issue, avec les bonus des autres zones (les pages du journal : bonus.js).
 function butinDeLIssue(issue) {
+  return fois(butinSansBonus(issue), facteurDeGuerre('butin'));
+}
+
+function butinSansBonus(issue) {
   if (combat.options.apprentissage) return {};
   const tombes = additionner(combat.ennemis.filter((u) => u.vie <= 0).map((u) => u.butin));
   if (issue === 'victoire' && combat.options.prime) return additionner([tombes, fois(etapeNumero(combat.etape).butinParHeure, reglages().primeDeVictoire)]);
@@ -596,7 +602,7 @@ function terminer(issue) {
     return;
   }
   combat.butin = lotConnu(resultat.butin);
-  combat.experience = experienceDesEnnemis(resultat.tombes);
+  combat.experience = Math.round(experienceDesEnnemis(resultat.tombes) * facteurDeGuerre('experience'));
   emettre('combat_termine', { etape: combat.etape, issue, butin: combat.butin, experience: combat.experience, sorte: combat.sorte, cle: combat.cle, distant: false });
   if (issue === 'victoire' && combat.options.franchir) emettre('combat_gagne', { etape: combat.etape });
   if (!resultat.garder) oublierUnCombatLocal(combat.cle);

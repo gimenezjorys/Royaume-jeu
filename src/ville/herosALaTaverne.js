@@ -56,7 +56,8 @@ function recruterIci(idCandidat) {
   const candidat = etat().candidats.find((c) => c.id === idCandidat);
   if (!candidat || !recrutementOuvert()) return null;
   etat().candidats = etat().candidats.filter((c) => c.id !== idCandidat);
-  return domaine('guerre').recruterHeros(candidat.fiche);
+  // Un héros déjà au royaume gagne une étoile au lieu d'arriver en double (accueillirUnHeros de la guerre, A3).
+  return domaine('guerre').accueillirUnHeros(candidat.fiche);
 }
 
 // Partie commune (phase 9, mission Paulin 9-2) : recruter est un geste (gesteCommun du noyau), joué chez le meneur ; un
