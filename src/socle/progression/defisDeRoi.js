@@ -82,7 +82,9 @@ function compter(nom, donnees = {}) {
   const fiche = ficheDuDefi();
   if (!jeMene() || !fiche || etat().reclame || fiche.mesure !== 'evenement' || fiche.evenement !== nom) return;
   if (fiche.si && !Object.entries(fiche.si).every(([cle, valeur]) => donnees[cle] === valeur)) return;
-  etat().avance += fiche.compte === 'etoiles' ? Math.max(0, (donnees.etoiles ?? 0) - (donnees.avant ?? 0)) : (fiche.pas ?? 1);
+  // compte variation (V2 FIN, décision de Jorys) : ce qui a été gagné pendant la saison (ressource_changee positive), pas le stock.
+  const pas = { etoiles: () => Math.max(0, (donnees.etoiles ?? 0) - (donnees.avant ?? 0)), variation: () => Math.max(0, donnees.variation ?? 0) }[fiche.compte];
+  etat().avance += pas ? pas() : (fiche.pas ?? 1);
   noterSiAtteint();
 }
 

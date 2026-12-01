@@ -1,0 +1,15 @@
+{
+  "gain.plus": "+{n}",
+  "commune.fait.batiment_ameliore": "{qui} ha mejorado {batiment} (nivel {niveau})",
+  "commune.fait.heros_recrute": "{qui} ha reclutado a {heros}",
+  "commune.fait.quete_reclamee": "{qui} ha cogido la recompensa de una misión diaria",
+  "commune.fait.calendrier_reclame": "{qui} ha cogido el regalo del calendario",
+  "commune.fait.route_palier_reclame": "{qui} ha cogido un escalón de la ruta del reino",
+  "commune.fait.saison_palier_reclame": "{qui} ha cogido un escalón de la temporada",
+  "commune.fait.etape_franchie": "{qui} ha superado la etapa {etape}",
+  "commune.fait.zone_liberee": "{qui} ha liberado el barrio {zone}",
+  "commune.fait.batiment_libere": "{qui} ha liberado {batiment}",
+  "commune.fait.groupe_pris": "{qui} sale a interceptar un grupo de enemigos",
+  "commune.fait.groupe_arrete": "{qui} ha detenido un grupo de enemigos",
+  "commune.fait.ville_prise": "{qui} ha tomado {ville}"
+}

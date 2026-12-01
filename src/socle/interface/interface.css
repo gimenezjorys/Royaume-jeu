@@ -701,6 +701,7 @@ body { display: grid; place-items: center; }
 #interface > .alerte[hidden], .alerte-bouton[hidden] { display: none; }
 #interface > .alerte.alerte-en-cours { padding-right: calc(12 * var(--u)); background: #E63946; color: #fff; animation: alerte-bat 0.9s ease-in-out infinite alternate; }
 .alerte-texte { margin: 0; font-size: calc(14 * var(--ut)); }
+.alerte-cloche { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); object-fit: contain; }
 .alerte-bouton { flex: none; min-height: calc(36 * var(--u)); padding: calc(2 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--ut)); pointer-events: auto; }
 .combat-groupes { margin: 0; font-weight: 700; }
 .combat-conseil { margin: 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--clair); font-weight: 800; }
@@ -822,6 +823,8 @@ body { display: grid; place-items: center; }
     top: calc((var(--cadre-haut) + 2) * var(--u) + var(--encoche-haut)); width: calc(196 * var(--u));
     flex-direction: column; align-items: stretch; gap: calc(4 * var(--u));
   }
+  /* Mode gaucher : le titre et la sortie de la pièce passent à droite (interieur.css), la boîte passe donc à gauche (T1, bug 3). */
+  #interface.gaucher.dans-un-interieur > .dialogue { right: auto; left: calc(8 * var(--u) + var(--encoche-gauche)); }
   #interface.dans-un-interieur > .dialogue .dialogue-portrait { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
   #interface.dans-un-interieur > .dialogue .dialogue-texte { font-size: calc(13 * var(--ut)); }
   #interface.dans-un-interieur > .dialogue-compacte .dialogue-corps { grid-template-columns: 1fr; }
@@ -1092,6 +1095,8 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 }
 .accueil-sous-titre { margin: 0 0 calc(4 * var(--u)); font-size: calc(15 * var(--ut)); color: #F4E7C5; text-shadow: 0 1px 2px #000; }
 .accueil-mode { display: flex; gap: calc(8 * var(--u)); }
+/* Sur un portail de jeux (src/socle/noyau/portail.js) : ni Multijoueur ni compte. */
+.portail .accueil-mode, .portail .accueil-compte { display: none; }
 .accueil-mode .bouton { flex: 1; min-height: calc(40 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(15 * var(--ut)); }
 .bouton.accueil-principal { min-height: calc(58 * var(--u)); font-family: var(--titre); font-size: calc(24 * var(--ut)); }
 .accueil-ligne { display: flex; gap: calc(8 * var(--u)); }
@@ -1133,6 +1138,8 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .parametres-interrupteur.actif { background: linear-gradient(#FBE08A, var(--or) 45%, #DFA233); }
 .parametres-note { margin: 0; font-size: calc(14 * var(--ut)); }
 .parametres-boutons { display: grid; gap: calc(8 * var(--u)); }
+.parametres-langues { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(6 * var(--u)); }
+.parametres-langues .parametres-interrupteur { min-width: calc(84 * var(--u)); }
 .parametres-version { margin: calc(4 * var(--u)) 0 0; font-size: calc(12 * var(--ut)); opacity: 0.7; text-align: right; }
 .nouvelle-partie p { margin: 0; }
 .nouvelle-compte { font-weight: 700; }

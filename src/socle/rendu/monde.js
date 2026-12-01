@@ -253,7 +253,8 @@ export class Monde extends Phaser.Scene {
   reglerSelonLeZoom() {
     const { zooms } = reglages();
     const zoom = this.camera.zoom();
-    for (const { nom } of this.dessines.values()) nom?.setVisible(zoom >= zooms.nomsDes);
+    // V2 FIN, décision de Jorys (T2, bug 9) : un lieu encore sous le brouillard (état ferme) ne montre pas son nom.
+    for (const { nom, lieu } of this.dessines.values()) nom?.setVisible(zoom >= zooms.nomsDes && lieu?.etat !== 'ferme');
     this.jetons.clear();
     const s = zooms.silhouettes;
     if (zoom >= s.zoomMax) return;

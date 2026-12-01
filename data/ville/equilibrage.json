@@ -64,7 +64,8 @@
       },
       "productionDeBase": {},
       "bonheurParNiveau": 3,
-      "defenseEnSiegeParNiveau": 15
+      "defenseEnSiegeParNiveau": 5,
+      "croissanceDuCout": 1.45
     },
     "hopital": {
       "id": "hopital",
@@ -80,7 +81,8 @@
       },
       "productionDeBase": {},
       "bonheurParNiveau": 2,
-      "soinParNiveau": 0.15
+      "soinParNiveau": 0.15,
+      "croissanceDuCout": 1.45
     }
   },
   "manoir": {
@@ -407,6 +409,7 @@
   },
   "interieurs": {
     "_note": "La pièce de la taverne (moule commun de socle/rendu). attente : la case où un villageois attend d'être servi ; tables : les cases où il s'assoit ensuite. Un villageois entre toutes les visiteurSecondes et repart au bout de patienceSecondes s'il n'est pas servi.",
+    "manoir": {"_note": "V2 FIN : la pièce du manoir (piece-manoir, en perspective : data/socle/rendu, interieur.perspective.familles.manoir). On y nettoie à la main (E2, option C) ; le tableau ouvre les gérants.", "colonnes": 7, "lignes": 8, "sol": "bois", "entree": {"colonne": 3, "ligne": 7}, "postes": [{"id": "tableau", "type": "tableau_gerants", "colonne": 5, "ligne": 1}]},
     "taverne": {
       "colonnes": 7,
       "lignes": 8,

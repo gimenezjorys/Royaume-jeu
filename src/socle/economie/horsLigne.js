@@ -160,7 +160,9 @@ export function bilanHorsLigne(secondesAbsent) {
     }
     if (produitGarde > gain) bilan.perdu[id] = produitGarde - gain;
   }
-  bilan.ateliers = liste.filter((a) => Object.keys(a.gagne).length || Object.keys(a.pris).length).map(({ id, nom, gagne, pris }) => ({ id, nom, gagne, pris }));
+  // Un producteur dont tout a été transformé (la ferme pour le magasin) garde sa ligne, avec ce qu'il a produit (T1, bug 5).
+  const aProduit = (a) => Object.values(a.produit).some((n) => Math.floor(n) > 0);
+  bilan.ateliers = liste.filter((a) => Object.keys(a.gagne).length || Object.keys(a.pris).length || aProduit(a)).map(({ id, nom, gagne, pris, produit }) => ({ id, nom, gagne, pris, produit }));
   return bilan;
 }
 

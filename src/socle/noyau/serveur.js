@@ -10,6 +10,7 @@
 import { lireDonnees } from './donnees.js';
 import { emettre } from './diffusion.js';
 import { modeDeLaPartie } from './meneur.js';
+import { surUnPortail } from './portail.js';
 
 const ZONE = 'socle/noyau';
 const CLE_JETON = 'jeu-du-royaume.jeton';
@@ -37,6 +38,7 @@ function enLocal(hote) {
 
 // Vrai quand on sait où chercher le serveur : une adresse en ligne est réglée, ou le jeu est ouvert en local.
 export function serveurConnu() {
+  if (surUnPortail()) return false; // sur un portail de jeux : pas de compte ni de jeu en ligne (portail.js)
   return Boolean(reglages().adresse) || enLocal(window.location.hostname);
 }
 
@@ -135,7 +137,11 @@ export async function appelerLeServeur(chemin, { methode = 'POST', corps, avecJe
       ...(keepalive && (texte?.length ?? 0) < KEEPALIVE_MAX ? { keepalive: true } : {}),
     });
     const donnees = await reponse.json();
-    if (avecJeton && reponse.status === 401) oublierLaSession();
+    if (avecJeton && reponse.status === 401 && lireJeton()) {
+      // Le serveur a fermé la session (mot de passe reposé par un admin, sessions fermées) : on le dit (T4, bug 3).
+      oublierLaSession();
+      emettre('expulse_village', { raison: 'session' });
+    }
     return { statut: reponse.status, ...(donnees.ok === undefined ? { ok: reponse.ok, ...donnees } : donnees) };
   } catch {
     return { ok: false, raison: 'hors_ligne' };

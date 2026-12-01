@@ -96,6 +96,7 @@
     ],
     "_noteVisageDuGenre": "Le visage proposé quand on choisit un genre à la création (retour de Paulin, 29 nov. 2026) ; le joueur peut ensuite en prendre un autre.",
     "visageDuGenre": { "homme": "rond", "femme": "souriant", "non_binaire": "rieur" },
+    "peauxPeintes": { "_note": "V2 FIN : la couleur de peau choisie -> la version peinte des portraits (personnage-visage-<n>-<suffixe>, lot 6 « peaux ») ; une couleur absente garde le portrait d origine.", "#B97A4E": "brune", "#8A5530": "noire", "#5C3A22": "noire" },
     "visages": [
       "rond",
       "souriant",

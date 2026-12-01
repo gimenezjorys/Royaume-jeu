@@ -7,7 +7,7 @@
 // (les trois coffres de la ville, leurs clés, l'attente et son prix en gemmes, le bouton Chances ; ouvert par le
 // bouton Coffres de la taverne : ouvrirPanneau(PANNEAU_DES_HEROS, { onglet: 'coffres' })).
 
-import { lireDonnees, texte } from '../noyau/noyau.js';
+import { formatDeLaLangue, lireDonnees, texte } from '../noyau/noyau.js';
 import {
   chancesDuCoffre, clesPossedees, coffreEnAttente, coffresOuverts, coffresPossedes, dureeDAttente, herosCandidats, lancerLAttente,
   ouverturesAvantLaGarantie, ouvrirUnCoffre, raretesDesCoffres, raisonDeNePasOuvrir, recrutementOuvert, recruterALaTaverne,
@@ -33,8 +33,9 @@ const VILLE = 'ville';
 function statistiquesDeDepart(fiche) {
   const multiplicateur = lireDonnees(GUERRE).raretes[fiche.rarete].multiplicateur;
   return STATISTIQUES.map((id) => {
-    const valeur = Math.round(fiche[id] * multiplicateur * PRECISION) / PRECISION;
-    return texte(ZONE, 'heros.stat', { nom: texte(GUERRE, `statistique.${id}.nom`), n: valeur.toLocaleString('fr-FR') });
+    const precision = id === 'vie' ? 1 : PRECISION; // la vie s'affiche entière (T2, bug 2 : « Vie 93,8 »)
+    const valeur = Math.round(fiche[id] * multiplicateur * precision) / precision;
+    return texte(ZONE, 'heros.stat', { nom: texte(GUERRE, `statistique.${id}.nom`), n: valeur.toLocaleString(formatDeLaLangue()) });
   }).join(' · ');
 }
 
@@ -93,10 +94,10 @@ function texteDuGain(resultat) {
 }
 
 function texteDeChance({ sorte, pourcent, lot, raretes }) {
-  const p = pourcent.toLocaleString('fr-FR');
+  const p = pourcent.toLocaleString(formatDeLaLangue());
   const ligne = texte(ZONE, `coffres.chance.${sorte}`, { p, n: lot.nombre, m: lot.minutes, nom: lot.id ? nomDeRessource(lot.id).toLowerCase() : '' });
   if (!raretes.length) return ligne;
-  const detail = raretes.map((r) => texte(ZONE, 'coffres.chance.rarete', { rarete: texte(GUERRE, `rarete.${r.rarete}`), p: r.pourcent.toLocaleString('fr-FR') }));
+  const detail = raretes.map((r) => texte(ZONE, 'coffres.chance.rarete', { rarete: texte(GUERRE, `rarete.${r.rarete}`), p: r.pourcent.toLocaleString(formatDeLaLangue()) }));
   return `${ligne} (${detail.join(', ')})`;
 }
 

@@ -70,6 +70,21 @@ function rendreUneEntree() {
   if (aRendre === 1) setTimeout(retirerLesEntreesRendues);
 }
 
+// Une scène hors de la ville (pièce, carte, combat : socle/rendu, retour.js) pose elle aussi une entrée : Retour, sans
+// fenêtre ouverte, appelle alors son auRetour (T3, bug 5 : Retour dans une pièce quittait le jeu).
+let auRetourDeLaScene = null;
+
+export function entrerDansUneScene(auRetour) {
+  if (!auRetourDeLaScene) poserUneEntree();
+  auRetourDeLaScene = auRetour;
+}
+
+export function sortirDeLaScene() {
+  if (!auRetourDeLaScene) return;
+  auRetourDeLaScene = null;
+  rendreUneEntree();
+}
+
 // Une entrée de fenêtre sans fenêtre ouverte vient d'avant un rechargement de la page : Retour passe par-dessus.
 function surRetour(evenement) {
   if (retoursDuJeu > 0) {
@@ -77,6 +92,13 @@ function surRetour(evenement) {
     return;
   }
   const dessus = pile[pile.length - 1];
+  if (!dessus && auRetourDeLaScene && entrees > 0) {
+    entrees -= 1;
+    const auRetour = auRetourDeLaScene;
+    auRetourDeLaScene = null;
+    auRetour();
+    return;
+  }
   if (!dessus || entrees === 0) {
     if (!pile.length && evenement.state?.fenetre) history.back();
     return;

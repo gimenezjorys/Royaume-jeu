@@ -129,9 +129,26 @@ function montrerUnePage() {
 function imageDuCouronnement() {
   const { image, rang } = lireDonnees(ZONE).couronnement;
   const chemin = imageDe(image);
+  const trone = imageDe(lireDonnees(ZONE).couronnement.trone);
+  // V2 FIN : la couronne posée au-dessus du trône (planche couronnement), quand les deux sont au registre.
+  if (chemin && trone) {
+    return creer('div.couronnement-scene', {}, [
+      creer('img.couronnement-trone', { src: adresse(trone), alt: '' }),
+      creer('img.couronnement-image', { src: adresse(chemin), alt: '' }),
+    ]);
+  }
   if (chemin) return creer('img.couronnement-image', { src: adresse(chemin), alt: '' });
   if (imageDe(`rang-${rang}`)) return blasonDuRang({ id: rang, nom: texte(ZONE, `rang.${rang}.nom`) });
   return creer('div.fete-ecusson', {}, [creer('span', { texte: texte(ZONE, 'couronnement.ecusson') })]);
+}
+
+// Le règne qui commence, avec la médaille de renommée (planche couronnement) devant la phrase quand elle est au registre.
+function ligneDuRegne() {
+  const medaille = imageDe(lireDonnees(ZONE).couronnement.medaille);
+  return creer('p.quetes-explication.couronnement-regne', {}, [
+    medaille ? creer('img.couronnement-medaille', { src: adresse(medaille), alt: '' }) : null,
+    creer('span', { texte: texte(ZONE, 'couronnement.regne') }),
+  ]);
 }
 
 function monterLeCouronnement(donnees, signal) {
@@ -140,7 +157,7 @@ function monterLeCouronnement(donnees, signal) {
     creer('h2', { texte: texte(ZONE, 'couronnement.titre') }),
     creer('p.quetes-explication', { texte: texte(ZONE, 'couronnement.phrase') }),
     creer('div.fin-de-chapitre-lot', {}, [lotEnIcones(lotDuCouronnement())]),
-    creer('p.quetes-explication', { texte: texte(ZONE, 'couronnement.regne') }),
+    ligneDuRegne(),
     boutonDeReponse(texte(ZONE, 'couronnement.continuer'), () => fermerPanneau(COURONNEMENT), signal),
   ]);
 }

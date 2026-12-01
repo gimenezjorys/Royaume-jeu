@@ -1,0 +1,15 @@
+{
+  "gain.plus": "+{n}",
+  "commune.fait.batiment_ameliore": "{qui} upgraded {batiment} (level {niveau})",
+  "commune.fait.heros_recrute": "{qui} recruited {heros}",
+  "commune.fait.quete_reclamee": "{qui} claimed a daily quest reward",
+  "commune.fait.calendrier_reclame": "{qui} claimed the calendar gift",
+  "commune.fait.route_palier_reclame": "{qui} claimed a kingdom road tier",
+  "commune.fait.saison_palier_reclame": "{qui} claimed a season tier",
+  "commune.fait.etape_franchie": "{qui} cleared stage {etape}",
+  "commune.fait.zone_liberee": "{qui} freed the {zone} district",
+  "commune.fait.batiment_libere": "{qui} freed {batiment}",
+  "commune.fait.groupe_pris": "{qui} is off to intercept a group of enemies",
+  "commune.fait.groupe_arrete": "{qui} stopped a group of enemies",
+  "commune.fait.ville_prise": "{qui} took {ville}"
+}

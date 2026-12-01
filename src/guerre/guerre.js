@@ -45,7 +45,7 @@ export { declarerFacteurDeGuerre } from './bonus.js';
 export { declarerMembresOccupes } from './expeditions.js';
 export { migrer } from './etat.js';
 export { statistique, statistiquesDuPersonnage, emplacementsDEquipement, uniteDuPersonnage } from './personnage.js';
-export { imageDeLaVille, imageDeLEngin, imageDuCombattant, portraitDuCombattant, imageDuPersonnage, imagesDuPersonnage, imageDuVisage, portraitDuPersonnage } from './images.js';
+export { imageDeLaVille, imageDeLEngin, imageDuCombattant, portraitDuCombattant, imageDuPersonnage, imagesDuPersonnage, imageDuVisage, corpsAZones, portraitDuPersonnage } from './images.js';
 export { puissanceGlobale, nomDeLaPuissance } from './puissance.js';
 export { infosDuBatiment, ameliorer, rattraperLesChantiers, nomDuBatiment } from './batiments.js';
 export { GROUPE_DES_CHANTIERS, finirEnGemmes } from './gemmesDeLaGuerre.js';

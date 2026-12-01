@@ -2,7 +2,7 @@
 // On importe toujours depuis ce fichier, jamais depuis les autres fichiers du dossier :
 //   import { lireDonnees, etat, emettre } from '../socle/noyau/noyau.js';
 
-export { lireDonnees, texte } from './donnees.js';
+export { choisirLaLangue, formatDeLaLangue, LANGUES, langueDuJeu, lireDonnees, texte } from './donnees.js';
 export { etat, partieDe, declarerPartieNeuve } from './etat.js';
 export { emettre, ecouter } from './diffusion.js';
 export { tempsDeJeu, estNuit, jourDeJeu, secondesAvantChangement, dureeDUneJournee, surChaqueTic, vitesseDuTemps, mettreEnPause, reprendre, estEnPause } from './horloge.js';

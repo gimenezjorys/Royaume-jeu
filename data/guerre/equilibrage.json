@@ -6,7 +6,8 @@
     "partPremiereVague": 0.7,
     "partParVagueSuivante": 0.15,
     "vaguesParNuit": 3,
-    "bossToutesLesNuits": 10
+    "bossToutesLesNuits": 10,
+    "nuitPlafond": 30
   },
   "puissance": {
     "_note": "Puissance globale (document §3.5) : somme des niveaux de tous les bâtiments, ceux d'un quartier listé ici comptés plus (militaires × 1,5). Elle fixera le rang des ennemis (phase 4) et fait avancer la route du royaume.",
@@ -246,7 +247,7 @@
     "armurerie": { "id": "armurerie", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 320, "bois": 40, "fer": 20 } },
     "camp_entrainement": { "id": "camp_entrainement", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 300, "bois": 50, "pierre": 30 } },
     "porte_des_expeditions": { "id": "porte_des_expeditions", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 280, "bois": 60, "pierre": 40 } },
-    "remparts": { "id": "remparts", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 8, "coutDeBase": { "or": 80, "pierre": 30, "bois": 30 }, "croissanceDuCout": 2 },
+    "remparts": { "id": "remparts", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 8, "coutDeBase": { "or": 80, "pierre": 30, "bois": 30 }, "croissanceDuCout": 1.75 },
     "tours": { "id": "tours", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 30, "coutDeBase": { "or": 300, "pierre": 60, "bois": 40, "fer": 10 } },
     "pieges": { "id": "pieges", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 15, "coutDeBase": { "or": 220, "bois": 50, "fer": 15 } },
     "tour_de_guet": { "id": "tour_de_guet", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 30, "coutDeBase": { "or": 240, "bois": 60, "pierre": 30 } },
@@ -272,7 +273,7 @@
     },
     "vagueToutesLesNuits": 4,
     "forceDesPremieresNuits": [1.1, 1.1, 1.12],
-    "groupes": { "ennemisParGroupe": 3, "groupesMax": 4, "desPremieresNuits": [1, 2, 3], "retardEntreGroupes": 0.12 },
+    "groupes": { "ennemisParGroupe": 3, "groupesMax": 4, "ennemisMax": 24, "desPremieresNuits": [1, 2, 3], "retardEntreGroupes": 0.12 },
     "interception": { "membresEnPlus": 3, "etapeDuButin": 1 },
     "chancesDesFactions": { "pillards": 4, "nuees": 3, "monstres": 3, "revenants": 3, "rouages": 3 },
     "preavisSecondes": 20,
@@ -339,8 +340,8 @@
     "gardien_de_pierre": { "id": "gardien_de_pierre", "faction": "monstres", "rang": 3, "vie": 450, "attaque": 17, "defense": 8, "vitesse": 0.6, "butin": { "or": 120, "pierre": 20, "fer": 8 }, "menace": 10, "groupe": [1, 1], "boss": false },
     "seigneur_des_pillards": { "id": "seigneur_des_pillards", "faction": "pillards", "rang": 5, "vie": 1400, "attaque": 22, "defense": 12, "vitesse": 0.8, "butin": { "or":  200, "fer":  10 }, "menace": 12, "groupe": [1, 1], "boss": true },
     "regent": { "id": "regent", "faction": "pillards", "rang": 6, "apparence": "seigneur_des_pillards", "vie": 2200, "attaque": 26, "defense": 14, "vitesse": 0.8, "butin": { "or":  500, "fer":  20 }, "menace": 16, "groupe": [1, 1], "boss": true },
-    "grouillant": { "id": "grouillant", "faction": "nuees", "rang": 1, "vie": 40, "attaque": 6, "defense": 1, "vitesse": 1.8, "butin": { "or":  3 }, "menace": 1, "groupe": [4, 8], "boss": false, "vieParSorte": { "nuit": 2 } },
-    "piqueuse": { "id": "piqueuse", "faction": "nuees", "rang": 2, "vie": 60, "attaque": 8, "defense": 2, "vitesse": 1.7, "butin": { "or":  5 }, "menace": 1, "groupe": [3, 6], "boss": false, "vieParSorte": { "nuit": 2 } },
+    "grouillant": { "id": "grouillant", "faction": "nuees", "rang": 1, "vie": 52, "attaque": 8, "defense": 1, "vitesse": 1.8, "butin": { "or":  3 }, "menace": 1, "groupe": [4, 8], "boss": false, "vieParSorte": { "nuit": 2 } },
+    "piqueuse": { "id": "piqueuse", "faction": "nuees", "rang": 2, "vie": 78, "attaque": 10, "defense": 2, "vitesse": 1.7, "butin": { "or":  5 }, "menace": 1, "groupe": [3, 6], "boss": false, "vieParSorte": { "nuit": 2 } },
     "tisseuse_geante": { "id": "tisseuse_geante", "faction": "nuees", "rang": 3, "vie": 150, "attaque": 11, "defense": 4, "vitesse": 1.3, "butin": { "or":  14 }, "menace": 3, "groupe": [1, 3], "boss": false },
     "reine_de_l_essaim": { "id": "reine_de_l_essaim", "faction": "nuees", "rang": 4, "vie": 380, "attaque": 15, "defense": 6, "vitesse": 1.2, "butin": { "or":  45 }, "menace": 6, "groupe": [1, 1], "boss": false },
     "mere_colonie": { "id": "mere_colonie", "faction": "nuees", "rang": 5, "vie": 1100, "attaque": 18, "defense": 8, "vitesse": 1.1, "butin": { "or":  180 }, "menace": 12, "groupe": [1, 1], "boss": true },

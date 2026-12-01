@@ -9,7 +9,7 @@
 // (noyau.personnage et noyau.royaume, actions.js) : tout de suite en solo, par le meneur dans une partie commune.
 
 import { agir, declarerAction } from './actions.js';
-import { lireDonnees } from './donnees.js';
+import { declarerGenreDuTexte, lireDonnees } from './donnees.js';
 import { migrerLeLivre } from './livreNeuf.js';
 import { etat, partieDe } from './etat.js';
 import { moiDansLaCommune } from './meneur.js';
@@ -52,6 +52,13 @@ function personnageRange(pseudo) {
 
 // Le personnage de la partie en cours (une copie : on le change par changerLeJoueur). Dans une partie commune, celui de
 // ce téléphone, avec le nom du royaume.
+// Le genre, lu sans copie (texte() le demande à chaque phrase) ; null avant qu'une partie soit chargée.
+function genreActuel() {
+  const moi = moiDansLaCommune();
+  return (moi ? personnageRange(moi)?.genre : partieDe(ZONE)?.joueur?.genre) ?? null;
+}
+declarerGenreDuTexte(genreActuel);
+
 export function joueur() {
   const noyau = partieDe(ZONE);
   const moi = moiDansLaCommune();

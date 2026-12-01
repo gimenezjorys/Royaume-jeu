@@ -10,7 +10,7 @@
 // Les héros, bêtes et équipements viennent de la guerre (docs/contrats.md) ; les potions sont les ressources
 // de type potion de l'économie. L'écran de l'équipe s'ouvre par le bouton « Héros » du bas.
 
-import { ecouter, lireDonnees, texte } from '../noyau/noyau.js';
+import { ecouter, formatDeLaLangue, lireDonnees, texte } from '../noyau/noyau.js';
 import { ficheRessource, listeDesRessources, nomDeRessource, quantite } from '../economie/economie.js';
 import {
   campDEntrainementOuvert, ceQuiManqueAuxHeros, coutDEntrainement, desequiper, donnerPotion, entrainer, equipementsConnus, equiper, herosDe,
@@ -46,7 +46,7 @@ function bouton(classe, contenu, signal, auTap) {
 }
 
 function nombre(valeur) {
-  return (Math.round(valeur * 10) / 10).toLocaleString('fr-FR');
+  return (Math.round(valeur * 10) / 10).toLocaleString(formatDeLaLangue());
 }
 
 function statistiquesAMontrer(statistiques) {

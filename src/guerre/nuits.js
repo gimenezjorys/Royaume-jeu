@@ -219,6 +219,13 @@ function ennemisDansLePlafond(ennemis, plafond) {
   }).filter(({ nombre }) => nombre > 0);
 }
 
+// Au plus max ennemis (V2 Corrections, T1 bug 2) : chaque sorte garde sa part, au moins un (le boss reste seul).
+function ennemisAuPlus(ennemis, max) {
+  const total = ennemis.reduce((somme, { nombre }) => somme + nombre, 0);
+  if (!max || total <= max) return ennemis;
+  return ennemis.map(({ id, nombre }) => ({ id, nombre: Math.max(1, Math.floor((nombre * max) / total)) }));
+}
+
 // Le plan d'une attaque : qui, quoi, où. options : faction, type et facteur imposés (contre-attaque des camps, mission 4).
 export function preparerUneAttaque(jour, options = {}, aleatoire = Math.random) {
   const faction = options.faction || tirerUneFaction(aleatoire);
@@ -229,7 +236,7 @@ export function preparerUneAttaque(jour, options = {}, aleatoire = Math.random) 
   const plafond = reglageDuDebut(reglages().groupes.desPremieresNuits, jour);
   let force = forceDeLAttaque(jour, branche, type, options, aleatoire);
   force = Math.round(contributions.forceDeLAttaque.reduce((f, fonction) => fonction(f, faction, jour), force));
-  const ennemis = ennemisDansLePlafond(composition(jour, faction, type, rang), plafond);
+  const ennemis = ennemisAuPlus(ennemisDansLePlafond(composition(jour, faction, type, rang), plafond), reglages().groupes.ennemisMax);
   return { jour, faction, type, rang, branche, cible, force, ennemis, groupes: groupesDuPlan(ennemis, force, plafond), origine: options.origine || null };
 }
 

@@ -10,7 +10,7 @@ import { ouvrirLeMarche } from './marcheVue.js';
 import { ouvrirLEtal } from './etalVue.js';
 import { ouvrirTableauDesCommandes } from './tableau.js';
 import { actionDeRecette } from './recettes.js';
-import { actionDeForge } from './forge.js';
+import { actionDeForge, avancerLaForge } from './forge.js';
 import { ouvrirLaForge } from './forgeVue.js';
 import { actionDEngrais } from './engrais.js';
 import { actionDeBoost, coutPourFinirLeChantier } from './gemmesDuTycoon.js';
@@ -101,9 +101,11 @@ export function avancerLesChantiers(secondes) {
 
 // Au retour du joueur (phase 7, mission Paulin 3) : les chantiers avancent du temps de l'absence ; renvoie ceux qui
 // ont fini, [{ id, niveau }] (niveau 0 : une étape de rénovation finie, la ruine attend la suivante).
+// La pièce en forge avance aussi pendant l'absence (piece_forgee la signale si elle finit).
 export function rattraperLesChantiers(secondes) {
   const enCours = fiches().filter((fiche) => batiment(fiche.id).chantier).map((fiche) => fiche.id);
   avancerLesChantiers(secondes);
+  avancerLaForge(secondes);
   return enCours.filter((id) => !batiment(id).chantier).map((id) => ({ id, niveau: batiment(id).niveau }));
 }
 
