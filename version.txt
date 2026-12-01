@@ -1,2 +1,1 @@
-9636abe252b3
-Jeu publié : 1er décembre 2026, images des intérieurs et du monde (pièces, meubles, postes, lieux, bêtes, pré peint, bannière, icône des royaumes) et corrections du hors ligne
+Jeu publié : 1er déc. 2026, main d95887d (forge hors ligne, retour Carte → Ville, V2 FIN, portails, promo)

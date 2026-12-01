@@ -2,7 +2,7 @@
 // lot), la commande spéciale et la caravane ; en bas, Gemmes (l'écran des gemmes de socle/economie, qui se pose sur
 // celle-ci). Il s'ouvre par la bulle du marché. Textes : data/tycoon/textes.fr.json. Mise en page : marche.css.
 
-import { ecouter, jourDeJeu, lireDonnees, surChaqueTic, texte } from '../socle/noyau/noyau.js';
+import { ecouter, formatDeLaLangue, jourDeJeu, lireDonnees, surChaqueTic, texte } from '../socle/noyau/noyau.js';
 import { apresSynchro, ficheRessource, nomDeRessource, quantite } from '../socle/economie/economie.js';
 import { ZONE } from './etat.js';
 import {
@@ -61,7 +61,7 @@ function nom(idRessource) {
 // Une ligne de prix : icône, prix du jour avec sa tendance, stock, et Vendre.
 function ligneDePrix({ id }) {
   const lot = Math.min(lireDonnees(ZONE).marche.prix.lot, Math.floor(quantite(id)));
-  const prix = texte(ZONE, 'marche.prix', { prix: prixDuJour(id).toLocaleString('fr-FR', UN_CHIFFRE_APRES_LA_VIRGULE) });
+  const prix = texte(ZONE, 'marche.prix', { prix: prixDuJour(id).toLocaleString(formatDeLaLangue(), UN_CHIFFRE_APRES_LA_VIRGULE) });
   const tendance = creer('span', prixEnHausse(id) ? 'marche-hausse' : 'marche-baisse', texte(ZONE, prixEnHausse(id) ? 'marche.hausse' : 'marche.baisse'));
   const ligne = creer('li', 'marche-ligne');
   ligne.append(icone(id), creer('span', 'marche-stock', String(Math.floor(quantite(id)))), creer('span', 'marche-prix', prix), tendance,

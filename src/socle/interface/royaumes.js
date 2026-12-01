@@ -16,7 +16,7 @@ import { imageDe } from '../effets/effets.js';
 import {
   attaquesEnLigne, bloquerAuSalon, bloquesAuSalon, chercherDesGuildes, chercherDesRoyaumes, classementDesGuildes, direAuSalon, ecouter, etat, fermerLeSalon, ficheDuRoyaume,
   gesteDeGuilde, guildesEnLigne, invitationsDeGuilde, lireDonnees, lireLeGrandLivre, lireMaGuilde, maGuilde, messagesDuSalon, ouvrirLeSalon, pseudoConnecte, rapportsDesAttaques,
-  signalerAuSalon, texte,
+  signalerAuSalon, texte, formatDeLaLangue,
 } from '../noyau/noyau.js';
 import { ouvrirLaVisite } from '../rendu/rendu.js';
 import { creer } from './elements.js';
@@ -353,7 +353,7 @@ function blocDeLaGuerre(guilde, agir, signal) {
 function blocDuSalon(signal) {
   const liste = creer('ul.discussion-liste.royaumes-salon');
   const moi = pseudoConnecte();
-  const heure = (moment) => new Date(moment).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const heure = (moment) => new Date(moment).toLocaleTimeString(formatDeLaLangue(), { hour: '2-digit', minute: '2-digit' });
   const redessiner = () => {
     const recus = messagesDuSalon().slice(-lireDonnees(ZONE).discussion.gardes);
     liste.replaceChildren(...(recus.length ? recus.map((m) => creer(`li.discussion-message${m.de === moi ? '.moi' : ''}`, { 'data-de': m.de }, [

@@ -212,9 +212,18 @@ function completerUneAnciennePartie() {
   delete zones.aCompleter;
 }
 
+// Un tutoriel passé (« Passer ») ne joue jamais le combat du manoir : ce que l'histoire occupait est libéré (T1, bug 6 :
+// « Manoir · occupé » restait jusqu'au manoir 5). Lu aussi au chargement, pour les parties déjà passées.
+function libererLHistoireSiPassee() {
+  if (!jeMene() || partie().histoire !== true || !partieDe('socle/progression')?.tutoriel?.passe) return;
+  for (const id of reglages().occupesParLHistoire || []) etat().liberes[id] = true;
+}
+
 export function brancherLesZones() {
   declarerSuiteDuCombat('zone', apresLeCombat);
   ecouter('partie_chargee', completerUneAnciennePartie);
+  ecouter('partie_chargee', libererLHistoireSiPassee);
+  ecouter('tutoriel_termine', ({ passe }) => { if (passe) libererLHistoireSiPassee(); });
 }
 
 // ----- Partie commune (phase 9, mission Jorys 9-1) : chaque geste passe par agir (socle/effets/gestes.js) : joué

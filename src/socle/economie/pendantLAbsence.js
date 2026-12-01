@@ -24,8 +24,14 @@ function texteDuLot(lot) {
 }
 
 // Une ligne par ressource gagnée ; la première dit aussi les matières que l'atelier a prises au stock.
-function lignesDeLAtelier({ nom, gagne, pris }) {
+function lignesDeLAtelier({ nom, gagne, pris, produit = {} }) {
   const matieres = texteDuLot(pris);
+  if (!Object.keys(gagne).length) {
+    return Object.entries(produit).filter(([, n]) => Math.floor(n) > 0).map(([id, n]) => ({
+      texte: texte(ZONE, 'absence.gain.transforme', { batiment: nom, n: Math.floor(n), ressource: nomDeRessource(id).toLowerCase() }),
+      icone: ficheRessource(id).icone,
+    }));
+  }
   return Object.entries(gagne).map(([id, n], rang) => ({
     texte: texte(ZONE, matieres && rang === 0 ? 'absence.gain.matieres' : 'absence.gain', { batiment: nom, n, ressource: nomDeRessource(id).toLowerCase(), matieres }),
     icone: ficheRessource(id).icone,

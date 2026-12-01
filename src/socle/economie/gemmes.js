@@ -169,8 +169,17 @@ export function completerEnGemmes(lotManquantAuMoment) {
 declarerGeste('economie.completerEnGemmes', jouerCompleter, { unique: true, raison: (lot) => { const raison = raisonDeNePasCompleter(lot); return raison ? texte(ZONE, raison === 'gemmes' ? 'refus.gemmes' : 'refus.offre') : null; } });
 
 // L'onglet Convertir : des gemmes contre de l'or, du bois, de la pierre, à taux fixe (un lot = gemmesParLot gemmes).
+// V2 FIN, décision de Jorys : le taux suit le niveau du manoir (croissanceParManoir par niveau au-dessus du premier),
+// pour que convertir reste utile toute la partie.
+function facteurDuManoir() {
+  const niveau = partieDe('ville')?.batiments?.manoir?.niveau ?? 1;
+  return Math.pow(conversion().croissanceParManoir ?? 1, Math.max(0, niveau - 1));
+}
+
 function offresDeConversion() {
-  const { taux, gemmesParLot } = conversion();
+  const { taux: tauxDeBase, gemmesParLot } = conversion();
+  const facteur = facteurDuManoir();
+  const taux = Object.fromEntries(Object.entries(tauxDeBase).map(([id, n]) => [id, Math.round(n * facteur)]));
   return Object.entries(taux).map(([id, parGemme]) => {
     const nombre = Math.max(0, Math.min(parGemme * gemmesParLot, Math.floor(placeLibre(id))));
     return {

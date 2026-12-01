@@ -51,7 +51,7 @@
   "tutoriel.entrer_magasin": "Ce blé, il faut le vendre. Touche le magasin, puis « Entrer ».",
   "tutoriel.remplir_rayon": "Touche la réserve, dans le coin, puis « Mettre en rayon ».",
   "tutoriel.retour_magasin": "Retourne au magasin : touche-le, puis « Entrer ».",
-  "tutoriel.prendre_etagere": "Maintenant, touche une étagère : tu y prends du blé en arrivant.",
+  "tutoriel.prendre_etagere": "Maintenant, touche une étagère : tu y prends du blé en arrivant. Si elle dit « Rien à mettre », tout est vendu : sors du magasin.",
   "tutoriel.servir_client": "Un client arrive au comptoir. Touche le comptoir, puis « Servir » : il paie mieux quand c'est toi qui sers.",
   "tutoriel.sortir_magasin": "Le magasin vend aussi tout seul, tant que le rayon est plein. Sortons.",
   "tutoriel.gemmes": "Le royaume voisin est lié au nôtre par des accords commerciaux : il a tout intérêt à te voir reconstruire. Il t'envoie {gemme} gemmes et deux accélérateurs d'une minute. Une gemme finit un chantier tout de suite ; attendre marche aussi. À toi de choisir, maintenant.",
@@ -184,7 +184,7 @@
   "acte.roche.scene.2": "Le Maître-Carrier Odrin y a bâti la Citadelle de Roche. Des créatures de pierre veillent à ses portes.",
   "acte.roche.scene.3": "Elles sont dures : prends de bonnes armes avant de t'y frotter.",
   "acte.roche.replique": "Chaque pierre de ce pays est passée par mes mains. Je t'enterrerai sous la tienne.",
-  "acte.bastion.scene.1": "Il ne reste qu'un seigneur, le plus fier : le Sire Halbrecht, au Bastion du Seigneur.",
+  "acte.bastion.scene.1": "Il ne reste qu'un seigneur, le plus fier : Sire Halbrecht, au Bastion du Seigneur.",
   "acte.bastion.scene.2": "Il sert le Régent depuis le premier jour, et sa garde ne recule devant rien.",
   "acte.bastion.scene.3": "Viens avec tes meilleurs héros, et leurs compétences prêtes.",
   "acte.bastion.replique": "Un Régent, quatre seigneurs : le royaume est en ordre. Tu n'es qu'une tache sur son parchemin.",
@@ -195,5 +195,6 @@
   "acte.bouton.replique": "On verra",
   "couronnement.scene.1": "Vaugrim est tombé, et ses quatre seigneurs avec lui. Le royaume que ton grand-père a bâti est libre.",
   "couronnement.scene.2": "Les villages t'ont vu te battre. Aujourd'hui, ils sont tous venus au pied du trône, et ils t'attendent.",
-  "couronnement.scene.3": "Assieds-toi. Le royaume te couronne, et un roi ne se repose jamais : tu verras."
+  "couronnement.scene.3": "Assieds-toi. Le royaume te couronne, et un roi ne se repose jamais : tu verras.",
+  "couronnement.scene.3.femme": "Assieds-toi. Le royaume te couronne, et une reine ne se repose jamais : tu verras."
 }

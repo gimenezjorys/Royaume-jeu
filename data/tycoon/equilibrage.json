@@ -155,7 +155,7 @@
       "coutDeBase": { "or": 20 },
       "consommationDeBase": { "ble": 20 },
       "productionDeBase": { "or": 40 },
-      "rayonDeBase": { "ble": 20 },
+      "rayonDeBase": { "ble": 100 },
       "reserveDeBase": { "or": 200 },
       "prixSelonReputation": true,
       "etalDuButin": true,
@@ -230,10 +230,11 @@
       ]
     },
     "banque": {
-      "_note": "Banque (phase 4) : son coffre met à l'abri du pillage base × croissance^(niveau - 1) de chaque ressource, multiplié par facteurs pour celles qui y sont citées.",
+      "_note": "Banque (phase 4) : son coffre met à l'abri du pillage base × croissance^(niveau - 1) de chaque ressource, multiplié par facteurs pour celles qui y sont citées. croissanceDuCout 1,45 (V2 T1, au lieu de 1,6) : à 1,6, la pierre de chaque niveau dépassait la place de l'entrepôt du même niveau, et le niveau 10 (10 308 pierre) celle de l'entrepôt 10 (5 767).",
       "id": "banque", "zone": "tycoon", "quartier": "economie", "phase": 4, "niveauMax": 10,
       "niveauDeDepart": 0, "dureeDeRenovation": 60,
       "coutDeBase": { "or": 900, "bois": 100, "pierre": 150, "fer": 60 },
+      "croissanceDuCout": 1.45,
       "productionDeBase": {},
       "coffre": { "base": 80, "croissance": 1.5, "facteurs": { "or": 5 } }
     },

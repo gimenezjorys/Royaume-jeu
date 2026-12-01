@@ -97,9 +97,21 @@ export function imagesDeMarcheDuPersonnage() {
 
 // L'image d'un visage du personnage (un id de data/socle/noyau, clé joueur.visages ; par défaut, celui du joueur), ou
 // null tant qu'elle n'est pas au registre.
-export function imageDuVisage(visage = joueur().visage) {
-  const rang = lireDonnees('socle/noyau').joueur.visages.indexOf(visage);
-  return rang < 0 ? null : imageDe(`personnage-visage-${rang + 1}`, null);
+// V2 FIN : la peau choisie prend sa version peinte (personnage-visage-<n>-brune|noire, lot 6 « peaux ») selon
+// joueur.peauxPeintes (data/socle/noyau : couleur de peau -> suffixe) ; sans suffixe, le visage d'origine.
+export function imageDuVisage(visage = joueur().visage, peau = joueur().couleurs?.peau) {
+  const { visages, peauxPeintes } = lireDonnees('socle/noyau').joueur;
+  const rang = visages.indexOf(visage);
+  if (rang < 0) return null;
+  const suffixe = peauxPeintes?.[peau];
+  return (suffixe ? imageDe(`personnage-visage-${rang + 1}-${suffixe}`, null) : null) ?? imageDe(`personnage-visage-${rang + 1}`, null);
+}
+
+// Vrai si ce visage a le corps à zones (le premier, ou un visage sans corps à lui) : ses cheveux et sa tenue prennent
+// les couleurs choisies (socle/rendu, personnage.js).
+export function corpsAZones(visage = joueur().visage) {
+  const rang = lireDonnees('socle/noyau').joueur.visages.indexOf(visage) + 1;
+  return rang <= 1 || !imageDe(`personnage-v${rang}`, null);
 }
 
 // Le portrait du joueur (blason, profil) : le visage qu'il a choisi s'il a son image, sinon personnage-portrait, sinon

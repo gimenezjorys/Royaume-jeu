@@ -8,7 +8,7 @@
 // au-dessus de lui (l'article, combien, ce qu'il paie, son pourboire).
 // Forme de la pièce : data/tycoon/equilibrage.json, clé interieurs.magasin. Chiffres : clés clientsDuMagasin et clients.
 
-import { dureeDUneJournee, emettre, jourDeJeu, lireDonnees, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
+import { dureeDUneJournee, emettre, formatDeLaLangue, jourDeJeu, lireDonnees, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
 import { ajouter, ficheRessource, nomDeRessource } from '../socle/economie/economie.js';
 import { declarerTypeDePoste, declarerVieDInterieur } from '../socle/rendu/rendu.js';
 import { montantPaye, tirerClient } from './clients.js';
@@ -175,7 +175,7 @@ function bulleDuClient(client) {
   const { type } = client;
   const base = prixDeLArticle() * type.panier * type.paie * reglages().primeDeService;
   const prix = Math.round(montantPaye(type, prixDeLArticle(), type.panier, pourboireFois(client)) * reglages().primeDeService);
-  const pourboire = (Math.round(base * type.pourboire * pourboireFois(client) * 10) / 10).toLocaleString('fr', { maximumFractionDigits: 1 });
+  const pourboire = (Math.round(base * type.pourboire * pourboireFois(client) * 10) / 10).toLocaleString(formatDeLaLangue(), { maximumFractionDigits: 1 });
   const cle = type.pourboire > 0 ? 'client.bulle.pourboire' : 'client.bulle';
   return { icone: ficheRessource(article()).icone, texte: texte(ZONE, cle, { n: type.panier, prix, pourboire }) };
 }

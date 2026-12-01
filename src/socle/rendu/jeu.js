@@ -9,6 +9,7 @@ import { preference } from '../noyau/preferences.js';
 import { ecran as formatDeLEcran } from './format.js';
 import { PALETTE } from './palette.js';
 import { brancherLesPointeurs } from './pointeurs.js';
+import { brancherLeRetour } from './retour.js';
 
 const ZONE = 'socle/rendu';
 
@@ -35,10 +36,13 @@ export function adresse(chemin) {
 }
 
 // Charge une image dans la scène sous cette clé (phase 8, DEMANDE de Jorys 8) : un SVG à la taille voulue (taille en px
-// réels), toute autre image (WebP, PNG du registre d'images) telle quelle. Rien si la clé existe déjà.
+// réels), toute autre image (une adresse data: aussi) (WebP, PNG du registre d'images) telle quelle. Rien si la clé existe déjà.
 export function chargerUneImage(scene, cle, chemin, taille) {
   if (scene.textures.exists(cle)) return;
-  if (chemin.startsWith('data:')) scene.load.svg(cle, chemin, { width: taille, height: taille });
+  // Une adresse data: d'image SVG (l'ancien dessin) ou d'une autre image (le corps recoloré en WebP, V2 FIN) : lue comme
+  // un SVG, un WebP faisait planter le chargeur de Phaser et arrêtait la boucle du jeu (tutoriel bloqué au combat 2).
+  if (chemin.startsWith('data:image/svg')) scene.load.svg(cle, chemin, { width: taille, height: taille });
+  else if (chemin.startsWith('data:')) scene.load.image(cle, chemin);
   else if (/\.svg$/i.test(chemin)) scene.load.svg(cle, adresse(chemin), { width: taille, height: taille });
   else scene.load.image(cle, adresse(chemin));
 }
@@ -62,6 +66,7 @@ export function leJeu(scenes) {
   });
   ecouter('ecran_redimensionne', redimensionner);
   jeu.events.once('ready', rendreLesImagesDesScenes);
+  jeu.events.once('ready', () => brancherLeRetour(jeu));
   brancherLesPointeurs(jeu);
   return jeu;
 }

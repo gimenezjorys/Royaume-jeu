@@ -5,7 +5,7 @@
 // Classement : la puissance du royaume (puissance_changee de la guerre) est envoyée au serveur ; l'écran montre les premiers.
 // Les deux écrans s'ouvrent depuis l'écran du village. Rien n'est sauvegardé : les messages reçus restent en mémoire.
 
-import { auVillage, ecouter, envoyerAuVillage, etatDuVillage, lireDonnees, pseudoConnecte, texte } from '../noyau/noyau.js';
+import { auVillage, ecouter, envoyerAuVillage, etatDuVillage, formatDeLaLangue, lireDonnees, pseudoConnecte, texte } from '../noyau/noyau.js';
 import { creer } from './elements.js';
 import { PANNEAU_DES_MESSAGES, PANNEAU_DU_CLASSEMENT } from './noms.js';
 import { declarerPanneau, panneauOuvert } from './panneaux.js';
@@ -35,7 +35,7 @@ function texteDuMessage(id) {
 }
 
 function heure(moment) {
-  return new Date(moment).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(moment).toLocaleTimeString(formatDeLaLangue(), { hour: '2-digit', minute: '2-digit' });
 }
 
 // Les autres joueurs : présents au village, plus ceux bloqués (pour pouvoir les débloquer).

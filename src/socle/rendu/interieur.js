@@ -746,8 +746,16 @@ export class Interieur extends Phaser.Scene {
   // Ce que le personnage porte, au-dessus de sa tête ; les bulles des visiteurs ; la flèche vers le prochain poste.
   placerLHabillage() {
     this.habillage.placer({ porte: this.versLEcran(this.joueur.image.x, this.joueur.image.y - this.joueur.taille / 2) });
+    // Des clients en file au comptoir ont leurs bulles l'une sur l'autre : seule la première d'un même endroit se voit (T1, bug 4).
+    const posees = [];
+    const { ecartX, ecartY } = lireDonnees(ZONE).interieur.bullesSansChevauchement;
     for (const visiteur of this.visiteurs) {
-      if (visiteur.bulle) this.habillage.placerBulle(visiteur.bulle, this.versLEcran(visiteur.image.x, visiteur.image.y - visiteur.taille / 2));
+      if (!visiteur.bulle) continue;
+      const point = this.versLEcran(visiteur.image.x, visiteur.image.y - visiteur.taille / 2);
+      const cachee = posees.some((p) => Math.abs(p.x - point.x) < ecartX && Math.abs(p.y - point.y) < ecartY);
+      visiteur.bulle.style.visibility = cachee ? 'hidden' : '';
+      if (!cachee) posees.push(point);
+      this.habillage.placerBulle(visiteur.bulle, point);
     }
     for (const { bulle, marcheur } of this.travailleurs?.bulles() ?? []) this.habillage.placerBulle(bulle, this.versLEcran(marcheur.image.x, marcheur.image.y - marcheur.taille / 2));
     this.dessinerLaFleche();

@@ -9,7 +9,7 @@
 import { changerLeJoueur, joueur, lireDonnees, sauvegarder, texte } from '../noyau/noyau.js';
 import { dessinDuPersonnage } from '../rendu/personnage.js';
 // La feuille des images de la guerre (elle ne lit que le noyau et le registre) : pas de boucle d'imports.
-import { imageDuVisage } from '../../guerre/images.js';
+import { corpsAZones, imageDuVisage } from '../../guerre/images.js';
 import { creer } from './elements.js';
 import { PANNEAU_DE_CREATION } from './noms.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
@@ -30,7 +30,7 @@ export function apercuDuPersonnage(classe, apparence) {
   const visage = creer('img.apercu-visage', { alt: '' });
   const montrer = (choix) => {
     apercu.src = dessinDuPersonnage(choix).adresse;
-    const peint = imageDuVisage(choix.visage);
+    const peint = imageDuVisage(choix.visage, choix.couleurs?.peau);
     visage.hidden = !peint;
     if (peint) visage.src = adresse(peint);
     // Un seul personnage à l'écran (retour de Paulin, 29 nov. 2026) : le visage peint remplace l'ancien dessin.
@@ -44,7 +44,7 @@ export function apercuDuPersonnage(classe, apparence) {
 
 // L'image du bouton d'un visage : son image peinte, sinon le dessin à ces couleurs avec ce visage.
 function imageDuBoutonDeVisage(choix, visage) {
-  const peint = imageDuVisage(visage);
+  const peint = imageDuVisage(visage, choix.couleurs?.peau);
   return peint ? adresse(peint) : dessinDuPersonnage({ ...choix, visage }).adresse;
 }
 
@@ -91,7 +91,12 @@ function monterLaCreation({ auBout }, signal) {
     apercu.montrer(choix);
     visages.forEach(({ image, visage }) => { image.src = imageDuBoutonDeVisage(choix, visage); });
     // Les couleurs ne changent que l'ancien dessin : elles ne sont proposées que pour un visage sans image peinte.
-    lignesDesCouleurs.forEach((element) => { element.hidden = Boolean(imageDuVisage(choix.visage)); });
+    // V2 FIN : la peau se choisit toujours (portraits peints brune et noire) ; cheveux et tenue, quand le visage a le corps
+    // à zones (ses couleurs s'y posent) ou pas d'image peinte (l'ancien dessin).
+    lignesDesCouleurs.forEach((element, rang) => {
+      const partie = Object.keys(possibles.couleurs)[rang];
+      element.hidden = partie !== 'peau' && Boolean(imageDuVisage(choix.visage)) && !corpsAZones(choix.visage);
+    });
   };
   const possibles = choixPossibles();
   // Le genre propose le visage qui lui va (joueur.visageDuGenre) : le choisir se voit tout de suite.

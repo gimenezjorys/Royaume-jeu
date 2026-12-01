@@ -200,7 +200,10 @@ export function brancherCamera(scene, reglages, limites, auTap) {
   // Glisse vers un point du monde en changeant de zoom ({ x, y, zoom }, le zoom tenu entre le minimum et le maximum), en
   // dureeMs (0 : tout de suite) : le bouton Carte qui recule jusqu'aux environs, ou la caméra qui va voir un lieu. Le zoom
   // change d'un même rapport à chaque instant (ni brusque au départ, ni à la fin). Le joueur qui touche l'arrête.
-  function voyager(cible, dureeMs = 0) {
+  // Sans x ni y, la caméra garde son centre (le recul vers le monde ne donne que le zoom : sinon le centre devenait NaN
+  // et la ville revenait toute verte).
+  function voyager({ x = centre().x, y = centre().y, zoom: zoomCible } = {}, dureeMs = 0) {
+    const cible = { x, y, zoom: zoomCible };
     rangement?.complete();
     arreterLeVoyage();
     if (camera.panEffect.isRunning) camera.panEffect.reset();

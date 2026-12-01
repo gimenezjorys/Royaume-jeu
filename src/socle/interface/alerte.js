@@ -19,6 +19,7 @@ import { ecouter, estNuit, lireDonnees, secondesAvantChangement, surChaqueTic, t
 import { ficheRessource, nomDeRessource } from '../economie/economie.js';
 import { PANNEAU_DES_DEFENSES, combatALEcran, detailDeLaDefense, groupesDeLAttaque, nomDeLaCible, nomDeLaFaction } from '../../guerre/guerre.js';
 import { creer } from './elements.js';
+import { imageDe } from '../effets/effets.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
 import { surTap } from './tap.js';
 import { loinDeLaVille, ouvrirVueVille } from '../rendu/rendu.js';
@@ -78,7 +79,10 @@ function leBandeau() {
   const preparer = bouton('alerte-bouton', 'alerte.preparer', () => ouvrirPanneau(PANNEAU_DES_DEFENSES));
   // « Rentrer » : loin de la ville (carte du monde, pièce, ville gardée), un toucher y ramène tout de suite.
   const rentrer = bouton('alerte-bouton.alerte-rentrer', 'alerte.rentrer', () => { ouvrirVueVille(); rentrer.hidden = true; });
-  const element = creer('div.alerte', { role: 'status', hidden: true }, [ligne, rentrer, preparer]);
+  // V2 FIN : la cloche peinte (planche icones-boutons, registre icone-cloche) sonne devant la phrase, quand elle est au registre.
+  const chemin = imageDe('icone-cloche');
+  const cloche = chemin ? creer('img.alerte-cloche', { src: new URL(chemin, RACINE_DU_DEPOT).href, alt: '' }) : null;
+  const element = creer('div.alerte', { role: 'status', hidden: true }, [cloche, ligne, rentrer, preparer]);
   document.getElementById('interface').append(element);
   bandeau = { element, ligne, preparer, rentrer, plan: null, enCours: false };
   return bandeau;

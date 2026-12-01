@@ -146,7 +146,7 @@ function apresLeCombat({ monstre: id, issue }) {
 // ----- À l'écran -----
 
 function lieuxDeLaCarte() {
-  return etat().liste.map(({ id, sorte, x, y }) => ({ id, x, y, image: imageDuCombattant('ennemi', sorte), texte: nomDuMonstre(sorte) }));
+  return etat().liste.map(({ id, sorte, x, y }) => ({ id, x, y, image: imageDuCombattant('ennemi', sorte), texte: nomDuMonstre(sorte), etat: 'pris' }));
 }
 
 // La fenêtre du lieu (socle/interface, lieu.js) : le nom, la force du monstre et celle de l'équipe, son butin, Combattre.

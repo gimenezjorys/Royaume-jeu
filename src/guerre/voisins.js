@@ -11,7 +11,7 @@
 // Événement émis : attaque_subie. La fiche du voisin est celle de l'interface (declarerBlocDeLieu('voisin'), mission P8).
 
 import {
-  attaquesEnLigne, commencerUneAttaque, ecouter, emettre, envoyerMaCopie, etat as etatDuJeu, finirUneAttaque, jeMene, lireLeGrandLivre, maintenant, nomDuRoyaume, numeroDuJour, partieCommune,
+  attaquesEnLigne, commencerUneAttaque, ecouter, lireDonnees, emettre, envoyerMaCopie, etat as etatDuJeu, finirUneAttaque, jeMene, lireLeGrandLivre, maintenant, nomDuRoyaume, numeroDuJour, partieCommune,
   pseudoConnecte, rapportsDAttaque, rejeuDeLAttaque, texte, voisins as voisinsDuServeur,
 } from '../socle/noyau/noyau.js';
 import { encaisser, piller, volPossible } from '../socle/economie/economie.js';
@@ -316,16 +316,24 @@ function surLeGrandLivre({ sorte, bouge, de, detail }) {
 
 // ----- À l'écran -----
 
+// Le numéro d'un rang (0 à 5) : le serveur et les bots donnent son id (« heritier »), la carte attend le numéro (T4, bug 1).
+function numeroDuRang(rang) {
+  if (typeof rang === 'number') return rang;
+  return Math.max(0, (lireDonnees('socle/progression').rangs ?? []).findIndex((fiche) => fiche.id === rang));
+}
+
 function lieuxDeLaCarte() {
   const { emplacements, image } = reglages();
   // guilde et alliance : les deux champs que la carte du monde dessine en bannières (blason de la guilde, signe de l'alliance).
   // V2, G3+ : rang (la carte montre un village à son niveau) et etat, lisible sans texte (allie, bouclier, guerre : une
-  // revanche est due).
+  // revanche est due, ou guerre de guildes).
   return voisinsDuMonde().slice(0, emplacements.length).map((voisin, place) => {
     const { pseudo, guilde, allie } = voisin;
     const alliance = Boolean(allie) || relationAvec(pseudo) === 'alliance';
-    const etat = alliance ? 'allie' : ((voisin.bouclier ?? 0) > maintenant() && !voisin.revanche ? 'bouclier' : (voisin.revanche ? 'guerre' : 'pris'));
-    return { id: pseudo, x: emplacements[place][0], y: emplacements[place][1], image, texte: pseudo.replace('#', ''), guilde: guilde?.blason ?? null, alliance, rang: voisin.rang ?? 0, etat };
+    // guerre : une revanche est due, ou nos guildes sont en guerre (guerreDeGuilde, du serveur ; V2 FIN, T4 bug 2).
+    const enGuerre = Boolean(voisin.revanche || voisin.guerreDeGuilde);
+    const etat = alliance ? 'allie' : ((voisin.bouclier ?? 0) > maintenant() && !voisin.revanche ? 'bouclier' : (enGuerre ? 'guerre' : 'pris'));
+    return { id: pseudo, x: emplacements[place][0], y: emplacements[place][1], image, texte: pseudo.replace('#', ''), guilde: guilde?.blason ?? null, alliance, rang: numeroDuRang(voisin.rang), etat };
   });
 }
 

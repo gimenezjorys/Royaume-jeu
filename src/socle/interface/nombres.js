@@ -2,10 +2,10 @@
 // jamais arrondi vers le haut : la barre ne montre pas plus que ce qu'on a.
 // Seuils : data/socle/interface/equilibrage.json, clé barres.nombres ; unités : textes nombre.* de la même zone.
 
-import { lireDonnees, texte } from '../noyau/noyau.js';
+import { formatDeLaLangue, lireDonnees, texte } from '../noyau/noyau.js';
 
 const ZONE = 'socle/interface';
-const LANGUE = 'fr-FR';
+const LANGUE = formatDeLaLangue();
 
 function reglages() {
   return lireDonnees(ZONE).barres.nombres;

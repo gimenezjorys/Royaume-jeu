@@ -217,8 +217,9 @@ function verifier(secondes) {
   depuisLaVerification += secondes;
   if (depuisLaVerification < reglages().verificationSecondes) return;
   depuisLaVerification = 0;
-  // Une autre boîte a pris la place (l'aide, une étape qui recommence) : la bulle est finie.
-  if (enCours && !enCours.element.isConnected) fermer();
+  // Une autre boîte a pris la place (l'aide, une étape qui recommence) : la bulle est finie. Une boîte cachée en attendant
+  // qu'un doigt se lève (retirerApresLeDoigt) l'est aussi : sinon, doigt jamais relevé, le tutoriel restait muet (T3, bug 3).
+  if (enCours && (!enCours.element.isConnected || enCours.element.hidden)) fermer();
   if (enCours) return;
   parlerSiPossible();
   if (enCours) return;

@@ -97,6 +97,7 @@
   "album.page.betes": "Bêtes",
   "absence.gain": "{batiment} : +{n} {ressource}",
   "absence.gain.matieres": "{batiment} : +{n} {ressource}, avec {matieres} pris dans l'entrepôt",
+  "absence.gain.transforme": "{batiment} : {n} {ressource} produits, tout repris par les ateliers",
   "absence.perdu": "L'entrepôt était plein : {n} {ressource} perdus. Améliore-le.",
   "absence.action.entrepot": "L'entrepôt était plein : améliore-le",
   "absence.monde.routes": "Tes routes ont rapporté : {lot}",

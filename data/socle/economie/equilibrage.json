@@ -49,7 +49,7 @@
   },
   "conversion": {
     "_note": "Mission R4 (V1.2) : les gemmes contre des ressources, à taux fixe (points de départ, à régler au test de la V1). taux : ressources reçues par gemme. gemmesParLot : le prix d'une conversion. completer : prix du bouton Compléter = valeur en or de ce qui manque / orParGemme, arrondi au-dessus, au moins 1. cles : prix en gemmes de chaque clé des coffres. cadeau : cadeau du jour, une fois par jour réel (gemmes de base + gemmes par jour de série, plafonné).",
-    "gemmesParLot": 5,
+    "croissanceParManoir": 1.5, "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1).", "gemmesParLot": 5,
     "taux": { "or": 40, "bois": 12, "pierre": 12 },
     "completer": { "orParGemme": 40 },
     "cles": { "cle_commune": 3, "cle_rare": 10, "cle_epique": 30 },

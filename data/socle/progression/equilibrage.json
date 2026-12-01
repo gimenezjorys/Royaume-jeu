@@ -371,17 +371,19 @@
     "_note": "Le couronnement (V1, mission B5 ; couronnement.js) : le rang `rang` (le Roi) le déclenche ; la fête du rang est remplacée par la scène (trois phrases du mentor, dialogues.fr.json couronnement.scene.*) puis la fenêtre « Tu es Roi ». lot : le grand lot, donné en plus du lot du rang (clés coffre_<rareté> et cle_<rareté>, comme les récompenses du carnet). image : l'id de la planche `couronnement` du registre d'images (sans elle, le blason du rang Roi, puis un écusson). Le son et l'éclat : la célébration `couronnement` de data/socle/effets.",
     "rang": "roi",
     "lot": { "or": 5000, "gemme": 25, "coffre_epique": 1, "cle_epique": 1 },
-    "image": "couronne"
+    "image": "couronne",
+    "trone": "trone",
+    "medaille": "medaille-de-renommee"
   },
   "defisDeRoi": {
     "_note": "Les défis de roi (V1, mission B5 ; defisDeRoi.js) : après le couronnement, un défi par saison, tiré dans `liste` par le numéro de la saison (liste[numero % taille]). genre : liberer, tenir ou amasser (titre et note dans textes.fr.json, defi.<id>.*). mesure `evenement` : l'événement compte `pas` (1 par défaut), ou les étoiles gagnées en plus quand `compte` vaut `etoiles` ; `si` : valeurs que ses données doivent avoir. mesure `stock` : la quantité de la ressource en stock. Le défi fini se réclame dans l'onglet Saison ; sinon, il est donné d'office à la fin de la saison (rien n'est perdu). Valeurs de départ, à équilibrer.",
     "liste": [
       { "id": "etoiles", "genre": "liberer", "mesure": "evenement", "evenement": "etoiles_gagnees", "compte": "etoiles", "cible": 6, "recompense": { "or": 3000, "gemme": 5, "coffre_rare": 1 } },
       { "id": "nuits", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 3, "recompense": { "or": 3500, "gemme": 6, "cle_rare": 1 } },
-      { "id": "or", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 50000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
+      { "id": "or", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 250000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
       { "id": "combats", "genre": "liberer", "mesure": "evenement", "evenement": "combat_gagne", "cible": 12, "recompense": { "or": 2500, "gemme": 5, "cle_rare": 1 } },
       { "id": "nuits_dures", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 6, "recompense": { "or": 6000, "gemme": 10, "coffre_rare": 1 } },
-      { "id": "grand_tresor", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 75000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
+      { "id": "grand_tresor", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 500000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
     ]
   }
 }

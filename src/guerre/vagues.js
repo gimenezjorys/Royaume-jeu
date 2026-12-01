@@ -9,7 +9,9 @@ import { creerAleatoire } from '../socle/progression/quetes.js';
 // Budget de menace d'une nuit donnée (la première nuit est la nuit 1).
 export function budgetDeNuit(numeroDeNuit) {
   const reglages = lireDonnees('guerre').vagues;
-  return reglages.budgetBase * Math.pow(reglages.croissanceParNuit, numeroDeNuit - 1);
+  // V2 Corrections (T1, bug 2) : la croissance s'arrête à nuitPlafond, sinon le nombre d'ennemis (et le butin) explosait.
+  const nuit = Math.min(numeroDeNuit, reglages.nuitPlafond ?? numeroDeNuit);
+  return reglages.budgetBase * Math.pow(reglages.croissanceParNuit, nuit - 1);
 }
 
 // Répartit le budget entre les vagues : la première est la plus grosse, les suivantes montent par paliers.

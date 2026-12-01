@@ -53,6 +53,7 @@ import { brancherLesRappels } from './rappels.js';
 import { brancherLeLivre } from './livre.js';
 import { brancherLesGuildes } from './guildes.js';
 import { brancherLesNotifications } from '../interface/notifications.js';
+import { brancherLePortail, surUnPortail } from './portail.js';
 import { brancherLesAnnoncesDuCompte, choisirLaPartie, compteADemander, demanderLeCompte } from '../interface/compte.js';
 
 const ZONE = 'socle/noyau';
@@ -226,6 +227,7 @@ function suivreLaTailleDeLEcran() {
 
 async function lancer() {
   brancherLaBoiteNoire();
+  brancherLePortail();
   mesurerLaPlace();
   suivreLaTailleDeLEcran();
   poserLeMessageDeRotation();
@@ -254,8 +256,9 @@ async function lancer() {
 
 // V2, mission C : le jeu ne tourne pas dans le cadre d'un autre site (un cadre invisible ferait toucher au joueur ce qu'il
 // ne voit pas). GitHub Pages ne permet pas d'en-tête : la page le vérifie elle-même, et ne démarre pas.
+// Exception : la version faite pour un portail de jeux (portail.js), que le portail montre dans son cadre.
 function dansLeCadreDUnAutreSite() {
-  if (window.top === window.self) return false;
+  if (window.top === window.self || surUnPortail()) return false;
   try {
     return window.top.location.origin !== window.location.origin;
   } catch {

@@ -13,7 +13,9 @@
 // bouton pour entrer dans la partie commune (multijoueur.js). Le retour à l'accueil d'une partie
 // commune envoie la partie (chez le meneur) puis ferme le lien.
 
-import { envoyerLaPartie, lireDonnees, modeDeLaPartie, quitterLaCommune, sauvegarder, texte } from '../noyau/noyau.js';
+import {
+  choisirLaLangue, envoyerLaPartie, LANGUES, langueDuJeu, lireDonnees, modeDeLaPartie, quitterLaCommune, sauvegarder, texte,
+} from '../noyau/noyau.js';
 import { reglerLesPreferences } from '../effets/effets.js';
 import { rejouerLeTutoriel } from '../progression/progression.js';
 import { creer } from './elements.js';
@@ -130,6 +132,25 @@ function reglageDesNoms(signal) {
   return creer('div.parametres-ligne', {}, [creer('span', { texte: texte(ZONE, 'parametres.noms') }), element]);
 }
 
+// La langue du jeu (2 déc. 2026) : un bouton par langue, chacune écrite dans sa langue (langue.<code>). Gardée sur ce
+// téléphone par le noyau ; le jeu recharge pour tout réécrire (en partie, la partie est d'abord sauvegardée et envoyée).
+function reglageDeLaLangue(enPartie, signal) {
+  const boutons = Object.keys(LANGUES).map((code) => {
+    const element = creer('button.parametres-interrupteur', { type: 'button', texte: texte(ZONE, `langue.${code}`) });
+    const actuelle = code === langueDuJeu();
+    element.classList.toggle('actif', actuelle);
+    element.setAttribute('aria-pressed', String(actuelle));
+    surTap(element, () => {
+      if (actuelle) return;
+      choisirLaLangue(code);
+      if (enPartie) revenirALAccueil();
+      else window.location.reload();
+    }, signal);
+    return element;
+  });
+  return creer('div.parametres-ligne', {}, [creer('span', { texte: texte(ZONE, 'parametres.langue') }), creer('div.parametres-langues', {}, boutons)]);
+}
+
 // Le bouton si le navigateur le permet, sinon la consigne ; « déjà installé » si c'est fait.
 function remplirLInstallation(bloc, signal) {
   if (estInstalle()) return bloc.replaceChildren(creer('p.parametres-note', { texte: texte(ZONE, 'parametres.installe') }));
@@ -165,6 +186,7 @@ export function contenuDesParametres({ enPartie = false, fermer = PANNEAU_DES_PA
   quandInstallationChange(() => { if (installation.isConnected) remplirLInstallation(installation, signal); });
   return [
     ...(enPartie ? sectionDeLaCommune(signal) : []),
+    reglageDeLaLangue(enPartie, signal),
     creer('h3', { texte: texte(ZONE, 'parametres.son') }),
     curseur('musique', signal),
     curseur('bruitages', signal),
