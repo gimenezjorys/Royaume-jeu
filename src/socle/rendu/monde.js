@@ -3,11 +3,23 @@
 // chemins et les lieux que les autres zones déclarent (declarerLieuDuMonde). On glisse et on pince (camera.js) ; toucher
 // le royaume y fait rentrer, toucher un lieu émet lieu_du_monde_touche ({ sorte, id }) : sa fenêtre est faite ailleurs.
 // La scène n'importe rien des autres zones : sans fournisseur, villages et places fortes se lisent dans data/guerre.
+// V2, G3+ : le monde est vivant et entièrement dessiné en code tant que ses peintures ne sont pas au registre : un sol
+// par contrée fondu sur ses coutures (solDuMonde.js), des routes au pinceau des chemins de la ville, des rivières, des
+// lacs et des ponts (eauDuMonde.js), des bêtes, des nuages, la pluie, les fumées, le brouillard et la nuit
+// (vieDuMonde.js), les royaumes voisins à leur niveau avec leurs bannières, les lieux à ressource, l'état d'un lieu
+// lisible sans texte, les noms qui apparaissent en zoomant et, de loin, un jeton à la forme de chaque sorte de lieu.
 // Réglages : data/socle/rendu/equilibrage.json, clé monde.
 
 import { emettre, lireDonnees, texte } from '../noyau/noyau.js';
-import { imageDe } from '../effets/images.js';
+import { imageDe, imagePeinte } from '../effets/images.js';
+import { declarerBlocDeLieu } from '../interface/lieu.js';
+import { effetsReduits } from './ambiance.js';
 import { brancherCamera } from './camera.js';
+import { Chemins, pointsDuChemin } from './chemins.js';
+import { chargerLesDecors } from './decors.js';
+import { EauDuMonde, imagesDeLEau } from './eauDuMonde.js';
+import { SolDuMonde, imagesDesDecorsDuMonde } from './solDuMonde.js';
+import { VieDuMonde, decalageDuRodeur, estUnRodeur, imagesDeLaVie } from './vieDuMonde.js';
 import { chargerLeSol, poserLeSolQuiSuit } from './sol.js';
 import { hasardFixe } from './biomes.js';
 import { imagePeinteDuBatiment, niveauDuBatiment, visuelActuel } from './batiments.js';
@@ -18,6 +30,7 @@ import { poserToutRamasser } from './toutRamasser.js';
 
 const ZONE = 'socle/rendu';
 const ENCRE = '#2b1a33';
+const PROFONDEUR_DES_JETONS = 3400; // au-dessus des lieux (leur profondeur est leur y), sous le brouillard
 const fournisseurs = new Map(); // sorte → fonction qui rend [{ id, x, y, image, etat, texte }]
 
 function reglages() {
@@ -69,7 +82,19 @@ function placesFortesParDefaut() {
   }));
 }
 
-const PAR_DEFAUT = { village: villagesParDefaut, placeForte: placesFortesParDefaut };
+// Les lieux à ressource (bosquet, filon, champ sauvage) : déclarés par la carte elle-même, depuis ses données.
+function ressourcesDuMonde() {
+  return reglages().ressources.liste.map(({ id, sorte, x, y, contree }) => ({ id, x, y, image: `ressource-${sorte}`, etat: 'pris', texte: texte(ZONE, `monde.ressource.${sorte}`), contree }));
+}
+
+function blocDeLaRessource(id) {
+  const fiche = reglages().ressources.liste.find((autre) => autre.id === id);
+  if (!fiche) return null;
+  const ferme = lieuxDuMonde().find((lieu) => lieu.sorte === 'ressource' && lieu.id === id)?.etat === 'ferme';
+  return { nom: texte(ZONE, `monde.ressource.${fiche.sorte}`), image: imageDe(`ressource-${fiche.sorte}`), etat: texte(ZONE, ferme ? 'monde.ressource.fermee' : `monde.ressource.${fiche.sorte}.etat`) };
+}
+
+const PAR_DEFAUT = { village: villagesParDefaut, placeForte: placesFortesParDefaut, ressource: ressourcesDuMonde };
 
 // Tous les lieux du moment : { sorte, id, x, y, image, etat, texte }, x et y de 0 à 1.
 function lieuxDuMonde() {
@@ -87,12 +112,38 @@ function lieuxDuMonde() {
       lieux.push({ ...lieu, ...(place ? { x: place.x, y: place.y } : {}), sorte });
     }
   }
-  return lieux;
+  // Une ressource est fermée tant que sa contrée l'est (aucun de ses villages n'est ouvert) ; le pré est toujours ouvert.
+  const fiches = mondeDeLaGuerre().villages;
+  const ouvertes = new Set(lieux.filter((lieu) => lieu.sorte === 'village' && lieu.etat !== 'ferme').map((lieu) => fiches[lieu.id]?.contree));
+  for (const lieu of lieux) if (lieu.sorte === 'ressource' && lieu.contree !== 'pre' && !ouvertes.has(lieu.contree)) lieu.etat = 'ferme';
+  return lieux.map((lieu) => ({ ...lieu, image: imageSelonLEtat(lieu) }));
+}
+
+// L'image d'un lieu selon son état (un donjon ouvert ou fermé) et, pour un royaume voisin, selon son rang.
+function imageSelonLEtat(lieu) {
+  const r = reglages();
+  if (lieu.sorte === 'voisin' && lieu.rang != null) return r.voisin.imagesParRang[Math.min(lieu.rang, r.voisin.imagesParRang.length - 1)];
+  return r.etats.images[lieu.image]?.[lieu.etat] ?? lieu.image;
+}
+
+function tailleDuLieu(lieu) {
+  const r = reglages();
+  return r.taillesParSorte[lieu.sorte] ?? r.tailleLieuPx;
+}
+
+function hex(texteDeCouleur) {
+  return Phaser.Display.Color.HexStringToColor(texteDeCouleur).color;
 }
 
 // ----- Les images -----
 
 // Le chemin d'une image de lieu : un chemin du dépôt tel quel, sinon un id du registre général.
+// Les images des bannières d'un lieu (V2, mission M) : le blason de sa guilde (lieu.guilde : un id du registre d'images)
+// et le signe de l'alliance (lieu.alliance : vrai). Une image absente du registre n'est pas dessinée.
+function bannieresDuLieu(lieu) {
+  return [lieu.guilde ? imageDe(lieu.guilde) : null, lieu.alliance ? imageDe('icone-alliance') : null, lieu.guilde && imagePeinte('banniere-de-guilde') ? imageDe('banniere-de-guilde') : null].filter(Boolean);
+}
+
 function cheminDeLImage(image) {
   if (!image) return null;
   return image.includes('/') ? image : imageDe(image);
@@ -102,12 +153,15 @@ function cleDeLImage(chemin) {
   return `monde:${chemin}`;
 }
 
-// L'image du royaume selon le niveau du manoir ; sans image au registre, celle du manoir agrandie.
-function imageDuRoyaume() {
+function palierDuRoyaume() {
   const niveau = niveauDuBatiment('manoir');
   const paliers = reglages().paliers.filter((palier) => niveau >= palier.niveau);
-  const palier = paliers[paliers.length - 1] || reglages().paliers[0];
-  return imageDe(palier.image) || imagePeinteDuBatiment('manoir') || visuelActuel('manoir').chemin;
+  return (paliers[paliers.length - 1] || reglages().paliers[0]).image;
+}
+
+// L'image du royaume selon le niveau du manoir ; sans image au registre, celle du manoir agrandie.
+function imageDuRoyaume() {
+  return imageDe(palierDuRoyaume()) || imagePeinteDuBatiment('manoir') || visuelActuel('manoir').chemin;
 }
 
 function couleur(nom, parDefaut = PALETTE.herbe) {
@@ -122,12 +176,15 @@ export class Monde extends Phaser.Scene {
   preload() {
     const r = reglages();
     this.cheminDuRoyaume = imageDuRoyaume();
+    this.palierDuRoyaume = palierDuRoyaume();
     chargerUneImage(this, cleDeLImage(this.cheminDuRoyaume), this.cheminDuRoyaume, Math.ceil(r.tailleRoyaumePx * densite()));
     this.lieux = lieuxDuMonde();
     chargerLeSol(this, lireDonnees('socle/rendu').ville.sol?.image);
+    chargerLesDecors(this);
+    const taille = Math.ceil(r.tailleLieuPx * densite());
+    for (const chemin of [...imagesDesDecorsDuMonde(), ...imagesDeLEau(), ...imagesDeLaVie()]) chargerUneImage(this, cleDeLImage(chemin), chemin, taille);
     for (const lieu of this.lieux) {
-      const chemin = cheminDeLImage(lieu.image);
-      if (chemin) chargerUneImage(this, cleDeLImage(chemin), chemin, Math.ceil(r.tailleLieuPx * densite()));
+      for (const chemin of [cheminDeLImage(lieu.image), ...bannieresDuLieu(lieu)]) if (chemin) chargerUneImage(this, cleDeLImage(chemin), chemin, taille);
     }
   }
 
@@ -135,17 +192,29 @@ export class Monde extends Phaser.Scene {
     const r = reglages();
     this.centre = { x: r.centre[0] * r.largeurPx, y: r.centre[1] * r.hauteurPx };
     this.cameras.main.setBackgroundColor(couleur(r.sols.parDefaut));
+    declarerBlocDeLieu('ressource', blocDeLaRessource);
+    this.tour = (this.tour ?? 0) + 1; // la scène est réutilisée : un chargement d'une ouverture passée est ignoré
+    this.enSortie = false;
     this.dessinerLeSol();
-    this.traces = this.add.graphics().setDepth(1);
-    this.dessines = new Map(); // `${sorte}:${id}` → { lieu, morceaux }
+    this.eau = new EauDuMonde(this);
+    this.chemins = new Chemins(this, () => ({ ...lireDonnees(ZONE).ville.chemins, ...reglages().cheminsPeints }));
+    this.noeuds = new Map(); // les bouts des routes, gardés d'une mise à jour à l'autre
+    this.routes = [];
+    this.jetons = this.add.graphics().setDepth(PROFONDEUR_DES_JETONS);
+    this.dessines = new Map(); // `${sorte}:${id}` → { lieu, morceaux, nom, bases }
     this.dessinerLeRoyaume();
-    this.poserLesLieux(this.lieux);
-    const limites = { x: 0, y: 0, largeur: r.largeurPx, hauteur: r.hauteurPx };
+    // La caméra d'abord : le sol ne pose que les contrées qui sont dans la vue.
+    const m = r.marges;
+    const limites = { x: -m.gauchePx, y: -m.hautPx, largeur: r.largeurPx + m.gauchePx + m.droitePx, hauteur: r.hauteurPx + m.hautPx + m.basPx };
     this.camera = brancherCamera(this, { ...r.camera, zoomDepart: r.camera.zoomArrivee }, limites, (x, y) => this.taper(x, y));
     this.camera.centrerSur(this.centre.x, this.centre.y);
+    this.poserLesLieux(this.lieux);
+    this.sol = new SolDuMonde(this, { obstacles: () => this.obstacles() });
+    this.vie = new VieDuMonde(this, { routes: () => this.routes, lieux: () => this.lieuxPourLaVie() });
     const voulu = lieuAVoir ? this.dessines.get(lieuAVoir) : null;
     lieuAVoir = null;
-    this.camera.voyager({ ...(voulu ? this.enPx(voulu.lieu) : this.centre), zoom: r.camera.zoomDepart }, r.camera.reculMs);
+    // Le passage ville → monde : la vue s'ouvre serrée sur le royaume et recule (un simple fondu en « Effets réduits »).
+    this.camera.voyager({ ...(voulu ? this.enPx(voulu.lieu) : this.centre), zoom: r.camera.zoomDepart }, effetsReduits() ? 0 : r.camera.reculMs);
     this.cameras.main.fadeIn(r.camera.fonduMs);
     // Les lieux changent (un village libéré, une route qui monte) : la carte relit ses fournisseurs chaque seconde.
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.mettreAJour() });
@@ -160,6 +229,83 @@ export class Monde extends Phaser.Scene {
     this.camera?.redimensionner();
   }
 
+  // À chaque image : l'eau, la vie, les monstres qui rôdent, et ce qui dépend du zoom (noms, jetons).
+  update(tempsMs, deltaMs) {
+    if (!this.dessines || !this.vie) return;
+    this.eau.mettreAJour(tempsMs);
+    this.vie.mettreAJour(tempsMs, deltaMs);
+    for (const [cle, dessine] of this.dessines) {
+      if (!dessine.rode) continue;
+      dessine.decalage = decalageDuRodeur(cle, tempsMs);
+      dessine.morceaux.forEach((morceau, rang) => morceau.setPosition(dessine.bases[rang].x + dessine.decalage.x, dessine.bases[rang].y + dessine.decalage.y));
+      const bulle = this.bullesPosees?.get(cle);
+      bulle?.morceaux.forEach((morceau, rang) => morceau.setPosition(bulle.bases[rang].x + dessine.decalage.x, bulle.bases[rang].y + dessine.decalage.y));
+    }
+    const zoom = this.camera.zoom();
+    if (zoom !== this.zoomVu) {
+      this.zoomVu = zoom;
+      this.reglerSelonLeZoom();
+    }
+  }
+
+  // Les noms se lisent à partir de zooms.nomsDes ; plus loin que zooms.silhouettes.zoomMax, chaque lieu porte un jeton à
+  // la forme de sa sorte, de la même taille à l'écran quel que soit le zoom.
+  reglerSelonLeZoom() {
+    const { zooms } = reglages();
+    const zoom = this.camera.zoom();
+    for (const { nom } of this.dessines.values()) nom?.setVisible(zoom >= zooms.nomsDes);
+    this.jetons.clear();
+    const s = zooms.silhouettes;
+    if (zoom >= s.zoomMax) return;
+    const taille = s.taillePx / zoom;
+    for (const dessine of this.dessines.values()) {
+      const forme = s.formes[dessine.lieu.sorte];
+      if (!forme) continue;
+      const { x, y } = this.placeDe(dessine);
+      this.dessinerUnJeton(forme, x, y - tailleDuLieu(dessine.lieu) * s.hauteurPart - taille, taille, s.bord);
+    }
+  }
+
+  dessinerUnJeton({ forme, couleur: teinte }, x, y, t, bord) {
+    const g = this.jetons;
+    g.fillStyle(hex(teinte), 1).lineStyle(t * 0.28, hex(bord), 1);
+    const formes = {
+      rond: () => [g.fillCircle(x, y, t), g.strokeCircle(x, y, t)],
+      carre: () => [g.fillRect(x - t, y - t, t * 2, t * 2), g.strokeRect(x - t, y - t, t * 2, t * 2)],
+      losange: () => [[x, y - t * 1.3], [x + t * 1.1, y], [x, y + t * 1.3], [x - t * 1.1, y]],
+      triangle: () => [[x, y - t * 1.2], [x + t * 1.2, y + t], [x - t * 1.2, y + t]],
+      ecu: () => [[x - t, y - t], [x + t, y - t], [x + t, y + t * 0.3], [x, y + t * 1.3], [x - t, y + t * 0.3]],
+      drapeau: () => [[x - t, y - t * 1.2], [x + t * 1.2, y - t * 0.5], [x - t * 0.6, y + t * 0.2], [x - t * 0.6, y + t * 1.3], [x - t, y + t * 1.3]],
+    };
+    const points = (formes[forme] ?? formes.rond)();
+    if (Array.isArray(points[0])) {
+      const sommets = points.map(([px, py]) => ({ x: px, y: py }));
+      g.fillPoints(sommets, true).strokePoints(sommets, true, true);
+    }
+  }
+
+  // Où est un lieu dessiné en ce moment (un monstre qui rôde s'écarte de sa place).
+  placeDe(dessine) {
+    const { x, y } = this.enPx(dessine.lieu);
+    return { x: x + (dessine.decalage?.x ?? 0), y: y + (dessine.decalage?.y ?? 0) };
+  }
+
+  // Là où aucun décor ne se sème : le pré du royaume, les lieux, les routes, l'eau.
+  obstacles() {
+    const { peint, rayonDuPreRoyaumePx } = reglages();
+    const points = [{ ...this.centre, rayon: rayonDuPreRoyaumePx * 0.8 }, ...this.eau.obstacles()];
+    for (const { lieu } of this.dessines.values()) points.push({ ...this.enPx(lieu), rayon: peint.ecartDesLieuxPx });
+    for (const route of this.routes) for (let i = 0; i < route.length; i += 2) points.push({ x: route[i].x, y: route[i].y, rayon: peint.ecartDesDecorsPx / 2 });
+    return points;
+  }
+
+  // Ce que la vie du monde doit savoir des lieux : leur place, leur image (l'id du registre) et s'ils sont connus.
+  lieuxPourLaVie() {
+    const r = reglages();
+    const royaume = { cle: 'royaume', ...this.centre, image: this.palierDuRoyaume, connu: true, taille: r.tailleRoyaumePx };
+    return [royaume, ...[...this.dessines.entries()].map(([cle, { lieu }]) => ({ cle, ...this.enPx(lieu), image: lieu.image, connu: lieu.etat !== 'ferme' }))];
+  }
+
   // Où est un lieu dessiné (« sorte:id ») à l'écran, en px de la maquette (guidage) ; null s'il n'est pas sur la carte.
   positionDuLieu(cle) {
     const dessine = this.dessines?.get(cle);
@@ -170,31 +316,13 @@ export class Monde extends Phaser.Scene {
     return { x: (x - camera.scrollX - camera.width / 2 + camera.width / camera.zoom / 2) * echelle, y: (y - camera.scrollY - camera.height / 2 + camera.height / camera.zoom / 2) * echelle };
   }
 
-  // ----- Le sol : un secteur par contrée autour du pré du royaume, des taches, un bord doux -----
+  // ----- Le sol : l'herbe de la ville qui suit la caméra, et des taches ; les contrées sont posées par solDuMonde.js -----
 
   dessinerLeSol() {
     const r = reglages();
-    // Sous les couleurs des contrées, l'herbe peinte de la ville : le fond n'est plus un aplat (retour de Paulin).
     const herbe = lireDonnees('socle/rendu').ville.sol;
-    const peint = herbe?.image ? poserLeSolQuiSuit(this, herbe.tuilePx * r.sols.tuileAgrandie, -1) : null;
-    const voile = peint ? r.sols.opaciteSurLHerbe : 1;
-    const sol = this.add.graphics().setDepth(0);
-    const rayon = Math.hypot(r.largeurPx, r.hauteurPx);
-    const secteurs = milieuxDesContrees().map((m) => ({ ...m, angle: Math.atan2(m.y * r.hauteurPx - this.centre.y, m.x * r.largeurPx - this.centre.x) }))
-      .sort((a, b) => a.angle - b.angle);
-    secteurs.forEach((secteur, rang) => {
-      const avant = secteurs[(rang + secteurs.length - 1) % secteurs.length];
-      const apres = secteurs[(rang + 1) % secteurs.length];
-      const ecart = (a, b) => ((b - a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-      const debut = secteurs.length > 1 ? secteur.angle - ecart(avant.angle, secteur.angle) / 2 : 0;
-      const fin = secteurs.length > 1 ? secteur.angle + ecart(secteur.angle, apres.angle) / 2 : 2 * Math.PI;
-      const points = [this.centre];
-      for (let pas = 0; pas <= 24; pas++) {
-        const angle = debut + (fin - debut) * (pas / 24);
-        points.push({ x: this.centre.x + Math.cos(angle) * rayon, y: this.centre.y + Math.sin(angle) * rayon });
-      }
-      sol.fillStyle(couleur(r.sols.couleurs[secteur.contree.id] || r.sols.parDefaut), voile).fillPoints(points, true);
-    });
+    if (herbe?.image) poserLeSolQuiSuit(this, herbe.tuilePx * r.sols.tuileAgrandie, -1);
+    const sol = this.add.graphics().setDepth(0.5);
     const { taches } = r;
     const hasard = hasardFixe('monde');
     sol.fillStyle(couleur(taches.couleur), taches.opacite);
@@ -203,10 +331,6 @@ export class Monde extends Phaser.Scene {
       const hauteur = taches.hauteurPx[0] + (taches.hauteurPx[1] - taches.hauteurPx[0]) * hasard();
       sol.fillEllipse(hasard() * r.largeurPx, hasard() * r.hauteurPx, largeur, hauteur);
     }
-    // Le pré du royaume, au bord adouci par quelques anneaux transparents.
-    for (let pas = 4; pas >= 1; pas--) sol.fillStyle(couleur(r.sols.pre), 0.25 * voile).fillCircle(this.centre.x, this.centre.y, r.rayonDuPreRoyaumePx * (1 + pas * 0.08));
-    sol.fillStyle(couleur(r.sols.pre), voile).fillCircle(this.centre.x, this.centre.y, r.rayonDuPreRoyaumePx);
-    sol.lineStyle(6, couleur(r.sols.bord), r.sols.opaciteDuBord).strokeRect(0, 0, r.largeurPx, r.hauteurPx);
   }
 
   // ----- Le royaume -----
@@ -240,58 +364,138 @@ export class Monde extends Phaser.Scene {
     for (const lieu of lieux) {
       const cle = `${lieu.sorte}:${lieu.id}`;
       vus.add(cle);
-      const signature = JSON.stringify([lieu.x, lieu.y, lieu.image, lieu.etat, lieu.texte]);
+      const signature = JSON.stringify([lieu.x, lieu.y, lieu.image, lieu.etat, lieu.texte, lieu.guilde ?? null, lieu.alliance ?? null, lieu.rang ?? null]);
       const deja = this.dessines.get(cle);
       if (deja?.signature === signature) continue;
       const chemin = cheminDeLImage(lieu.image);
-      if (chemin && !this.textures.exists(cleDeLImage(chemin))) {
-        aCharger.push(chemin);
+      const manquantes = [chemin, ...bannieresDuLieu(lieu)].filter((c) => c && !this.textures.exists(cleDeLImage(c)));
+      if (manquantes.length) {
+        aCharger.push(...manquantes);
         continue;
       }
-      deja?.morceaux.forEach((morceau) => morceau.destroy());
-      this.dessines.set(cle, { lieu, signature, morceaux: this.dessinerUnLieu(lieu, chemin) });
+      if (deja) this.retirer(deja.morceaux);
+      const { morceaux, nom } = this.dessinerUnLieu(lieu, chemin);
+      this.dessines.set(cle, { lieu, signature, morceaux, nom, rode: estUnRodeur(lieu), bases: morceaux.map((morceau) => ({ x: morceau.x, y: morceau.y })) });
     }
     for (const [cle, dessine] of this.dessines) {
       if (vus.has(cle)) continue;
-      dessine.morceaux.forEach((morceau) => morceau.destroy());
+      this.retirer(dessine.morceaux);
       this.dessines.delete(cle);
     }
     this.tracerLesChemins();
+    this.vie?.lieuxChanges();
+    this.zoomVu = null; // les noms et les jetons sont à régler de nouveau
     if (aCharger.length) this.chargerPuisPoser(aCharger);
+  }
+
+  retirer(morceaux) {
+    for (const morceau of morceaux) {
+      this.tweens.killTweensOf(morceau);
+      morceau.destroy();
+    }
   }
 
   // Une image de lieu qui n'est pas encore chargée : on la charge, puis on repose les lieux.
   chargerPuisPoser(chemins) {
     const taille = Math.ceil(reglages().tailleLieuPx * densite());
     for (const chemin of new Set(chemins)) chargerUneImage(this, cleDeLImage(chemin), chemin, taille);
-    this.load.once('complete', () => this.poserLesLieux(lieuxDuMonde()));
+    const tour = this.tour;
+    this.load.once('complete', () => { if (tour === this.tour && this.sys.isActive()) this.poserLesLieux(lieuxDuMonde()); });
     this.load.start();
   }
 
   dessinerUnLieu(lieu, chemin) {
     const r = reglages();
+    const taille = tailleDuLieu(lieu);
     const { x, y } = this.enPx(lieu);
     const opacite = lieu.etat === 'ferme' ? r.opaciteFerme : 1;
-    const morceaux = [this.add.ellipse(x, y + r.tailleLieuPx * 0.32, r.tailleLieuPx * 0.7, r.tailleLieuPx * 0.16, PALETTE.encre, 0.18 * opacite).setDepth(y - 1)];
+    const morceaux = [this.add.ellipse(x, y + taille * 0.32, taille * 0.7, taille * 0.16, PALETTE.encre, 0.18 * opacite).setDepth(y - 1)];
     if (chemin) {
-      const image = this.add.image(x, y, cleDeLImage(chemin)).setDisplaySize(r.tailleLieuPx, r.tailleLieuPx).setAlpha(opacite).setDepth(y);
+      const image = this.add.image(x, y, cleDeLImage(chemin)).setDisplaySize(taille, taille).setAlpha(opacite).setDepth(y);
+      // L'état se lit sans texte : un lieu fermé est gris et pâle, un lieu épuisé est terni.
       if (lieu.etat === 'ferme') image.setTint(0x9a9a9a);
+      if (lieu.etat === 'epuise') image.setTint(hex(r.etats.teinteEpuise));
       morceaux.push(image);
     } else {
-      morceaux.push(this.add.circle(x, y, r.tailleLieuPx * 0.25, PALETTE.seuil, opacite).setStrokeStyle(4, PALETTE.encre).setDepth(y));
+      morceaux.push(this.add.circle(x, y, taille * 0.25, PALETTE.seuil, opacite).setStrokeStyle(4, PALETTE.encre).setDepth(y));
     }
-    if (lieu.texte) morceaux.push(this.etiquette(x, y + r.tailleLieuPx * 0.38 + r.etiquette.ecartPx, lieu.texte).setAlpha(opacite).setDepth(y + 1));
+    const marque = this.dessinerLaMarque(lieu.etat, x, y - taille * 0.34, y + 2);
+    if (marque) morceaux.push(marque);
+    const nom = lieu.texte ? this.etiquette(x, y + taille * 0.38 + r.etiquette.ecartPx, lieu.texte).setAlpha(opacite).setDepth(y + 1) : null;
+    if (nom) morceaux.push(nom);
+    // Les bannières, au point d'ancrage « banniere » du lieu : celle de la guilde (à la couleur de son blason, le blason
+    // dessus), puis celle de l'alliance, côte à côte.
+    const b = r.banniere;
+    const bannieres = [
+      lieu.guilde ? { teinte: hex(b.couleurs[lieu.guilde] ?? b.parDefaut), signe: imageDe(lieu.guilde) } : null,
+      lieu.alliance ? { teinte: hex(b.alliance), signe: imageDe('icone-alliance') } : null,
+    ].filter(Boolean);
+    bannieres.forEach((banniere, rang) => {
+      const pied = { x: x + taille * b.ancre[0] + rang * (b.largeurPx + b.ecartPx), y: y + taille * b.ancre[1] };
+      for (const morceau of this.dessinerUneBanniere(pied, banniere)) morceaux.push(morceau.setAlpha(opacite).setDepth(y + 2));
+    });
+    return { morceaux, nom };
+  }
+
+  // Le signe d'un état, dessiné en code : allié (un cœur d'or), en guerre (deux lames croisées), sous bouclier (un dôme).
+  dessinerLaMarque(etat, x, y, profondeur) {
+    const { marquePx: t, couleurs } = reglages().etats;
+    if (!couleurs[etat]) return null;
+    const g = this.add.graphics({ x, y }).setDepth(profondeur);
+    const teinte = hex(couleurs[etat]);
+    if (etat === 'bouclier') {
+      g.fillStyle(teinte, 0.28).fillEllipse(0, t * 1.1, t * 4.4, t * 3.2).lineStyle(3, teinte, 0.9).strokeEllipse(0, t * 1.1, t * 4.4, t * 3.2);
+    } else if (etat === 'guerre') {
+      g.lineStyle(7, PALETTE.encre, 0.7).lineBetween(-t * 0.5, -t * 0.5, t * 0.5, t * 0.5).lineBetween(t * 0.5, -t * 0.5, -t * 0.5, t * 0.5);
+      g.lineStyle(4, teinte, 1).lineBetween(-t * 0.5, -t * 0.5, t * 0.5, t * 0.5).lineBetween(t * 0.5, -t * 0.5, -t * 0.5, t * 0.5);
+    } else {
+      const coeur = [{ x: 0, y: t * 0.5 }, { x: -t * 0.5, y: -t * 0.05 }, { x: -t * 0.28, y: -t * 0.4 }, { x: 0, y: -t * 0.18 }, { x: t * 0.28, y: -t * 0.4 }, { x: t * 0.5, y: -t * 0.05 }];
+      g.fillStyle(teinte, 1).lineStyle(3, PALETTE.encre, 0.7).fillPoints(coeur, true).strokePoints(coeur, true, true);
+    }
+    return g;
+  }
+
+  // Une bannière en code : un mât, un drapeau à deux pointes qui ondule, le signe dessus. La peinture banniere-de-guilde
+  // (registre) remplace le drapeau en code le jour où elle arrive.
+  dessinerUneBanniere({ x, y }, { teinte, signe }) {
+    const b = reglages().banniere;
+    const haut = y - b.matPx;
+    const morceaux = [this.add.rectangle(x, y, 3, b.matPx, hex(b.mat)).setOrigin(0.5, 1)];
+    const peinte = imagePeinte('banniere-de-guilde') ? cleDeLImage(imageDe('banniere-de-guilde')) : null;
+    let drapeau;
+    if (peinte && this.textures.exists(peinte)) drapeau = this.add.image(x + 1.5, haut, peinte).setOrigin(0, 0).setDisplaySize(b.largeurPx, b.hauteurPx).setTint(teinte);
+    else {
+      drapeau = this.add.graphics({ x: x + 1.5, y: haut });
+      const points = [{ x: 0, y: 0 }, { x: b.largeurPx, y: b.hauteurPx * 0.1 }, { x: b.largeurPx * 0.8, y: b.hauteurPx * 0.5 }, { x: b.largeurPx, y: b.hauteurPx * 0.9 }, { x: 0, y: b.hauteurPx }];
+      drapeau.fillStyle(teinte, 1).lineStyle(2, hex(b.bord), 0.85).fillPoints(points, true).strokePoints(points, true, true);
+    }
+    morceaux.push(drapeau);
+    const cle = signe ? cleDeLImage(signe) : null;
+    if (cle && this.textures.exists(cle)) {
+      const image = this.add.image(x + 1.5 + b.largeurPx * 0.4, haut + b.hauteurPx / 2, cle);
+      image.setDisplaySize(b.hauteurPx * 0.72, b.hauteurPx * 0.72 * (image.height / image.width));
+      morceaux.push(image);
+    }
+    if (!effetsReduits()) this.tweens.add({ targets: drapeau, scaleX: 0.86, duration: b.ondulationMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     return morceaux;
   }
 
-  // Les chemins de terre : un réseau qui relie le royaume et les lieux des sortes choisies, chacun à son plus proche
-  // voisin déjà relié (arbre couvrant minimal), un peu courbés (toujours de la même façon).
+  // Les routes : un réseau qui relie le royaume et les lieux des sortes choisies, chacun à son plus proche voisin déjà
+  // relié (arbre couvrant minimal), un peu courbées (toujours de la même façon), peintes au pinceau des chemins de la
+  // ville (chemins.js : herbe foulée, bord, terre, milieu clair, cailloux et touffes). Un pont là où une route croise
+  // une rivière.
   tracerLesChemins() {
-    const { chemins } = reglages();
-    this.traces.clear();
-    this.courbes = [];
-    const relies = [{ cle: 'royaume', ...this.centre }];
-    const reste = [...this.dessines.entries()].filter(([, { lieu }]) => chemins.sortes.includes(lieu.sorte)).map(([cle, { lieu }]) => ({ cle, ...this.enPx(lieu) }));
+    const { chemins, cheminsPeints } = reglages();
+    const noeud = (cle, point) => {
+      const avant = this.noeuds.get(cle);
+      if (avant && avant.x === point.x && avant.y === point.y) return avant;
+      const neuf = { id: cle, x: point.x, y: point.y };
+      this.noeuds.set(cle, neuf);
+      return neuf;
+    };
+    const relies = [noeud('royaume', this.centre)];
+    const reste = [...this.dessines.entries()].filter(([, { lieu }]) => chemins.sortes.includes(lieu.sorte)).map(([cle, { lieu }]) => noeud(cle, this.enPx(lieu)));
+    const aretes = [];
     while (reste.length) {
       let meilleur = null;
       for (const [rang, point] of reste.entries()) {
@@ -301,25 +505,20 @@ export class Monde extends Phaser.Scene {
         }
       }
       const [arrivee] = reste.splice(meilleur.rang, 1);
-      this.tracerUnChemin(meilleur.depart, arrivee);
+      const { depart } = meilleur;
+      const courbure = (hasardFixe(`${depart.id}>${arrivee.id}`)() - 0.5) * cheminsPeints.courbureDesRoutes;
+      const controle = { x: (depart.x + arrivee.x) / 2 - (arrivee.y - depart.y) * courbure, y: (depart.y + arrivee.y) / 2 + (arrivee.x - depart.x) * courbure };
+      aretes.push({ cle: `${depart.id}>${arrivee.id}`, de: depart, a: arrivee, controle });
       relies.push(arrivee);
     }
-    // Un vrai chemin de terre : son bord sombre, sa terre, puis un filet clair au milieu (trois passes sur tout le réseau).
-    const passes = [[chemins.largeurPx + chemins.bordPx, couleur(chemins.couleurDuBord), chemins.opaciteDuBord], [chemins.largeurPx, couleur(chemins.couleur), 1], [chemins.largeurPx * chemins.partDuFilet, couleur(chemins.couleurDuFilet), chemins.opaciteDuFilet]];
-    for (const [largeur, teinte, opacite] of passes) {
-      this.traces.lineStyle(largeur, teinte, opacite);
-      for (const points of this.courbes) this.traces.strokePoints(points);
+    this.chemins.dessiner(aretes);
+    this.routes = aretes.map((arete) => pointsDuChemin(arete, 24));
+    this.eau.poserLesPonts(this.routes);
+    const signature = aretes.map((arete) => arete.cle).join('|');
+    if (signature !== this.signatureDesRoutes) {
+      this.signatureDesRoutes = signature;
+      this.sol?.resemer();
     }
-  }
-
-  tracerUnChemin(depart, arrivee) {
-    const hasard = hasardFixe(`${depart.cle}>${arrivee.cle}`);
-    const dx = arrivee.x - depart.x;
-    const dy = arrivee.y - depart.y;
-    const courbure = (hasard() - 0.5) * 0.4;
-    const appui = new Phaser.Math.Vector2(depart.x + dx / 2 - dy * courbure, depart.y + dy / 2 + dx * courbure);
-    const courbe = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(depart.x, depart.y), appui, new Phaser.Math.Vector2(arrivee.x, arrivee.y));
-    this.courbes.push(courbe.getPoints(32));
   }
 
   mettreAJour() {
@@ -343,7 +542,7 @@ export class Monde extends Phaser.Scene {
       const haut = y - r.tailleLieuPx * 0.55;
       const rond = this.add.circle(x, haut, r.tailleLieuPx * 0.2, PALETTE.seuil).setStrokeStyle(4, PALETTE.encre).setDepth(y + 5);
       const nombre = this.etiquette(x, haut, `+${bulle.nombre}`).setOrigin(0.5, 0.5).setDepth(y + 6);
-      this.bullesPosees.set(cle, { signature, morceaux: [rond, nombre] });
+      this.bullesPosees.set(cle, { signature, morceaux: [rond, nombre], bases: [{ x, y: haut }, { x, y: haut }] });
     }
     for (const [cle, posee] of this.bullesPosees) {
       if (voulues.has(cle) && this.dessines.has(cle)) continue;
@@ -362,15 +561,16 @@ export class Monde extends Phaser.Scene {
     for (const [cle, bulle] of bullesDuMondeActuelles()) {
       const dessine = this.dessines.get(cle);
       if (!dessine) continue;
-      const point = this.enPx(dessine.lieu);
+      const point = this.placeDe(dessine);
       if (Math.hypot(point.x - x, point.y - r.tailleLieuPx * 0.55 - y) < Math.max(rayon, r.tailleLieuPx * 0.3)) { bulle.auTap(); return; }
     }
     let proche = null;
     let distance = Infinity;
-    for (const { lieu } of this.dessines.values()) {
-      const point = this.enPx(lieu);
+    for (const dessine of this.dessines.values()) {
+      const { lieu } = dessine;
+      const point = this.placeDe(dessine);
       const d = Math.hypot(point.x - x, point.y - y);
-      if (d < Math.max(rayon, r.tailleLieuPx * 0.4) && d < distance) { proche = lieu; distance = d; }
+      if (d < Math.max(rayon, tailleDuLieu(lieu) * 0.4) && d < distance) { proche = lieu; distance = d; }
     }
     if (proche) {
       emettre('lieu_du_monde_touche', { sorte: proche.sorte, id: proche.id });
@@ -379,11 +579,15 @@ export class Monde extends Phaser.Scene {
     if (Math.hypot(this.centre.x - x, this.centre.y - y) <= r.tailleRoyaumePx * 0.45) this.rentrer();
   }
 
-  // Rentre dans la ville : fondu, puis la vue ville.
+  // Rentre dans la ville : la vue plonge sur le royaume pendant le fondu (un simple fondu en « Effets réduits »), puis
+  // la vue ville.
   rentrer() {
     if (this.enSortie) return;
     this.enSortie = true;
-    this.cameras.main.fadeOut(reglages().camera.fonduMs);
+    const r = reglages();
+    const dureeMs = effetsReduits() ? r.camera.fonduMs : r.transition.retourMs;
+    if (!effetsReduits()) this.camera.voyager({ ...this.centre, zoom: r.camera.zoomArrivee }, dureeMs);
+    this.cameras.main.fadeOut(dureeMs);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(CLE_VUE_VILLE));
   }
 }

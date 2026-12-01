@@ -15,24 +15,24 @@
 }
 .guerre-portrait { width: calc(56 * var(--u)); height: calc(56 * var(--u)); grid-row: 1 / 3; }
 .guerre-lignes { display: grid; gap: calc(1 * var(--u)); }
-.guerre-nom { font-weight: 900; font-size: calc(16 * var(--u)); }
-.guerre-rarete { font-size: calc(12 * var(--u)); font-weight: 800; text-transform: uppercase; opacity: 0.7; }
-.guerre-detail { font-size: calc(13 * var(--u)); }
-.guerre-action { grid-column: 2; min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--u)); }
-.guerre-vide, .guerre-places { margin: 0; font-size: calc(15 * var(--u)); }
+.guerre-nom { font-weight: 900; font-size: calc(16 * var(--ut)); }
+.guerre-rarete { font-size: calc(12 * var(--ut)); font-weight: 800; text-transform: uppercase; opacity: 0.7; }
+.guerre-detail { font-size: calc(13 * var(--ut)); }
+.guerre-action { grid-column: 2; min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(14 * var(--ut)); }
+.guerre-vide, .guerre-places { margin: 0; font-size: calc(15 * var(--ut)); }
 .guerre-places { font-weight: 800; }
 
 /* Porte des expéditions */
 .expe-bloc { display: grid; gap: calc(6 * var(--u)); padding: calc(8 * var(--u)) 0; border-bottom: calc(2 * var(--u)) dashed rgba(43, 26, 51, 0.25); }
-.expe-titre { margin: 0; font-size: calc(18 * var(--u)); font-weight: 900; }
-.expe-action, .expe-partir { min-height: calc(48 * var(--u)); font-size: calc(16 * var(--u)); }
+.expe-titre { margin: 0; font-size: calc(18 * var(--ut)); font-weight: 900; }
+.expe-action, .expe-partir { min-height: calc(48 * var(--u)); font-size: calc(16 * var(--ut)); }
 .expe-ligne { display: grid; gap: calc(4 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); }
 .expe-revenue { background: #FFF3C4; }
 .expe-choix { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
 .expe-pastille, .expe-membre {
   min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u));
   border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: var(--clair); color: var(--encre); font: inherit; font-size: calc(13 * var(--u)); font-weight: 700; text-align: left;
+  background: var(--clair); color: var(--encre); font: inherit; font-size: calc(13 * var(--ut)); font-weight: 700; text-align: left;
 }
 .expe-pastille.actif, .expe-membre.actif { background: var(--or); }
 .expe-membre { display: grid; grid-template-columns: auto 1fr; column-gap: calc(6 * var(--u)); align-items: center; }
@@ -41,12 +41,12 @@
 .expe-portrait { width: calc(32 * var(--u)); height: calc(32 * var(--u)); grid-row: 1 / 3; }
 
 /* Combat auto */
-.expe-attaquer { min-height: calc(48 * var(--u)); font-size: calc(16 * var(--u)); background: #E63946; color: var(--clair); }
+.expe-attaquer { min-height: calc(48 * var(--u)); font-size: calc(16 * var(--ut)); background: #E63946; color: var(--clair); }
 
 .expe-bloc p { margin: 0; }
 .defense-raison { color: #D9534F; }
 .defense-offres { display: flex; gap: calc(8 * var(--u)); }
-.defense-offres .guerre-action { grid-column: auto; flex: 1; min-height: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); font-size: calc(13 * var(--u)); }
+.defense-offres .guerre-action { grid-column: auto; flex: 1; min-height: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); font-size: calc(13 * var(--ut)); }
 
 /* Villes ennemies */
 .ville-fermee { opacity: 0.55; filter: grayscale(0.7); }
@@ -61,16 +61,16 @@
 .village-drapeau { position: absolute; top: 0; right: 0; width: calc(13 * var(--u)); height: calc(9 * var(--u)); background: var(--rarete, #E63946); border-left: calc(2 * var(--u)) solid #3A2A1A; clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%); }
 .village-libere .village-drapeau { background: #F2C14E; }
 .village-ferme { opacity: 0.55; filter: grayscale(0.7); }
-.village .guerre-action { min-height: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
+.village .guerre-action { min-height: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--ut)); }
 .armee-actions { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
-.armee-actions .guerre-action { grid-column: auto; min-height: calc(38 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); }
+.armee-actions .guerre-action { grid-column: auto; min-height: calc(38 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--ut)); }
 
 /* ===== Combat (phase 8, mission Jorys 4 ; src/guerre/combatCartes.js) : le HTML par-dessus la scène de combat ===== */
 /* Les barres cachées pendant un combat ou une scène : masquerLesBarres (socle/interface/places.js, interface.css). */
 
 #interface > .combat-html { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .combat-html [hidden] { display: none !important; }
-.combat-html .bouton { pointer-events: auto; min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); }
+.combat-html .bouton { pointer-events: auto; min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--ut)); }
 
 /* Auto, ×2, Passer, Fuir : en haut à droite. */
 .combat-commandes {
@@ -91,26 +91,26 @@
   box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(20, 10, 4, 0.4);
 }
 .combat-resultat p { margin: 0; }
-.combat-issue { font-family: var(--titre); font-weight: 700; font-size: calc(22 * var(--u)); }
+.combat-issue { font-family: var(--titre); font-weight: 700; font-size: calc(22 * var(--ut)); }
 .combat-victoire .combat-issue { color: #2F7D32; }
 .combat-defaite .combat-issue { color: #B32D26; }
-.combat-detail { font-size: calc(15 * var(--u)); font-weight: 700; }
+.combat-detail { font-size: calc(15 * var(--ut)); font-weight: 700; }
 
 .combat-mene-gagne { color: #8A5A00; }
 
 /* V1, mission A4 : les étoiles de la victoire, les gemmes, le conseil d'une défaite et le bouton Rejouer. */
-.combat-etoiles { display: flex; justify-content: center; gap: calc(6 * var(--u)); margin: 0; font-size: calc(22 * var(--u)); line-height: 1; color: #E0A81C; }
+.combat-etoiles { display: flex; justify-content: center; gap: calc(6 * var(--u)); margin: 0; font-size: calc(22 * var(--ut)); line-height: 1; color: #E0A81C; }
 .combat-etoile { width: calc(24 * var(--u)); height: calc(24 * var(--u)); object-fit: contain; }
 .combat-etoile-vide { opacity: 0.3; filter: grayscale(1); }
 .combat-gemmes { color: #2E6FA8; }
-.combat-conseil { font-size: calc(13 * var(--u)); font-weight: 700; font-style: italic; }
+.combat-conseil { font-size: calc(13 * var(--ut)); font-weight: 700; font-style: italic; }
 .combat-suite { display: flex; justify-content: center; gap: calc(10 * var(--u)); }
 
 /* « Mené par toi » : à gauche, sous la barre du haut, tant que le butin doublé est en jeu (V1, mission A2). */
 .combat-mene {
   position: absolute; top: calc(56 * var(--u) + var(--encoche-haut)); left: calc(8 * var(--u) + var(--encoche-gauche)); margin: 0;
   padding: calc(4 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: calc(13 * var(--u)); font-weight: 900;
+  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900;
 }
 
 /* Une zone à toucher par ennemi, centrée sur lui ; la marque : un viseur rouge qui bat. */
@@ -165,14 +165,14 @@
   filter: drop-shadow(0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(20, 10, 4, 0.7)); pointer-events: none;
 }
 .combat-nom {
-  max-width: 100%; font-weight: 900; font-size: calc(11 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%; font-weight: 900; font-size: calc(11 * var(--ut)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 0 calc(3 * var(--u)) #2B1A33, 0 calc(1 * var(--u)) calc(2 * var(--u)) #2B1A33;
 }
 .combat-vie { width: 100%; height: calc(9 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(5 * var(--u)); background: #3A2414; overflow: hidden; }
 .combat-vie i { display: block; height: 100%; background: linear-gradient(#7BD25A, #3E8E41); transition: width 0.2s; }
 /* L'ultime : un petit bouton au-dessus du rond ; sa jauge violette se remplit ; pleine, il brille. */
 #interface .combat-carte .combat-ultime {
-  --part: 0; min-height: calc(30 * var(--u)); width: 100%; padding: calc(2 * var(--u)) calc(3 * var(--u)); font-size: calc(10 * var(--u)); line-height: 1.05;
+  --part: 0; min-height: calc(30 * var(--u)); width: 100%; padding: calc(2 * var(--u)) calc(3 * var(--u)); font-size: calc(10 * var(--ut)); line-height: 1.05;
   border-radius: calc(9 * var(--u)); opacity: 1; color: #FFF7EA; border-color: #2B1440;
   background: linear-gradient(to right, #9B5DE5 calc(var(--part) * 100%), #4A3A5C calc(var(--part) * 100%));
 }
@@ -196,9 +196,9 @@
 .prep-titre {
   grid-area: titre; align-self: start; justify-self: start; max-width: calc(470 * var(--u)); display: grid; gap: calc(1 * var(--u));
   padding: calc(3 * var(--u)) calc(12 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: rgba(244, 231, 197, 0.96); font-size: calc(11 * var(--u)); font-weight: 700; line-height: 1.2;
+  background: rgba(244, 231, 197, 0.96); font-size: calc(11 * var(--ut)); font-weight: 700; line-height: 1.2;
 }
-.prep-titre strong { font-family: var(--titre); font-size: calc(14 * var(--u)); }
+.prep-titre strong { font-family: var(--titre); font-size: calc(14 * var(--ut)); }
 .prep-panneau {
   min-height: 0; display: grid; gap: calc(4 * var(--u)); padding: calc(6 * var(--u)); align-content: stretch;
   border: calc(3 * var(--u)) solid var(--encre); border-radius: calc(14 * var(--u)); background: linear-gradient(#FBF1D6, #E8D3A2);
@@ -206,12 +206,12 @@
 }
 .prep-notre { grid-area: notre; }
 .prep-leur { grid-area: leur; grid-template-rows: auto auto 1fr; }
-.prep-avis { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: #C8553D; color: #FFF7EA; font-size: calc(11 * var(--u)); font-weight: 800; }
+.prep-avis { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: #C8553D; color: #FFF7EA; font-size: calc(11 * var(--ut)); font-weight: 800; }
 .prep-grille { display: grid; gap: calc(4 * var(--u)); grid-template-rows: auto repeat(3, 1fr); min-height: 0; }
 .prep-equipe { grid-template-columns: auto 1fr 1fr; }
 .prep-ennemi { grid-template-columns: 1fr 1fr; }
-.prep-tete { text-align: center; font-family: var(--titre); font-size: calc(11 * var(--u)); font-weight: 700; }
-.prep-couloir { align-self: center; font-size: calc(10 * var(--u)); font-weight: 800; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.prep-tete { text-align: center; font-family: var(--titre); font-size: calc(11 * var(--ut)); font-weight: 700; }
+.prep-couloir { align-self: center; font-size: calc(10 * var(--ut)); font-weight: 800; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
 .prep-case {
   min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(3 * var(--u)); padding: calc(2 * var(--u));
   border: calc(2 * var(--u)) dashed rgba(58, 36, 20, 0.45); border-radius: calc(10 * var(--u)); background: rgba(255, 255, 255, 0.35);
@@ -223,16 +223,24 @@
   border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(10 * var(--u)); background: #FFF7E1; touch-action: none; cursor: grab;
 }
 .prep-pion img { width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; pointer-events: none; }
-.prep-pion span { max-width: 100%; font-size: calc(9 * var(--u)); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.prep-pion span { max-width: 100%; font-size: calc(9 * var(--ut)); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .prep-pion.prep-choisi { box-shadow: 0 0 0 calc(3 * var(--u)) #FFE08A; }
 .prep-pion.prep-glisse { position: relative; z-index: 5; pointer-events: none; box-shadow: 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(20, 10, 4, 0.45); }
 .prep-ennemi-pion { position: relative; }
 .prep-ennemi-pion img { width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; border: calc(2 * var(--u)) solid #6B1F1A; background: rgba(255, 255, 255, 0.6); }
-.prep-ennemi-pion b { position: absolute; right: calc(-4 * var(--u)); bottom: calc(-2 * var(--u)); padding: 0 calc(3 * var(--u)); border-radius: calc(6 * var(--u)); background: #6B1F1A; color: #FFF7EA; font-size: calc(10 * var(--u)); }
+.prep-ennemi-pion b { position: absolute; right: calc(-4 * var(--u)); bottom: calc(-2 * var(--u)); padding: 0 calc(3 * var(--u)); border-radius: calc(6 * var(--u)); background: #6B1F1A; color: #FFF7EA; font-size: calc(10 * var(--ut)); }
 .prep-boutons { grid-area: boutons; display: flex; justify-content: center; gap: calc(10 * var(--u)); }
-#interface .prep-boutons .prep-assaut { min-width: calc(170 * var(--u)); font-size: calc(18 * var(--u)); }
+#interface .prep-boutons .prep-assaut { min-width: calc(170 * var(--u)); font-size: calc(18 * var(--ut)); }
 
 /* Les routes (V1, mission A7) : le poste de la route à gauche de sa ligne. */
 .route-ligne { display: flex; align-items: center; gap: calc(8 * var(--u)); }
 .route-image { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; flex: none; }
 .route-lignes { display: flex; flex-direction: column; gap: calc(3 * var(--u)); flex: 1; }
+
+/* Le médaillon du kit (V2, G3+) autour des cartes du combat (Coup puissant, Coup fatal…) : son anneau d'or dépasse du
+   rond ; l'anneau de recharge et le bord de la ligne restent dessous, intacts (le masque ne garde que le pourtour). */
+.combat-rond::after {
+  content: ''; position: absolute; inset: calc(-7 * var(--u)); border-radius: 50%; pointer-events: none;
+  background: url("../../assets/socle/effets/kit/medaillon.webp") center / contain no-repeat;
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%); mask: radial-gradient(closest-side, transparent 80%, #000 82%);
+}

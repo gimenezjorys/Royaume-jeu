@@ -31,10 +31,17 @@ import { creerJoystick } from './joystick.js';
 import { dessinerLaPieceDecoree, familleDeLaPiece, imageDeLaPiece } from './decorInterieur.js';
 import { marquerPropre, oublierLeNettoyage, pointsDeSalete, pointsPropres, reglagesDuNettoyage } from './nettoyage.js';
 import { AutresJoueurs } from './autresJoueurs.js';
+import { creerAmbiance, effetsReduits } from './ambiance.js';
+import { creerMobilier, imagesDuMobilier } from './mobilier.js';
+import { creerTravailleurs, imagesDesTravailleurs } from './travailleurs.js';
+import { ressortirDe } from './transitions.js';
+import { imageDe } from '../effets/effets.js';
+import { creerProjection, ficheEnPerspective, reglagesDeLaPerspective, rectDeLImage } from './perspective.js';
 
 const ZONE = 'socle/rendu';
 const CLE_DU_PERSONNAGE = 'personnage-de-l-interieur';
 const CLE_DE_LA_PIECE = 'piece-peinte';
+const CLE_DU_DEVANT = 'piece-devant';
 const VOISINES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const MILLISECONDES_PAR_SECONDE = 1000;
 
@@ -59,8 +66,9 @@ function sontVoisines(a, b) {
 // mouvement doux (mouvement.js).
 function creerMarcheur(scene, directions, depart, taille, vitesse) {
   const centre = scene.centreDeCase(depart.colonne, depart.ligne);
-  const image = scene.add.image(centre.x, centre.y, directions.face.cle).setDisplaySize(taille, taille);
-  return { image, directions, taille, allure: nouvelleAllure(), position: { ...depart }, chemin: [], vitesse, auBout: null };
+  const e = scene.echelleA(centre.y);
+  const image = scene.add.image(centre.x, centre.y, directions.face.cle).setDisplaySize(taille * e, taille * e).setDepth(centre.y);
+  return { image, directions, taille: taille * e, tailleDeBase: taille, allure: nouvelleAllure(), position: { ...depart }, chemin: [], vitesse, auBout: null };
 }
 
 // La marche se voit (mouvement.js) : l'image regarde où elle va (sa direction, ou la face retournée), se balance à
@@ -83,6 +91,9 @@ export class Interieur extends Phaser.Scene {
     this.piece = pieceDuBatiment(idBatiment);
     this.nettoyage = nettoyage;
     this.famille = familleDeLaPiece(this.piece, idBatiment);
+    // V2, mission G2 : la pièce peinte en perspective de sa famille (pas pendant un nettoyage : la pièce sale reste).
+    this.vue = nettoyage ? null : ficheEnPerspective(this.famille, niveauDuBatiment(idBatiment));
+    this.projection = null;
   }
 
   // Les images sont chargées une seule fois, à la taille de l'écran ; leur chemin sert de clé. L'image peinte de la pièce
@@ -93,9 +104,13 @@ export class Interieur extends Phaser.Scene {
     for (const [cle, chemin] of Object.entries(imagesDesDirections(this.directions))) chargerUneImage(this, cle, chemin, taille);
     for (const chemin of [...imagesDeLaPiece(this.idBatiment), ...imagesPeintesDeLaPiece(this.idBatiment)]) chargerUneImage(this, chemin, chemin, taille);
     if (imageDeLaDalle()) chargerUneImage(this, CLE_DE_LA_DALLE, imageDeLaDalle(), taille);
-    this.cheminDeLaPiece = imageDeLaPiece(this.famille, Boolean(this.nettoyage));
+    if (this.vue) for (const chemin of [...imagesDuMobilier(this.piece), ...imagesDesTravailleurs(this.listeDesTravailleurs())]) chargerUneImage(this, chemin, chemin, taille);
+    this.cheminDeLaPiece = this.vue ? this.vue.chemin : imageDeLaPiece(this.famille, Boolean(this.nettoyage));
     if (this.textures.exists(CLE_DE_LA_PIECE)) this.textures.remove(CLE_DE_LA_PIECE);
     if (this.cheminDeLaPiece) this.load.image(CLE_DE_LA_PIECE, adresse(this.cheminDeLaPiece));
+    if (this.textures.exists(CLE_DU_DEVANT)) this.textures.remove(CLE_DU_DEVANT);
+    const devant = this.vue?.devant ? imageDe(this.vue.devant, null) : null;
+    if (devant) this.load.image(CLE_DU_DEVANT, adresse(devant));
   }
 
   create() {
@@ -103,6 +118,7 @@ export class Interieur extends Phaser.Scene {
     this.placerLaPiece(formatDeLEcran());
     this.cadrerLaPiece(formatDeLEcran());
     this.dessinerLaPiece();
+    this.ambiance = this.projection ? creerAmbiance(this, { rect: this.projection.rect, fiche: this.vue, cleDevant: CLE_DU_DEVANT }) : null;
     this.marquerLAttente();
     this.postes = postesPoses(this.idBatiment).map((poste) => this.poserPoste(poste));
     this.visiteurs = new Set();
@@ -111,8 +127,10 @@ export class Interieur extends Phaser.Scene {
     this.dejaFaits = new Set();
     this.pile = creerPile(statistique('portage'));
     this.joueur = creerMarcheur(this, directionsChargees(this, this.directions), this.piece.entree, reglages().taillePersonnagePx, statistique('vitesse') * reglages().deplacement.facteurDeVitesse);
+    if (this.projection) this.cadrerLaPiece(formatDeLEcran());
     this.marque = creerMarque(this, reglages().reperes.marque);
     this.dalles = creerDalles(this, this.idBatiment, (poste) => this.poserLAchat(poste));
+    this.ouvrirLaVieEnPerspective();
     this.fleche = this.add.graphics().setDepth(Number.MAX_SAFE_INTEGER - 1);
     this.depuisLeRafraichissement = 0;
     this.ouvrirLaVisite();
@@ -121,10 +139,9 @@ export class Interieur extends Phaser.Scene {
     this.poserLaSalete();
     this.brancherLesTaps();
     // Phase 9 (mission Romain 9-1) : les autres joueurs dans la même pièce, ma position envoyée, l'état reçu redessiné.
-    const { casePx } = reglages();
     this.autres = new AutresJoueurs(this, {
       lieu: `interieur:${this.idBatiment}`, profondeur: (y) => y,
-      versLeMonde: ({ x, y }) => ({ x: this.origine.x + x * casePx, y: this.origine.y + y * casePx }),
+      versLeMonde: ({ x, y }) => this.depuisLaGrille(x, y),
     });
     this.events.once('shutdown', apresSynchro(() => this.rafraichir()));
     this.envoyerMaPosition(0, true);
@@ -133,8 +150,8 @@ export class Interieur extends Phaser.Scene {
 
   // Ma position dans la pièce, en cases depuis son coin (la même chez tous, quel que soit l'écran).
   envoyerMaPosition(deltaMs, forcer = false) {
-    const { casePx } = reglages();
-    this.autres.envoyer({ x: (this.joueur.image.x - this.origine.x) / casePx, y: (this.joueur.image.y - this.origine.y) / casePx }, deltaMs, forcer);
+    const { colonne, ligne } = this.versLaGrille(this.joueur.image.x, this.joueur.image.y);
+    this.autres.envoyer({ x: colonne, y: ligne }, deltaMs, forcer);
   }
 
   // La place laissée par l'habillage, en px de la maquette : { x, y, largeur, hauteur }.
@@ -146,6 +163,10 @@ export class Interieur extends Phaser.Scene {
   // La caméra montre la pièce (murs compris) au milieu de la place libre de l'écran du moment ; une pièce trop grande est
   // réduite, jamais agrandie. La pièce garde sa place dans le monde : quand l'écran change de taille, seule la caméra bouge.
   cadrerLaPiece(ecran) {
+    if (this.projection) {
+      this.cadrerEnPerspective(ecran);
+      return;
+    }
     const { casePx, bordPx, decors } = reglages();
     const { colonnes, lignes } = this.piece;
     const place = this.placeLibre(ecran);
@@ -156,6 +177,19 @@ export class Interieur extends Phaser.Scene {
     const centre = { x: this.origine.x + (colonnes * casePx) / 2, y: this.origine.y + (lignes * casePx + decors.murPx - decors.murHautPx) / 2 };
     const ecart = { x: (milieu.x - ecran.largeur / 2) / echelle, y: (milieu.y - ecran.hauteur / 2) / echelle };
     this.cameras.main.setZoom(densite() * echelle).centerOn(centre.x - ecart.x, centre.y - ecart.y);
+  }
+
+  // En perspective, l'image remplit l'écran (un peu plus : zoomEnPlus) et la caméra suit doucement le personnage, sans
+  // jamais sortir de l'image ; le personnage se tient au milieu de la place laissée par l'habillage.
+  cadrerEnPerspective(ecran) {
+    const { zoomEnPlus, suiviLissage } = reglagesDeLaPerspective();
+    const { rect } = this.projection;
+    const echelle = Math.max(ecran.largeur / rect.largeur, ecran.hauteur / rect.hauteur) * zoomEnPlus;
+    const camera = this.cameras.main.setZoom(densite() * echelle).setBounds(rect.x, rect.y, rect.largeur, rect.hauteur);
+    const place = this.placeLibre(ecran);
+    const ecart = { x: (ecran.largeur / 2 - (place.x + place.largeur / 2)) / echelle, y: (ecran.hauteur / 2 - (place.y + place.hauteur / 2)) / echelle };
+    camera.centerOn(rect.x + rect.largeur / 2, rect.y + rect.hauteur / 2);
+    if (this.joueur) camera.startFollow(this.joueur.image, false, suiviLissage, suiviLissage, -ecart.x, -ecart.y);
   }
 
   // L'écran a changé de taille : la pièce revient au milieu de la nouvelle place libre.
@@ -174,15 +208,72 @@ export class Interieur extends Phaser.Scene {
     };
     this.grille = creerGrille(colonnes, lignes);
     for (const poste of postesPoses(this.idBatiment)) bloquer(this.grille, poste.colonne, poste.ligne);
+    this.projection = null;
+    if (!this.vue || !this.textures.exists(CLE_DE_LA_PIECE)) return;
+    const source = this.textures.get(CLE_DE_LA_PIECE).getSourceImage();
+    this.origine = { x: 0, y: 0 };
+    this.projection = creerProjection(this.vue, rectDeLImage(this.vue, colonnes, casePx, source.width / source.height), colonnes, lignes);
   }
 
   centreDeCase(colonne, ligne) {
+    return this.depuisLaGrille(colonne + 0.5, ligne + 0.5);
+  }
+
+  // Un point de la grille (en cases, réelles : 0.5 est le milieu de la première case) dans le monde, et l'inverse. En
+  // perspective, par le quadrilatère du sol (perspective.js) ; sinon, la pièce carrée.
+  depuisLaGrille(colonne, ligne) {
+    if (this.projection) return this.projection.versLeMonde(colonne, ligne);
     const { casePx } = reglages();
-    return { x: this.origine.x + (colonne + 0.5) * casePx, y: this.origine.y + (ligne + 0.5) * casePx };
+    return { x: this.origine.x + colonne * casePx, y: this.origine.y + ligne * casePx };
+  }
+
+  versLaGrille(x, y) {
+    if (this.projection) return this.projection.versLaGrille(x, y);
+    const { casePx } = reglages();
+    return { colonne: (x - this.origine.x) / casePx, ligne: (y - this.origine.y) / casePx };
+  }
+
+  // La taille d'une image posée à cette hauteur du monde : plus petite au fond (perspective), 1 dans la pièce carrée.
+  echelleA(y) {
+    return this.projection ? this.projection.echelle(y) : 1;
+  }
+
+  creerUnMarcheur(directions, depart, taille, vitesse) {
+    return creerMarcheur(this, directions, depart, taille, vitesse);
+  }
+
+  // Les travailleurs de la pièce : ceux de ses données, sinon ceux de sa vie (declarerVieDInterieur).
+  listeDesTravailleurs() {
+    return this.piece.travailleurs ?? vieDInterieur(this.idBatiment)?.travailleurs ?? [];
+  }
+
+  // En perspective (V2, mission G2) : le personnage entre par la porte du bas en fondu, le mobilier du palier se pose,
+  // les travailleurs se mettent au travail ; une amélioration pendant la visite fait apparaître les meubles du palier.
+  ouvrirLaVieEnPerspective() {
+    this.mobilier = null;
+    this.travailleurs = null;
+    if (!this.projection) return;
+    const { casePx, taillePersonnagePx, dalles } = reglages();
+    const niveau = niveauDuBatiment(this.idBatiment);
+    this.mobilier = creerMobilier(this, this.piece, niveau, { casePx, rebondMs: dalles.rebondMs });
+    this.travailleurs = creerTravailleurs(this, { liste: this.listeDesTravailleurs(), niveau, idBatiment: this.idBatiment, taillePx: taillePersonnagePx });
+    const arreter = ecouter('batiment_ameliore', ({ id, niveau: nouveau }) => { if (id === this.idBatiment) this.mobilier?.mettreAJour(nouveau); });
+    this.events.once('shutdown', () => { arreter(); this.travailleurs?.fermer(); });
+    if (effetsReduits()) return;
+    const { entree, lignes } = this.piece;
+    const dehors = this.depuisLaGrille(entree.colonne + 0.5, lignes + 0.9);
+    this.joueur.image.setPosition(dehors.x, dehors.y);
+    this.joueur.chemin = [{ ...entree }];
+    this.cameras.main.fadeIn(reglagesDeLaPerspective().transition.fonduMs, 0, 0, 0);
   }
 
   // Le sol, les murs, les fenêtres et le décor de la famille de la pièce (ou son image peinte), et le seuil de la porte.
   dessinerLaPiece() {
+    if (this.projection) {
+      const { rect } = this.projection;
+      this.add.image(rect.x, rect.y, CLE_DE_LA_PIECE).setOrigin(0, 0).setDisplaySize(rect.largeur, rect.hauteur).setDepth(-Number.MAX_SAFE_INTEGER);
+      return;
+    }
     const { casePx } = reglages();
     const { entree } = this.piece;
     dessinerLaPieceDecoree(this, {
@@ -214,14 +305,32 @@ export class Interieur extends Phaser.Scene {
   poserPoste(poste) {
     const comportement = typeDePoste(poste.type);
     const { x, y } = this.centreDeCase(poste.colonne, poste.ligne);
-    const { taillePostePx, reperes } = reglages();
+    const { reperes } = reglages();
+    const echelle = this.echelleA(y);
+    const taillePostePx = reglages().taillePostePx * echelle;
     const image = this.add.image(x, y, comportement.image(this.contexte(poste))).setDisplaySize(taillePostePx, taillePostePx).setDepth(y);
     const nom = texteDeLaPiece(this.idBatiment, `poste.${poste.type}.nom`);
     if (nom) poserEtiquette(this, x, y + taillePostePx / 2, nom, reperes.etiquettes);
     const signe = poserSigne(this, x, y - taillePostePx / 2 - reperes.signe.ecartPx, reperes.signe);
-    const pose = { ...poste, comportement, image, signe, nom, centre: { x, y } };
+    const pose = { ...poste, comportement, image, signe, nom, centre: { x, y }, echelle, point: this.poserLePoint(x, y, taillePostePx) };
     this.habillerLePoste(pose, this.contexte(pose));
     return pose;
+  }
+
+  // Le point lumineux d'un poste où il y a quelque chose à faire (V2, mission G2) : une lueur au sol, à son pied, qui bat.
+  poserLePoint(x, y, taillePostePx) {
+    const { points } = reglagesDeLaPerspective();
+    const rayon = taillePostePx * points.rayonPart * 2;
+    const point = this.add.ellipse(x, y + taillePostePx * 0.3, rayon * 2, rayon * 0.8, couleur(points.couleur), points.opacite).setBlendMode(Phaser.BlendModes.ADD).setDepth(y - 1).setVisible(false);
+    if (!effetsReduits()) this.tweens.add({ targets: point, scale: 1.25, alpha: points.opacite * 0.4, duration: points.pulsationMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    return point;
+  }
+
+  // Le poste sous le doigt : son image ou son point lumineux (le plus devant), sinon celui de la case touchée.
+  posteSous(x, y, touchee) {
+    const dessous = this.postes.filter((p) => p.image.getBounds().contains(x, y) || (p.point.visible && p.point.getBounds().contains(x, y)));
+    dessous.sort((a, b) => b.image.depth - a.image.depth);
+    return dessous[0] ?? this.postes.find((p) => memeCase(p, touchee)) ?? null;
   }
 
   // Un poste acheté sur sa dalle (V1, Romain R2) : il se pose avec un rebond et sert tout de suite ; sa case se bloque, et
@@ -256,7 +365,8 @@ export class Interieur extends Phaser.Scene {
   // un nettoyage ; à la taille et à la place des données, teintée s'il n'est pas prêt), sinon le dessin de son domaine,
   // comme avant.
   habillerLePoste(poste, contexte) {
-    const { taillePostePx, casePx } = reglages();
+    const taillePostePx = reglages().taillePostePx * (poste.echelle ?? 1);
+    const casePx = reglages().casePx * (poste.echelle ?? 1);
     const peinte = imagePeinteDuPoste(poste, contexte, Boolean(this.nettoyage));
     const avecPeinte = peinte && this.textures.exists(peinte.chemin);
     const cle = avecPeinte ? peinte.chemin : poste.comportement.image(contexte);
@@ -319,18 +429,21 @@ export class Interieur extends Phaser.Scene {
   }
 
   caseTouchee(x, y) {
-    const { casePx } = reglages();
-    return { colonne: Math.floor((x - this.origine.x) / casePx), ligne: Math.floor((y - this.origine.y) / casePx) };
+    const { colonne, ligne } = this.versLaGrille(x, y);
+    return { colonne: Math.floor(colonne), ligne: Math.floor(ligne) };
+  }
+
+  // L'écart entre un marcheur et le milieu d'une case, en cases.
+  ecartEnCases(marcheur, case_) {
+    const ici = this.versLaGrille(marcheur.image.x, marcheur.image.y);
+    return Math.hypot(ici.colonne - case_.colonne - 0.5, ici.ligne - case_.ligne - 0.5);
   }
 
   // Les cases d'où un marcheur peut partir, avec l'écart qui l'en sépare (en cases) : la sienne à l'arrêt ; en marche,
   // celle qu'il quitte et celle où il entre (il est entre les deux, sur la même ligne ou la même colonne).
   departs(marcheur) {
     const cases = marcheur.chemin.length ? [marcheur.position, marcheur.chemin[0]] : [marcheur.position];
-    return cases.map((depart) => {
-      const centre = this.centreDeCase(depart.colonne, depart.ligne);
-      return { depart, ecart: Phaser.Math.Distance.Between(marcheur.image.x, marcheur.image.y, centre.x, centre.y) / reglages().casePx };
-    });
+    return cases.map((depart) => ({ depart, ecart: this.ecartEnCases(marcheur, depart) }));
   }
 
   // Le plus court trajet d'un marcheur jusqu'à une case, depuis la case où il est vraiment : { depart, chemin, longueur }
@@ -378,6 +491,7 @@ export class Interieur extends Phaser.Scene {
 
   // Un doigt qui n'a presque pas bougé est un tap, comme sur la ville : un glissement (le joystick) ne fait rien.
   brancherLesTaps() {
+    this.input.on('pointerdown', () => this.ambiance?.toucher());
     this.input.on('pointerup', (pointeur) => {
       if (pointeur.getDistance() <= reglages().reperes.seuilDeTapPx * densite()) this.taper(pointeur.worldX, pointeur.worldY);
     });
@@ -387,8 +501,9 @@ export class Interieur extends Phaser.Scene {
   // case libre : on y va. Ailleurs (un mur, hors de la pièce, une case qu'on ne peut pas atteindre) : un petit « non ».
   taper(x, y) {
     if (this.nettoyerPres(x, y, reglagesDuNettoyage().rayonDuToucherCases)) return;
+    if (this.travailleurs?.touche(x, y)) return;
     const touchee = this.caseTouchee(x, y);
-    const poste = this.postes.find((p) => memeCase(p, touchee)) || null;
+    const poste = this.posteSous(x, y, touchee);
     this.allerA(poste, touchee, x, y);
   }
 
@@ -430,17 +545,18 @@ export class Interieur extends Phaser.Scene {
   }
 
   // Fait avancer un marcheur vers la prochaine case de son chemin, en se balançant.
+  // La marche se compte en cases (en perspective, une case du fond est plus petite à l'écran).
   avancer(marcheur, secondes) {
     const avant = { x: marcheur.image.x, y: marcheur.image.y };
-    let reste = marcheur.vitesse * reglages().casePx * secondes;
+    let reste = marcheur.vitesse * secondes;
+    let ici = marcheur.chemin.length ? this.versLaGrille(marcheur.image.x, marcheur.image.y) : null;
     while (reste > 0 && marcheur.chemin.length) {
-      const cible = this.centreDeCase(marcheur.chemin[0].colonne, marcheur.chemin[0].ligne);
-      const distance = Phaser.Math.Distance.Between(marcheur.image.x, marcheur.image.y, cible.x, cible.y);
+      const cible = { colonne: marcheur.chemin[0].colonne + 0.5, ligne: marcheur.chemin[0].ligne + 0.5 };
+      const distance = Math.hypot(cible.colonne - ici.colonne, cible.ligne - ici.ligne);
       const pas = Math.min(reste, distance);
-      if (distance > 0) {
-        marcheur.image.x += ((cible.x - marcheur.image.x) / distance) * pas;
-        marcheur.image.y += ((cible.y - marcheur.image.y) / distance) * pas;
-      }
+      ici = pas >= distance ? cible : { colonne: ici.colonne + ((cible.colonne - ici.colonne) / distance) * pas, ligne: ici.ligne + ((cible.ligne - ici.ligne) / distance) * pas };
+      const point = this.depuisLaGrille(ici.colonne, ici.ligne);
+      marcheur.image.setPosition(point.x, point.y);
       reste -= pas;
       if (pas >= distance) this.arriverSurLaCase(marcheur);
     }
@@ -448,8 +564,10 @@ export class Interieur extends Phaser.Scene {
   }
 
   finirLePas(marcheur, avant, secondes) {
+    if (!marcheur.image.active) return;
     const parcouru = Phaser.Math.Distance.Between(avant.x, avant.y, marcheur.image.x, marcheur.image.y);
-    animerLaMarche(marcheur, marcheur.image.x - avant.x, marcheur.image.y - avant.y, parcouru, secondes * MILLISECONDES_PAR_SECONDE);
+    if (marcheur.tailleDeBase) marcheur.taille = marcheur.tailleDeBase * this.echelleA(marcheur.image.y);
+    animerLaMarche(marcheur, marcheur.image.x - avant.x, marcheur.image.y - avant.y, parcouru / this.echelleA(marcheur.image.y), secondes * MILLISECONDES_PAR_SECONDE);
     marcheur.image.setDepth(marcheur.image.y);
   }
 
@@ -465,11 +583,14 @@ export class Interieur extends Phaser.Scene {
 
   // Vrai si le personnage, centré en (x, y), tient dans la pièce sans toucher un poste ni un mur.
   placeLibrePour(x, y) {
-    const { casePx, deplacement } = reglages();
-    const r = deplacement.rayonPart * casePx;
-    for (const [dx, dy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
-      const { colonne, ligne } = this.caseTouchee(x + dx, y + dy);
-      if (!estLibre(this.grille, colonne, ligne)) return false;
+    const { colonne, ligne } = this.versLaGrille(x, y);
+    return this.libreEnCases(colonne, ligne);
+  }
+
+  libreEnCases(colonne, ligne) {
+    const r = reglages().deplacement.rayonPart;
+    for (const [dc, dl] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+      if (!estLibre(this.grille, Math.floor(colonne + dc), Math.floor(ligne + dl))) return false;
     }
     return true;
   }
@@ -481,11 +602,14 @@ export class Interieur extends Phaser.Scene {
     if (j.chemin.length) { j.chemin = []; j.auBout = null; this.marque.effacer(); }
     this.posteVise = null;
     const avant = { x: j.image.x, y: j.image.y };
-    const pas = j.vitesse * reglages().casePx * secondes;
-    const x = j.image.x + direction.x * pas;
-    if (this.placeLibrePour(x, j.image.y)) j.image.x = x;
-    const y = j.image.y + direction.y * pas;
-    if (this.placeLibrePour(j.image.x, y)) j.image.y = y;
+    const pas = j.vitesse * secondes;
+    const ici = this.versLaGrille(j.image.x, j.image.y);
+    const colonne = this.libreEnCases(ici.colonne + direction.x * pas, ici.ligne) ? ici.colonne + direction.x * pas : ici.colonne;
+    const ligne = this.libreEnCases(colonne, ici.ligne + direction.y * pas) ? ici.ligne + direction.y * pas : ici.ligne;
+    if (colonne !== ici.colonne || ligne !== ici.ligne) {
+      const point = this.depuisLaGrille(colonne, ligne);
+      j.image.setPosition(point.x, point.y);
+    }
     const sous = this.caseTouchee(j.image.x, j.image.y);
     if (estLibre(this.grille, sous.colonne, sous.ligne)) j.position = sous;
     this.finirLePas(j, avant, secondes);
@@ -496,11 +620,8 @@ export class Interieur extends Phaser.Scene {
   // Les postes à portée de main (porteeCases), du plus proche au plus loin ; aucun pendant une marche vers ailleurs.
   postesAPortee() {
     if (this.joueur.chemin.length) return [];
-    const { casePx, deplacement } = reglages();
-    const distance = (poste) => {
-      const centre = this.centreDeCase(poste.colonne, poste.ligne);
-      return Phaser.Math.Distance.Between(this.joueur.image.x, this.joueur.image.y, centre.x, centre.y) / casePx;
-    };
+    const { deplacement } = reglages();
+    const distance = (poste) => this.ecartEnCases(this.joueur, poste);
     return this.postes.map((poste) => ({ poste, d: distance(poste) })).filter(({ d }) => d <= deplacement.porteeCases).sort((a, b) => a.d - b.d).map(({ poste }) => poste);
   }
 
@@ -604,7 +725,9 @@ export class Interieur extends Phaser.Scene {
     for (const poste of this.postes) {
       const contexte = this.contexte(poste);
       this.habillerLePoste(poste, contexte);
-      poste.signe.setVisible(poste !== proche && this.aFaire(poste, contexte, attend));
+      const aFaire = this.aFaire(poste, contexte, attend);
+      poste.signe.setVisible(poste !== proche && aFaire);
+      poste.point.setVisible(aFaire);
     }
     this.nomDeLAttente?.setVisible(!attend);
     this.suivant = this.posteSuivant(attend, proche);
@@ -622,11 +745,11 @@ export class Interieur extends Phaser.Scene {
 
   // Ce que le personnage porte, au-dessus de sa tête ; les bulles des visiteurs ; la flèche vers le prochain poste.
   placerLHabillage() {
-    const { taillePersonnagePx } = reglages();
-    this.habillage.placer({ porte: this.versLEcran(this.joueur.image.x, this.joueur.image.y - taillePersonnagePx / 2) });
+    this.habillage.placer({ porte: this.versLEcran(this.joueur.image.x, this.joueur.image.y - this.joueur.taille / 2) });
     for (const visiteur of this.visiteurs) {
-      if (visiteur.bulle) this.habillage.placerBulle(visiteur.bulle, this.versLEcran(visiteur.image.x, visiteur.image.y - taillePersonnagePx / 2));
+      if (visiteur.bulle) this.habillage.placerBulle(visiteur.bulle, this.versLEcran(visiteur.image.x, visiteur.image.y - visiteur.taille / 2));
     }
+    for (const { bulle, marcheur } of this.travailleurs?.bulles() ?? []) this.habillage.placerBulle(bulle, this.versLEcran(marcheur.image.x, marcheur.image.y - marcheur.taille / 2));
     this.dessinerLaFleche();
   }
 
@@ -783,6 +906,7 @@ export class Interieur extends Phaser.Scene {
     const lot = this.pile.vider();
     if (Object.keys(lot).length) rendreAuStock(lot);
     const bilan = this.bilan;
+    if (this.projection) ressortirDe(this.scene.get(CLE_VUE_VILLE), this.idBatiment);
     this.scene.start(CLE_VUE_VILLE);
     afficherResume(bilan);
   }
@@ -794,8 +918,10 @@ export class Interieur extends Phaser.Scene {
     else this.avancer(this.joueur, secondes);
     if (this.nettoyage && direction) this.nettoyerPres(this.joueur.image.x, this.joueur.image.y, reglagesDuNettoyage().rayonDuPassageCases);
     for (const visiteur of [...this.visiteurs]) this.avancer(visiteur, secondes);
+    this.travailleurs?.avancer(secondes);
     // Chez un suiveur, l'horloge du jeu ne tourne pas : la vie de la pièce (les clients) avance avec l'image.
     if (!jeMene() && !this.nettoyage) vieDInterieur(this.idBatiment)?.avancer?.(secondes);
+    this.ambiance?.mettreAJour(secondes, { joueurDevant: this.joueur.position.ligne >= this.piece.lignes - 1 });
     this.autres.mettreAJour();
     this.envoyerMaPosition(delta);
     this.placerLHabillage();

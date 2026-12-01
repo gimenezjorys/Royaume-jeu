@@ -8,10 +8,20 @@ import { lireDonnees } from '../noyau/noyau.js';
 const ZONE = 'socle/effets';
 
 // La ligne du registre d'une image : { chemin, taille, densite, bords | ancrage, remplir, repetition, licence },
-// ou null si l'id n'y est pas.
-export function ligneDImage(id) {
+// ou null si l'id n'y est pas. Une image attendue (V2, G3+ : une ligne sans chemin) rend la ligne de son repli (un id
+// du registre, ou un chemin du dépôt) ; sans repli, null : le jeu dessine en code. Le jour où l'image arrive, sa ligne
+// reçoit son chemin et rien d'autre ne change.
+export function ligneDImage(id, tours = 0) {
   if (typeof id !== 'string' || id.startsWith('_')) return null;
-  return lireDonnees(ZONE).images?.[id] ?? null;
+  const ligne = lireDonnees(ZONE).images?.[id] ?? null;
+  if (!ligne || ligne.chemin) return ligne;
+  if (!ligne.repli || tours > 3) return null;
+  return ligne.repli.includes('/') ? { chemin: ligne.repli } : ligneDImage(ligne.repli, tours + 1);
+}
+
+// Vrai si l'image elle-même est au registre (pas son repli).
+export function imagePeinte(id) {
+  return Boolean(lireDonnees(ZONE).images?.[id]?.chemin);
 }
 
 // Le chemin de la nouvelle image si elle est au registre, sinon l'ancienne (null si aucune n'est donnée).

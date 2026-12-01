@@ -10,6 +10,7 @@ import { ecouter, emettre } from './diffusion.js';
 import { lireDonnees } from './donnees.js';
 import { declarerPartieNeuve, partieDe } from './etat.js';
 import { joueurNeuf } from './joueur.js';
+import { livreNeuf } from './livreNeuf.js';
 import { noter } from './journal.js';
 import { jeMene } from './meneur.js';
 
@@ -28,7 +29,7 @@ let nuitConnue = null; // jour ou nuit au tic précédent ; null tant qu'on ne s
 // la date de création, la date de la dernière écriture, l'absence dont les gains n'ont pas encore été récupérés, et la
 // part de cette absence que les zones ont déjà rattrapée (phase 7, mission Paulin 3) ; le personnage du joueur et le nom
 // du royaume (phase 8, mission Paulin 2 : joueur.js).
-declarerPartieNeuve(ZONE, () => ({ tempsDeJeu: 0, creeLe: maintenant(), vueLe: maintenant(), absenceSecondes: 0, absenceRattrapee: 0, joueur: joueurNeuf() }));
+declarerPartieNeuve(ZONE, () => ({ tempsDeJeu: 0, creeLe: maintenant(), vueLe: maintenant(), absenceSecondes: 0, absenceRattrapee: 0, joueur: joueurNeuf(), livre: livreNeuf() }));
 
 // Secondes de jeu écoulées depuis le début de la partie.
 export function tempsDeJeu() {

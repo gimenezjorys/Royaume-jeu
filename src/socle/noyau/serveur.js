@@ -15,6 +15,7 @@ const ZONE = 'socle/noyau';
 const CLE_JETON = 'jeu-du-royaume.jeton';
 const CLE_PSEUDO = 'jeu-du-royaume.pseudo';
 const CLE_AU_VILLAGE = 'jeu-du-royaume.au-village';
+const CLE_A_CHANGER = 'jeu-du-royaume.mot-de-passe-a-changer';
 const NON_RETOUR = ['remplace', 'banni', 'expulse']; // fermetures après lesquelles on ne revient pas seul au village
 const KEEPALIVE_MAX = 60000; // un envoi qui doit survivre à la page (keepalive) : corps plus petit que la limite des navigateurs
 let socket = null;
@@ -22,6 +23,7 @@ let fermetureVoulue = false;
 let essaisDeRetour = 0;
 let minuterieDeRetour = null;
 let pingMinuterie = null;
+let ouverture = null; // la demande de ticket en route, avant l'ouverture du lien du village
 let village = null; // { joueurs, roles, votes } tel que le serveur l'a envoyé, null hors du village
 
 function reglages() {
@@ -140,6 +142,17 @@ export async function appelerLeServeur(chemin, { methode = 'POST', corps, avecJe
   }
 }
 
+// L'adresse d'un WebSocket du serveur, avec un ticket à usage unique (POST /ticket, V2 mission C) : le jeton du compte
+// ne voyage jamais dans une adresse, que les serveurs écrivent dans leurs journaux. null sans compte, sans réseau ou
+// si le serveur refuse.
+export async function adresseDuLien(chemin) {
+  const reponse = await appelerLeServeur('/ticket', { avecJeton: true });
+  if (!reponse.ok || typeof reponse.ticket !== 'string') return null;
+  const adresse = adresseDuServeur(chemin, 'ws:');
+  adresse.searchParams.set('ticket', reponse.ticket);
+  return adresse;
+}
+
 function appeler(chemin, corps) {
   return appelerLeServeur(chemin, { corps });
 }
@@ -161,14 +174,24 @@ export async function verifierLaSession(delaiMs) {
 
 // Crée un compte. Renvoie { ok, pseudo } ou { ok: false, raison } (pseudo, mot_de_passe, pris, hors_ligne).
 export function inscrire(pseudo, motDePasse) {
-  return appeler('/inscription', { pseudo, motDePasse });
+  // raisonsPrecises : ce jeu sait dire les refus de la mission C (mot_de_passe_faible, grossier).
+  return appeler('/inscription', { pseudo, motDePasse, raisonsPrecises: true });
 }
 
 // Ouvre une session : garde le jeton. Renvoie { ok, pseudo } ou { ok: false, raison }.
 export async function seConnecter(pseudo, motDePasse) {
   const resultat = await appeler('/connexion', { pseudo, motDePasse });
-  if (resultat.ok) garderJeton(resultat.jeton, resultat.pseudo);
-  return resultat.ok ? { ok: true, pseudo: resultat.pseudo } : resultat;
+  if (resultat.ok) {
+    garderJeton(resultat.jeton, resultat.pseudo);
+    garder(CLE_A_CHANGER, resultat.aChanger ? '1' : null);
+  }
+  return resultat.ok ? { ok: true, pseudo: resultat.pseudo, aChanger: Boolean(resultat.aChanger) } : resultat;
+}
+
+// Vrai tant que le mot de passe du compte connecté est celui qu'un administrateur a posé (aChanger à la connexion) :
+// le jeu demande alors d'en choisir un autre avant tout (V2, G3+ ; gardé sur ce téléphone, il tient un rechargement).
+export function motDePasseAChanger() {
+  return Boolean(lireJeton()) && lire(CLE_A_CHANGER) === '1';
 }
 
 // Ferme la session et le lien avec le village.
@@ -179,22 +202,47 @@ export function seDeconnecter() {
   garderJeton(null);
 }
 
+// V2, mission C : le joueur change son mot de passe (les autres appareils sont déconnectés) ; { ok } ou { ok: false, raison }
+// (identifiants, mot_de_passe, mot_de_passe_faible, trop_d_essais).
+export async function changerLeMotDePasse(ancien, nouveau) {
+  const resultat = await appelerLeServeur('/compte/mot-de-passe', { corps: { ancien, nouveau }, avecJeton: true });
+  if (resultat.ok) garder(CLE_A_CHANGER, null);
+  return resultat;
+}
+
+// V2, mission C : le joueur efface son compte et tout ce que le serveur garde de lui (parties en ligne, guilde, royaume).
+// La partie du téléphone reste. { ok } ou { ok: false, raison }.
+export async function supprimerSonCompte(motDePasse) {
+  const resultat = await appelerLeServeur('/compte/supprimer', { corps: { motDePasse }, avecJeton: true });
+  if (resultat.ok) oublierLaSession();
+  return resultat;
+}
+
 // Rejoint le village avec le jeton gardé. Renvoie { ok } ; les joueurs présents arrivent par l'événement joueurs_village.
 // Pas de village pendant une partie commune ou d'entraînement ({ ok: false, raison: 'commune' }).
 export function rejoindreLeVillage() {
   const jeton = lireJeton();
   if (modeDeLaPartie() !== 'solo') return { ok: false, raison: 'commune' };
   if (!jeton) return { ok: false, raison: 'pas_connecte' };
-  if (socket) return { ok: true };
-  try {
-    const adresse = adresseDuServeur('/village', 'ws:');
-    adresse.searchParams.set('jeton', jeton);
-    socket = new WebSocket(adresse);
-  } catch {
-    return { ok: false, raison: 'hors_ligne' };
-  }
+  if (socket || ouverture) return { ok: true };
   fermetureVoulue = false;
   garder(CLE_AU_VILLAGE, '1');
+  // Le lien s'ouvre dès que le serveur a donné son ticket ; sans ticket (réseau coupé), on réessaie comme après une coupure.
+  ouverture = adresseDuLien('/village').then((adresse) => {
+    ouverture = null;
+    if (fermetureVoulue || socket) return;
+    if (!adresse) return void prevoirLeRetour();
+    ouvrirLeVillage(adresse);
+  });
+  return { ok: true };
+}
+
+function ouvrirLeVillage(adresse) {
+  try {
+    socket = new WebSocket(adresse);
+  } catch {
+    return void prevoirLeRetour();
+  }
   const celleCi = socket;
   socket.addEventListener('message', (evenement) => recevoir(evenement.data));
   socket.addEventListener('close', () => {
@@ -208,7 +256,6 @@ export function rejoindreLeVillage() {
     essaisDeRetour = 0;
     demarrerLePing();
   });
-  return { ok: true };
 }
 
 export function quitterLeVillage() {

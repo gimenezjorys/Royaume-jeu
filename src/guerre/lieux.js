@@ -5,6 +5,7 @@
 // État : etat.guerre.lieux = { id: { etoiles, gemmes, appris } }. Réglages : data/guerre/equilibrage.json, clé combat
 // (etoiles, apprend, renfortAppris, partEnCasDeDefaite). Événement émis : etoiles_gagnees.
 
+import { etoilesPures } from './simulation.js';
 import { emettre } from '../socle/noyau/noyau.js';
 import { GEMME, encaisser } from '../socle/economie/economie.js';
 import { donnees, partie } from './etat.js';
@@ -29,8 +30,7 @@ export function couloirAppris(id) {
 
 // Les étoiles d'une victoire : 1, plus 1 si elle est rapide, plus 1 si l'équipe a perdu peu de combattants.
 export function etoilesDeLaVictoire(temps, pertes) {
-  const { tempsMax, pertesMax } = reglages().etoiles;
-  return 1 + Number(temps <= tempsMax) + Number(pertes <= pertesMax);
+  return etoilesPures(donnees(), temps, pertes);
 }
 
 // Joue ce qu'une attaque laisse au lieu (là où la partie avance) : le couloir retenu par l'ennemi, la note si elle

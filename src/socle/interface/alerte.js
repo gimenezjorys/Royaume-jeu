@@ -173,11 +173,18 @@ function surLAnnonce(plan) {
 
 // Une attaque finie pendant qu'un combat est à l'écran (une interception jouée jusqu'au matin) : son rapport attend que le
 // joueur ferme le résultat du combat (combat_oublie), au lieu de s'ouvrir par-dessus.
+// Un seul rapport à la fois : celui d'une nuit pas encore lu est remplacé par le nouveau (V2 T3 : en Temps ×60, ou une
+// nuit passée jeu ouvert sans le lire, ils s'empilaient).
+function ouvrirLeRapport(resultat) {
+  fermerPanneau(RAPPORT);
+  ouvrirPanneau(RAPPORT, { resultat });
+}
+
 function surLaFin(resultat) {
   if (resultat.horsLigne) return;
   cacherLeBandeau();
   if (combatALEcran()) rapportEnAttente = resultat;
-  else ouvrirPanneau(RAPPORT, { resultat });
+  else ouvrirLeRapport(resultat);
   if (resultat.issue !== 'victoire') notifier('notification.defaite', { faction: nomDeLaFaction(resultat.faction) });
 }
 
@@ -185,7 +192,7 @@ function apresLeCombat() {
   if (!rapportEnAttente) return;
   const resultat = rapportEnAttente;
   rapportEnAttente = null;
-  ouvrirPanneau(RAPPORT, { resultat });
+  ouvrirLeRapport(resultat);
 }
 
 // À appeler une fois, au démarrage.

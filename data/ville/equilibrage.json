@@ -462,7 +462,17 @@
         }
       ],
       "visiteurSecondes": 8,
-      "patienceSecondes": 20
+      "patienceSecondes": 20,
+      "_noteG2": "V2, mission G2 (prêté par cette mission à Romain) : le mobilier par palier et les travailleurs de la pièce en perspective (fiche : docs/contrats/rendu.md).",
+      "mobilier": [
+        { "image": "meuble-taverne-tonneaux", "forme": "tonneau", "case": [-0.4, 2.5], "palier": 1, "taille": 0.65 },
+        { "image": "meuble-taverne-plante", "forme": "plante", "case": [7.4, 2.0], "palier": 4, "taille": 0.65 },
+        { "image": "meuble-taverne-pots", "forme": "pots", "case": [1.5, -0.35], "palier": 7, "taille": 0.65 },
+        { "image": "meuble-taverne-banc", "forme": "caisse", "case": [7.4, 5.0], "palier": 10, "taille": 0.65 }
+      ],
+      "travailleurs": [
+        { "image": "client-villageois", "parcours": ["comptoir", "table1", "comptoir", "table2"], "niveau": 1, "bulles": ["interieur.taverne.serveur.1", "interieur.taverne.serveur.2"] }
+      ]
     }
   },
   "gerants": {

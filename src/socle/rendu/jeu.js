@@ -20,6 +20,7 @@ export const CLE_DONJON = 'donjon';
 export const CLE_COMBAT = 'combat';
 export const CLE_VILLE_GARDEE = 'ville-gardee';
 export const CLE_MONDE = 'monde'; // la carte du monde, une scène à part depuis la V1 (mission Romain 5)
+export const CLE_VISITE = 'visite'; // le village d'un autre joueur, en lecture seule (V2, mission M ; visite.js)
 
 let jeu = null;
 

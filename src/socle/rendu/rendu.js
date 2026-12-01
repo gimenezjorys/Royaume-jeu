@@ -3,13 +3,14 @@
 //   import { ouvrirVueVille, afficherBatiment } from '../socle/rendu/rendu.js';
 
 import { Interieur } from './interieur.js';
-import { CLE_COMBAT, CLE_DONJON, CLE_INTERIEUR, CLE_MONDE, CLE_VILLE_GARDEE, CLE_VUE_VILLE, leJeu } from './jeu.js';
+import { CLE_COMBAT, CLE_DONJON, CLE_INTERIEUR, CLE_MONDE, CLE_VILLE_GARDEE, CLE_VISITE, CLE_VUE_VILLE, leJeu } from './jeu.js';
 import { Monde, demanderLeLieuDuMonde } from './monde.js';
 import { SceneDeCombat } from './combat.js';
 export { placesDuCombat } from './combat.js';
 import { SceneDuDonjon } from './donjon.js';
 import { allerVers, sceneOuverte } from './scenes.js';
 import { SceneDeLaVilleGardee } from './villeGardee.js';
+import { SceneDeVisite } from './visite.js';
 import { declarerObjetDeCarte } from './bulles.js';
 import { aUnInterieur, pieceDuBatiment } from './pieces.js';
 import { nombreDePoints } from './nettoyage.js';
@@ -22,9 +23,10 @@ import { demanderLesFlammes } from './flammes.js';
 import { ficheDuBatiment } from './batiments.js';
 import { selonLEcran } from './format.js';
 import { emettre, lireDonnees } from '../noyau/noyau.js';
-import { demanderLeLieuAuRetour, dehorsOuvert, dehorsSurLaCarte, premiereVilleFermee, prochaineEtape, villeAMontrer } from './dehors.js';
+import { effetsReduits } from './ambiance.js';
+import { demanderLeLieuAuRetour, prochaineEtape } from './dehors.js';
 import { entourer } from '../effets/effets.js';
-import { afficherMessage } from '../interface/interface.js';
+import { plongerVers } from './transitions.js';
 
 const ZONE = 'socle/rendu';
 
@@ -41,7 +43,7 @@ export { declarerLieuDuMonde } from './monde.js';
 export { declarerLeRamassage } from './vie.js';
 
 function jeu() {
-  return leJeu([VueVille, Interieur, SceneDuDonjon, SceneDeCombat, SceneDeLaVilleGardee, Monde]);
+  return leJeu([VueVille, Interieur, SceneDuDonjon, SceneDeCombat, SceneDeLaVilleGardee, Monde, SceneDeVisite]);
 }
 
 function vueVilleOuverte() {
@@ -56,7 +58,7 @@ export function scenePrete() {
 // Ouvre la vue ville. Le premier appel crée le jeu Phaser dans #jeu ; renvoie le jeu.
 export function ouvrirVueVille() {
   if (jeu().isBooted && jeu().scene.isActive(CLE_INTERIEUR)) jeu().scene.getScene(CLE_INTERIEUR).sortir();
-  else if (jeu().isBooted && [CLE_DONJON, CLE_COMBAT, CLE_VILLE_GARDEE, CLE_MONDE].includes(sceneOuverte(jeu()))) allerVers(jeu(), CLE_VUE_VILLE);
+  else if (jeu().isBooted && [CLE_DONJON, CLE_COMBAT, CLE_VILLE_GARDEE, CLE_MONDE, CLE_VISITE].includes(sceneOuverte(jeu()))) allerVers(jeu(), CLE_VUE_VILLE);
   else if (jeu().isBooted && !vueVilleOuverte()) jeu().scene.start(CLE_VUE_VILLE);
   return jeu();
 }
@@ -75,9 +77,17 @@ export function loinDeLaVille() {
 }
 
 // Entre dans un bâtiment rénové qui a une pièce (clé interieurs des données de son domaine). Renvoie faux sinon.
+// V2, mission G2 : la caméra de la ville plonge d'abord vers la porte (transitions.js).
+let plongeeEnCours = false;
 export function ouvrirInterieur(idBatiment) {
   if (!aUnInterieur(idBatiment) || !vueVilleOuverte()) return false;
-  jeu().scene.getScene(CLE_VUE_VILLE).scene.start(CLE_INTERIEUR, { idBatiment });
+  if (plongeeEnCours) return true;
+  const ville = jeu().scene.getScene(CLE_VUE_VILLE);
+  plongeeEnCours = true;
+  plongerVers(ville, idBatiment, () => {
+    plongeeEnCours = false;
+    if (vueVilleOuverte()) ville.scene.start(CLE_INTERIEUR, { idBatiment });
+  });
   return true;
 }
 
@@ -222,11 +232,7 @@ function surLaVille(action) {
 // ce qui l'ouvrira. Renvoie faux si le jeu n'est pas prêt.
 export function ouvrirCarteDuMonde() {
   if (!jeu().isBooted) return false;
-  if (dehorsSurLaCarte()) return ouvrirLeMonde();
-  if (!dehorsOuvert()) afficherMessage(ZONE, 'dehors.ferme');
-  surLaVille((scene) => scene.montrerLaVueDEnsemble());
-  emettre('carte_du_monde_ouverte');
-  return true;
+  return ouvrirLeMonde();
 }
 
 // Revient sur la ville si l'on regarde la vue d'ensemble ou le dehors (bouton Ville du bas) ; sinon rien.
@@ -255,12 +261,25 @@ export function mondeOuvert() {
   return jeu().isBooted && jeu().scene.isActive(CLE_MONDE);
 }
 
+// V2, G3+ : le passage ville → monde est un recul de caméra : la ville recule pendant son fondu (monde.transition.departMs),
+// puis le monde s'ouvre serré sur le royaume et recule à son tour ; une seconde au plus en tout.
+function reculerVersLeMonde(ville) {
+  if (ville.versLeMonde) return;
+  ville.versLeMonde = true;
+  const { departMs } = lireDonnees(ZONE).monde.transition;
+  ville.camera?.voyager({ zoom: ville.camera.zoomMin() }, departMs);
+  ville.cameras.main.fadeOut(departMs);
+  ville.time.delayedCall(departMs, () => { ville.versLeMonde = false; ville.scene.start(CLE_MONDE); });
+  ville.events.once('shutdown', () => { ville.versLeMonde = false; });
+}
+
 // Le bouton Carte : la vue recule jusqu'au monde, le royaume au centre. Depuis une pièce, on sort d'abord dans la ville ;
 // pendant un combat ou un donjon, rien. Renvoie faux si le jeu n'est pas prêt ou si la carte ne peut pas s'ouvrir.
 export function ouvrirLeMonde() {
   if (!jeu().isBooted || [CLE_COMBAT, CLE_DONJON].includes(sceneOuverte(jeu()))) return false;
   if (mondeOuvert()) return true;
   if (jeu().scene.isActive(CLE_INTERIEUR)) surLaVille((scene) => scene.scene.start(CLE_MONDE));
+  else if (vueVilleOuverte() && !effetsReduits()) reculerVersLeMonde(jeu().scene.getScene(CLE_VUE_VILLE));
   else if (!allerVers(jeu(), CLE_MONDE)) return false;
   emettre('carte_du_monde_ouverte');
   return true;
@@ -283,15 +302,7 @@ export function positionDuLieu(idLieu = null) {
 // n'est pas prêt.
 export function ouvrirCarteDesVilles() {
   if (!jeu().isBooted) return false;
-  if (dehorsSurLaCarte()) return ouvrirLeMonde();
-  const ville = villeAMontrer();
-  if (ville) {
-    surLaVille((scene) => scene.voirLeLieu(ville));
-    return true;
-  }
-  const fermee = premiereVilleFermee();
-  if (fermee && dehorsOuvert()) afficherMessage(ZONE, 'villes.fermee', fermee);
-  return ouvrirCarteDuMonde();
+  return ouvrirLeMonde();
 }
 
 // La caméra va voir la prochaine étape (celle qui bat), en reculant depuis la ville (poteau de la carte, « Montrer » de
@@ -299,13 +310,16 @@ export function ouvrirCarteDesVilles() {
 export function voirLaProchaineEtape() {
   if (!jeu().isBooted) return false;
   const etape = prochaineEtape();
-  if (dehorsSurLaCarte()) {
-    if (etape) demanderLeLieuDuMonde(`etape:${etape}`);
-    return ouvrirLeMonde();
-  }
-  if (!etape) return ouvrirCarteDuMonde();
-  surLaVille((scene) => scene.voirLeLieu(etape));
-  return true;
+  if (etape) demanderLeLieuDuMonde(`etape:${etape}`);
+  return ouvrirLeMonde();
+}
+
+// Visite le village d'un autre joueur, en lecture seule (V2, mission M ; visite.js). fiche : celle du serveur
+// (ficheDuRoyaume du noyau : { pseudo, rang, renommee, copie, guilde, allies, bouclier }). Renvoie faux si le jeu n'est
+// pas prêt, si on est dans un intérieur ou si la fiche n'a pas de copie.
+export function ouvrirLaVisite(fiche) {
+  if (!jeu().isBooted || jeu().scene.isActive(CLE_INTERIEUR) || !fiche?.copie) return false;
+  return allerVers(jeu(), CLE_VISITE, { fiche });
 }
 
 // Passe dans une ville gardée (scène de la ville gardée). Renvoie faux si elle n'est pas gardée ou si le jeu n'est pas prêt.

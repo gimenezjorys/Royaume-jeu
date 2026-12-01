@@ -28,6 +28,7 @@ import { agir, declarerAction, emettre, jeMene, maintenant, texte } from '../soc
 import { encaisser } from '../socle/economie/economie.js';
 import { avecLAuteur } from '../socle/effets/auteurs.js';
 import { ZONE, donnees, partie } from './etat.js';
+import { creerSimulation, delaiDuPremierCoup as delaiPur, dureeMaxDeJoute, pasDeJoute, poserLesPlaces, preparerLaJoute } from './simulation.js';
 import { facteurDeGuerre } from './bonus.js';
 import { donnerDeLExperience, experienceDesEnnemis, membre } from './heros.js';
 import { blesserLesTombes } from './blessures.js';
@@ -75,7 +76,7 @@ function ficheDeCapacite(id) {
 }
 
 function delaiDuPremierCoup(vitesse) {
-  return Math.random() * reglages().premierCoupMax / vitesse;
+  return delaiPur(donnees(), vitesse, Math.random);
 }
 
 // modificateurs (donjons) : { attaque, defense, vitesse } multiplient les statistiques ; vies : { uid: part de vie de départ }.
@@ -209,9 +210,12 @@ function resultatDuCombat(issue) {
     etoiles: attaque && issue === 'victoire' ? etoilesDeLaVictoire(combat.temps, pertes) : 0,
     chute: attaque && issue === 'defaite' ? couloirDeLaChute() : null,
     uids: combat.equipe.filter((u) => u.uid && !u.troupe).map((u) => u.uid),
+    // Les héros tombés (V2, mission M) : le meneur d'une partie commune les blesse quand le combat s'est joué ailleurs.
+    chutes: options.apprentissage ? [] : combat.equipe.filter((u) => u.vie <= 0 && u.uid && !u.troupe).map((u) => ({ uid: u.uid, nom: u.nom })),
     tombes: combat.ennemis.filter((u) => u.vie <= 0).map((u) => u.id),
     butin: mene ? fois(butin, reglages().meneParLeJoueur) : butin,
     franchir: Boolean(options.franchir), zone: options.zone ?? null, groupe: options.nuit?.groupe ?? null, ville: options.ville ?? null, village: options.village ?? null, route: options.route ?? null, monstre: options.monstre ?? null, voisin: options.voisin ?? null,
+    joute: options.joute ? { id: options.joute.id, places: options.joute.places ?? {}, gestes: options.joute.gestes } : null,
     troupes: combat.equipe.filter((u) => u.troupe).map(({ troupe, nombre, vie, vieMax }) => ({ troupe, nombre, vie, vieMax })),
     garder: combat.sorte === 'donjon', // la descente garde ses membres jusqu'à sa sortie
   };
@@ -226,6 +230,8 @@ export function appliquerLeResultat(resultat, distant = false) {
   const butin = encaisser(lotConnu(resultat.butin || {}));
   const experience = Math.round(experienceDesEnnemis(resultat.tombes || []) * facteurDeGuerre('experience'));
   for (const uid of resultat.uids || []) donnerDeLExperience(uid, experience);
+  // Le combat d'un suiveur : ses héros tombés sont blessés ici, là où la partie avance (chez lui, terminer ne blesse pas).
+  if (distant && resultat.chutes?.length) blesserLesTombes({ options: {}, equipe: resultat.chutes.map(({ uid, nom }) => ({ uid, nom, vie: 0 })) });
   const { cle, sorte, etape, issue } = resultat;
   emettre('combat_termine', { etape, issue, butin, experience, sorte, cle, distant });
   emettre('combat_joue', { gagne: issue === 'victoire', meneParLeJoueur: Boolean(resultat.meneParLeJoueur) });
@@ -356,6 +362,40 @@ export function commencerCombatDeVoisin(numero, uids, groupes, voisin, facteur =
   return demarrer(numero, uids, groupes, 'voisin', { franchir: false, prime: false, voisin, renfort: { attaque: facteur, defense: facteur }, vieDesEnnemis, preparer: true });
 }
 
+// Un combat entre joueurs (V2, mission M) : le serveur a figé le départ ({ id, graine, armee, groupes, facteur }) ; le
+// combat est préparé par simulation.js, comme le serveur le rejouera, puis habillé (noms, images). Il attend l'écran de
+// préparation ; ses gestes sont notés (options.joute) et partent au serveur à la fin (voisins.js).
+export function commencerCombatDeJoute(numero, depart, voisin, rejeu = null) {
+  if (combat && !combat.issue) return null;
+  const prepare = preparerLaJoute(donnees(), depart);
+  for (const unite of prepare.equipe) {
+    const { genre, id } = depart.armee.find((m) => m.uid === unite.uid);
+    Object.assign(unite, { nom: texte(ZONE, `${genre === 'bete' ? 'bete' : 'heros'}.${id}.nom`), image: imageDuCombattant(genre, id), portrait: portraitDuCombattant(genre, id) });
+  }
+  for (const unite of prepare.ennemis) {
+    const apparence = ficheDeLEnnemi(unite.id).apparence ?? unite.id;
+    Object.assign(unite, { nom: texte(ZONE, `ennemi.${unite.id}.nom`), image: imageDuCombattant('ennemi', apparence), portrait: portraitDuCombattant('ennemi', apparence), type: typeDeLEnnemi(unite.id) });
+  }
+  // rejeu : { places, gestes } d'un combat déjà joué, qu'on regarde (rien n'est gagné, perdu ni envoyé).
+  const joute = { id: depart.id, gestes: [], places: null, pas: 0, reste: 0, auto: false, rejeu: rejeu ? { file: [...rejeu.gestes], auto: false } : null };
+  const options = { franchir: false, prime: false, voisin, preparer: !rejeu, joute };
+  const uids = prepare.equipe.map((u) => u.uid);
+  combat = {
+    ...prepare, etape: numero, sorte: 'voisin', lieu: null, appris: null, depart: null, butin: null, options, cle: options.cle || nouvelleCle(),
+    enPreparation: !rejeu, enPause: false, acceleration: reglages().accelerations[0], mene: false,
+  };
+  if (rejeu) poserLesPlaces(combat, rejeu.places);
+  else marquerLeCombat(combat, uids, []);
+  emettre('combat_commence', { etape: numero, uids: rejeu ? [] : [...uids] });
+  if (combat.enPreparation) emettre('combat_prepare', { lieu: lieuDeLAttaque() });
+  return combat;
+}
+
+// Vrai pendant qu'on regarde un combat déjà joué : les gestes du joueur n'y changent rien.
+function enRejeu() {
+  return Boolean(combat?.options.joute?.rejeu);
+}
+
 // Le combat d'une zone sous le brouillard ou d'une ruine occupée (zones.js) : ses ennemis, le personnage du joueur
 // (unitesEnPlus) et les membres choisis ; il ne franchit rien et n'ajoute pas de prime. zone : { zone } ou { batiment }.
 export function commencerCombatDeZone(numero, uids, groupes, unitesEnPlus, zone) {
@@ -441,50 +481,16 @@ export function viesRestantes() {
 
 const enVie = (unites) => unites.filter((u) => u.vie > 0);
 
-function degats(attaque, defense) {
-  const { attenuation } = reglages();
-  return Math.max(1, Math.round((attaque * attenuation) / (attenuation + defense)));
-}
-
-function protectionActive() {
-  return combat.protection && combat.protection.jusqua > combat.temps ? combat.protection.facteur : 0;
-}
-
-// La jauge d'ultime d'un membre de l'équipe gagne des points ; ultime_pret quand elle se remplit.
-function remplirLaJauge(unite, points) {
-  if (!unite.ultime || unite.vie <= 0) return;
-  const { jauge } = reglages().ultime;
-  const avant = unite.jauge;
-  unite.jauge = Math.min(jauge, unite.jauge + points);
-  if (avant < jauge && unite.jauge >= jauge) emettre('ultime_pret', { uid: unite.uid, ultime: unite.ultime });
-}
-
-// coupSimple : un coup ordinaire (pas une capacité) remplit les jauges d'ultime.
-function frapper(source, cible, multiplicateur = 1, coupSimple = false) {
-  let valeur = degats(source.attaque * multiplicateur * multiplicateurDeContre(source, cible), cible.defense);
-  if (cible.cote === 'equipe') valeur = Math.max(1, Math.round(valeur * (1 - protectionActive())));
-  cible.vie = Math.max(0, cible.vie - valeur);
-  if (cible.vie <= 0 && cible.cote === 'equipe' && cible.tombeA === undefined) cible.tombeA = combat.temps;
-  emettre('coup_porte', { source: source.cle, cible: cible.cle, cote: cible.cote, degats: valeur });
-  if (!coupSimple) return;
-  const { parCoupPorte, parCoupRecu } = reglages().ultime;
-  if (source.cote === 'equipe') remplirLaJauge(source, parCoupPorte);
-  if (cible.cote === 'equipe') remplirLaJauge(cible, parCoupRecu);
-}
-
-// L'ordre où une unité choisit sa cible : son couloir d'abord (la ligne avant puis l'arrière), puis le couloir voisin,
-// puis le plus loin. À égalité, l'ordre de la formation.
-function rangDeCible(source, cible) {
-  const ecart = Math.abs(COULOIRS.indexOf(source.couloir) - COULOIRS.indexOf(cible.couloir));
-  return ecart * LIGNES.length + Number(cible.ligne === ARRIERE);
-}
-
-// Les cibles encore debout d'une unité, dans l'ordre où elle les frappe.
-// La cible marquée par le joueur passe devant pour toute notre équipe.
-function adversaires(unite) {
-  const enFace = enVie(unite.cote === 'equipe' ? combat.ennemis : combat.equipe);
-  const marque = unite.cote === 'equipe' ? combat.marque : null;
-  return enFace.sort((a, b) => Number(b.cle === marque) - Number(a.cle === marque) || rangDeCible(unite, a) - rangDeCible(unite, b));
+// Le calcul du combat (dégâts, cibles, capacités, Auto) est dans simulation.js, pur, que le serveur rejoue pour un
+// combat entre joueurs (V2, mission M). Ici, la simulation du combat en cours : elle émet les événements du combat et
+// passe par terminer quand l'issue tombe.
+let simulation = null;
+function sim() {
+  if (simulation?.combat !== combat) {
+    const duree = combat.options.joute ? dureeMaxDeJoute(donnees()) : reglages().dureeMax * longueurDe(combat.sorte, combat.options);
+    simulation = { combat, gestes: creerSimulation(donnees(), combat, { signaler: emettre, contre: (source, cible) => multiplicateurDeContre(source, cible), dureeMax: duree, finir: terminer }) };
+  }
+  return simulation.gestes;
 }
 
 // La clé de l'ennemi marqué, s'il est encore debout ; sinon null.
@@ -494,8 +500,9 @@ export function cibleMarquee() {
 
 // Toucher un ennemi le marque : toute l'équipe le vise. Le retoucher enlève la marque. Renvoie la marque.
 export function marquerLaCible(cle) {
-  if (!combat || combat.issue || combat.enPreparation) return null;
+  if (!combat || combat.issue || combat.enPreparation || enRejeu()) return null;
   if (!combat.ennemis.some((u) => u.cle === cle && u.vie > 0)) return cibleMarquee();
+  noterLeGeste('m', cle);
   combat.marque = combat.marque === cle ? null : cle;
   return combat.marque;
 }
@@ -503,20 +510,6 @@ export function marquerLaCible(cle) {
 // Vrai tant que le combat peut encore être « Mené par toi » : montré au joueur, jamais en Auto, pas passé.
 export function encoreMene() {
   return Boolean(combat?.mene && combat.aLEcran);
-}
-
-function appliquer(unite, capacite) {
-  const cibles = enVie(combat.ennemis);
-  const premiere = adversaires(unite)[0];
-  if (capacite.type === 'degats' && premiere) frapper(unite, premiere, capacite.puissance);
-  if (capacite.type === 'zone') for (const cible of cibles) frapper(unite, cible, capacite.puissance);
-  if (capacite.type === 'soin') for (const u of enVie(combat.equipe)) u.vie = Math.min(u.vieMax, Math.round(u.vie + u.vieMax * capacite.puissance));
-  if (capacite.type === 'protection') combat.protection = { facteur: capacite.puissance, jusqua: combat.temps + capacite.duree };
-}
-
-function membreDuCombat(uid) {
-  const unite = combat?.equipe.find((u) => u.uid === uid);
-  return unite && !combat.issue && !combat.enPreparation && unite.vie > 0 ? unite : null;
 }
 
 export function competencePrete(unite) {
@@ -527,30 +520,30 @@ export function ultimePret(unite) {
   return Boolean(unite.ultime) && unite.jauge >= reglages().ultime.jauge && unite.vie > 0;
 }
 
+// Le geste d'un combat entre joueurs, noté avec le pas où il tombe : le serveur le rejouera au même instant.
+function noterLeGeste(sorte, cible) {
+  const joute = combat?.options.joute;
+  if (joute && !combat.issue) joute.gestes.push([joute.pas, sorte, cible]);
+}
+
 // Lance la compétence d'un membre de l'équipe ; elle revient après sa recharge.
 export function lancerCapacite(uid) {
-  const unite = membreDuCombat(uid);
-  if (!unite || !competencePrete(unite)) return false;
-  const capacite = ficheDeCapacite(unite.competence);
-  unite.recharge = unite.rechargeMax;
-  unite.pretDepuis = 0;
-  appliquer(unite, capacite);
-  emettre('capacite_lancee', { uid, capacite: capacite.id });
-  emettre('competence_lancee', { heros: uid, capacite: capacite.id });
-  verifierLaFin();
-  return true;
+  if (!combat || combat.issue || combat.enPreparation || enRejeu()) return false;
+  const avant = combat.options.joute?.gestes.length;
+  noterLeGeste('c', uid);
+  const lancee = sim().lancerCapacite(uid);
+  if (!lancee && avant !== undefined) combat.options.joute.gestes.length = avant;
+  return lancee;
 }
 
 // Lance l'ultime d'un membre de l'équipe, quand sa jauge est pleine ; elle repart de zéro.
 export function lancerUltime(uid) {
-  const unite = membreDuCombat(uid);
-  if (!unite || !ultimePret(unite)) return false;
-  const capacite = ficheDeCapacite(unite.ultime);
-  unite.jauge = 0;
-  appliquer(unite, capacite);
-  emettre('ultime_lance', { uid, capacite: capacite.id });
-  verifierLaFin();
-  return true;
+  if (!combat || combat.issue || combat.enPreparation || enRejeu()) return false;
+  const avant = combat.options.joute?.gestes.length;
+  noterLeGeste('u', uid);
+  const lance = sim().lancerUltime(uid);
+  if (!lance && avant !== undefined) combat.options.joute.gestes.length = avant;
+  return lance;
 }
 
 function additionner(lots) {
@@ -591,6 +584,11 @@ function butinPrevu() {
 // suiveur, le butin et l'expérience montrés sont ceux du calcul, les événements ne servent qu'à ce téléphone (scène,
 // effets, descente), et le résultat part au meneur.
 function terminer(issue) {
+  // Un combat qu'on regarde : son issue s'affiche, rien n'est joué (ni butin, ni expérience, ni blessure, ni envoi).
+  if (enRejeu()) {
+    Object.assign(combat, { issue, enPreparation: false, butin: {}, experience: 0, etoiles: 0, chute: null, meneParLeJoueur: false });
+    return;
+  }
   const resultat = resultatDuCombat(issue);
   combat.issue = issue;
   combat.enPreparation = false;
@@ -612,14 +610,12 @@ function terminer(issue) {
 }
 
 function verifierLaFin() {
-  if (combat.issue) return;
-  if (!enVie(combat.ennemis).length) terminer('victoire');
-  else if (!enVie(combat.equipe).length) terminer('defaite');
-  else if (combat.temps >= reglages().dureeMax * longueurDe(combat.sorte, combat.options)) terminer('fuite');
+  sim().verifierLaFin();
 }
 
 export function fuir() {
   if (!combat || combat.issue) return false;
+  noterLeGeste('f', null);
   terminer('fuite');
   return true;
 }
@@ -675,6 +671,11 @@ export function reprendreLesPlacesGardees() {
 export function lancerLaBataille() {
   if (!combat?.enPreparation) return false;
   combat.equipe.forEach(garderLaPlace);
+  // Un combat entre joueurs : les places choisies partent au serveur, et l'armée reprend l'ordre qu'il rejouera.
+  if (combat.options.joute) {
+    combat.options.joute.places = Object.fromEntries(combat.equipe.map((u) => [u.cle, [u.ligne, u.couloir]]));
+    poserLesPlaces(combat, combat.options.joute.places);
+  }
   combat.enPreparation = false;
   return true;
 }
@@ -702,53 +703,55 @@ export function passerLeCombat() {
   if (!peutPasser()) return false;
   lancerLaBataille();
   combat.mene = false;
-  while (!combat.issue) avancer(reglages().pasDuPasser, true);
+  while (!combat.issue) {
+    if (combat.options.joute) avancerLaJoute(pasDeJoute(donnees()), true);
+    else avancer(reglages().pasDuPasser, true);
+  }
   return true;
 }
 
-// Auto : l'ultime dès que la jauge est pleine ; la compétence retardAuto secondes après qu'elle est prête (tout de
-// suite dans une démonstration de l'apprentissage).
-function jouerTouSeul() {
-  const retard = combat.options.auto ? 0 : reglages().retardAuto;
-  for (const unite of combat.equipe) {
-    if (combat.issue) return;
-    if (ultimePret(unite)) lancerUltime(unite.uid);
-    if (!combat.issue && competencePrete(unite) && unite.pretDepuis >= retard) lancerCapacite(unite.uid);
-  }
-}
-
-function rechargerLesCompetences(secondes) {
-  for (const unite of combat.equipe) {
-    if (!unite.competence) continue;
-    if (unite.recharge <= 0) { unite.pretDepuis += secondes; continue; }
-    unite.recharge = Math.max(0, unite.recharge - secondes);
-    if (unite.recharge <= 0 && unite.vie > 0) emettre('competence_prete', { uid: unite.uid, capacite: unite.competence });
-  }
-}
-
-// Le combat avance de secondes : chacun frappe quand son attente est écoulée.
+// Le combat avance de secondes : chacun frappe quand son attente est écoulée (simulation.js). Auto : l'ultime dès que
+// la jauge est pleine ; la compétence retardAuto secondes après qu'elle est prête.
 function avancer(secondes, auto = autoActif()) {
-  combat.temps += secondes;
-  rechargerLesCompetences(secondes);
-  if (auto) jouerTouSeul();
-  for (const unite of [...combat.equipe, ...combat.ennemis]) {
-    if (combat.issue) return;
-    if (unite.vie <= 0) continue;
-    unite.attente -= secondes;
-    while (unite.attente <= 0 && !combat.issue) {
-      const cible = adversaires(unite)[0];
-      if (!cible) break;
-      frapper(unite, cible, 1, true);
-      unite.attente += 1 / unite.vitesse;
-      verifierLaFin();
-    }
+  sim().avancer(secondes, auto);
+}
+
+// Les gestes notés d'un combat qu'on regarde, rejoués au pas où ils sont tombés (comme rejouerLaJoute de simulation.js).
+function rejouerLesGestes(joute) {
+  const { rejeu } = joute;
+  while (rejeu.file.length && rejeu.file[0][0] <= joute.pas && !combat.issue) {
+    const [, sorte, cible] = rejeu.file.shift();
+    if (sorte === 'c') sim().lancerCapacite(cible);
+    else if (sorte === 'u') sim().lancerUltime(cible);
+    else if (sorte === 'm') { if (combat.ennemis.some((u) => u.cle === cible && u.vie > 0)) combat.marque = combat.marque === cible ? null : cible; }
+    else if (sorte === 'a') rejeu.auto = Boolean(cible);
+    else if (sorte === 'f') terminer('fuite');
   }
-  verifierLaFin();
+}
+
+// Un combat entre joueurs avance par pas fixes (pasDeJoute), les mêmes que le serveur rejouera ; un changement d'Auto
+// est un geste noté. Le temps qui ne remplit pas un pas attend le tic suivant.
+function avancerLaJoute(secondes, auto) {
+  const { joute } = combat.options;
+  const pas = pasDeJoute(donnees());
+  joute.reste += secondes;
+  while (joute.reste >= pas && !combat.issue) {
+    if (joute.rejeu) rejouerLesGestes(joute);
+    else if (auto !== joute.auto) {
+      noterLeGeste('a', auto);
+      joute.auto = auto;
+    }
+    if (combat.issue) break;
+    joute.reste -= pas;
+    sim().avancer(pas, joute.rejeu ? joute.rejeu.auto : auto);
+    if (!combat.issue) joute.pas += 1;
+  }
 }
 
 // À chaque tic de l'horloge (pas pendant Préparer ni pendant une bulle du mentor), à la vitesse choisie (×2).
 export function avancerLeCombat(secondes) {
   if (!combat || combat.issue || combat.enPreparation || combat.enPause) return;
   if (autoActif()) combat.mene = false;
-  avancer(secondes * combat.acceleration, autoActif() || Boolean(combat.options.auto));
+  if (combat.options.joute) avancerLaJoute(secondes * combat.acceleration, autoActif());
+  else avancer(secondes * combat.acceleration, autoActif() || Boolean(combat.options.auto));
 }

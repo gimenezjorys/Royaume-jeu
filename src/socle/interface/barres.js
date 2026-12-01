@@ -14,6 +14,7 @@
 // Dans un intérieur, le carnet et les boutons du bas s'effacent : l'habillage de l'intérieur prend la place.
 
 import { poserLeBoutonDesChantiers } from './chantiers.js';
+import { poserLeBoutonDesRoyaumes } from './royaumes.js';
 import { ecouter, estNuit, joueur, lireDonnees, nomDuRoyaume, secondesAvantChangement, texte } from '../noyau/noyau.js';
 import { ficheRessource, nomDeRessource, plafond, productionNetteParHeure, quantite, ressourcesVues } from '../economie/economie.js';
 import { ouvrirLesGemmes } from '../economie/gemmesVue.js';
@@ -512,6 +513,7 @@ export function afficherBarres() {
   ecran.append(blasonDuJoueur(), barreDuHaut(), boutonDuCarnet());
   boutonDAide();
   poserLeBoutonDesChantiers();
+  poserLeBoutonDesRoyaumes();
   ecran.append(barreDuBas());
   suivreLeTutoriel(ecran);
   ecouter('interieur_ouvert', () => ecran.classList.add('dans-un-interieur'));

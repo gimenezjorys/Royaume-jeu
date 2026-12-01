@@ -116,7 +116,7 @@ export { monstresAutour, nomDuMonstre, forceDuMonstre, raisonDeNePasAttaquerLeMo
 export { bouclierRestant, poserUnBouclier } from './bouclier.js';
 export { blessureDe, herosBlesses, dureeDeLaBlessure } from './blessures.js';
 import { brancherLesBlessures } from './blessures.js';
-export { copieDeMonRoyaume, voisinsDuMonde, essaisRestants, attaquerLaCopie, subirLesRapports } from './voisins.js';
+export { copieDeMonRoyaume, voisinsDuMonde, essaisRestants, attaquerLaCopie, raisonDeNePasAttaquerLaCopie, revoirLAttaque, subirLesRapports } from './voisins.js';
 export { relationAvec, changerLaRelation, raisonDeNePasChangerLaRelation, blocDeDiplomatie, tributDuSeigneur, joursDeTreveRestants, nomDuSeigneur } from './diplomatie.js';
 export {
   typesDeTroupes, typesDEngins, nomDeLaTroupe, nomDeLEngin, troupes, nombreDeSoldats, placesDesTroupes, coutDesSoldats, raisonDeNePasFormer, former,

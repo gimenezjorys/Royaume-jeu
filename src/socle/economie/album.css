@@ -3,7 +3,7 @@
 /* var(--u) vaut 1 px de la maquette (docs/contrats.md) ; couleurs de la charte. */
 .album-panneau { display: grid; gap: calc(8 * var(--u)); }
 .album-contenu { display: grid; gap: calc(10 * var(--u)); align-content: start; }
-.album-sous-titre { margin: 0 0 calc(4 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 800; }
+.album-sous-titre { margin: 0 0 calc(4 * var(--u)); font-size: calc(16 * var(--ut)); font-weight: 800; }
 .album-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
 .album-case {
   display: grid;
@@ -16,7 +16,7 @@
   text-align: center;
 }
 .album-image { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; }
-.album-nom { font-size: calc(12 * var(--u)); font-weight: 700; line-height: 1.1; }
+.album-nom { font-size: calc(12 * var(--ut)); font-weight: 700; line-height: 1.1; }
 .album-cachee { background: #E9E1D2; }
 .album-cachee .album-image { filter: brightness(0); opacity: 0.25; }
 

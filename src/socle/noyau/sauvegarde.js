@@ -85,9 +85,11 @@ function versionLisible(partie) {
 }
 
 // Ajoute à l'absence en attente le temps réel passé depuis la dernière écriture.
-export function compterLAbsence() {
+// secondes (V2, mission M) : l'absence dite par le serveur pour une partie commune (il ne la donne qu'une fois, au
+// meneur) ; sans elle, c'est l'heure de ce téléphone qui compte, comme en solo.
+export function compterLAbsence(secondes = null) {
   const noyau = partieDe(ZONE);
-  noyau.absenceSecondes += Math.max(0, (maintenant() - noyau.vueLe) / MILLISECONDES_PAR_SECONDE);
+  noyau.absenceSecondes += Number.isFinite(secondes) ? Math.max(0, secondes) : Math.max(0, (maintenant() - noyau.vueLe) / MILLISECONDES_PAR_SECONDE);
   noyau.vueLe = maintenant();
 }
 

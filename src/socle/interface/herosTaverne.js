@@ -24,7 +24,7 @@ import { imageDe, reveler } from '../effets/effets.js';
 
 const ZONE = 'socle/interface';
 const GUERRE = 'guerre';
-const STATISTIQUES = ['vie', 'attaque', 'defense', 'vitesse'];
+const STATISTIQUES = ['vie', 'force', 'defense', 'agilite']; // les noms des fiches de data/guerre (heros)
 const RACINE_DU_DEPOT = new URL('../../../', import.meta.url);
 const PRECISION = 10;
 const VILLE = 'ville';

@@ -5,6 +5,7 @@
 // Le coffre se remplit avec l'horloge du jeu et, au retour du joueur, de l'absence réelle (fenêtre « Pendant ton absence »).
 // Événements émis : etape_franchie, coffre_ouvert.
 
+import { forcePure } from './simulation.js';
 import { emettre, texte } from '../socle/noyau/noyau.js';
 import { encaisser, listeDesRessources, nomDeRessource } from '../socle/economie/economie.js';
 import { poserBulle, retirerBulle } from '../socle/rendu/rendu.js';
@@ -56,8 +57,7 @@ export function franchir(numero) {
 
 export function forceDuMembre(uid) {
   const { statistiques } = membre(uid);
-  const poids = donnees().force;
-  return Math.round(statistiques.vie * poids.vie + statistiques.attaque * poids.attaque * statistiques.vitesse + statistiques.defense * poids.defense);
+  return forcePure(donnees(), { vie: statistiques.vie, force: statistiques.attaque, agilite: statistiques.vitesse, defense: statistiques.defense });
 }
 
 export function forceDeLEquipe(uids) {

@@ -160,5 +160,38 @@
   "voisins": {
     "_note": "Royaumes voisins (V1, Paulin 7 ; src/socle/noyau/voisins.js). copieSecondes : la copie du royaume part avec la sauvegarde en ligne, au plus une fois pendant ce temps (un peu plus que voisins.secondesEntreCopies de serveur/configuration.json).",
     "copieSecondes": 610
+  },
+  "livre": {
+    "_note": "V2, mission M (src/socle/noyau/livre.js) : le grand livre et les gemmes tenues par le serveur. periodeSecondes : le jeu relit le grand livre et déclare ses gemmes au plus tard toutes les periodeSecondes (et à chaque dépense, à la connexion, au retour). depensesParEnvoi : dépenses validées par envoi (au plus gemmes.depensesParEnvoi de serveur/configuration.json).",
+    "periodeSecondes": 120,
+    "depensesParEnvoi": 50
+  },
+  "guildes": {
+    "_note": "Les guildes (V2, mission M ; décision du propriétaire du compte, docs/conception/13-multijoueur.md ; serveur/cloudflare/guildes.js ; lues aussi par le jeu). Nom : nomMin à nomMax lettres, chiffres ou _, vérifié comme un pseudo (pas de sosie d'un autre nom) et sans mot de motsInterdits (comparés sous leur forme sans chiffres sosies). blasons : les images existantes du registre qu'une guilde peut prendre. membresMax ; demandesMax : demandes et invitations en attente par guilde. chefInactifJours : un chef sans nouvelles depuis ce temps passe la main à l'officier vu le plus récemment. tresor : les dons (ressources vendables, en valeur d'or, donMaxParJour par membre et par jour) remplissent le trésor ; chaque palier atteint remplace le bonus (production : part ajoutée à la production du royaume de chaque membre ; bouclier : part ajoutée à la durée du bouclier après une défense perdue ; butin : part ajoutée au butin d'une attaque). entraide : une demande d'aide par chantier, demandesParJour par membre ; chaque aide retire secondes au chantier, aidesParDemande au plus par demande, aidesParJour par membre et par jour, pendant dureeHeures. guerre : une saison dure saisonJours jours réels ; entre deux guildes en guerre (guerresMax à la fois), chaque étoile d'une attaque donne pointsParEtoile points ; à la fin, les membres des premières guildes reçoivent recompenses (un lot par place) par le grand livre ; classementTaille guildes au classement. salon : messagesGardes messages gardés par guilde (messages prédéfinis et émotes de data/socle/interface, clé discussion). Tout est un point de départ, à régler au test.",
+    "nomMin": 3,
+    "nomMax": 18,
+    "motsInterdits": ["merde", "putain", "pute", "salope", "connard", "connasse", "encule", "nique", "ntm", "fdp", "batard", "bite", "couille", "chatte", "salaud", "pede", "negre", "nazi", "hitler", "raciste", "viol", "suicide", "fuck", "shit", "bitch", "nigg", "porn", "sexe"],
+    "blasons": ["rang-heritier", "rang-seigneur", "rang-baron", "rang-comte", "rang-duc", "rang-roi", "banniere-royale", "blason-des-villes"],
+    "membresMax": 20,
+    "demandesMax": 20,
+    "chefInactifJours": 14,
+    "tresor": {
+      "donMaxParJour": 20000,
+      "paliers": [
+        { "valeur": 20000, "bonus": { "production": 0.02, "bouclier": 0.05, "butin": 0.02 } },
+        { "valeur": 100000, "bonus": { "production": 0.04, "bouclier": 0.1, "butin": 0.04 } },
+        { "valeur": 400000, "bonus": { "production": 0.06, "bouclier": 0.15, "butin": 0.06 } },
+        { "valeur": 1500000, "bonus": { "production": 0.08, "bouclier": 0.2, "butin": 0.08 } }
+      ]
+    },
+    "entraide": { "secondes": 120, "aidesParDemande": 5, "aidesParJour": 10, "demandesParJour": 5, "dureeHeures": 12 },
+    "guerre": {
+      "saisonJours": 14,
+      "guerresMax": 3,
+      "pointsParEtoile": 1,
+      "classementTaille": 20,
+      "recompenses": [{ "gemme": 30, "or": 20000 }, { "gemme": 20, "or": 12000 }, { "gemme": 10, "or": 6000 }]
+    },
+    "salon": { "messagesGardes": 30 }
   }
 }

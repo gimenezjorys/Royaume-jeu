@@ -11,6 +11,7 @@
 // reçu en double gagne une étoile (accueillirUnHeros), et un héros porte une arme, un plastron et un casque.
 // Événements émis : heros_recrute, heros_entraine, heros_niveau_gagne, heros_equipe, bete_adoptee, point_place.
 
+import { statistiquesDeBasePures, statistiquesDuHerosPures } from './simulation.js';
 import { emettre, ecouter, jeMene, texte } from '../socle/noyau/noyau.js';
 import { encaisser, listeDesRessources, payer, peutPayer, quantite, retirer } from '../socle/economie/economie.js';
 import { afficherMessage } from '../socle/interface/interface.js';
@@ -24,19 +25,7 @@ import { refusDuGeste } from './commun.js';
 // Caractéristiques des héros et des bêtes (phase 6, D11 recommandation A) : force remplace attaque, agilité remplace
 // vitesse ; troupes et commandement s'ajoutent (0 pour une bête). attaque et vitesse restent dans le résultat comme
 // alias de force et d'agilité : le combat, les expéditions et les écrans déjà faits les lisent sous ces noms.
-const STATISTIQUES = ['vie', 'force', 'defense', 'agilite', 'troupes', 'commandement', 'esprit'];
-const NE_GRANDIT_PAS = ['agilite', 'esprit'];
 const ANCIENS_NOMS = { attaque: 'force', vitesse: 'agilite' };
-
-function nomActuel(nom) {
-  return ANCIENS_NOMS[nom] || nom;
-}
-
-// La valeur d'une caractéristique dans une fiche, même écrite sous son ancien nom.
-function valeurDeLaFiche(fiche, nom) {
-  const ancien = Object.keys(ANCIENS_NOMS).find((cle) => ANCIENS_NOMS[cle] === nom);
-  return fiche[nom] ?? (ancien ? fiche[ancien] : undefined) ?? 0;
-}
 
 function avecLesAlias(stats) {
   for (const [ancien, nom] of Object.entries(ANCIENS_NOMS)) stats[ancien] = stats[nom];
@@ -68,26 +57,9 @@ export function equipementsConnus() {
   return entrees(donnees().equipements).filter((fiche) => ressources.has(fiche.id));
 }
 
-// ----- Statistiques -----
-
-function multiplicateurDeRarete(rarete) {
-  return donnees().raretes[rarete].multiplicateur;
-}
-
+// Le calcul est dans simulation.js (pur) : le serveur borne une armée avec le même.
 function statistiquesDeBase(fiche, niveau) {
-  const { parNiveau } = donnees().progression;
-  const facteur = multiplicateurDeRarete(fiche.rarete) * (1 + parNiveau * (niveau - 1));
-  const stats = {};
-  for (const nom of STATISTIQUES) stats[nom] = NE_GRANDIT_PAS.includes(nom) ? valeurDeLaFiche(fiche, nom) : Math.round(valeurDeLaFiche(fiche, nom) * facteur);
-  return avecLesAlias(stats);
-}
-
-function ajouterLEquipement(stats, equipement) {
-  for (const idEquipement of Object.values(equipement)) {
-    const bonus = ficheDEquipement(idEquipement ?? '')?.bonus || {};
-    for (const [nom, valeur] of Object.entries(bonus)) stats[nomActuel(nom)] = Math.round(((stats[nomActuel(nom)] ?? 0) + valeur) * 100) / 100;
-  }
-  return avecLesAlias(stats);
+  return avecLesAlias(statistiquesDeBasePures(donnees(), fiche, niveau));
 }
 
 // ----- Héros -----
@@ -171,23 +143,10 @@ function reglagesDesEtoiles() {
   return donnees().progression.etoiles;
 }
 
-function arrondi(valeur) {
-  return Math.round(valeur * 100) / 100;
-}
-
-// Les points placés, puis les étoiles (bonusParEtoile chacune, sauf sur ce qui ne grandit pas avec le niveau).
-function ajouterLesPointsEtLesEtoiles(stats, heros) {
-  for (const [stat, n] of Object.entries(heros.points || {})) {
-    for (const [nom, valeur] of Object.entries(reglagesDesPoints()[stat] || {})) stats[nom] = arrondi((stats[nom] ?? 0) + valeur * n);
-  }
-  const facteur = 1 + reglagesDesEtoiles().bonusParEtoile * (heros.etoiles || 0);
-  for (const nom of STATISTIQUES) if (!NE_GRANDIT_PAS.includes(nom)) stats[nom] = Math.round(stats[nom] * facteur);
-  return avecLesAlias(stats);
-}
-
+// Les points placés, les étoiles et l'équipement s'ajoutent à la base : le calcul est dans simulation.js (pur), que le
+// serveur fait aussi pour figer l'armée d'une attaque.
 export function statistiquesDuHeros(uid) {
-  const heros = herosDe(uid);
-  return ajouterLEquipement(ajouterLesPointsEtLesEtoiles(statistiquesDeBase(ficheDuHeros(heros.id), heros.niveau), heros), heros.equipement);
+  return avecLesAlias(statistiquesDuHerosPures(donnees(), herosDe(uid)));
 }
 
 export function etoilesDuHeros(uid) {

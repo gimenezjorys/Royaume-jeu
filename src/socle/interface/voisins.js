@@ -13,7 +13,7 @@ import { renommee } from '../progression/progression.js';
 import { ajouterALAbsence } from './absence.js';
 import { creer } from './elements.js';
 import { declarerBlocDeLieu } from './lieu.js';
-import { PANNEAU_DU_LIEU } from './noms.js';
+import { PANNEAU_DU_JOUEUR, PANNEAU_DU_LIEU } from './noms.js';
 import { ouvrirPanneau } from './panneaux.js';
 
 const ZONE = 'socle/interface';
@@ -67,7 +67,8 @@ export function ficheDuVoisin(pseudo) {
   const allie = relationAvec(pseudo) === 'alliance';
   return {
     nom: voisin.pseudo, image: allure(copie?.manoir), etat: `${texte(ZONE, 'voisin.etat')} · ${diplomatie.etat}`, lignes: [...lignes, ...diplomatie.lignes],
-    actions: [allie ? null : action(voisin, essais), diplomatie.action].filter(Boolean),
+    // V2, mission M : un vrai joueur a sa fiche (visiter son village, sa guilde) ; un bot n'en a pas.
+    actions: [allie ? null : action(voisin, essais), ...(diplomatie.actions ?? [diplomatie.action]), voisin.bot || !copie ? null : { texte: texte(ZONE, 'voisin.fiche'), faire: () => ouvrirPanneau(PANNEAU_DU_JOUEUR, { pseudo }) }].filter(Boolean),
   };
 }
 
@@ -81,9 +82,11 @@ function texteDeLaPerte(perte = []) {
 
 // attaque_subie (A8) : { par, perte } ; émis après la lecture des rapports, donc souvent quand la fenêtre « Pendant ton
 // absence » est déjà ouverte : la partie s'y ajoute. Le bouclier est celui que la guerre pose (data/guerre, voisins).
-function surLAttaqueSubie({ par, perte } = {}) {
+function surLAttaqueSubie({ par, perte, attaque = null } = {}) {
   if (!par) return;
-  const revanche = { texte: texte(ZONE, 'attaque.revanche'), faire: () => ouvrirPanneau(PANNEAU_DU_LIEU, { sorte: SORTE, id: par }) };
+  // V2, mission M : une attaque tenue par le serveur porte son id ; la Revanche la venge tout de suite (une fois, même
+  // sous bouclier). Sinon (la triche du panneau Test, un bot) : la fiche de l'attaquant, comme avant.
+  const revanche = { texte: texte(ZONE, 'attaque.revanche'), faire: () => (attaque ? attaquerLaCopie({ pseudo: par }, { revanche: attaque }) : ouvrirPanneau(PANNEAU_DU_LIEU, { sorte: SORTE, id: par })) };
   const heures = lireDonnees('guerre').voisins?.bouclierHeures;
   const lignes = [{ texte: texte(ZONE, 'attaque.perdu', { par }), bouton: revanche }, texteDeLaPerte(perte)];
   const minutes = Math.round((heures ?? 0) * MINUTES_PAR_HEURE);

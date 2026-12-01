@@ -3,7 +3,7 @@
 /* var(--u) vaut 1 px de la maquette (docs/contrats.md) ; couleurs de la charte. */
 .tableau-commandes { display: grid; gap: calc(10 * var(--u)); }
 .tableau-entete { display: flex; justify-content: space-between; align-items: baseline; }
-.tableau-reputation { font-size: calc(15 * var(--u)); font-weight: 700; }
+.tableau-reputation { font-size: calc(15 * var(--ut)); font-weight: 700; }
 .tableau-liste { display: grid; gap: calc(8 * var(--u)); margin: 0; padding: 0; list-style: none; }
 .tableau-commande {
   display: grid;
@@ -16,7 +16,7 @@
   background: #fff;
 }
 .tableau-demandes, .tableau-gains { display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); }
-.tableau-demande, .tableau-gain { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); font-weight: 800; font-size: calc(17 * var(--u)); }
+.tableau-demande, .tableau-gain { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); font-weight: 800; font-size: calc(17 * var(--ut)); }
 .tableau-manque { color: #D9534F; }
 .tableau-icone { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
 .tableau-actions { grid-column: 1 / -1; display: flex; gap: calc(8 * var(--u)); }
@@ -24,13 +24,13 @@
 .tableau-refuser { background: var(--clair); }
 .tableau-commandes .bouton:disabled { opacity: 0.45; cursor: default; }
 .tableau-vide { padding: calc(14 * var(--u)); text-align: center; }
-.tableau-prochaine { margin: 0; min-height: calc(20 * var(--u)); text-align: center; font-size: calc(15 * var(--u)); }
+.tableau-prochaine { margin: 0; min-height: calc(20 * var(--u)); text-align: center; font-size: calc(15 * var(--ut)); }
 
 /* Paysage (phase 6) : les commandes côte à côte. */
 @container (orientation: landscape) {
   .tableau-commandes { gap: calc(6 * var(--u)); }
   .tableau-liste { grid-template-columns: repeat(3, 1fr); }
   .tableau-commande { padding: calc(8 * var(--u)); align-content: start; }
-  .tableau-demande, .tableau-gain { font-size: calc(15 * var(--u)); }
-  .tableau-actions .bouton { min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)); font-size: calc(15 * var(--u)); }
+  .tableau-demande, .tableau-gain { font-size: calc(15 * var(--ut)); }
+  .tableau-actions .bouton { min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)); font-size: calc(15 * var(--ut)); }
 }

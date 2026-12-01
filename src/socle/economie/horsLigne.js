@@ -10,6 +10,7 @@ import { lireDonnees } from '../noyau/noyau.js';
 import { encaisser, plafond, quantite, retirer } from './stock.js';
 
 const ZONE = 'socle/economie';
+const TOURS_DES_CHAINES = 4; // tours du partage des matières : assez pour blé → farine → pain
 const SECONDES_PAR_HEURE = 3600;
 const MINUTES_PAR_HEURE = 60;
 
@@ -98,12 +99,23 @@ export function minutesCrediteesHorsLigne(secondesAbsent) {
   return minutes;
 }
 
-// La part de son travail que chaque atelier a pu faire : les matières du stock sont partagées entre ceux qui les prennent.
-function partsDesAteliers(liste) {
+// La part de son travail que chaque atelier a pu faire : les matières sont partagées entre ceux qui les prennent. Sont
+// disponibles le stock du départ et ce que les autres ateliers produisent pendant l'absence (le blé de la ferme nourrit
+// le magasin) ; les chaînes (blé, farine, pain) se règlent en quelques tours, chacun lisant les parts du tour d'avant.
+function partsDesAteliers(liste, minutes) {
   const besoins = {};
   for (const { besoin } of liste) ajouterAuLot(besoins, besoin);
-  const assez = Object.fromEntries(Object.entries(besoins).map(([id, n]) => [id, n > 0 ? Math.min(1, quantite(id) / n) : 1]));
-  return liste.map(({ besoin }) => Math.min(1, ...Object.keys(besoin).map((id) => assez[id])));
+  let parts = liste.map(() => 1);
+  for (let tour = 0; tour < TOURS_DES_CHAINES; tour += 1) {
+    const dispo = {};
+    for (const id of Object.keys(besoins)) dispo[id] = quantite(id);
+    liste.forEach((atelier, rang) => {
+      for (const id of Object.keys(besoins)) dispo[id] += (atelier.produit[id] || 0) * minutes * parts[rang];
+    });
+    const assez = Object.fromEntries(Object.entries(besoins).map(([id, n]) => [id, n > 0 ? Math.min(1, dispo[id] / n) : 1]));
+    parts = liste.map(({ besoin }) => Math.min(1, ...Object.keys(besoin).map((id) => assez[id])));
+  }
+  return parts;
 }
 
 // Une part du gain d'une ressource revient à chaque atelier qui la produit, selon ce qu'il a produit ; le reste des
@@ -121,14 +133,14 @@ function partagerLeGain(liste, id, gain) {
 }
 
 // Ce que le royaume a fait pendant l'absence, sans rien changer :
-// { ateliers: [{ id, nom, gagne, pris }], gagne, pris, perdu } ; gagne : ce qui entrera au stock (limité à sa place,
+// { ateliers: [{ id, nom, gagne, pris }], gagne, pris, prisAuStock, perdu } ; gagne : ce qui entrera au stock (limité à sa place,
 // celle que libèrent les matières prises comprise), pris : les matières que les ateliers qui transforment prennent au
-// stock, perdu : ce que le plafond de l'entrepôt a coupé. Les lots sont en nombres entiers.
+// stock (prisAuStock : la part venue du stock du départ, le reste étant pris sur la production), perdu : ce que le plafond de l'entrepôt a coupé. Les lots sont en nombres entiers.
 export function bilanHorsLigne(secondesAbsent) {
   const minutes = minutesCrediteesHorsLigne(secondesAbsent);
   const liste = ateliers().map((atelier) => ({ ...atelier, besoin: fois(atelier.consomme, minutes), gagne: {}, pris: {} }));
-  const parts = partsDesAteliers(liste);
-  const bilan = { ateliers: [], gagne: {}, pris: {}, perdu: {} };
+  const parts = partsDesAteliers(liste, minutes);
+  const bilan = { ateliers: [], gagne: {}, pris: {}, prisAuStock: {}, perdu: {} };
   const produit = {};
   liste.forEach((atelier, rang) => {
     atelier.produit = fois(atelier.produit, minutes * parts[rang]);
@@ -136,14 +148,17 @@ export function bilanHorsLigne(secondesAbsent) {
     ajouterAuLot(produit, atelier.produit);
     ajouterAuLot(bilan.pris, atelier.pris);
   });
+  for (const [id, n] of Object.entries(bilan.pris)) bilan.prisAuStock[id] = Math.min(n, Math.floor(quantite(id)));
   for (const [id, n] of Object.entries(produit)) {
-    const place = Math.max(0, plafond(id) - (quantite(id) - (bilan.pris[id] || 0)));
-    const gain = Math.min(place, Math.floor(n));
+    // Ce qui reste du stock du départ une fois les matières prises ; au-delà, elles ont été prises sur la production.
+    const reste = quantite(id) - (bilan.pris[id] || 0);
+    const produitGarde = Math.max(0, Math.floor(n) - Math.max(0, -reste));
+    const gain = Math.min(Math.max(0, plafond(id) - Math.max(0, reste)), produitGarde);
     if (gain > 0) {
       bilan.gagne[id] = gain;
       partagerLeGain(liste, id, gain);
     }
-    if (Math.floor(n) > gain) bilan.perdu[id] = Math.floor(n) - gain;
+    if (produitGarde > gain) bilan.perdu[id] = produitGarde - gain;
   }
   bilan.ateliers = liste.filter((a) => Object.keys(a.gagne).length || Object.keys(a.pris).length).map(({ id, nom, gagne, pris }) => ({ id, nom, gagne, pris }));
   return bilan;
@@ -157,7 +172,9 @@ export function gainsHorsLigne(secondesAbsent) {
 
 // Fait entrer un bilan : les matières prises sortent du stock (autant qu'il en reste), puis les gains entrent.
 // Renvoie ce qui est vraiment entré.
-export function encaisserLeBilan({ pris, gagne }) {
-  for (const [id, n] of Object.entries(pris)) retirer(id, Math.min(n, quantite(id)));
+// Seul ce qui venait du stock du départ en sort (prisAuStock) : le reste a été pris sur la production, déjà déduite des
+// gains ; ce qui est entré entre-temps (le butin des nuits) reste au joueur.
+export function encaisserLeBilan({ pris, prisAuStock = pris, gagne }) {
+  for (const [id, n] of Object.entries(prisAuStock)) retirer(id, Math.min(n, quantite(id)));
   return encaisser(gagne);
 }

@@ -39,7 +39,7 @@ function oublierSansCompte() {
   }
 }
 
-function retenirSansCompte() {
+export function retenirSansCompte() {
   try {
     window.localStorage.setItem(CLE_SANS_COMPTE, '1');
   } catch {
@@ -188,6 +188,7 @@ export function brancherLesAnnoncesDuCompte({ recuperee }) {
   if (recuperee) afficherMessage(ZONE, 'compte.recuperee');
   ecouter('expulse_village', ({ raison }) => afficherMessage(ZONE, `compte.expulse.${raison}`));
   ecouter('partie_en_conflit', () => afficherMessage(ZONE, 'compte.conflit'));
+  ecouter('depense_refusee', ({ cout, dette }) => afficherMessage(ZONE, 'gemmes.depense_refusee', { n: cout, dette }));
   ecouter('partie_modifiee', () => afficherMessage(ZONE, 'compte.modifiee'));
 }
 

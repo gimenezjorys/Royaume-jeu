@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- Sécurité (V2, mission C) : la page n'exécute que les scripts du jeu et ne parle qu'au serveur du village (data/socle/noyau,
+     clé village : adresse en ligne, port en local). Une adresse de serveur qui change se change aussi ici (npm run attaques le vérifie). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://jeu-du-royaume.montanepaulin41.workers.dev wss://jeu-du-royaume.montanepaulin41.workers.dev http://*:8787 ws://*:8787; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Téléphone : pas de zoom, la page occupe tout l'écran, encoche comprise. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1A1446">

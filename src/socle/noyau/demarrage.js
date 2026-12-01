@@ -50,6 +50,8 @@ import { afficherMessage } from '../interface/messages.js';
 import { afficherTriches, declarerTriche } from '../interface/triches.js';
 import { brancherLeHorsReseau } from './horsReseau.js';
 import { brancherLesRappels } from './rappels.js';
+import { brancherLeLivre } from './livre.js';
+import { brancherLesGuildes } from './guildes.js';
 import { brancherLesNotifications } from '../interface/notifications.js';
 import { brancherLesAnnoncesDuCompte, choisirLaPartie, compteADemander, demanderLeCompte } from '../interface/compte.js';
 
@@ -104,6 +106,8 @@ function demarrer({ recuperee, nouvelle, reparee, arrivee = null }) {
   brancherLAbsence();
   brancherLAlerte();
   brancherLesNotifications();
+  brancherLeLivre();
+  brancherLesGuildes();
   declarerLesTriches();
   afficherTriches();
   demarrerHorloge();
@@ -248,4 +252,16 @@ async function lancer() {
   if (choix.multijoueur && modeDeLaPartie() === 'solo') ouvrirPanneau(PANNEAU_DU_VILLAGE);
 }
 
-lancer();
+// V2, mission C : le jeu ne tourne pas dans le cadre d'un autre site (un cadre invisible ferait toucher au joueur ce qu'il
+// ne voit pas). GitHub Pages ne permet pas d'en-tête : la page le vérifie elle-même, et ne démarre pas.
+function dansLeCadreDUnAutreSite() {
+  if (window.top === window.self) return false;
+  try {
+    return window.top.location.origin !== window.location.origin;
+  } catch {
+    return true;
+  }
+}
+
+if (dansLeCadreDUnAutreSite()) document.documentElement.hidden = true;
+else lancer();

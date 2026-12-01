@@ -20,7 +20,8 @@ import { changerDeCompte, connecterDepuisLAccueil, seDeconnecterDuJeu } from './
 import { creer } from './elements.js';
 import { creerLaSceneDAccueil } from './sceneDAccueil.js';
 import { demander, multijoueurARouvrir, ouvrirLeMultijoueur, texteDuRefus } from './multijoueur.js';
-import { PANNEAU_DE_NOUVELLE_PARTIE, PANNEAU_DES_PARAMETRES, PANNEAU_DES_PARTIES } from './noms.js';
+import { exigerLeNouveauMotDePasse } from './monCompte.js';
+import { PANNEAU_DE_MON_COMPTE, PANNEAU_DE_NOUVELLE_PARTIE, PANNEAU_DES_PARAMETRES, PANNEAU_DES_PARTIES } from './noms.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
 import './parametres.js';
 import { surTap } from './tap.js';
@@ -173,8 +174,11 @@ function remplirLeCompte(bloc) {
       creer('div.accueil-compte-boutons', {}, [
         bouton('secondaire.accueil-secondaire.accueil-deconnexion', texte(ZONE, 'accueil.se_deconnecter'), attendre(seDeconnecterDuJeu)),
         bouton('secondaire.accueil-secondaire.accueil-changer', texte(ZONE, 'accueil.changer'), attendre(changerDeCompte)),
+        bouton('secondaire.accueil-secondaire.accueil-mon-compte', texte(ZONE, 'accueil.mon_compte'), () => ouvrirPanneau(PANNEAU_DE_MON_COMPTE)),
       ]),
     );
+    // Un mot de passe posé par un administrateur : la fenêtre de changement s'ouvre d'elle-même.
+    exigerLeNouveauMotDePasse();
     return;
   }
   const statut = serveurConnu() ? 'accueil.sans_compte' : 'accueil.hors_ligne';
