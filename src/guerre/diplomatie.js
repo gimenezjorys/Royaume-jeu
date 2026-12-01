@@ -7,9 +7,13 @@
 // tribut ou quand le seigneur tombe (sans perte de renommée).
 // Réglages : data/guerre/equilibrage.json, clé diplomatie. État : etat.guerre.diplomatie (voir etat.js).
 // Un seigneur a pour id celle de sa contrée ; un voisin, son pseudo. Événement émis : relation_changee.
-// En partie commune : pas de diplomatie pour l'instant (refus avec une phrase).
+// En partie commune : pas de trêve ni d'alliance avec un bot pour l'instant (refus avec une phrase).
+// V2, mission M : l'alliance avec un vrai joueur est tenue par le serveur, des deux côtés (proposer, accepter, refuser,
+// rompre : serveur/cloudflare/attaques.js). etat.guerre.diplomatie.enLigne en est le reflet, relu à chaque synchronisation
+// (nouvelles_du_serveur) ; le serveur refuse toute attaque entre alliés. Une alliance d'avant avec un vrai joueur est
+// proposée au serveur une fois (migrerLesAlliances). Événement émis en plus : alliances_changees.
 
-import { ecouter, emettre, jeMene, jourDeJeu, numeroDuJour, partieCommune, texte } from '../socle/noyau/noyau.js';
+import { changerLAlliance, ecouter, emettre, jeMene, jourDeJeu, numeroDuJour, partieCommune, texte } from '../socle/noyau/noyau.js';
 import { nomDeRessource, payer, peutPayer } from '../socle/economie/economie.js';
 import { afficherMessage } from '../socle/interface/interface.js';
 import { gagnerDeLaRenommee } from '../socle/progression/progression.js';
@@ -21,7 +25,7 @@ import { contreeOuverte, listeDesContrees } from './monde.js';
 import { declarerContribution } from './nuits.js';
 import { declarerUnRenfort } from './combat.js';
 import { etatDeLaVille } from './villes.js';
-import { voisinsDuMonde } from './voisins.js';
+import { estUnBot, voisinsDuMonde } from './voisins.js';
 
 const CONFIRMATION_MS = 15000; // le temps pendant lequel « Confirmer la rupture » reste proposé
 let aConfirmer = null; // { id, jusqua } : la rupture que le joueur vient de demander une première fois
@@ -72,10 +76,82 @@ function nomDe(id) {
   return contreeDe(id) ? nomDuSeigneur(id) : id;
 }
 
+// ----- L'alliance tenue par le serveur (V2, mission M) -----
+
+// Le reflet des alliances du serveur : { pseudo: { etat (signee, proposee), par } }.
+function enLigne() {
+  if (!etat().enLigne) etat().enLigne = {};
+  return etat().enLigne;
+}
+
+// L'alliance du serveur avec ce royaume ({ etat, par }), ou null. Un bot et un seigneur n'en ont jamais.
+export function allianceEnLigne(id) {
+  return enLigne()[id] ?? null;
+}
+
+// Vrai pour un vrai joueur (ni un seigneur, ni un bot) : son alliance passe par le serveur.
+function tenuParLeServeur(id) {
+  return !contreeDe(id) && !estUnBot(id);
+}
+
+// Les alliances lues sur le serveur : le reflet est remplacé, et chaque changement est dit (une proposition reçue, une
+// alliance signée ou rompue par l'autre).
+function surLesNouvelles({ alliances }) {
+  if (!Array.isArray(alliances) || !jeMene()) return;
+  const avant = enLigne();
+  const apres = Object.fromEntries(alliances.map((a) => [a.avec, { etat: a.etat, par: a.par }]));
+  for (const [pseudo, a] of Object.entries(apres)) {
+    const nom = pseudo.replace('#', '');
+    if (a.etat === 'proposee' && a.par === pseudo && avant[pseudo]?.etat !== 'proposee') afficherMessage(ZONE, 'alliance.recue', { nom });
+    if (a.etat === 'signee' && avant[pseudo]?.etat !== 'signee') afficherMessage(ZONE, 'diplomatie.signee.alliance', { nom });
+  }
+  for (const [pseudo, a] of Object.entries(avant)) {
+    if (apres[pseudo]) continue;
+    afficherMessage(ZONE, a.etat === 'signee' ? 'alliance.rompue' : a.par === pseudo ? 'alliance.retiree' : 'alliance.refusee', { nom: pseudo.replace('#', '') });
+  }
+  const change = JSON.stringify(avant) !== JSON.stringify(apres);
+  etat().enLigne = apres;
+  if (change) emettre('alliances_changees', { alliances: apres });
+  migrerLesAlliances();
+}
+
+// Une partie d'avant la mission M : ses alliances avec de vrais joueurs ne vivaient que sur ce téléphone. Chacune est
+// proposée au serveur (l'autre doit accepter : l'alliance a deux côtés), puis retirée d'ici. Une seule fois.
+function migrerLesAlliances() {
+  if (etat().migreEnLigne) return;
+  etat().migreEnLigne = true;
+  for (const [id, r] of Object.entries(relations())) {
+    if (r.relation !== 'alliance' || !tenuParLeServeur(id)) continue;
+    delete relations()[id];
+    changerLAlliance('proposer', id).then((reponse) => { if (reponse.ok) poserLeReflet(reponse.alliances); });
+  }
+}
+
+function poserLeReflet(alliances) {
+  etat().enLigne = Object.fromEntries((alliances ?? []).map((a) => [a.avec, { etat: a.etat, par: a.par }]));
+  emettre('alliances_changees', { alliances: etat().enLigne });
+}
+
+// Un geste d'alliance avec un vrai joueur : proposer, accepter, refuser (ou retirer sa proposition), rompre. Le serveur
+// répond ; un refus est dit par une phrase. Renvoie une promesse de vrai si l'alliance a changé.
+export async function changerLAllianceEnLigne(id, geste) {
+  const reponse = await changerLAlliance(geste, id);
+  const nom = id.replace('#', '');
+  if (!reponse.ok) {
+    afficherMessage(ZONE, texte(ZONE, `alliance.refus.${reponse.raison}`) === `alliance.refus.${reponse.raison}` ? 'alliance.refus.serveur' : `alliance.refus.${reponse.raison}`, { nom });
+    return false;
+  }
+  poserLeReflet(reponse.alliances);
+  const signee = allianceEnLigne(id)?.etat === 'signee';
+  afficherMessage(ZONE, geste === 'rompre' ? 'alliance.rompue_par_moi' : geste === 'refuser' ? 'alliance.refusee_par_moi' : signee ? 'diplomatie.signee.alliance' : 'alliance.proposee', { nom, renommee: renommeeDeLaRupture('alliance') });
+  return true;
+}
+
 // ----- La relation -----
 
 // 'guerre', 'treve' ou 'alliance'. Un seigneur tombé n'a plus de relation : c'est la guerre (la trêve est effacée au prochain jour).
 export function relationAvec(id) {
+  if (allianceEnLigne(id)?.etat === 'signee') return 'alliance';
   const relation = relations()[id];
   if (!relation) return 'guerre';
   const contree = contreeDe(id);
@@ -155,6 +231,11 @@ function rompre(id) {
 // Change la relation : 'treve' (seigneur) ou 'alliance' (voisin) la signe ; 'guerre' la rompt (avec son délai). Un refus est
 // dit par une phrase. Renvoie vrai si quelque chose a changé.
 export function changerLaRelation(id, relation) {
+  if (tenuParLeServeur(id)) {
+    const actuelle = allianceEnLigne(id);
+    changerLAllianceEnLigne(id, relation === 'guerre' ? (actuelle?.etat === 'signee' ? 'rompre' : 'refuser') : actuelle?.par === id ? 'accepter' : 'proposer');
+    return true;
+  }
   if (!jeMene()) return false;
   return relation === 'guerre' ? rompre(id) : signer(id, relation);
 }
@@ -249,7 +330,7 @@ function uniteDuHerosPrete(allie) {
 // Un renfort pour ce combat : une fois par jour (du calendrier), un héros de l'un de nos alliés. Appelé au début de chaque combat.
 function renfortDuJour(sorte) {
   if (!jeMene() || reglages().sansPret.includes(sorte) || etat().pret === numeroDuJour()) return [];
-  const allie = Object.keys(relations()).find((id) => sorteDeLaRelation(id) === 'voisin' && relationAvec(id) === 'alliance');
+  const allie = [...Object.keys(enLigne()), ...Object.keys(relations())].find((id) => sorteDeLaRelation(id) === 'voisin' && relationAvec(id) === 'alliance');
   const unite = allie && uniteDuHerosPrete(allie);
   if (!unite) return [];
   etat().pret = numeroDuJour();
@@ -267,6 +348,7 @@ function jours(n) {
 // (declarerBlocDeLieu). rouvrir() rouvre la fenêtre de ce lieu : la rupture se confirme en un second toucher.
 // id : l'id de la contrée du seigneur ou le pseudo du voisin.
 export function blocDeDiplomatie(id, rouvrir) {
+  if (tenuParLeServeur(id)) return blocDeLAllianceEnLigne(id, rouvrir);
   const relation = relationAvec(id);
   const r = relations()[id];
   const seigneur = sorteDeLaRelation(id) === 'seigneur';
@@ -278,6 +360,25 @@ export function blocDeDiplomatie(id, rouvrir) {
   if (enConfirmation) lignes.push({ libelle: texte(ZONE, 'diplomatie.ligne.avertissement'), valeur: texte(ZONE, 'diplomatie.avertissement', { jours: reglages().rupture.delaiJours, renommee: renommeeDeLaRupture(relation) }) });
   const etatDuLieu = r?.rompt && relation !== 'guerre' ? texte(ZONE, 'diplomatie.etat.rupture', { jours: Math.max(0, r.rompt - jourDeJeu()) }) : texte(ZONE, `diplomatie.etat.${relation}`);
   return { etat: etatDuLieu, lignes, action: actionDeDiplomatie(id, relation, Boolean(r?.rompt), enConfirmation, seigneur, rouvrir) };
+}
+
+// Le bloc d'un vrai joueur : rien, proposée par moi (retirer), proposée par lui (accepter ou refuser), signée (rompre,
+// en deux touchers, avec le coût en renommée). { etat, lignes, action, actions }.
+function blocDeLAllianceEnLigne(id, rouvrir) {
+  const alliance = allianceEnLigne(id);
+  const geste = (cle, nom) => ({ texte: texte(ZONE, cle), faire: () => changerLAllianceEnLigne(id, nom).then(() => rouvrir?.()) });
+  if (!alliance) return { etat: texte(ZONE, 'diplomatie.etat.guerre'), lignes: [], action: geste('diplomatie.proposer.alliance', 'proposer'), actions: [geste('diplomatie.proposer.alliance', 'proposer')] };
+  if (alliance.etat === 'proposee' && alliance.par === id) {
+    const actions = [geste('alliance.accepter', 'accepter'), geste('alliance.refuser', 'refuser')];
+    return { etat: texte(ZONE, 'alliance.etat.recue'), lignes: [], action: actions[0], actions };
+  }
+  if (alliance.etat === 'proposee') return { etat: texte(ZONE, 'alliance.etat.envoyee'), lignes: [], action: geste('alliance.retirer', 'refuser'), actions: [geste('alliance.retirer', 'refuser')] };
+  const enConfirmation = aConfirmer?.id === id && aConfirmer.jusqua > Date.now();
+  const lignes = enConfirmation ? [{ libelle: texte(ZONE, 'diplomatie.ligne.avertissement'), valeur: texte(ZONE, 'alliance.avertissement', { renommee: renommeeDeLaRupture('alliance') }) }] : [];
+  const action = enConfirmation
+    ? { texte: texte(ZONE, 'diplomatie.confirmer'), faire: () => { aConfirmer = null; changerLAllianceEnLigne(id, 'rompre').then(() => rouvrir?.()); } }
+    : { texte: texte(ZONE, 'diplomatie.rompre.alliance'), faire: () => { aConfirmer = { id, jusqua: Date.now() + CONFIRMATION_MS }; rouvrir?.(); } };
+  return { etat: texte(ZONE, 'diplomatie.etat.alliance'), lignes, action, actions: [action] };
 }
 
 function actionDeDiplomatie(id, relation, rompt, enConfirmation, seigneur, rouvrir) {
@@ -293,6 +394,7 @@ function actionDeDiplomatie(id, relation, rompt, enConfirmation, seigneur, rouvr
 export function brancherLaDiplomatie(surChaqueTic) {
   surChaqueTic(verifier);
   ecouter('partie_chargee', () => { jourVu = 0; aConfirmer = null; verifier(); });
+  ecouter('nouvelles_du_serveur', surLesNouvelles);
   declarerContribution('chanceDeLaFaction', (faction, chance) => (factionEnTreve(faction) ? 0 : chance));
   declarerContribution('attaquePermise', attaquePermise);
   declarerUnRenfort(renfortDuJour);

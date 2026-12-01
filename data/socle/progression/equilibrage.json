@@ -321,35 +321,35 @@
     },
     "paliers": [
       {
-        "points": 10,
+        "points": 20,
         "recompense": { "or": 150, "cle_commune": 1 }
       },
       {
-        "points": 25,
+        "points": 45,
         "recompense": { "or": 300, "bois": 60, "coffre_commun": 1 }
       },
       {
-        "points": 45,
+        "points": 75,
         "recompense": { "or": 500, "pierre": 80, "cle_commune": 1 }
       },
       {
-        "points": 70,
+        "points": 110,
         "recompense": { "or": 800, "fer": 40, "coffre_rare": 1 }
       },
       {
-        "points": 100,
+        "points": 150,
         "recompense": { "or": 1200, "cristal": 1, "cle_rare": 1 }
       },
       {
-        "points": 140,
+        "points": 200,
         "recompense": { "or": 1800, "herbe_de_lune": 2, "coffre_rare": 1 }
       },
       {
-        "points": 190,
+        "points": 260,
         "recompense": { "or": 2600, "graine_doree": 2, "cle_rare": 1, "coffre_commun": 1 }
       },
       {
-        "points": 250,
+        "points": 330,
         "recompense": { "or": 3600, "cristal": 3, "coffre_epique": 1, "cle_epique": 1 }
       }
     ]
@@ -378,10 +378,10 @@
     "liste": [
       { "id": "etoiles", "genre": "liberer", "mesure": "evenement", "evenement": "etoiles_gagnees", "compte": "etoiles", "cible": 6, "recompense": { "or": 3000, "gemme": 5, "coffre_rare": 1 } },
       { "id": "nuits", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 3, "recompense": { "or": 3500, "gemme": 6, "cle_rare": 1 } },
-      { "id": "or", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 15000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
+      { "id": "or", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 50000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
       { "id": "combats", "genre": "liberer", "mesure": "evenement", "evenement": "combat_gagne", "cible": 12, "recompense": { "or": 2500, "gemme": 5, "cle_rare": 1 } },
       { "id": "nuits_dures", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 6, "recompense": { "or": 6000, "gemme": 10, "coffre_rare": 1 } },
-      { "id": "grand_tresor", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 40000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
+      { "id": "grand_tresor", "genre": "amasser", "mesure": "stock", "ressource": "or", "cible": 75000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
     ]
   }
 }

@@ -73,7 +73,7 @@ function dessinerLesMurs(dessin, x, y, largeur, hauteur, fenetres, casePx, seuil
 }
 
 // Un objet du décor, centré sur (px, py), à la taille t.
-function dessinerObjet(dessin, forme, px, py, t) {
+export function dessinerObjet(dessin, forme, px, py, t) {
   const c = reglages().couleurs;
   const bord = () => dessin.lineStyle(2, PALETTE.encre, 0.85);
   if (forme === 'caisse') {

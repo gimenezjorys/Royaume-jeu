@@ -38,12 +38,13 @@ import { ObjetsADeblayer, chargerLeDeblayage } from './deblayage.js';
 import { Chemins, arbreDesChemins, pointsDuChemin } from './chemins.js';
 import { Lisiere } from './lisiere.js';
 import { cadreDansLeMonde, poseDeLImage } from './cadres.js';
-import { Dehors, EVENEMENTS_DU_DEHORS, chargerLeDehors, dehorsOuvert, lieuDemande, rectangleDuDehors } from './dehors.js';
+import { Dehors, EVENEMENTS_DU_DEHORS, lieuDemande, rectangleDuDehors } from './dehors.js';
 import { ouvrirLaLiberation } from './liberation.js';
 import { ouvrirLInterception } from './interception.js';
 import { FlammesDesRemparts } from './flammes.js';
 import { Etiquettes } from './etiquettes.js';
 import { Echafaudages, chargerLesEchafaudages } from './echafaudages.js';
+import { AmbianceDeLaVille } from './ambianceDeLaVille.js';
 import { poserToutRamasser } from './toutRamasser.js';
 import { batimentOccupe, ennemisDe, estGarde, estRevele, rayonDeRevelation, zoneDuBatiment } from '../../guerre/guerre.js';
 import { CLE_VUE_VILLE, adresse, densite } from './jeu.js';
@@ -176,15 +177,6 @@ function signatureDeLaLisiere({ aretes, routes, cadres, objets, defenses, accomp
   ].join('|');
 }
 
-// Des limites élargies (ou allongées) autour de leur milieu jusqu'à la forme de l'écran du moment : au plus loin, la caméra
-// les voit en entier (la vue d'ensemble du bouton Carte montre tout ce qui est révélé, dehors compris).
-function aLaFormeDeLEcran(limites) {
-  const forme = ecran().largeur / ecran().hauteur;
-  const largeur = Math.max(limites.largeur, limites.hauteur * forme);
-  const hauteur = Math.max(limites.hauteur, limites.largeur / forme);
-  return { x: limites.x - (largeur - limites.largeur) / 2, y: limites.y - (hauteur - limites.hauteur) / 2, largeur, hauteur };
-}
-
 // Des limites tenues dans un rectangle (l'étendue du brouillard : la caméra ne voit jamais au-delà).
 function tenirDans(limites, rectangle) {
   const x = Math.max(limites.x, rectangle.x);
@@ -207,7 +199,6 @@ export class VueVille extends Phaser.Scene {
     chargerLesDefenses((visuel) => this.charger(visuel));
     chargerLeBrouillard(this, reglages().brouillard);
     chargerLeDeblayage(this, reglages(), reglagesDeLaCamera().zoomMax);
-    chargerLeDehors(this);
     chargerLesEchafaudages(this);
   }
 
@@ -246,6 +237,11 @@ export class VueVille extends Phaser.Scene {
     this.vie = new VieDeLaVille(this, {
       reglages: () => reglages().vie, aretes: () => this.aretesDessinees, estDegage: (x, y) => this.brouillard.estDegage(x, y),
       profondeur: (y) => y * PAS_DE_PROFONDEUR, auDessus: PROFONDEUR_DU_FILTRE,
+    });
+    // V2, G3+ : fumées, étincelles et saison visible (ambianceDeLaVille.js).
+    this.ambiance = new AmbianceDeLaVille(this, {
+      images: () => this.images, monde: mondeEntier(), estDegage: (x, y) => this.brouillard.estDegage(x, y),
+      profondeur: (y) => y * PAS_DE_PROFONDEUR, profondeurDuSol: reglages().chemins.profondeur - 0.5, auDessus: PROFONDEUR_DU_FILTRE,
     });
     this.enAttente = new Set(); // emplacements révélés qui attendent leur scène de révélation (sous leur tache de brouillard)
     this.voilesEnAttente = new Set(); // emplacements dont le voile d'occupation attend la fin de l'ouverture du brouillard
@@ -840,7 +836,7 @@ export class VueVille extends Phaser.Scene {
     const hauteur = zone.hauteur + 2 * autour + camera.margeHautPx + camera.margeBasPx;
     const enPlus = Math.max(0, (ecran().hauteur / zoomLePlusLoin - hauteur) / 2);
     const limites = { x: zone.x - cote, y: zone.y - autour - camera.margeHautPx - enPlus, largeur: zone.largeur + 2 * cote, hauteur: hauteur + 2 * enPlus };
-    return tenirDans(dehorsOuvert() ? aLaFormeDeLEcran(limites) : limites, this.brouillard.etendue);
+    return tenirDans(limites, this.brouillard.etendue);
   }
 
   // Le zoom où l'écran du moment doit tenir dans les limites : le zoom de départ fois recul ; pendant une attaque, assez
@@ -1319,6 +1315,7 @@ export class VueVille extends Phaser.Scene {
     this.brouillard.mettreAJour(delta);
     this.dehors.mettreAJour(temps, this.camera.zoom());
     this.vie.mettreAJour(temps, delta);
+    this.ambiance.mettreAJour(delta);
     if (temps - (this.dernierCompte || 0) > reglages().deblayage.rafraichissementMs) {
       this.dernierCompte = temps;
       this.deblayage.mettreAJour();

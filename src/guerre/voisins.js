@@ -11,7 +11,8 @@
 // Événement émis : attaque_subie. La fiche du voisin est celle de l'interface (declarerBlocDeLieu('voisin'), mission P8).
 
 import {
-  ecouter, emettre, envoyerUnRapport, jeMene, numeroDuJour, partieCommune, pseudoConnecte, rapportsDAttaque, texte, voisins as voisinsDuServeur,
+  attaquesEnLigne, commencerUneAttaque, ecouter, emettre, envoyerMaCopie, etat as etatDuJeu, finirUneAttaque, jeMene, lireLeGrandLivre, maintenant, nomDuRoyaume, numeroDuJour, partieCommune,
+  pseudoConnecte, rapportsDAttaque, rejeuDeLAttaque, texte, voisins as voisinsDuServeur,
 } from '../socle/noyau/noyau.js';
 import { encaisser, piller, volPossible } from '../socle/economie/economie.js';
 import { afficherMessage, declarerTriche } from '../socle/interface/interface.js';
@@ -19,15 +20,17 @@ import { declarerLieuDuMonde, niveauDuBatiment, ouvrirSceneDeCombat } from '../s
 import { gagnerDeLaRenommee, rangDuJoueur } from '../socle/progression/progression.js';
 import { relationAvec } from './diplomatie.js';
 import { ZONE, donnees, partie } from './etat.js';
+import { garnisonPure, partDesEtoilesPure } from './simulation.js';
 import { niveauDe, valeurDuNiveau } from './batiments.js';
 import { membre } from './heros.js';
 import { forceDuMembre, lotConnu, membresLibres, texteDuLot } from './expeditions.js';
-import { combatEnCours, commencerCombatDeVoisin, declarerSuiteDuCombat } from './combat.js';
+import { combatEnCours, commencerCombatDeJoute, commencerCombatDeVoisin, declarerSuiteDuCombat } from './combat.js';
 import { DEFENSES } from './defenses.js';
 import { bouclierRestant, casserLeBouclier, poserUnBouclier } from './bouclier.js';
 
 const SORTE = 'voisin';
-let lus = []; // les voisins venus du serveur : [{ pseudo, rang, renommee, copie }]
+let lus = []; // les voisins venus du serveur : [{ pseudo, rang, renommee, copie, bouclier, allie, guilde }]
+let enLigne = false; // vrai si le serveur tient les attaques entre joueurs (GET /sante : attaques)
 
 function reglages() {
   return donnees().voisins;
@@ -50,9 +53,24 @@ function herosDeGarde() {
 // sont ajoutés par le noyau à l'envoi (envoyerMaCopie).
 export function copieDeMonRoyaume() {
   const defenses = DEFENSES.filter((id) => niveauDe(id) > 0).map((id) => ({ id, niveau: niveauDe(id) }));
-  const heros = herosDeGarde().map((uid) => ({ nom: membre(uid).nom, niveau: membre(uid).niveau ?? 1, force: forceDuMembre(uid) }));
+  const heros = herosDeGarde().map((uid) => ({ uid, nom: membre(uid).nom, niveau: membre(uid).niveau ?? 1, force: forceDuMembre(uid) }));
   const force = defenses.reduce((total, { id, niveau }) => total + valeurDuNiveau(id, niveau), 0) + heros.reduce((total, h) => total + h.force, 0);
-  return { manoir: niveauDuBatiment('manoir') || 0, defenses, heros, force: Math.round(force), stock: volPossible(1) };
+  return { manoir: niveauDuBatiment('manoir') || 0, defenses, heros, force: Math.round(force), stock: volPossible(1), armee: armeeDAttaque(), batiments: niveauxDesBatiments(), nom: nomDuRoyaume() || '' };
+}
+
+// V2, mission M : qui part quand ce royaume attaque (les membres au repos les plus forts ; leurs statistiques, le serveur
+// les calcule lui-même d'après la sauvegarde), et le niveau de chaque bâtiment (zone.id), pour qu'un autre joueur visite
+// le village.
+function armeeDAttaque() {
+  return equipeDAttaque().map((uid) => ({ uid, genre: membre(uid).genre, id: membre(uid).id }));
+}
+
+function niveauxDesBatiments() {
+  const niveaux = {};
+  for (const zone of ['tycoon', 'ville', 'guerre']) {
+    for (const [id, batiment] of Object.entries(etatDuJeu[zone]?.batiments ?? {})) if (batiment?.niveau > 0) niveaux[`${zone}.${id}`] = batiment.niveau;
+  }
+  return niveaux;
 }
 
 // ----- Les bots -----
@@ -84,14 +102,16 @@ function bots(combien) {
 // Les voisins du moment : ceux du serveur, complétés par des bots (le nom que la carte et l'interface peuvent lire).
 // [{ pseudo, rang, renommee, copie, bot }] ; vide en partie commune.
 export function voisinsDuMonde() {
-  if (partieCommune()) return [];
   const vrais = lus.filter((v) => v?.pseudo && v.copie).slice(0, reglages().nombre);
+  if (partieCommune()) return vrais; // une partie commune attaque les vrais royaumes (V2, mission M), pas les bots
   return [...vrais, ...bots(reglages().nombre - vrais.length).filter((bot) => !vrais.some((v) => v.pseudo === bot.pseudo))];
 }
 
+// Les vrais royaumes ne sont proposés que si le serveur tient les attaques (sinon : les bots, comme sans compte).
 async function lireLesVoisins() {
   try {
-    lus = pseudoConnecte() && !partieCommune() ? await voisinsDuServeur() : [];
+    enLigne = await attaquesEnLigne();
+    lus = enLigne ? await voisinsDuServeur() : [];
   } catch {
     lus = []; // hors ligne : les bots
   }
@@ -126,10 +146,7 @@ function copieDe(voisin) {
 
 // La garnison qui défend une copie de cette force : la plus forte des garnisons qu'elle atteint, renforcée de ce qui dépasse.
 function garnisonDe(copie) {
-  const { garnisons, facteurMin, facteurMax } = reglages();
-  const force = Number(copie.force) || 0;
-  const garnison = [...garnisons].reverse().find((g) => g.force <= force) ?? garnisons[0];
-  return { groupes: garnison.groupes, facteur: Math.min(facteurMax, Math.max(facteurMin, force / garnison.force)) };
+  return garnisonPure(donnees(), copie.force);
 }
 
 // L'équipe d'attaque : les membres au repos les plus forts.
@@ -137,23 +154,34 @@ function equipeDAttaque() {
   return [...membresLibres()].sort((a, b) => forceDuMembre(b) - forceDuMembre(a)).slice(0, donnees().expeditions.membresMax);
 }
 
-// Pourquoi on ne peut pas attaquer ce voisin : 'commune', 'alliance', 'essais', 'combat', 'equipe', ou null.
+// Pourquoi on ne peut pas attaquer ce voisin : 'commune', 'alliance', 'bouclier', 'essais', 'combat', 'equipe', ou null.
+// Pour un vrai royaume, le serveur a le dernier mot (essais du jour, protection des débutants) au moment d'attaquer.
 export function raisonDeNePasAttaquerLaCopie(voisin) {
-  if (partieCommune()) return 'commune';
-  if (voisin?.pseudo && relationAvec(voisin.pseudo) === 'alliance') return 'alliance'; // alliance signée (diplomatie.js, B6)
-  if (!voisin?.pseudo || essaisRestants(voisin) <= 0) return 'essais';
+  if (!voisin?.pseudo) return 'essais';
   if (combatEnCours() && !combatEnCours().issue) return 'combat';
+  if (estUnBot(voisin.pseudo)) {
+    if (partieCommune()) return 'commune';
+    if (essaisRestants(voisin) <= 0) return 'essais';
+  } else {
+    if (voisin.allie || relationAvec(voisin.pseudo) === 'alliance') return 'alliance'; // alliance signée (diplomatie.js, B6)
+    if ((voisin.bouclier ?? 0) > maintenant() && !voisin.revanche) return 'bouclier';
+  }
   return equipeDAttaque().length ? null : 'equipe';
 }
 
-// Attaque la copie de ce voisin ({ pseudo, copie }) : un essai du jour est pris, son propre bouclier tombe, et le combat
-// s'ouvre sur l'écran de préparation. Un refus est dit par une phrase. Renvoie le combat, ou null.
-export function attaquerLaCopie(voisin) {
-  const raison = raisonDeNePasAttaquerLaCopie(voisin);
+// Attaque ce voisin ({ pseudo, copie }). Un bot : sa copie se joue ici, comme avant. Un vrai royaume (V2, mission M) : le
+// serveur fige le combat (armée, garnison, graine), le jeu le joue, et seuls les gestes repartent. Un refus est dit par
+// une phrase. revanche : l'id de l'attaque subie qu'on venge. Renvoie le combat (un bot), une promesse du combat, ou null.
+export function attaquerLaCopie(voisin, { revanche = null } = {}) {
+  const raison = raisonDeNePasAttaquerLaCopie({ ...voisin, revanche });
   if (raison) {
     afficherMessage(ZONE, `voisin.refus.${raison}`, { nom: voisin?.pseudo ?? '', n: reglages().essaisParJour });
     return null;
   }
+  return estUnBot(voisin.pseudo) ? attaquerLeBot(voisin) : attaquerUnJoueur(voisin.pseudo, revanche);
+}
+
+function attaquerLeBot(voisin) {
   const copie = copieDe(voisin);
   const { groupes, facteur } = garnisonDe(copie);
   const combat = commencerCombatDeVoisin(reglages().etapeDuCombat, equipeDAttaque(), groupes, voisin.pseudo, facteur);
@@ -166,24 +194,65 @@ export function attaquerLaCopie(voisin) {
   return combat;
 }
 
+let demande = null; // une attaque demandée au serveur, pas encore revenue
+
+// L'étape d'un combat entre joueurs : 0, pour qu'aucun butin d'étape ne soit tiré par le jeu (le butin vient du serveur).
+const ETAPE_DE_JOUTE = 0;
+
+async function attaquerUnJoueur(pseudo, revanche) {
+  if (demande) return null;
+  // La copie du moment d'abord : le serveur fige l'armée qu'il y lit (un refus de cadence garde la précédente).
+  demande = envoyerMaCopie({ forcer: true }).catch(() => null).then(() => commencerUneAttaque(pseudo, revanche));
+  const reponse = await demande.finally(() => { demande = null; });
+  if (!reponse.ok) {
+    const heures = reponse.jusqua ? Math.max(1, Math.ceil((reponse.jusqua - maintenant()) / 3600000)) : 0;
+    afficherMessage(ZONE, texte(ZONE, `joute.refus.${reponse.raison}`) === `joute.refus.${reponse.raison}` ? 'joute.refus.serveur' : `joute.refus.${reponse.raison}`, { nom: pseudo, n: reponse.n ?? donnees().joutes.attaquesParJour, h: heures });
+    return null;
+  }
+  const combat = commencerCombatDeJoute(ETAPE_DE_JOUTE, reponse.attaque, pseudo);
+  if (!combat) return null;
+  if (casserLeBouclier()) afficherMessage(ZONE, 'voisin.bouclier_casse');
+  ouvrirSceneDeCombat();
+  return combat;
+}
+
+// La fin d'un combat entre joueurs, sur le téléphone qui l'a joué : ses gestes partent au serveur, qui rejoue et écrit le
+// résultat au grand livre des deux royaumes ; le butin arrive par le grand livre, jamais d'ici.
+async function finirLaJoute(joute, essai = 1) {
+  const reponse = await finirUneAttaque(joute.id, joute.places ?? {}, joute.gestes);
+  if (!reponse.ok && reponse.raison === 'hors_ligne' && essai < 4) return void setTimeout(() => finirLaJoute(joute, essai + 1), 3000 * essai);
+  if (!reponse.ok) return void afficherMessage(ZONE, 'joute.refus.serveur', { nom: '' });
+  emettre('joute_finie', { id: joute.id, resultat: reponse.resultat });
+  lireLeGrandLivre();
+}
+
+// Revoir une attaque finie (subie ou menée) : le même départ, la même graine, les mêmes gestes. Rien n'est joué.
+export async function revoirLAttaque(id) {
+  if (combatEnCours() && !combatEnCours().issue) return null;
+  const rejeu = await rejeuDeLAttaque(id);
+  if (!rejeu) return null;
+  const combat = commencerCombatDeJoute(ETAPE_DE_JOUTE, rejeu.attaque, rejeu.contre, rejeu.gestes);
+  if (combat) ouvrirSceneDeCombat();
+  return combat;
+}
+
 // La part du stock exposé que valent ces étoiles (0 à 3) : perteMax au plus.
 function partDesEtoiles(etoiles) {
-  const { perteMax, partParEtoile } = reglages();
-  return perteMax * (partParEtoile[Math.min(Math.max(0, Math.floor(etoiles) || 0), partParEtoile.length - 1)] ?? 0);
+  return partDesEtoilesPure(donnees(), etoiles);
 }
 
 function enListe(lot) {
   return Object.entries(lot).map(([ressource, quantite]) => ({ ressource, quantite }));
 }
 
-function estUnBot(pseudo) {
+export function estUnBot(pseudo) {
   return bots(reglages().bots.variations.length).some((bot) => bot.pseudo === pseudo) && !lus.some((v) => v.pseudo === pseudo);
 }
 
 // La fin du combat, là où la partie avance : seule une note meilleure que celle du jour rapporte (le butin et la renommée
 // de ce qu'elle ajoute). Un vrai joueur reçoit le rapport de l'attaque.
-function apresLeCombat({ voisin: pseudo, issue, etoiles }) {
-  if (!pseudo) return;
+function apresLeCombat({ voisin: pseudo, issue, etoiles, joute }) {
+  if (!pseudo || joute) return; // un combat entre joueurs : tout vient du serveur (finirLaJoute, surLeGrandLivre)
   const fiche = essaisDuJour(pseudo, true);
   const avant = fiche.etoiles;
   const gagne = issue === 'victoire' && etoiles > avant;
@@ -195,10 +264,6 @@ function apresLeCombat({ voisin: pseudo, issue, etoiles }) {
     gagnerDeLaRenommee(renommee, 'voisin');
     afficherMessage(ZONE, 'voisin.victoire', { nom: pseudo, etoiles, renommee, lot: texteDuLot(lotConnu(lot)) || texte(ZONE, 'voisin.sans_butin') });
   } else if (issue === 'victoire') afficherMessage(ZONE, 'voisin.pas_mieux', { nom: pseudo, etoiles: avant });
-  if (estUnBot(pseudo) || (issue === 'victoire' && !gagne)) return;
-  const perte = gagne ? enListe(lotConnu(Object.fromEntries(Object.entries(fiche.stock).map(([id, n]) => [id, n * partDesEtoiles(etoiles)])))) : [];
-  const rapport = { pour: pseudo, resultat: gagne ? 'perdu' : 'tenu', etoiles: gagne ? etoiles : 0, perte, bouclierHeures: gagne ? reglages().bouclierHeures : 0 };
-  envoyerUnRapport(rapport).catch(() => {});
 }
 
 // ----- L'attaque subie -----
@@ -220,8 +285,10 @@ export function subirLesRapports(rapports) {
   return vol;
 }
 
+// Les rapports d'avant la mission M : seulement si le serveur ne tient pas encore les attaques (sinon tout arrive par le
+// grand livre, surLeGrandLivre).
 async function lireLesRapports() {
-  if (!pseudoConnecte() || partieCommune()) return;
+  if (!pseudoConnecte() || partieCommune() || enLigne) return;
   try {
     subirLesRapports(await rapportsDAttaque());
   } catch {
@@ -229,17 +296,42 @@ async function lireLesRapports() {
   }
 }
 
+// Une ligne du grand livre vient d'être jouée par le noyau (les ressources sont déjà entrées ou sorties) : ce qui regarde
+// la guerre suit. butin : la renommée et la phrase ; perte : la renommée perdue, le bouclier, attaque_subie ; defense :
+// une attaque repoussée ; rupture : la renommée d'une alliance rompue.
+function surLeGrandLivre({ sorte, bouge, de, detail }) {
+  const nom = String(de ?? '').replace('#', '');
+  if (sorte === 'butin') {
+    gagnerDeLaRenommee(detail?.renommee ?? 0, 'voisin');
+    afficherMessage(ZONE, 'voisin.victoire', { nom, etoiles: detail?.etoiles ?? 0, renommee: detail?.renommee ?? 0, lot: texteDuLot(lotConnu(bouge)) || texte(ZONE, 'voisin.sans_butin') });
+  } else if (sorte === 'perte') {
+    const perdu = Object.fromEntries(Object.entries(bouge ?? {}).map(([id, n]) => [id, -n]));
+    gagnerDeLaRenommee(detail?.renommee ?? 0, 'rupture');
+    poserUnBouclier(reglages().bouclierHeures, 'defaite');
+    emettre('attaque_subie', { par: nom, perte: enListe(perdu), attaque: detail?.attaque ?? null, etoiles: detail?.etoiles ?? 0, bouclier: detail?.bouclier ?? 0 });
+    afficherMessage(ZONE, 'voisin.subie', { nom, lot: texteDuLot(perdu).replaceAll('+', '-') || texte(ZONE, 'voisin.sans_butin') });
+  } else if (sorte === 'defense') afficherMessage(ZONE, 'joute.defense_tenue', { nom });
+  else if (sorte === 'rupture') gagnerDeLaRenommee(detail?.renommee ?? 0, 'rupture');
+}
+
 // ----- À l'écran -----
 
 function lieuxDeLaCarte() {
   const { emplacements, image } = reglages();
-  return voisinsDuMonde().slice(0, emplacements.length).map(({ pseudo }, rang) => ({ id: pseudo, x: emplacements[rang][0], y: emplacements[rang][1], image, texte: pseudo }));
+  // guilde et alliance : les deux champs que la carte du monde dessine en bannières (blason de la guilde, signe de l'alliance).
+  // V2, G3+ : rang (la carte montre un village à son niveau) et etat, lisible sans texte (allie, bouclier, guerre : une
+  // revanche est due).
+  return voisinsDuMonde().slice(0, emplacements.length).map((voisin, place) => {
+    const { pseudo, guilde, allie } = voisin;
+    const alliance = Boolean(allie) || relationAvec(pseudo) === 'alliance';
+    const etat = alliance ? 'allie' : ((voisin.bouclier ?? 0) > maintenant() && !voisin.revanche ? 'bouclier' : (voisin.revanche ? 'guerre' : 'pris'));
+    return { id: pseudo, x: emplacements[place][0], y: emplacements[place][1], image, texte: pseudo.replace('#', ''), guilde: guilde?.blason ?? null, alliance, rang: voisin.rang ?? 0, etat };
+  });
 }
 
 function aLaConnexion() {
   declarerLieuDuMonde(SORTE, lieuxDeLaCarte);
-  lireLesVoisins();
-  lireLesRapports();
+  lireLesVoisins().then(lireLesRapports);
 }
 
 // La triche : un bot nous a battus pendant notre absence (3 étoiles).
@@ -251,5 +343,17 @@ export function brancherLesVoisins() {
   declarerSuiteDuCombat(SORTE, apresLeCombat);
   ecouter('partie_chargee', aLaConnexion);
   ecouter('joueur_revenu', () => { lireLesVoisins(); lireLesRapports(); });
+  ecouter('compte_change', lireLesVoisins);
+  ecouter('alliances_changees', lireLesVoisins);
+  ecouter('guilde_changee', ({ evenement }) => { if (!evenement) lireLesVoisins(); });
+  ecouter('livre_applique', surLeGrandLivre);
+  // La fin d'un combat entre joueurs joué sur ce téléphone (pas un combat qu'on regarde : il n'émet rien).
+  ecouter('combat_termine', ({ sorte, distant }) => {
+    const joute = combatEnCours()?.options.joute;
+    if (sorte === SORTE && !distant && joute && !joute.rejeu && !joute.envoyee) {
+      joute.envoyee = true;
+      finirLaJoute(joute);
+    }
+  });
   declarerTriche(ZONE, 'triche.voisin', simulerUneAttaqueSubie);
 }

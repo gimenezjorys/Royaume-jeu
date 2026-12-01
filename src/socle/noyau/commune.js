@@ -18,7 +18,7 @@ import { personnageDe, poserLesPersonnages } from './joueur.js';
 import { noter } from './journal.js';
 import { jeMene, poserLeStatut, revenirAuSolo, statutDeLaCommune } from './meneur.js';
 import { charger, compterLAbsence, garderLaCopieEnSolo, poserUnEtat, prendreLaPartie, signalerLeRetour, texteDeLaPartie, VERSION } from './sauvegarde.js';
-import { adresseDuServeur, appelerLeServeur, jetonDuCompte, pseudoConnecte, serveurConnu } from './serveur.js';
+import { adresseDuLien, appelerLeServeur, pseudoConnecte, serveurConnu } from './serveur.js';
 
 const ZONE = 'socle/noyau';
 const MS = 1000;
@@ -31,6 +31,7 @@ const REFUS_DEFINITIFS = ['jeton', 'code', 'inconnue', 'pas_membre']; // refus d
 const statut = statutDeLaCommune();
 let emplacement = null; // l'emplacement de la partie commune ouverte
 let lien = null; // le WebSocket de la partie
+let ouvertureEnCours = false; // un ticket est demandé au serveur, le lien va s'ouvrir
 let fermetureVoulue = false;
 let expulse = false;
 let essaisDeRetour = 0;
@@ -136,6 +137,16 @@ function rechargerSurLaCommune() {
   window.location.reload();
 }
 
+// L'absence d'une partie commune (V2, mission M) : c'est le serveur qui la tient et il ne la donne qu'une fois, au
+// meneur (POST /communes/<code>/absence). Les gains et les nuits hors ligne ne sont donc pris qu'une fois, même si deux
+// téléphones ouvrent la partie l'un après l'autre. Un serveur d'avant (sans absenceCommune dans /sante), ou qui ne
+// répond pas : l'heure de ce téléphone, comme avant.
+async function compterLAbsenceDeLaCommune() {
+  const connu = (await lireLaSante())?.absenceCommune === true;
+  const reponse = connu ? await appelerLeServeur(chemin('/absence'), { avecJeton: true, delaiMs: lireDonnees(ZONE).nuage.delaiMs }) : null;
+  compterLAbsence(reponse?.ok ? reponse.secondes : null);
+}
+
 // ----- Serveur : possible ? créer, rejoindre -----
 
 // La réponse de GET /sante (null : serveur injoignable, redemandée la fois suivante).
@@ -226,18 +237,27 @@ function envoyer(message) {
 // Ouvre le WebSocket de la partie. attendre : l'ouverture attend l'accueil du serveur (bienvenue) et rend
 // { ok, bienvenue } ou { ok: false, raison } ; sinon (retour après une coupure), la bienvenue est traitée à son arrivée.
 function ouvrirLeLien({ attendre = false } = {}) {
-  return new Promise((resoudre) => {
-    let socket;
+  if (ouvertureEnCours) return Promise.resolve({ ok: false, raison: 'hors_ligne' });
+  ouvertureEnCours = true;
+  fermetureVoulue = false;
+  // V2, mission C : le lien s'ouvre avec un ticket à usage unique, demandé d'abord au serveur (plus de jeton dans l'adresse).
+  return new Promise((resoudre) => adresseDuLien(chemin('/direct')).then((adresse) => {
+    ouvertureEnCours = false;
+    let socket = null;
     try {
-      const adresse = adresseDuServeur(chemin('/direct'), 'ws:');
-      adresse.searchParams.set('jeton', jetonDuCompte() ?? '');
-      adresse.searchParams.set('version', versionDeLaCommune());
-      socket = new WebSocket(adresse);
+      if (adresse && !fermetureVoulue && !lien) {
+        adresse.searchParams.set('version', versionDeLaCommune());
+        socket = new WebSocket(adresse);
+      }
     } catch {
+      socket = null;
+    }
+    if (!socket) {
       resoudre({ ok: false, raison: 'hors_ligne' });
+      // Pas de ticket (réseau coupé) : nouvel essai plus tard, comme après une coupure.
+      if (!lien && !fermetureVoulue && !expulse && statut.mode === 'commune') prevoirLeRetour();
       return;
     }
-    fermetureVoulue = false;
     lien = socket;
     dernierMessageLe = Date.now();
     if (attendre) attenteDeLaBienvenue = { resoudre, minuterie: setTimeout(() => finirLAttente({ ok: false, raison: 'hors_ligne' }), reglages().connexionMs) };
@@ -252,7 +272,7 @@ function ouvrirLeLien({ attendre = false } = {}) {
       if (evenement.reason === RAISON_MODIFIEE) return reprendreApresLAdmin();
       apresLaFermeture();
     });
-  });
+  }));
 }
 
 function finirLAttente(resultat) {
@@ -485,7 +505,7 @@ async function apresLeRetour(meneur) {
   if (!lu.ok || lu.revision > revisionDeLaCommune(emplacement)) return rechargerSurLaCommune();
   if (meneurAnnonce !== statut.moi) return changerDeMeneur(avant, meneurAnnonce);
   devenirMeneur();
-  compterLAbsence();
+  await compterLAbsenceDeLaCommune();
   signalerLeRetour();
   emettre('meneur_change', { meneur: statut.moi, avant, passation: false });
 }
@@ -707,6 +727,8 @@ async function envoyerLaSauvegarde(insister, keepalive) {
     if (reponse.ok) {
       dernierEnvoye = texteDeLaCommune;
       garderLaRevisionDeLaCommune(emplacement, reponse.revision);
+      // V2, mission M : une partie commune est un royaume comme un autre (#CODE) ; sa copie publique part avec sa sauvegarde.
+      import('./voisins.js').then(({ envoyerMaCopie }) => envoyerMaCopie()).catch(() => {});
       return true;
     }
     // Je mène : mon état fait foi ; la révision du serveur (écrite par l'ancien meneur) devient ma base. Sauf si un
@@ -782,7 +804,7 @@ async function reprendreLaSauvegarde() {
     recuperee = true;
   }
   devenirMeneur();
-  compterLAbsence();
+  await compterLAbsenceDeLaCommune();
   return { ok: true, recuperee };
 }
 

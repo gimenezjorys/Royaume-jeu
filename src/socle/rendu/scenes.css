@@ -8,7 +8,7 @@
   right: calc(12 * var(--u));
   margin: 0;
   text-align: center;
-  font-size: calc(22 * var(--u));
+  font-size: calc(22 * var(--ut));
   font-weight: 900;
   color: var(--clair);
   -webkit-text-stroke: calc(5 * var(--u)) var(--encre);
@@ -34,7 +34,7 @@
   right: calc(12 * var(--u));
   margin: 0;
   text-align: center;
-  font-size: calc(14 * var(--u));
+  font-size: calc(14 * var(--ut));
   font-weight: 800;
   color: var(--clair);
   -webkit-text-stroke: calc(4 * var(--u)) var(--encre);
@@ -50,8 +50,8 @@
   pointer-events: auto;
 }
 .scene-boutons { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(6 * var(--u)); }
-.scene-boutons .scene-bouton { font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)); }
-.scene-bouton { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--u)); }
+.scene-boutons .scene-bouton { font-size: calc(13 * var(--ut)); padding: calc(4 * var(--u)) calc(6 * var(--u)); }
+.scene-bouton { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--ut)); }
 .scene-bouton:disabled { opacity: 0.45; cursor: default; }
 .scene-secondaire { justify-self: center; min-width: calc(160 * var(--u)); background: var(--clair); }
 .scene-resultat, .scene-carte-liste {
@@ -64,10 +64,10 @@
   color: var(--encre);
   text-align: center;
 }
-.scene-issue { margin: 0; font-size: calc(20 * var(--u)); font-weight: 900; }
+.scene-issue { margin: 0; font-size: calc(20 * var(--ut)); font-weight: 900; }
 .scene-victoire .scene-issue { color: #3E8E41; }
 .scene-defaite .scene-issue { color: #D9534F; }
-.scene-detail { margin: 0; font-size: calc(14 * var(--u)); font-weight: 700; }
+.scene-detail { margin: 0; font-size: calc(14 * var(--ut)); font-weight: 700; }
 .scene-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(6 * var(--u)); }
 .scene-carte {
   display: grid;
@@ -80,8 +80,8 @@
   color: var(--encre);
   font: inherit;
 }
-.scene-carte-nom { font-size: calc(15 * var(--u)); font-weight: 900; }
-.scene-carte-texte { font-size: calc(12 * var(--u)); font-weight: 700; }
+.scene-carte-nom { font-size: calc(15 * var(--ut)); font-weight: 900; }
+.scene-carte-texte { font-size: calc(12 * var(--ut)); font-weight: 700; }
 /* Ville gardée (src/socle/rendu/villeGardee.js) : le nom entre deux flèches pour passer d'une ville à l'autre. */
 .ville-titre {
   position: absolute;
@@ -107,13 +107,13 @@
     top: calc((var(--cadre-haut) + 2) * var(--u) + var(--encoche-haut));
     left: calc(12 * var(--u) + var(--encoche-gauche));
     right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
-    font-size: calc(18 * var(--u));
+    font-size: calc(18 * var(--ut));
   }
   .scene-equipe {
     top: calc((var(--cadre-haut) + 26) * var(--u) + var(--encoche-haut));
     left: calc(12 * var(--u) + var(--encoche-gauche));
     right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
-    font-size: calc(12 * var(--u));
+    font-size: calc(12 * var(--ut));
   }
   .scene-pied {
     left: auto;
@@ -134,7 +134,7 @@
     left: calc(60 * var(--u) + var(--encoche-gauche));
     right: calc((var(--cadre-droite) + 12) * var(--u) + var(--encoche-droite));
   }
-  .ville-titre .ville-nom { font-size: calc(18 * var(--u)); }
+  .ville-titre .ville-nom { font-size: calc(18 * var(--ut)); }
 }
 
 /* Panneau « libérer » (src/socle/rendu/liberation.js) : la carte de l'écran « pendant ton absence », deux boutons côte à côte. */
@@ -142,12 +142,12 @@
 .liberation-boutons { display: flex; gap: calc(10 * var(--u)); justify-content: center; }
 .liberation-plus-tard { background: var(--clair); }
 /* Fenêtre « Intercepter » (src/socle/rendu/interception.js) : la même carte, avec une ligne d'aide plus discrète. */
-.liberation-carte .interception-aide { font-weight: 400; font-size: calc(14 * var(--u)); }
+.liberation-carte .interception-aide { font-weight: 400; font-size: calc(14 * var(--ut)); }
 /* Phase 8 (DEMANDE de Jorys 3) : l'équipe qui part, et le héros proposé dans un encart doré avec son bouton. Le choix de
    l'équipe (corrections de la guerre) : un portrait par membre au repos, doré quand il part, grisé quand l'équipe est pleine. */
 .liberation-equipe { display: grid; gap: calc(6 * var(--u)); justify-items: center; justify-self: stretch; }
-.liberation-carte .liberation-qui, .liberation-carte .liberation-aide { font-weight: 400; font-size: calc(14 * var(--u)); }
-.liberation-carte .liberation-aide { font-size: calc(12 * var(--u)); }
+.liberation-carte .liberation-qui, .liberation-carte .liberation-aide { font-weight: 400; font-size: calc(14 * var(--ut)); }
+.liberation-carte .liberation-aide { font-size: calc(12 * var(--ut)); }
 .liberation-membres { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); justify-content: center; }
 .liberation-membres[hidden], .liberation-carte .liberation-aide[hidden] { display: none; }
 .liberation-membre {
@@ -162,7 +162,7 @@
   background: #fff;
   color: var(--encre);
   font: inherit;
-  font-size: calc(12 * var(--u));
+  font-size: calc(12 * var(--ut));
   font-weight: 700;
   cursor: pointer;
 }
@@ -189,7 +189,7 @@
   height: calc(84 * var(--u));
   padding: calc(6 * var(--u));
   border-radius: 50%;
-  font-size: calc(13 * var(--u));
+  font-size: calc(13 * var(--ut));
   line-height: 1.05;
   text-align: center;
   pointer-events: auto;
@@ -207,5 +207,5 @@
   border-radius: calc(13 * var(--u));
   background: var(--or, #FFD166);
   font-weight: 900;
-  font-size: calc(14 * var(--u));
+  font-size: calc(14 * var(--ut));
 }

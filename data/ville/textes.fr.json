@@ -58,6 +58,8 @@
   "poste.avis_heros.nom": "Héros",
   "interieur.taverne.consigne": "Sers une tournée au villageois qui attend au comptoir : la soirée animée rend la ville plus heureuse.",
   "interieur.taverne.attente": "Villageois",
+  "interieur.taverne.serveur.1": "Une tournée pour la table du fond !",
+  "interieur.taverne.serveur.2": "Ça chante, ce soir.",
   "taverne.bonus": "Soirée animée : bonheur +{n} encore {s} s",
   "gerant.type.intendant": "Intendant",
   "gerant.type.tresorier": "Trésorier",

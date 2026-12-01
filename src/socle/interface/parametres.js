@@ -26,7 +26,7 @@ import { surTap } from './tap.js';
 
 const ZONE = 'socle/interface';
 const CLE = 'jeu-du-royaume.preferences';
-const PAR_DEFAUT = { musique: 1, bruitages: 1, vibrations: true, noms: 'toujours', effetsReduits: false, economie: false };
+const PAR_DEFAUT = { musique: 1, bruitages: 1, vibrations: true, noms: 'toujours', effetsReduits: false, economie: false, gaucher: false, grandTexte: false };
 
 function reglages() {
   return lireDonnees(ZONE).accueilDuJeu;
@@ -48,11 +48,25 @@ function changerPreference(nom, valeur) {
     // Pas de stockage : le réglage vaut jusqu'à la fermeture du jeu.
   }
   reglerLesPreferences({ [nom]: valeur });
+  appliquerLeConfort();
+}
+
+// Confort (V2, G3+) : « Mode gaucher » (le joystick et les boutons d'action passent de l'autre côté : la classe
+// gaucher sur #interface, lue par les feuilles de style et par joystick.js) et « Grand texte » (l'unité de texte
+// --ut grandit de confort.grandTexte, data/socle/interface). Gardés sur ce téléphone, comme les réglages du son.
+function appliquerLeConfort() {
+  const interface_ = document.getElementById('interface');
+  if (!interface_) return;
+  const { gaucher, grandTexte } = lirePreferences();
+  interface_.classList.toggle('gaucher', Boolean(gaucher));
+  interface_.classList.toggle('grand-texte', Boolean(grandTexte));
+  interface_.style.setProperty('--grand-texte', grandTexte ? String(lireDonnees(ZONE).confort.grandTexte) : '1');
 }
 
 // Au démarrage, avant la page d'accueil : les réglages gardés sur ce téléphone.
 export function appliquerLesPreferences() {
   reglerLesPreferences(lirePreferences());
+  appliquerLeConfort();
 }
 
 function bouton(classe, contenu, auTap, signal) {
@@ -158,6 +172,8 @@ export function contenuDesParametres({ enPartie = false, fermer = PANNEAU_DES_PA
     reglageDesNoms(signal),
     interrupteur('effetsReduits', signal),
     interrupteur('economie', signal),
+    interrupteur('gaucher', signal),
+    interrupteur('grandTexte', signal),
     creer('h3', { texte: texte(ZONE, 'parametres.installer') }),
     installation,
     ...(enPartie ? boutonsDeLaPartie(signal, { fermer, avecRetour }) : []),

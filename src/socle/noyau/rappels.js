@@ -11,7 +11,7 @@
 
 import { texte } from './donnees.js';
 import { serviceWorkerDuJeu, serviceWorkerVoulu } from './horsReseau.js';
-import { adresseDuServeur, serveurConnu } from './serveur.js';
+import { adresseDuServeur, jetonDuCompte, serveurConnu } from './serveur.js';
 import { ecrireStockage, lireStockage } from './stockage.js';
 
 const ZONE = 'socle/noyau';
@@ -89,6 +89,9 @@ function message(moments) {
     fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone,
     titre: texte(ZONE, 'notifications.titre'),
     moments,
+    // V2, mission M : le compte connecté, pour être prévenu d'une attaque d'un autre joueur (dans le corps : sendBeacon
+    // ne porte pas d'en-tête).
+    ...(jetonDuCompte() ? { jeton: jetonDuCompte() } : {}),
   };
 }
 

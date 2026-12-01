@@ -25,8 +25,7 @@
     "_format": { "id": "", "emplacement": "arme | plastron | casque", "phase": 3, "rang": 1, "bonus": { "vie": 0, "force": 0, "defense": 0, "agilite": 0, "troupes": 0, "commandement": 0 } },
     "epee": { "id": "epee", "emplacement": "arme", "phase": 3, "rang": 1, "bonus": { "force": 6 } },
     "arc": { "id": "arc", "emplacement": "arme", "phase": 3, "rang": 1, "bonus": { "force": 5, "agilite": 0.1 } },
-    "blessure": { "_note": "Blessures des héros (V2, mission S ; src/guerre/blessures.js) : un héros tombé en combat se repose secondes de jeu, divisées par le facteur de soin de l'hôpital (data/ville, hopital.soinParNiveau) ; rien avant le manoir aPartirDuManoir. Points de départ.", "secondes": 120, "aPartirDuManoir": 5 },
-  "bouclier": { "id": "bouclier", "emplacement": "plastron", "phase": 3, "rang": 1, "bonus": { "defense": 5 } },
+    "bouclier": { "id": "bouclier", "emplacement": "plastron", "phase": 3, "rang": 1, "bonus": { "defense": 5 } },
     "armure_de_cuir": { "id": "armure_de_cuir", "emplacement": "plastron", "phase": 3, "rang": 2, "bonus": { "defense": 8, "vie": 20 }, "fabrication": { "armurerie": 2, "cout": { "or": 90, "bois": 20, "outils": 3 } } },
     "amulette": { "id": "amulette", "emplacement": "casque", "phase": 3, "rang": 3, "bonus": { "vie": 40, "commandement": 3 } },
     "arme_fer": { "id": "arme_fer", "emplacement": "arme", "phase": 3, "rang": 1, "bonus": { "force": 8 } },
@@ -512,6 +511,17 @@
     "rupture": { "delaiJours": 1, "renommee": { "treve": 15, "alliance": 30 } },
     "sansPret": ["voisin", "apprentissage"]
   },
+  "joutes": {
+    "_note": "Les attaques entre joueurs tenues par le serveur (V2, mission M ; docs/conception/13-multijoueur.md ; serveur/cloudflare/attaques.js). Le butin, la part par étoile, la renommée gagnée et la garnison restent dans voisins. attaquesParJour : attaques qu'un royaume peut lancer par jour (temps universel). dureeMaxMinutes : temps réel pour finir un combat commencé (au-delà : abandon, sans effet). bouclierHeures : heures réelles pendant lesquelles un royaume battu ne peut plus être attaqué (attaquer fait tomber son propre bouclier). Protection des débutants : pas d'attaque contre un royaume sous le rang numéro rangMin (0 : héritier), ni contre un royaume dont la renommée est plus basse que la sienne de plus de ecartDeRenommee. renommeePerdueParEtoile : perdue par le défenseur (jamais sous 0). revancheHeures : temps pour venger une attaque perdue (une fois, même sous bouclier et hors protection). perteValableJours : une perte que le jeu n'a pas lue après ce temps est oubliée (une longue absence n'est pas punie). Valeurs de départ, à régler au test.",
+    "attaquesParJour": 8,
+    "dureeMaxMinutes": 15,
+    "bouclierHeures": 8,
+    "rangMin": 0,
+    "ecartDeRenommee": 400,
+    "renommeePerdueParEtoile": 2,
+    "revancheHeures": 24,
+    "perteValableJours": 3
+  },
   "voisins": {
     "_note": "Les royaumes des autres (V1, mission A8 ; conception §12.12 ; src/guerre/voisins.js). nombre : les voisins sur la carte (ceux du serveur, complétés par des bots), aux emplacements (x, y de 0 à 1). essaisParJour : par voisin, le meilleur compte. perteMax : la part du stock exposé qu'une attaque à 3 étoiles crée pour l'attaquant et retire à l'attaqué (partParEtoile : la part de perteMax pour 0, 1, 2, 3 étoiles). renommeeParEtoile : gagnée par l'attaquant. bouclierHeures : posé chez l'attaqué (heures de jeu, comme bouclier). gardeMax : les héros au repos qui gardent ma copie. garnisons : les ennemis qui défendent une copie selon sa force (la plus forte atteinte ; facteur = force de la copie / force de la garnison, entre facteurMin et facteurMax, sur la vie, l'attaque et la défense). bots.parRang : la copie d'un bot pour chaque rang du joueur (defenses : niveaux des remparts, tours, pièges ; heros : leurs niveaux), multipliée par sa variation. Tout est un point de départ, au test de la V1.",
     "nombre": 6,
@@ -544,6 +554,7 @@
       ]
     }
   },
+  "blessure": { "_note": "Blessures des héros (V2, mission S ; src/guerre/blessures.js) : un héros tombé en combat se repose secondes de jeu, divisées par le facteur de soin de l'hôpital (data/ville, hopital.soinParNiveau) ; rien avant le manoir aPartirDuManoir. Points de départ.", "secondes": 120, "aPartirDuManoir": 5 },
   "bouclier": {
     "_note": "Le bouclier (V1, mission A6 ; conception §12.9 ; src/guerre/bouclier.js). Tant qu'il tient, aucune attaque de nuit (les nuits hors ligne qu'il couvre sont gagnées sans butin et lui coûtent chacune une journée de jeu). Il se pose tout seul après une défense perdue (apresUneDefaiteHeures), se trouve dans les coffres et se paie en gemmes (offres). Les heures sont des heures de jeu : une journée de jeu dure 5 min (jourSecondes + nuitSecondes de data/socle/noyau), donc 0,25 h couvre 3 nuits. plafondHeures : un bouclier ne dépasse jamais ce temps, même si on en pose un autre par-dessus.",
     "apresUneDefaiteHeures": 0.25,
@@ -556,7 +567,7 @@
   },
   "monde": {
     "_note": "Le monde à libérer (V1, mission A5 ; conception §12.2). 4 contrées dans l'ordre : chacune a une faction, une place forte (une ville de « villes ») et 3 villages pris. Une contrée s'ouvre quand la place forte de la précédente est tombée ; ses villages s'ouvrent l'un après l'autre ; la place forte s'attaque quand villagesPourLaPlaceForte villages de sa contrée sont libres ; la capitale (une ville de « villes ») quand les 4 places fortes sont tombées. Un village = une fiche : force (affichée, à comparer à l'équipe), ennemis du combat (sans murs), butin, villageois rendus à la ville, coffre (une rareté de data/ville, clé coffres) et renommée gagnés, x et y (de 0 à 1) sur la carte du monde. Libérer un village est définitif ; on peut le rejouer pour ses étoiles. Quand une place forte tombe, les villages encore pris de sa contrée sont libérés avec elle. etape : l'étape de la carte qui sert au butin rare du combat.",
-    "emplacementDeLaCapitale": [0.28, 0.93], "etapes": { "_note": "Les étapes des expéditions sur la carte du monde (src/guerre/lieuxDuMonde.js) : visibles quand revelePar est révélé ; la prochaine et les dernières franchies, une par place ; anglesDesPlaces : les places autour du royaume, en degrés (0 = à droite, 90 = en bas), choisies loin des villages et des routes ; rayonPx : leur distance au centre, en px de la carte.", "revelePar": "porte_des_expeditions", "anglesDesPlaces": [40, 135, 222, 320], "rayonPx": 290 }, "reculDesRoutes": 0.5, "villagesPourLaPlaceForte": 2,
+    "emplacementDeLaCapitale": [0.2, 0.74], "etapes": { "_note": "Les étapes des expéditions sur la carte du monde (src/guerre/lieuxDuMonde.js) : visibles quand revelePar est révélé ; la prochaine et les dernières franchies, une par place ; anglesDesPlaces : les places autour du royaume, en degrés (0 = à droite, 90 = en bas), choisies loin des villages et des routes ; rayonPx : leur distance au centre, en px de la carte.", "revelePar": "porte_des_expeditions", "anglesDesPlaces": [40, 135, 222, 320], "rayonPx": 290 }, "reculDesRoutes": 0.72, "villagesPourLaPlaceForte": 2,
     "etoilesMax": 3,
     "capitale": "capitale",
     "contrees": [
@@ -567,17 +578,17 @@
     ],
     "villages": {
       "les_alouettes": { "id": "les_alouettes", "contree": "pillards", "force": 150, "ennemis": [{ "id": "maraudeur", "nombre": 3 }], "butin": { "or": 150, "bois": 40 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.30, "y": 0.62 },
-      "gue_du_meunier": { "id": "gue_du_meunier", "contree": "pillards", "force": 220, "ennemis": [{ "id": "maraudeur", "nombre": 3 }, { "id": "frondeur", "nombre": 1 }], "butin": { "or": 200, "bois": 60 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.22, "y": 0.50 },
-      "bois_chantant": { "id": "bois_chantant", "contree": "pillards", "force": 300, "ennemis": [{ "id": "maraudeur", "nombre": 2 }, { "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 1 }], "butin": { "or": 260, "bois": 80, "fer": 10 }, "villageois": 3, "coffre": "commun", "renommee": 10, "x": 0.30, "y": 0.40 },
-      "clairiere_au_miel": { "id": "clairiere_au_miel", "contree": "ruche", "force": 420, "ennemis": [{ "id": "grouillant", "nombre": 5 }, { "id": "piqueuse", "nombre": 2 }], "butin": { "or": 340, "bois": 90 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.42, "y": 0.26 },
-      "pont_des_tisserands": { "id": "pont_des_tisserands", "contree": "ruche", "force": 520, "ennemis": [{ "id": "piqueuse", "nombre": 4 }, { "id": "tisseuse_geante", "nombre": 1 }], "butin": { "or": 420, "bois": 100, "pierre": 40 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.52, "y": 0.16 },
-      "orme_creux": { "id": "orme_creux", "contree": "ruche", "force": 640, "ennemis": [{ "id": "piqueuse", "nombre": 4 }, { "id": "tisseuse_geante", "nombre": 2 }], "butin": { "or": 520, "bois": 120, "pierre": 60 }, "villageois": 4, "coffre": "rare", "renommee": 15, "x": 0.62, "y": 0.26 },
-      "val_des_carriers": { "id": "val_des_carriers", "contree": "roche", "force": 780, "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }, { "id": "colosse_de_boue", "nombre": 1 }], "butin": { "or": 640, "pierre": 120 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.72, "y": 0.40 },
-      "forge_haute": { "id": "forge_haute", "contree": "roche", "force": 920, "ennemis": [{ "id": "colosse_de_boue", "nombre": 2 }, { "id": "gardien_de_pierre", "nombre": 1 }], "butin": { "or": 780, "pierre": 140, "fer": 30 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.82, "y": 0.50 },
-      "col_du_berger": { "id": "col_du_berger", "contree": "roche", "force": 1080, "ennemis": [{ "id": "colosse_de_boue", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 2 }], "butin": { "or": 920, "pierre": 160, "fer": 40 }, "villageois": 5, "coffre": "rare", "renommee": 20, "x": 0.74, "y": 0.62 },
-      "marche_du_roi": { "id": "marche_du_roi", "contree": "bastion", "force": 1250, "ennemis": [{ "id": "frondeur", "nombre": 3 }, { "id": "brute", "nombre": 2 }], "butin": { "or": 1100, "fer": 60 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.62, "y": 0.76 },
-      "moulins_de_l_aube": { "id": "moulins_de_l_aube", "contree": "bastion", "force": 1400, "ennemis": [{ "id": "brute", "nombre": 3 }, { "id": "chef_de_camp", "nombre": 1 }], "butin": { "or": 1300, "fer": 80 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.52, "y": 0.86 },
-      "port_aux_cloches": { "id": "port_aux_cloches", "contree": "bastion", "force": 1600, "ennemis": [{ "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 1 }], "butin": { "or": 1500, "fer": 100, "pierre": 80 }, "villageois": 6, "coffre": "epique", "renommee": 25, "x": 0.40, "y": 0.78 }
+      "gue_du_meunier": { "id": "gue_du_meunier", "contree": "pillards", "force": 180, "ennemis": [{ "id": "maraudeur", "nombre": 3 }, { "id": "frondeur", "nombre": 1 }], "butin": { "or": 200, "bois": 60 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.22, "y": 0.50 },
+      "bois_chantant": { "id": "bois_chantant", "contree": "pillards", "force": 240, "ennemis": [{ "id": "maraudeur", "nombre": 2 }, { "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 1 }], "butin": { "or": 260, "bois": 80, "fer": 10 }, "villageois": 3, "coffre": "commun", "renommee": 10, "x": 0.30, "y": 0.40 },
+      "clairiere_au_miel": { "id": "clairiere_au_miel", "contree": "ruche", "force": 250, "ennemis": [{ "id": "grouillant", "nombre": 5 }, { "id": "piqueuse", "nombre": 2 }], "butin": { "or": 340, "bois": 90 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.42, "y": 0.26 },
+      "pont_des_tisserands": { "id": "pont_des_tisserands", "contree": "ruche", "force": 260, "ennemis": [{ "id": "piqueuse", "nombre": 4 }, { "id": "tisseuse_geante", "nombre": 1 }], "butin": { "or": 420, "bois": 100, "pierre": 40 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.52, "y": 0.16 },
+      "orme_creux": { "id": "orme_creux", "contree": "ruche", "force": 270, "ennemis": [{ "id": "piqueuse", "nombre": 4 }, { "id": "tisseuse_geante", "nombre": 2 }], "butin": { "or": 520, "bois": 120, "pierre": 60 }, "villageois": 4, "coffre": "rare", "renommee": 15, "x": 0.62, "y": 0.26 },
+      "val_des_carriers": { "id": "val_des_carriers", "contree": "roche", "force": 280, "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }, { "id": "colosse_de_boue", "nombre": 1 }], "butin": { "or": 640, "pierre": 120 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.72, "y": 0.40 },
+      "forge_haute": { "id": "forge_haute", "contree": "roche", "force": 290, "ennemis": [{ "id": "colosse_de_boue", "nombre": 2 }, { "id": "gardien_de_pierre", "nombre": 1 }], "butin": { "or": 780, "pierre": 140, "fer": 30 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.82, "y": 0.50 },
+      "col_du_berger": { "id": "col_du_berger", "contree": "roche", "force": 300, "ennemis": [{ "id": "colosse_de_boue", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 2 }], "butin": { "or": 920, "pierre": 160, "fer": 40 }, "villageois": 5, "coffre": "rare", "renommee": 20, "x": 0.74, "y": 0.62 },
+      "marche_du_roi": { "id": "marche_du_roi", "contree": "bastion", "force": 320, "ennemis": [{ "id": "frondeur", "nombre": 3 }, { "id": "brute", "nombre": 2 }], "butin": { "or": 1100, "fer": 60 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.62, "y": 0.76 },
+      "moulins_de_l_aube": { "id": "moulins_de_l_aube", "contree": "bastion", "force": 440, "ennemis": [{ "id": "brute", "nombre": 3 }, { "id": "chef_de_camp", "nombre": 1 }], "butin": { "or": 1300, "fer": 80 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.52, "y": 0.86 },
+      "port_aux_cloches": { "id": "port_aux_cloches", "contree": "bastion", "force": 450, "ennemis": [{ "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 1 }], "butin": { "or": 1500, "fer": 100, "pierre": 80 }, "villageois": 6, "coffre": "epique", "renommee": 25, "x": 0.40, "y": 0.78 }
     }
   },
   "sieges": {

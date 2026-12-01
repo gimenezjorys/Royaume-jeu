@@ -6,12 +6,10 @@
 // sortesVues : les sortes de combat déjà jouées une fois (Passer n'est proposé qu'à partir du deuxième combat de chaque sorte).
 
 import { donnees, partie } from './etat.js';
+import { ARRIERE, AVANT, COULOIRS, LIGNES, ordonnerPure, placerLEquipePure, placerLesEnnemisPurs } from './simulation.js';
 import { declarerUnGeste, faireUnGeste } from '../socle/effets/gestes.js';
 
-export const AVANT = 'avant';
-export const ARRIERE = 'arriere';
-export const LIGNES = [AVANT, ARRIERE];
-export const COULOIRS = ['haut', 'milieu', 'bas'];
+export { AVANT, ARRIERE, LIGNES, COULOIRS };
 
 export function combatNeuf() {
   return { auto: false, formation: {}, sortesVues: {} };
@@ -27,14 +25,6 @@ function reglages() {
   return donnees().combat;
 }
 
-// La solidité d'un combattant : sa vie, augmentée par sa défense (même atténuation que les dégâts).
-function resistance(unite) {
-  const { attenuation, formation } = reglages();
-  const type = donnees().capacites[unite.capacite]?.type;
-  const poids = formation.typesDerriere.includes(type) ? formation.poidsDerriere : 1;
-  return (unite.vieMax * (attenuation + unite.defense) / attenuation) * poids;
-}
-
 // La place gardée d'un combattant ({ ligne, couloir }), ou null.
 function placeGardee(uid) {
   const place = etatDuCombat().formation[uid];
@@ -42,34 +32,20 @@ function placeGardee(uid) {
 }
 
 // Pose la place de chaque combattant (unite.ligne, unite.couloir) : le choix gardé, sinon la place par défaut (au moins
-// un devant ; chaque ligne remplit ses couloirs dans l'ordre combat.couloirs.ordre).
+// un devant ; chaque ligne remplit ses couloirs dans l'ordre combat.couloirs.ordre). Le calcul est dans simulation.js.
 export function placerLEquipe(equipe) {
-  const triee = [...equipe].sort((a, b) => resistance(b) - resistance(a));
-  const devant = Math.max(1, Math.ceil(equipe.length * reglages().formation.partDevant));
-  const { ordre } = reglages().couloirs;
-  const remplis = { [AVANT]: 0, [ARRIERE]: 0 };
-  triee.forEach((unite, rang) => {
-    const gardee = placeGardee(unite.uid);
-    unite.ligne = gardee?.ligne || (rang < devant ? AVANT : ARRIERE);
-    unite.couloir = gardee?.couloir || ordre[remplis[unite.ligne]++ % ordre.length];
-  });
-  if (equipe.length && !equipe.some((u) => u.ligne === AVANT)) triee[0].ligne = AVANT;
-  ordonner(equipe);
+  placerLEquipePure(donnees(), equipe, placeGardee);
 }
 
 // Les ennemis : dans l'ordre de leurs groupes, parLigne par ligne (l'avant d'abord), un par couloir dans l'ordre
 // combat.couloirs.ordre.
 export function placerLesEnnemis(ennemis) {
-  const { ordre, ennemisParLigne } = reglages().couloirs;
-  ennemis.forEach((unite, rang) => {
-    unite.ligne = rang < ennemisParLigne ? AVANT : ARRIERE;
-    unite.couloir = ordre[rang % ordre.length];
-  });
+  placerLesEnnemisPurs(donnees(), ennemis);
 }
 
 // Ceux de devant d'abord (l'ordre de la scène et des cartes).
 export function ordonner(equipe) {
-  equipe.sort((a, b) => Number(a.ligne === ARRIERE) - Number(b.ligne === ARRIERE));
+  ordonnerPure(equipe);
 }
 
 // Garde la place d'un combattant pour les combats suivants (un bataillon de troupes garde celle de son type).

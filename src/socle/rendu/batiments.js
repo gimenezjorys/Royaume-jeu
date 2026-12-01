@@ -82,6 +82,13 @@ export function visuelActuel(idBatiment, variante = null) {
   return visuel(ficheDuBatiment(idBatiment), atteints.length ? atteints[atteints.length - 1] : 'ruine', variante);
 }
 
+// L'image d'un bâtiment à un niveau donné (V2, mission M : le village d'un autre joueur, visite.js) : la ruine à 0, sinon
+// le dernier visuel atteint.
+export function visuelAuNiveau(idBatiment, niveau) {
+  const atteints = lireDonnees(ZONE).ville.niveauxDesVisuels.filter((palier) => niveau >= palier);
+  return visuel(ficheDuBatiment(idBatiment), atteints.length ? atteints[atteints.length - 1] : 'ruine');
+}
+
 // Le chemin de l'image peinte du niveau actuel d'un bâtiment (registre ville.images), ou null tant qu'il n'a que son SVG.
 export function imagePeinteDuBatiment(idBatiment) {
   const actuel = visuelActuel(idBatiment);

@@ -25,7 +25,7 @@
     "productionMs": 1000,
     "productionChiffres": 2,
     "masquer": { "tout": ["histoire"] },
-    "places": ["aide", "ramasser", "chantiers", "colporteur"],
+    "places": ["aide", "ramasser", "chantiers", "colporteur", "royaumes"],
     "icones": {
       "jour": "assets/socle/interface/soleil.svg",
       "nuit": "assets/socle/interface/lune.svg",
@@ -171,7 +171,7 @@
     "attenteMs": 4000
   },
   "discussion": {
-    "_note": "Messages entre joueurs du village (phase 5 ; B17 non tranchée, recommandation A : messages prédéfinis seulement, avec blocage et signalement). messages : les ids permis, dans l'ordre des boutons (texte : clé discussion.message.<id>) ; le serveur lit cette liste et refuse tout le reste. gardes : messages reçus montrés à l'écran. scoreSecondes : envoi de la puissance du royaume au classement, au plus une fois par période (une hausse trop tôt part à la fin de la période).",
+    "_note": "Messages entre joueurs du village (phase 5 ; B17 non tranchée, recommandation A : messages prédéfinis seulement, avec blocage et signalement). messages : les ids permis, dans l'ordre des boutons (texte : clé discussion.message.<id>) ; le serveur lit cette liste et refuse tout le reste. gardes : messages reçus montrés à l'écran. emotes : les émotes du salon de guilde (V2, mission M ; texte : clé discussion.message.<id>, un seul signe), permises seulement au salon. scoreSecondes : envoi de la puissance du royaume au classement, au plus une fois par période (une hausse trop tôt part à la fin de la période).",
     "messages": [
       "bonjour",
       "merci",
@@ -182,6 +182,7 @@
       "bientot",
       "au_revoir"
     ],
+    "emotes": ["emote_pouce", "emote_rire", "emote_coeur", "emote_epee", "emote_couronne", "emote_larme"],
     "gardes": 30,
     "scoreSecondes": 30
   },
@@ -339,6 +340,8 @@
     "_note": "Phase 8, mission Paulin 3 (profil.js) : la fenêtre ouverte par le blason ; ses onglets, dans l'ordre (le premier s'ouvre par défaut).",
     "onglets": ["personnage", "partie", "rang", "parametres", "accueil"]
   },
+  "confort": {"_note": "V2, G3+ : les réglages de confort des Paramètres (parametres.js), gardés sur le téléphone. grandTexte : par combien l'unité de texte (--ut) est multipliée quand « Grand texte » est choisi.", "grandTexte": 1.2},
+  "monCompte": {"_note": "V2, G3+ : la fenêtre « Mon compte » (monCompte.js). donnees : les lignes de la page « Tes données », dans l'ordre (textes donnees.<id>.quoi, .pourquoi, .duree). refusPropres : les refus du serveur qui ont leur texte ici (moncompte.refus.<raison>) ; les autres prennent celui du village. retourALAccueilMs : le temps de lire « compte effacé » avant de revenir à l'accueil.", "donnees": ["pseudo", "parties", "royaume", "guilde", "livre", "notifications", "connexion"], "refusPropres": ["identifiants", "jeton", "super_admin", "hors_ligne"], "retourALAccueilMs": 1500},
   "lieu": {
     "_note": "V1, mission Paulin 6 (lieu.js) : la fenêtre d'un lieu du monde. seuils : la force comparée est verte quand on a au moins vert fois la force conseillée, orange au moins orange fois, rouge en dessous. Valeurs de départ, à équilibrer.",
     "seuils": { "vert": 1, "orange": 0.8 }

@@ -71,7 +71,7 @@ export function partieNeuve() {
   const batiments = {};
   for (const fiche of fichesDesBatiments()) batiments[fiche.id] = { niveau: fiche.niveauDeDepart, chantier: null };
   return { personnage: personnageNeuf(), batiments, heros: [], betes: [], offerts: [], prochainNumero: 0, carte: { franchies: 0 }, coffre: { secondes: 0 }, routes: routesNeuves(),
-    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, blessures: {}, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0 }, histoire: true };
+    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, blessures: {}, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0, enLigne: {}, migreEnLigne: false }, histoire: true };
 }
 
 // Phase 8 (mission Jorys 3) : les bâtiments libérés un par un (liberes). Une partie d'avant n'en a pas : elle est marquée
@@ -174,7 +174,10 @@ function migrerLaDiplomatie(ancienne) {
       relations[id] = { relation: r.relation, depuis: Math.max(1, Number(r.depuis) || 1), dernierTribut: Math.max(0, Number(r.dernierTribut) || 0), fin: Number(r.fin) || null, rompt: Number(r.rompt) || null };
     }
   }
-  return { relations, pret: Math.max(0, Number(ancienne.diplomatie?.pret) || 0) };
+  // V2, mission M : enLigne est le reflet des alliances tenues par le serveur ({ pseudo: { etat, par } }) ; migreEnLigne :
+  // les alliances d'avant avec de vrais joueurs ont été proposées au serveur (diplomatie.js). Sans effet la fois suivante.
+  const enLigne = ancienne.diplomatie?.enLigne && typeof ancienne.diplomatie.enLigne === 'object' ? ancienne.diplomatie.enLigne : {};
+  return { relations, pret: Math.max(0, Number(ancienne.diplomatie?.pret) || 0), enLigne, migreEnLigne: Boolean(ancienne.diplomatie?.migreEnLigne) };
 }
 
 // Sauvegarde : complète une ancienne partie avec ce qui lui manque (les bâtiments, héros et bêtes arrivés en phase 3).

@@ -67,7 +67,13 @@
       "groupes": { "chantiers": "accelerer", "siege": "accelerer", "boosts": "booster", "achats": "acheter", "conversion": "convertir", "cles": "convertir" },
       "parDefaut": "accelerer"
     },
-    "siege": { "cout": 8, "facteur": 3, "secondes": 300 }
+    "siege": { "cout": 8, "facteur": 3, "secondes": 300 },
+    "serveur": {
+      "_note": "V2, mission M (docs/conception/13-multijoueur.md) : avec un compte, le serveur tient le solde des gemmes. ouverture : le jour où la partie se connecte, son solde de départ est ses gemmes, au plus base + parJour par jour réel d'âge de la partie, jamais plus que max. D'où viennent ces chiffres (sources de gemmes du jeu, 30 nov. 2026) : base = ce qui ne se gagne qu'une fois (tutoriel 6, chapitres et leurs étapes 70, défis de roi 49, paliers de saison 42, première fois à 3 étoiles 5 par lieu sur une quarantaine de lieux, succès) ; parJour = cadeau du jour (5 au plus), quêtes du jour, déblayage (8 objets, 10 à 30 % de chance d'une ou deux gemmes à chaque repousse d'une à trois heures : 1 gemme par heure au mieux), trouvailles et colporteur. gainParHeure : ce que la réserve du serveur accepte de gains déclarés par le jeu, par heure réelle, jusqu'à reserveMax (une grosse récompense d'un coup). Un gain au-delà n'est pas crédité et le compte est noté suspect.",
+      "ouverture": { "base": 450, "parJour": 45, "max": 20000 },
+      "gainParHeure": 60,
+      "reserveMax": 450
+    }
   },
   "deblayage": {
     "_note": "Déblayage (phase 6, document §3.10 ; D8 : quantités de départ). objets : chaque objet de la carte et son type (sa place est dans data/socle/rendu, clé ville.deblayage). types : cout (payé au tap), secondes de jeu de travail, gain à la fin, chanceDeGemmes de trouver gemmes en plus, repousseSecondes avant qu'il repousse. Phase 8 (mission Romain 4) : moins cher, plus court et plus gros au début, pour avoir du bois et de la pierre dès le premier jour.",

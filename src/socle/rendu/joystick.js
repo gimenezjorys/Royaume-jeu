@@ -9,6 +9,8 @@ const TOUCHES = {
   KeyA: [-1, 0], KeyQ: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyZ: [0, -1], KeyS: [0, 1],
 };
 
+import { preference } from '../noyau/preferences.js';
+
 function poser(element, x, y) {
   element.style.left = `calc(${x.toFixed(1)} * var(--u))`;
   element.style.top = `calc(${y.toFixed(1)} * var(--u))`;
@@ -34,7 +36,9 @@ export function creerJoystick(scene, reglages, versLaMaquette, largeurDeLEcran) 
 
   const surAppui = (pointeur) => {
     const point = versLaMaquette(pointeur);
-    if (doigt || point.x > largeurDeLEcran() * reglages.zonePart) return;
+    // Mode gaucher (Paramètres) : la zone du joystick est la part droite de l'écran.
+    const horsZone = preference('gaucher', false) ? point.x < largeurDeLEcran() * (1 - reglages.zonePart) : point.x > largeurDeLEcran() * reglages.zonePart;
+    if (doigt || horsZone) return;
     doigt = { id: pointeur.id, depart: point, actif: false };
     poser(base, point.x, point.y);
     poser(pouce, 0, 0);

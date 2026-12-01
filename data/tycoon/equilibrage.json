@@ -44,6 +44,16 @@
       "aAcheter": [
         { "poste": "champ4", "prix": 30, "niveau": 1 },
         { "poste": "champ5", "prix": 60, "niveau": 2 }
+      ],
+      "mobilier": [
+        { "image": "meuble-ferme-etabli", "forme": "caisse", "case": [-0.45, 2.6], "palier": 4, "taille": 0.65 },
+        { "image": "meuble-ferme-sacs", "forme": "sac", "case": [7.45, 3.6], "palier": 4, "taille": 0.65 },
+        { "image": "meuble-ferme-tonneau", "forme": "tonneau", "case": [-0.45, 4.6], "palier": 7, "taille": 0.65 },
+        { "image": "meuble-ferme-foin", "forme": "foin", "case": [7.45, 1.4], "palier": 10, "taille": 0.8 }
+      ],
+      "travailleurs": [
+        { "image": "client-villageois", "parcours": ["champ1", "grenier"], "niveau": 1, "icone": "icone-ble", "bulles": ["interieur.ferme.valet.1", "interieur.ferme.valet.2", "interieur.ferme.valet.3"] },
+        { "image": "client-villageois", "parcours": ["champ3", "grenier"], "niveau": 4, "icone": "icone-ble", "bulles": ["interieur.ferme.valet.1", "interieur.ferme.valet.2", "interieur.ferme.valet.3"] }
       ]
     },
     "magasin": {
@@ -56,6 +66,16 @@
       ],
       "aAcheter": [
         { "poste": "etagere2", "prix": 25, "niveau": 1 }
+      ],
+      "mobilier": [
+        { "image": "meuble-magasin-jarres", "forme": "pots", "case": [0.6, -0.35], "palier": 4, "taille": 0.65 },
+        { "image": "meuble-magasin-plante", "forme": "plante", "case": [7.4, 1.5], "palier": 4, "taille": 0.65 },
+        { "image": "meuble-magasin-tonneau", "forme": "tonneau", "case": [-0.4, 4.4], "palier": 7, "taille": 0.65 },
+        { "image": "meuble-magasin-caisse", "forme": "caisse", "case": [7.4, 4.2], "palier": 10, "taille": 0.65 }
+      ],
+      "travailleurs": [
+        { "image": "client-villageois", "parcours": ["reserve", "etagere1"], "niveau": 1, "icone": "icone-ble", "bulles": ["interieur.magasin.commis.1", "interieur.magasin.commis.2", "interieur.magasin.commis.3"] },
+        { "image": "client-villageois", "parcours": ["reserve", "comptoir"], "niveau": 4, "icone": "icone-ble", "bulles": ["interieur.magasin.commis.1", "interieur.magasin.commis.2", "interieur.magasin.commis.3"] }
       ]
     },
     "moulin": {

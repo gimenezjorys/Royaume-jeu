@@ -10,6 +10,7 @@
 
 import { agir, declarerAction } from './actions.js';
 import { lireDonnees } from './donnees.js';
+import { migrerLeLivre } from './livreNeuf.js';
 import { etat, partieDe } from './etat.js';
 import { moiDansLaCommune } from './meneur.js';
 
@@ -172,5 +173,7 @@ export function migrerLeNoyau(partieAncienne = {}, version, ancien = {}) {
     if (partie.joueurs && typeof partie.joueurs === 'object' && !Array.isArray(partie.joueurs)) partie.joueurs = migrerLesPersonnages(partie.joueurs);
     else delete partie.joueurs;
   }
+  // V2, mission M : le grand livre et les gemmes tenues par le serveur (livre.js).
+  migrerLeLivre(partie);
   return partie;
 }

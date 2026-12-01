@@ -18,7 +18,7 @@ export { jouerSon, reglerVolume, reglerLesPreferences, vibrer } from './sons.js'
 export { jouerTheme, themeEnCours } from './musique.js';
 export { celebrer, entourer, envolerDepuis, envolerGain, faireDefiler, pointDeLaPage, pointDeLElement, rebondir, secouer } from './sensations.js';
 export { faireTomberLesEtoiles, reveler } from './moments.js';
-export { bordureDe, imageDe, ligneDImage } from './images.js';
+export { bordureDe, imageDe, imagePeinte, ligneDImage } from './images.js';
 export { avecLAuteur, auteurDuGeste } from './auteurs.js';
 export { estDUnAutre } from './relais.js';
 

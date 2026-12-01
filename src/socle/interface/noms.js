@@ -16,6 +16,11 @@ export const PANNEAU_DES_INFOS = 'infos';
 export const PANNEAU_DES_HABITANTS = 'habitants';
 // Le compte en ligne (src/socle/interface/compte.js) : connexion à l'arrivée, choix de la partie à garder.
 export const PANNEAU_DU_COMPTE = 'compte';
+// V2, G3+ : la fenêtre « Mon compte » et ses trois pages (monCompte.js).
+export const PANNEAU_DE_MON_COMPTE = 'mon_compte';
+export const PANNEAU_DU_MOT_DE_PASSE = 'mot_de_passe';
+export const PANNEAU_DE_L_EFFACEMENT = 'effacer_compte';
+export const PANNEAU_DES_DONNEES = 'tes_donnees';
 export const PANNEAU_DU_CHOIX_DE_PARTIE = 'choix_de_partie';
 // La page d'accueil du jeu (phase 8, mission Paulin 1 : accueilDuJeu.js, parametres.js).
 export const PANNEAU_DES_PARAMETRES = 'parametres';
@@ -37,3 +42,7 @@ export const PANNEAU_DU_TUTORIEL_COMMUN = 'tutoriel_commun';
 export const PANNEAU_DE_FIN_D_ENTRAINEMENT = 'fin_d_entrainement';
 // La fenêtre d'un lieu du monde (V1, mission Paulin 6 : lieu.js), la même pour tous les lieux.
 export const PANNEAU_DU_LIEU = 'lieu';
+
+// V2, mission M : la fenêtre des autres royaumes (guilde, recherche, attaques) et la fiche d'un joueur (royaumes.js).
+export const PANNEAU_DES_ROYAUMES = 'royaumes';
+export const PANNEAU_DU_JOUEUR = 'joueur';
