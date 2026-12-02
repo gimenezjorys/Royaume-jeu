@@ -157,5 +157,8 @@
   "refus.offre": "This offer is no longer available",
   "refus.accelerateurs": "These speed-ups are gone, or the building site is finished",
   "refus.deblayage.occupe": "This object is already being cleared",
-  "refus.deblayage.cout": "Not enough gold to clear"
+  "refus.deblayage.cout": "Not enough gold to clear",
+  "gemmes.pub.bouton": "Watch an ad: +{n} gems ({reste} left today)",
+  "gemmes.pub.message": "Ad watched: {n} gems.",
+  "gemmes.pub.rate": "The ad couldn't be shown. Try again later."
 }

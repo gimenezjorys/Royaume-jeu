@@ -8,7 +8,7 @@
 
 import { ecouter, lireDonnees, surChaqueTic, texte } from '../noyau/noyau.js';
 import { afficherMessage, creer, declarerPanneau, ouvrirPanneau, panneauOuvert, surTap } from '../interface/interface.js';
-import { accepterOffre, cadeauDuJourPret, completerEnGemmes, gemmes, montantDuCadeau, offresEnGemmes, prendreLeCadeauDuJour, prixEnGemmes, raisonDeNePasCompleter } from './gemmes.js';
+import { accepterOffre, cadeauDuJourPret, completerEnGemmes, gemmes, gemmesDUnePub, montantDuCadeau, offresEnGemmes, prendreLeCadeauDuJour, prixEnGemmes, pubsRestantes, raisonDeNePasCompleter, regarderUnePub } from './gemmes.js';
 import { apresSynchro } from './gestes.js';
 import { accelerateursPossedes, dureesDesAccelerateurs } from './accelerateurs.js';
 import { nomDeLAccelerateur, ouvrirLAcceleration } from './accelerationVue.js';
@@ -121,6 +121,20 @@ function blocDuCadeau(signal, rafraichir) {
   return bouton;
 }
 
+// Sur un portail de jeux : regarder une pub pour des gemmes, au choix du joueur ; rien ailleurs.
+function blocDeLaPub(signal, rafraichir) {
+  const reste = pubsRestantes();
+  if (reste <= 0) return null;
+  const bouton = creer('button.bouton.gemmes-cadeau.gemmes-pub', { type: 'button', 'data-action': 'pub', texte: texte(ZONE, 'gemmes.pub.bouton', { n: gemmesDUnePub(), reste }) });
+  surTap(bouton, async () => {
+    bouton.disabled = true;
+    const recu = await regarderUnePub();
+    afficherMessage(ZONE, recu > 0 ? 'gemmes.pub.message' : 'gemmes.pub.rate', { n: recu });
+    rafraichir();
+  }, signal);
+  return bouton;
+}
+
 function monter(parametres, signal) {
   chargerLeStyleDesGemmes();
   arme = null;
@@ -137,11 +151,11 @@ function monter(parametres, signal) {
     const offres = offresEnGemmes();
     if (!actif) actif = (parametres.groupe && offres.find((o) => o.groupe === parametres.groupe)?.onglet) || ouverture;
     const visibles = offres.filter((o) => o.onglet === actif && (!filtre || (o.groupe === filtre.groupe && o.id === filtre.id)));
-    const voulu = JSON.stringify([gemmes(), arme, actif, filtre, accelerateursPossedes(), cadeauDuJourPret(), montantDuCadeau(), visibles.map((o) => [cleDe(o), o.cout, o.possible, o.abordable, o.titre, o.detail])]);
+    const voulu = JSON.stringify([gemmes(), arme, actif, filtre, accelerateursPossedes(), cadeauDuJourPret(), montantDuCadeau(), pubsRestantes(), visibles.map((o) => [cleDe(o), o.cout, o.possible, o.abordable, o.titre, o.detail])]);
     if (!force && voulu === signature) return;
     signature = voulu;
     titre.textContent = texte(ZONE, 'gemmes.titre', { n: gemmes() });
-    cadeau.replaceChildren(blocDuCadeau(signal, () => remplir(true)));
+    cadeau.replaceChildren(blocDuCadeau(signal, () => remplir(true)), blocDeLaPub(signal, () => remplir(true)) ?? '');
     onglets.replaceChildren(...liste.map((id) => {
       const bouton = creer(`button.gemmes-onglet${id === actif ? '.gemmes-actif' : ''}`, { type: 'button', 'data-onglet': id, 'aria-pressed': String(id === actif), texte: texte(ZONE, `gemmes.onglet.${id}`) });
       surTap(bouton, () => { actif = id; filtre = null; arme = null; remplir(true); }, signal);

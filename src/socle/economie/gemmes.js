@@ -6,7 +6,7 @@
 // (questions B14 et D9 ; vérifications à faire avant tout branchement : document §3.7).
 // Réglages : data/socle/economie/equilibrage.json, clé gemmes. Événements émis : gemmes_depensees, gemmes_creditees.
 
-import { emettre, lireDonnees, numeroDuJour, partieDe, texte } from '../noyau/noyau.js';
+import { emettre, lireDonnees, montrerUnePub, numeroDuJour, partieDe, pubPossible, texte } from '../noyau/noyau.js';
 import { ficheRessource, nomDeRessource, ressourcesVues } from './ressources.js';
 import { ajouter, placeLibre, quantite, retirer } from './stock.js';
 import { declarerGeste, faire } from './gestes.js';
@@ -228,8 +228,7 @@ export function cadeauDuJourPret() {
   return etatDuCadeau().dernierJour < numeroDuJour();
 }
 
-// LE SEUL ENDROIT où une publicité pourrait se brancher un jour (récompense « offerte ») : aujourd'hui, rien ne s'affiche
-// ni ne s'achète, le cadeau est gratuit (B14 inchangée : pas de pub, pas d'achat). Renvoie ce qui est vraiment entré.
+// La récompense « offerte » : le cadeau du jour, et les gemmes d'une pub regardée sur un portail. Renvoie ce qui est entré.
 export function recompenseOfferte(nombre, origine) {
   return crediterDesGemmes(nombre, origine);
 }
@@ -255,3 +254,30 @@ export function accepterOffre(...args) {
 declarerGeste('economie.accepterOffre', jouerAccepterOffre, {
   unique: true, raison: (groupe, id) => { const raison = raisonDeNePasAccepter(groupe, id); return raison ? texte(ZONE, raison === 'gemmes' ? 'refus.gemmes' : 'refus.offre') : null; },
 });
+
+// ----- Pub récompensée (portails de jeux, 1er déc. 2026 : B14 levée) : le joueur choisit de regarder une pub -----
+
+function etatDesPubs() {
+  const economie = partieDe(ZONE);
+  if (!economie.pubs || economie.pubs.jour !== numeroDuJour()) economie.pubs = { jour: numeroDuJour(), vues: 0 };
+  return economie.pubs;
+}
+
+// Les pubs récompensées qui restent aujourd'hui, 0 hors portail (aucune pub sur le lien du jeu).
+export function pubsRestantes() {
+  if (!pubPossible()) return 0;
+  return Math.max(0, conversion().pub.parJour - etatDesPubs().vues);
+}
+
+export function gemmesDUnePub() {
+  return conversion().pub.gemmes;
+}
+
+// Montre la pub ; vue jusqu'au bout, elle donne ses gemmes. Renvoie le nombre de gemmes reçues (0 si rien).
+export async function regarderUnePub() {
+  if (pubsRestantes() <= 0) return 0;
+  const vue = await montrerUnePub('rewarded');
+  if (!vue) return 0;
+  etatDesPubs().vues += 1;
+  return recompenseOfferte(gemmesDUnePub(), 'pub');
+}

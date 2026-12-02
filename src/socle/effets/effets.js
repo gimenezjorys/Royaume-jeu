@@ -6,12 +6,12 @@
 // Phase 9 (mission Jorys 9-1) : dans une partie commune, l'effet d'un geste est pour celui qui l'a fait (relais.js : tu
 // chez le meneur quand le geste est d'un autre, rejoué chez son auteur, un message court chez les autres).
 
-import { estNuit, lireDonnees, surChaqueTic } from '../noyau/noyau.js';
+import { ecouter, estNuit, lireDonnees, surChaqueTic } from '../noyau/noyau.js';
 import { jouerTheme } from './musique.js';
 import { brancherSensations, ecouterSiDeclare } from './sensations.js';
 import { brancherLesMoments } from './moments.js';
 import { brancherLAlerte } from './alerte.js';
-import { brancherDeblocage, jouerSon } from './sons.js';
+import { audio, brancherDeblocage, jouerSon } from './sons.js';
 import { brancherLeRelais, surEffet } from './relais.js';
 
 export { jouerSon, reglerVolume, reglerLesPreferences, vibrer } from './sons.js';
@@ -53,6 +53,10 @@ function suivreLeJourEtLaNuit() {
 }
 
 brancherDeblocage(window);
+
+// Pendant une pub d'un portail de jeux (src/socle/noyau/portail.js) : plus aucun son.
+ecouter('pub_commencee', () => audio()?.contexte.suspend?.());
+ecouter('pub_finie', () => audio()?.contexte.resume?.());
 brancherLeTap(window);
 brancherSensations(window);
 brancherLesMoments(ecouterSiDeclare);
