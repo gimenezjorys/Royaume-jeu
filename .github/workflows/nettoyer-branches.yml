@@ -1,0 +1,33 @@
+# Nettoyer les branches GitHub (V2 FIN, décision de Jorys du 2 déc. 2026) : une session Claude ne peut pas supprimer de
+# branche ; cette action le fait quand une personne clique « Run workflow » (onglet Actions). Elle garde main, toute
+# branche d'une pull request ouverte et toute branche qui a reçu un commit depuis moins de jours_de_garde jours (une
+# session peut y travailler) ; elle supprime les autres : déjà fusionnées, ou anciennes et remplacées dans main.
+name: Nettoyer les branches
+on:
+  workflow_dispatch:
+    inputs:
+      jours_de_garde:
+        description: "Garder les branches qui ont un commit plus récent que ce nombre de jours"
+        default: "2"
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  nettoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer les branches dépassées
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          JOURS: ${{ inputs.jours_de_garde }}
+        run: |
+          limite=$(date -u -d "-${JOURS} days" +%s)
+          ouvertes=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref')
+          gh api "repos/$REPO/branches?per_page=100" --paginate --jq '.[].name' | while read -r b; do
+            [ "$b" = "main" ] && continue
+            if echo "$ouvertes" | grep -qxF "$b"; then echo "gardée (pull request ouverte) : $b"; continue; fi
+            quand=$(gh api "repos/$REPO/commits/$(printf %s "$b" | jq -sRr @uri)" --jq '.commit.committer.date')
+            if [ "$(date -u -d "$quand" +%s)" -gt "$limite" ]; then echo "gardée (récente) : $b"; continue; fi
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" && echo "supprimée : $b"
+          done
