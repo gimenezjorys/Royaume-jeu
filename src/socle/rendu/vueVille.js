@@ -1115,10 +1115,10 @@ export class VueVille extends Phaser.Scene {
     if (groupe) { emettre('groupe_touche', { id: groupe }); return ouvrirLInterception(groupe); }
     const idBulle = this.bulleTouchee(x, y);
     if (idBulle && !this.surUneAutreImage(idBulle, x, y)) return bulleDe(idBulle)?.auTap();
-    // Pendant l'histoire du début (la route), aucune fenêtre « libérer » : un tap à travers la scène lançait un vrai
-    // combat de zone en plein tutoriel, et la démo restait ensuite sans « Continuer » (V2 FIN).
-    const histoire = Boolean(planDeLHistoire());
-    const garde = !histoire && this.brouillard.gardeTouchee(x, y);
+    // Pendant l'histoire du début (la route), une garde de quartier ne s'ouvre pas : un tap à travers la scène lançait un
+    // vrai combat de zone en plein tutoriel, et la démo restait ensuite sans « Continuer » (V2 FIN). Le manoir occupé, que
+    // l'histoire fait libérer, reste ouvert.
+    const garde = !planDeLHistoire() && this.brouillard.gardeTouchee(x, y);
     if (garde && this.tapPourLaGarde(garde, x, y)) return ouvrirLaLiberation(this.brouillard.gardes.get(garde).cible);
     // Un objet à déblayer n'est dessiné que sur le terrain dégagé : on le touche sur tout son dessin, même là où la
     // brume en couvre le haut. Il passe avant la défense de la bordure : un arbre ou un rocher collé aux remparts
@@ -1133,7 +1133,7 @@ export class VueVille extends Phaser.Scene {
     if (lieu) return this.dehors.toucher(lieu);
     const touche = this.emplacementTouche(x, y);
     if (touche?.objet) return tapDeLObjet(touche.id)?.();
-    if (touche && batimentOccupe(touche.id)) return histoire ? undefined : ouvrirLaLiberation({ batiment: touche.id });
+    if (touche && batimentOccupe(touche.id)) return ouvrirLaLiberation({ batiment: touche.id });
     if (touche) return emettre('batiment_touche', { id: touche.id });
     emettre('carte_touchee', { x: point.x, y: point.y });
   }

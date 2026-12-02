@@ -12,9 +12,17 @@
     "_note": "Phase 8, mission Paulin 5 (boiteNoire.js) : la boîte noire, gardée sur l'appareil sous cette clé (avec le préfixe de stockage), à part de la sauvegarde. evenementsGardes : les noms des derniers événements gardés ; evenementsIgnores : ceux qui reviennent sans cesse, pas notés. battementMs : toutes les combien de millisecondes réelles la session note qu'elle est ouverte. guetteur : il regarde l'horloge toutes les intervalleMs ; sans image depuis seuilMs, page visible, le jeu est figé (fenêtre « Le jeu ne répond plus »).",
     "cle": "boite-noire",
     "evenementsGardes": 30,
-    "evenementsIgnores": ["camera_bougee", "ressource_changee", "coup_porte", "ecran_redimensionne"],
+    "evenementsIgnores": [
+      "camera_bougee",
+      "ressource_changee",
+      "coup_porte",
+      "ecran_redimensionne"
+    ],
     "battementMs": 5000,
-    "guetteur": { "intervalleMs": 2000, "seuilMs": 8000 }
+    "guetteur": {
+      "intervalleMs": 2000,
+      "seuilMs": 8000
+    }
   },
   "stockage": {
     "prefixe": "jeu-du-royaume."
@@ -39,7 +47,10 @@
   },
   "mesureDeLEcran": {
     "_note": "demarrage.js (suivreLaTailleDeLEcran) : en plus de 'resize', l'écran est remesuré après une rotation, un retour sur la page, un changement de la zone visible, et à ces délais (millisecondes réelles) après le démarrage et après chaque rotation. iPhone lancé depuis l'écran d'accueil : la première mesure peut lire une taille pas encore stable, sans 'resize' ensuite (bandes vertes de chaque côté).",
-    "delaisMs": [250, 1000]
+    "delaisMs": [
+      250,
+      1000
+    ]
   },
   "village": {
     "_note": "Le serveur du village (serveur/cloudflare : Cloudflare Workers, docs/hebergement.md). adresse : l'adresse du serveur en ligne, en https ; le jeu en déduit wss://… pour le village. Jeu ouvert en local (localhost, 127.0.0.1, adresse du réseau de la maison) : il est cherché sur la machine qui sert le jeu, au port indiqué (npm run serveur), en http et ws. pingSecondes : garde la connexion ouverte. retourSecondes : attentes avant de revenir seul au village après une coupure (la dernière se répète). Le jeu marche sans serveur.",
@@ -95,8 +106,17 @@
       "non_binaire"
     ],
     "_noteVisageDuGenre": "Le visage proposé quand on choisit un genre à la création (retour de Paulin, 29 nov. 2026) ; le joueur peut ensuite en prendre un autre.",
-    "visageDuGenre": { "homme": "rond", "femme": "souriant", "non_binaire": "rieur" },
-    "peauxPeintes": { "_note": "V2 FIN : la couleur de peau choisie -> la version peinte des portraits (personnage-visage-<n>-<suffixe>, lot 6 « peaux ») ; une couleur absente garde le portrait d origine.", "#B97A4E": "brune", "#8A5530": "noire", "#5C3A22": "noire" },
+    "visageDuGenre": {
+      "homme": "rond",
+      "femme": "souriant",
+      "non_binaire": "rieur"
+    },
+    "peauxPeintes": {
+      "_note": "V2 FIN : la couleur de peau choisie -> la version peinte des portraits (personnage-visage-<n>-<suffixe>, lot 6 « peaux ») ; une couleur absente garde le portrait d origine.",
+      "#B97A4E": "brune",
+      "#8A5530": "noire",
+      "#5C3A22": "noire"
+    },
     "visages": [
       "rond",
       "souriant",
@@ -134,7 +154,8 @@
   },
   "communes": {
     "_note": "Partie commune (phase 9, Paulin 9-1 ; src/socle/noyau/commune.js ; lu aussi par le serveur, serveur/cloudflare/communes.js : joueursMax, codeLongueur, lettres, messageMax, silenceMs). joueursMax : joueurs d'une partie (décision F1). codeLongueur et lettres : le code à partager, sans lettres qui se confondent (I, L, O, 0, 1). protocole : augmente quand un message ou les données d'une action changent de forme ; deux jeux de versions différentes ne jouent pas ensemble. Chez le meneur : l'état part au plus toutes les etatMs (ce qui a changé, ou rien : c'est le battement), complet toutes les completSecondes, la sauvegarde toutes les envoiSecondes. Chez un suiveur : une action sans réponse en reponseMs échoue ; connexionMs : attente de l'accueil du serveur ; etatAttenteMs : attente du premier état complet ; sans état pendant silenceMs, il signale un meneur muet (le serveur lui retire la main). Lien : ping toutes les pingSecondes ; sans aucun message pendant lienMortMs, le lien est refait ; après une coupure, nouvel essai après retourSecondes (la dernière se répète). departAnnonceMs : un départ n'est annoncé que si le joueur n'est pas revenu pendant ce temps. messageMax : taille d'un message, en caractères (sous 1 Mio, limite de Cloudflare en octets). tutorielJusqua : l'étape du tutoriel (tutoriel.json) où la partie d'entraînement s'arrête (décision F3, à confirmer par Jorys). combatPerduApresSecondes : lu par la guerre (Jorys 9-1).",
-    "joueursMax": 4, "conflitAttenteMs": 1500,
+    "joueursMax": 4,
+    "conflitAttenteMs": 1500,
     "codeLongueur": 6,
     "lettres": "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
     "protocole": 1,
@@ -171,28 +192,119 @@
     "_note": "Les guildes (V2, mission M ; décision du propriétaire du compte, docs/conception/13-multijoueur.md ; serveur/cloudflare/guildes.js ; lues aussi par le jeu). Nom : nomMin à nomMax lettres, chiffres ou _, vérifié comme un pseudo (pas de sosie d'un autre nom) et sans mot de motsInterdits (comparés sous leur forme sans chiffres sosies). blasons : les images existantes du registre qu'une guilde peut prendre. membresMax ; demandesMax : demandes et invitations en attente par guilde. chefInactifJours : un chef sans nouvelles depuis ce temps passe la main à l'officier vu le plus récemment. tresor : les dons (ressources vendables, en valeur d'or, donMaxParJour par membre et par jour) remplissent le trésor ; chaque palier atteint remplace le bonus (production : part ajoutée à la production du royaume de chaque membre ; bouclier : part ajoutée à la durée du bouclier après une défense perdue ; butin : part ajoutée au butin d'une attaque). entraide : une demande d'aide par chantier, demandesParJour par membre ; chaque aide retire secondes au chantier, aidesParDemande au plus par demande, aidesParJour par membre et par jour, pendant dureeHeures. guerre : une saison dure saisonJours jours réels ; entre deux guildes en guerre (guerresMax à la fois), chaque étoile d'une attaque donne pointsParEtoile points ; à la fin, les membres des premières guildes reçoivent recompenses (un lot par place) par le grand livre ; classementTaille guildes au classement. salon : messagesGardes messages gardés par guilde (messages prédéfinis et émotes de data/socle/interface, clé discussion). Tout est un point de départ, à régler au test.",
     "nomMin": 3,
     "nomMax": 18,
-    "motsInterdits": ["merde", "putain", "pute", "salope", "connard", "connasse", "encule", "nique", "ntm", "fdp", "batard", "bite", "couille", "chatte", "salaud", "pede", "negre", "nazi", "hitler", "raciste", "viol", "suicide", "fuck", "shit", "bitch", "nigg", "porn", "sexe"],
-    "blasons": ["rang-heritier", "rang-seigneur", "rang-baron", "rang-comte", "rang-duc", "rang-roi", "banniere-royale", "blason-des-villes"],
+    "motsInterdits": [
+      "merde",
+      "putain",
+      "pute",
+      "salope",
+      "connard",
+      "connasse",
+      "encule",
+      "nique",
+      "ntm",
+      "fdp",
+      "batard",
+      "bite",
+      "couille",
+      "chatte",
+      "salaud",
+      "pede",
+      "negre",
+      "nazi",
+      "hitler",
+      "raciste",
+      "viol",
+      "suicide",
+      "fuck",
+      "shit",
+      "bitch",
+      "nigg",
+      "porn",
+      "sexe"
+    ],
+    "blasons": [
+      "rang-heritier",
+      "rang-seigneur",
+      "rang-baron",
+      "rang-comte",
+      "rang-duc",
+      "rang-roi",
+      "banniere-royale",
+      "blason-des-villes"
+    ],
     "membresMax": 20,
     "demandesMax": 20,
     "chefInactifJours": 14,
     "tresor": {
       "donMaxParJour": 20000,
       "paliers": [
-        { "valeur": 20000, "bonus": { "production": 0.02, "bouclier": 0.05, "butin": 0.02 } },
-        { "valeur": 100000, "bonus": { "production": 0.04, "bouclier": 0.1, "butin": 0.04 } },
-        { "valeur": 400000, "bonus": { "production": 0.06, "bouclier": 0.15, "butin": 0.06 } },
-        { "valeur": 1500000, "bonus": { "production": 0.08, "bouclier": 0.2, "butin": 0.08 } }
+        {
+          "valeur": 20000,
+          "bonus": {
+            "production": 0.02,
+            "bouclier": 0.05,
+            "butin": 0.02
+          }
+        },
+        {
+          "valeur": 100000,
+          "bonus": {
+            "production": 0.04,
+            "bouclier": 0.1,
+            "butin": 0.04
+          }
+        },
+        {
+          "valeur": 400000,
+          "bonus": {
+            "production": 0.06,
+            "bouclier": 0.15,
+            "butin": 0.06
+          }
+        },
+        {
+          "valeur": 1500000,
+          "bonus": {
+            "production": 0.08,
+            "bouclier": 0.2,
+            "butin": 0.08
+          }
+        }
       ]
     },
-    "entraide": { "secondes": 120, "aidesParDemande": 5, "aidesParJour": 10, "demandesParJour": 5, "dureeHeures": 12 },
+    "entraide": {
+      "secondes": 120,
+      "aidesParDemande": 5,
+      "aidesParJour": 10,
+      "demandesParJour": 5,
+      "dureeHeures": 12
+    },
     "guerre": {
       "saisonJours": 14,
       "guerresMax": 3,
       "pointsParEtoile": 1,
       "classementTaille": 20,
-      "recompenses": [{ "gemme": 30, "or": 20000 }, { "gemme": 20, "or": 12000 }, { "gemme": 10, "or": 6000 }]
+      "recompenses": [
+        {
+          "gemme": 30,
+          "or": 20000
+        },
+        {
+          "gemme": 20,
+          "or": 12000
+        },
+        {
+          "gemme": 10,
+          "or": 6000
+        }
+      ]
     },
-    "salon": { "messagesGardes": 30 }
+    "salon": {
+      "messagesGardes": 30
+    }
+  },
+  "portail": {
+    "_note": "Pubs des portails de jeux (src/socle/noyau/portail.js) : au plus une pub de pause toutes ces minutes.",
+    "minutesEntrePubs": 4
   }
 }

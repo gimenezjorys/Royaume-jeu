@@ -7,7 +7,14 @@
   },
   "duree": {
     "_note": "Durée d'une amélioration en secondes de jeu (phase 8, mission Romain 4 : un début rapide). premiersNiveaux : les durées des niveaux 1 (rénovation, partagée entre ses étapes), 2 (30 s : la première gemme du tutoriel sert à la finir, V2 mission S), 3, 4… Au-delà, la durée monte en pente douce jusqu'à rejoindre, au niveau rejoindreAuNiveau, la formule base × croissance^(niveau−1), qui vaut ensuite (plafond : 8 h). Une fiche peut ajouter decalageDuRythme (un cran plus lente : le manoir) ou dureeDeRenovation (sa rénovation entière, plus longue pour les bâtiments débloqués plus tard).",
-    "premiersNiveaux": [6, 30, 5, 15, 30, 60],
+    "premiersNiveaux": [
+      6,
+      30,
+      5,
+      15,
+      30,
+      60
+    ],
     "rejoindreAuNiveau": 9,
     "baseSecondes": 10,
     "croissance": 2.25,
@@ -15,14 +22,45 @@
   },
   "paliers": {
     "_note": "Pour une fiche marquée « paliers » (un poste) : la production est multipliée à chaque niveau atteint de la liste.",
-    "niveaux": [10, 25, 50],
+    "niveaux": [
+      10,
+      25,
+      50
+    ],
     "multiplicateur": 2
   },
   "stock": {
     "_note": "plafondDeDepart : plafond des ressources stockées avant que l'entrepôt ne le fixe. depart : stock d'une partie neuve. vuesAuDepart : les ressources connues du joueur dès le début (les autres le deviennent à leur première entrée dans le stock).",
-    "vuesAuDepart": ["or", "ble"],
+    "vuesAuDepart": [
+      "or",
+      "ble"
+    ],
     "plafondDeDepart": 50,
-    "depart": { "or": 0, "ble": 0, "bois": 0, "pierre": 0, "fer": 0, "farine": 0, "pain": 0, "outils": 0, "herbe_de_lune": 0, "graine_doree": 0, "cristal": 0, "epee": 0, "arc": 0, "bouclier": 0, "armure_de_cuir": 0, "amulette": 0, "engrais": 0, "potion_de_soin": 0, "potion_de_force": 0, "gemme": 0, "cle_commune": 0, "cle_rare": 0, "cle_epique": 0 }
+    "depart": {
+      "or": 0,
+      "ble": 0,
+      "bois": 0,
+      "pierre": 0,
+      "fer": 0,
+      "farine": 0,
+      "pain": 0,
+      "outils": 0,
+      "herbe_de_lune": 0,
+      "graine_doree": 0,
+      "cristal": 0,
+      "epee": 0,
+      "arc": 0,
+      "bouclier": 0,
+      "armure_de_cuir": 0,
+      "amulette": 0,
+      "engrais": 0,
+      "potion_de_soin": 0,
+      "potion_de_force": 0,
+      "gemme": 0,
+      "cle_commune": 0,
+      "cle_rare": 0,
+      "cle_epique": 0
+    }
   },
   "revenuDuMonde": {
     "_note": "Revenu du monde (V1, mission Romain 6) : les routes et les villages libres versent leur lot par jour ; il se cumule jusqu'à joursMax jours (le jeu qui tourne, puis l'absence) et s'encaisse d'un coup. secondesParJour : la longueur d'un jour de revenu.",
@@ -31,13 +69,24 @@
   },
   "horsLigne": {
     "_note": "Gains hors ligne (A6) : rien avant minutesAvantGains (ni nuit hors ligne), puis un rendement par tranche, plafond en heures. Pendant l'absence, un bâtiment qui transforme (le magasin) prend ses matières au stock (phase 7, mission Paulin 3). cibleDeLEntrepot : où conduit « améliore-le » quand l'entrepôt plein a fait perdre des gains (fenêtre « Pendant ton absence »).",
-    "cibleDeLEntrepot": { "batiment": "entrepot" },
+    "cibleDeLEntrepot": {
+      "batiment": "entrepot"
+    },
     "minutesAvantGains": 15,
     "plafondHeures": 12,
     "tranches": [
-      { "jusquaHeures": 1, "rendement": 1 },
-      { "jusquaHeures": 6, "rendement": 0.7 },
-      { "jusquaHeures": 12, "rendement": 0.5 }
+      {
+        "jusquaHeures": 1,
+        "rendement": 1
+      },
+      {
+        "jusquaHeures": 6,
+        "rendement": 0.7
+      },
+      {
+        "jusquaHeures": 12,
+        "rendement": 0.5
+      }
     ]
   },
   "partage": {
@@ -49,28 +98,80 @@
   },
   "conversion": {
     "_note": "Mission R4 (V1.2) : les gemmes contre des ressources, à taux fixe (points de départ, à régler au test de la V1). taux : ressources reçues par gemme. gemmesParLot : le prix d'une conversion. completer : prix du bouton Compléter = valeur en or de ce qui manque / orParGemme, arrondi au-dessus, au moins 1. cles : prix en gemmes de chaque clé des coffres. cadeau : cadeau du jour, une fois par jour réel (gemmes de base + gemmes par jour de série, plafonné).",
-    "croissanceParManoir": 1.5, "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1).", "gemmesParLot": 5,
-    "taux": { "or": 40, "bois": 12, "pierre": 12 },
-    "completer": { "orParGemme": 40 },
-    "cles": { "cle_commune": 3, "cle_rare": 10, "cle_epique": 30 },
-    "cadeau": { "base": 1, "parJourDeSerie": 0.5, "plafond": 5 }
+    "croissanceParManoir": 1.5,
+    "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1).",
+    "gemmesParLot": 5,
+    "taux": {
+      "or": 40,
+      "bois": 12,
+      "pierre": 12
+    },
+    "completer": {
+      "orParGemme": 40
+    },
+    "cles": {
+      "cle_commune": 3,
+      "cle_rare": 10,
+      "cle_epique": 30
+    },
+    "cadeau": {
+      "base": 1,
+      "parJourDeSerie": 0.5,
+      "plafond": 5
+    },
+    "pub": {
+      "gemmes": 3,
+      "parJour": 5
+    }
   },
   "gemmes": {
     "_note": "Gemmes (phase 6, document §3.7 ; D8 : quantités de départ, à régler en jouant). Gagnées en jeu seulement, aucun paiement réel. Finir un chantier : gemmesParMinute par minute de jeu restante, arrondi au-dessus, au moins coutMinimum. achats : un lot de chaque ressource citée (lots), au prix de sa valeur en or divisée par orParGemme, arrondi au-dessus. siege : pendant secondes de jeu, les murs d'une ville assiégée tombent facteur fois plus vite, pour cout gemmes. Les gemmes ne sont ni volées (volable) ni vendues au marché (vendable).",
     "gemmesParMinute": 1,
     "coutMinimum": 1,
-    "achats": { "orParGemme": 40, "lots": { "or": 400, "ble": 100, "bois": 60, "pierre": 60, "fer": 25, "farine": 40, "pain": 30 } },
+    "achats": {
+      "orParGemme": 40,
+      "lots": {
+        "or": 400,
+        "ble": 100,
+        "bois": 60,
+        "pierre": 60,
+        "fer": 25,
+        "farine": 40,
+        "pain": 30
+      }
+    },
     "onglets": {
       "_note": "Phase 8 (mission Romain 3) : les onglets de l'écran des gemmes, dans l'ordre (liste), et celui de chaque groupe d'offres qui ne le déclare pas (groupes ; parDefaut sinon). L'onglet accelerateurs montre ce qu'on a, sans offre. L'écran s'ouvre sur ouverture.",
-      "liste": ["accelerer", "booster", "acheter", "convertir", "accelerateurs"],
+      "liste": [
+        "accelerer",
+        "booster",
+        "acheter",
+        "convertir",
+        "accelerateurs"
+      ],
       "ouverture": "accelerer",
-      "groupes": { "chantiers": "accelerer", "siege": "accelerer", "boosts": "booster", "achats": "acheter", "conversion": "convertir", "cles": "convertir" },
+      "groupes": {
+        "chantiers": "accelerer",
+        "siege": "accelerer",
+        "boosts": "booster",
+        "achats": "acheter",
+        "conversion": "convertir",
+        "cles": "convertir"
+      },
       "parDefaut": "accelerer"
     },
-    "siege": { "cout": 8, "facteur": 3, "secondes": 300 },
+    "siege": {
+      "cout": 8,
+      "facteur": 3,
+      "secondes": 300
+    },
     "serveur": {
       "_note": "V2, mission M (docs/conception/13-multijoueur.md) : avec un compte, le serveur tient le solde des gemmes. ouverture : le jour où la partie se connecte, son solde de départ est ses gemmes, au plus base + parJour par jour réel d'âge de la partie, jamais plus que max. D'où viennent ces chiffres (sources de gemmes du jeu, 30 nov. 2026) : base = ce qui ne se gagne qu'une fois (tutoriel 6, chapitres et leurs étapes 70, défis de roi 49, paliers de saison 42, première fois à 3 étoiles 5 par lieu sur une quarantaine de lieux, succès) ; parJour = cadeau du jour (5 au plus), quêtes du jour, déblayage (8 objets, 10 à 30 % de chance d'une ou deux gemmes à chaque repousse d'une à trois heures : 1 gemme par heure au mieux), trouvailles et colporteur. gainParHeure : ce que la réserve du serveur accepte de gains déclarés par le jeu, par heure réelle, jusqu'à reserveMax (une grosse récompense d'un coup). Un gain au-delà n'est pas crédité et le compte est noté suspect.",
-      "ouverture": { "base": 450, "parJour": 45, "max": 20000 },
+      "ouverture": {
+        "base": 450,
+        "parJour": 45,
+        "max": 20000
+      },
       "gainParHeure": 60,
       "reserveMax": 450
     }
@@ -78,14 +179,52 @@
   "deblayage": {
     "_note": "Déblayage (phase 6, document §3.10 ; D8 : quantités de départ). objets : chaque objet de la carte et son type (sa place est dans data/socle/rendu, clé ville.deblayage). types : cout (payé au tap), secondes de jeu de travail, gain à la fin, chanceDeGemmes de trouver gemmes en plus, repousseSecondes avant qu'il repousse. Phase 8 (mission Romain 4) : moins cher, plus court et plus gros au début, pour avoir du bois et de la pierre dès le premier jour.",
     "types": {
-      "arbre": { "cout": { "or": 5 }, "secondes": 5, "gain": { "bois": 12 }, "chanceDeGemmes": 0.1, "gemmes": 1, "repousseSecondes": 3600 },
-      "rocher": { "cout": { "or": 8 }, "secondes": 6, "gain": { "pierre": 12 }, "chanceDeGemmes": 0.1, "gemmes": 1, "repousseSecondes": 5400 },
-      "foret": { "cout": { "or": 30 }, "secondes": 20, "gain": { "bois": 40 }, "chanceDeGemmes": 0.3, "gemmes": 2, "repousseSecondes": 10800 }
+      "arbre": {
+        "cout": {
+          "or": 5
+        },
+        "secondes": 5,
+        "gain": {
+          "bois": 12
+        },
+        "chanceDeGemmes": 0.1,
+        "gemmes": 1,
+        "repousseSecondes": 3600
+      },
+      "rocher": {
+        "cout": {
+          "or": 8
+        },
+        "secondes": 6,
+        "gain": {
+          "pierre": 12
+        },
+        "chanceDeGemmes": 0.1,
+        "gemmes": 1,
+        "repousseSecondes": 5400
+      },
+      "foret": {
+        "cout": {
+          "or": 30
+        },
+        "secondes": 20,
+        "gain": {
+          "bois": 40
+        },
+        "chanceDeGemmes": 0.3,
+        "gemmes": 2,
+        "repousseSecondes": 10800
+      }
     },
     "objets": {
-      "arbre1": "arbre", "arbre2": "arbre", "arbre3": "arbre", "arbre4": "arbre",
-      "rocher1": "rocher", "rocher2": "rocher",
-      "foret1": "foret", "foret2": "foret"
+      "arbre1": "arbre",
+      "arbre2": "arbre",
+      "arbre3": "arbre",
+      "arbre4": "arbre",
+      "rocher1": "rocher",
+      "rocher2": "rocher",
+      "foret1": "foret",
+      "foret2": "foret"
     }
   },
   "nuitsHorsLigne": {
@@ -93,114 +232,984 @@
     "nuitsMax": 6
   },
   "ressources": {
-    "_format": { "id": "", "zone": "", "type": "base | transforme | rare | equipement | potion | alchimie", "phase": 1, "produitPar": "", "valeur": 1, "plafonne": true, "barre": true, "icone": "" },
+    "_format": {
+      "id": "",
+      "zone": "",
+      "type": "base | transforme | rare | equipement | potion | alchimie",
+      "phase": 1,
+      "produitPar": "",
+      "valeur": 1,
+      "plafonne": true,
+      "barre": true,
+      "icone": ""
+    },
     "_note": "barre : false pour une ressource qui ne s'affiche pas dans la barre du haut (matériaux rares et équipements : on les voit dans l'album). produitPar « butin » : trouvée seulement dans le butin des expéditions, des camps et des donjons (clé butin).",
-    "or": { "id": "or", "zone": "socle/economie", "type": "base", "phase": 1, "produitPar": "magasin", "valeur": 1, "plafonne": false, "icone": "assets/socle/economie/or.svg" },
-    "ble": { "id": "ble", "zone": "socle/economie", "type": "base", "phase": 1, "produitPar": "ferme", "valeur": 2, "plafonne": true, "icone": "assets/socle/economie/ble.svg" },
-    "bois": { "id": "bois", "zone": "socle/economie", "type": "base", "phase": 2, "produitPar": "scierie", "valeur": 3, "plafonne": true, "icone": "assets/socle/economie/bois.svg" },
-    "pierre": { "id": "pierre", "zone": "socle/economie", "type": "base", "phase": 2, "produitPar": "carriere", "valeur": 4, "plafonne": true, "icone": "assets/socle/economie/pierre.svg" },
-    "fer": { "id": "fer", "zone": "socle/economie", "type": "base", "phase": 2, "produitPar": "mine", "valeur": 6, "plafonne": true, "icone": "assets/socle/economie/fer.svg" },
-    "farine": { "id": "farine", "zone": "socle/economie", "type": "transforme", "phase": 2, "produitPar": "moulin", "valeur": 5, "plafonne": true, "icone": "assets/socle/economie/farine.svg" },
-    "pain": { "id": "pain", "zone": "socle/economie", "type": "transforme", "phase": 2, "produitPar": "boulangerie", "valeur": 9, "plafonne": true, "icone": "assets/socle/economie/pain.svg" },
-    "outils": { "id": "outils", "zone": "socle/economie", "type": "transforme", "phase": 2, "produitPar": "forgeron", "valeur": 14, "plafonne": true, "icone": "assets/socle/economie/outils.svg" },
-    "herbe_de_lune": { "id": "herbe_de_lune", "zone": "socle/economie", "type": "rare", "phase": 3, "produitPar": "butin", "valeur": 25, "plafonne": false, "barre": false, "icone": "assets/socle/economie/herbe_de_lune.svg" },
-    "graine_doree": { "id": "graine_doree", "zone": "socle/economie", "type": "rare", "phase": 3, "produitPar": "butin", "valeur": 35, "plafonne": false, "barre": false, "icone": "assets/socle/economie/graine_doree.svg" },
-    "cristal": { "id": "cristal", "zone": "socle/economie", "type": "rare", "phase": 3, "produitPar": "butin", "valeur": 60, "plafonne": false, "barre": false, "icone": "assets/socle/economie/cristal.svg" },
-    "epee": { "id": "epee", "zone": "socle/economie", "type": "equipement", "phase": 3, "produitPar": "forgeron", "valeur": 40, "plafonne": false, "barre": false, "icone": "assets/socle/economie/epee.svg" },
-    "arc": { "id": "arc", "zone": "socle/economie", "type": "equipement", "phase": 3, "produitPar": "forgeron", "valeur": 36, "plafonne": false, "barre": false, "icone": "assets/socle/economie/arc.svg" },
-    "bouclier": { "id": "bouclier", "zone": "socle/economie", "type": "equipement", "phase": 3, "produitPar": "forgeron", "valeur": 34, "plafonne": false, "barre": false, "icone": "assets/socle/economie/bouclier.svg" },
-    "armure_de_cuir": { "id": "armure_de_cuir", "zone": "socle/economie", "type": "equipement", "phase": 3, "produitPar": "butin", "valeur": 55, "plafonne": false, "barre": false, "icone": "assets/socle/economie/armure_de_cuir.svg" },
-    "amulette": { "id": "amulette", "zone": "socle/economie", "type": "equipement", "phase": 3, "produitPar": "butin", "valeur": 120, "plafonne": false, "barre": false, "icone": "assets/socle/economie/amulette.svg" },
-    "arme_fer": { "id": "arme_fer", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 40, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "arme_fer_1": { "id": "arme_fer_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 60, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "arme_fer_2": { "id": "arme_fer_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 80, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "arme_fer_3": { "id": "arme_fer_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 100, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "arme_fer_4": { "id": "arme_fer_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 120, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "arme_fer_5": { "id": "arme_fer_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 140, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-fer.webp" },
-    "plastron_fer": { "id": "plastron_fer", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 55, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "plastron_fer_1": { "id": "plastron_fer_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 83, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "plastron_fer_2": { "id": "plastron_fer_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 110, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "plastron_fer_3": { "id": "plastron_fer_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 138, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "plastron_fer_4": { "id": "plastron_fer_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 165, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "plastron_fer_5": { "id": "plastron_fer_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 193, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-fer.webp" },
-    "casque_fer": { "id": "casque_fer", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 45, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "casque_fer_1": { "id": "casque_fer_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 68, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "casque_fer_2": { "id": "casque_fer_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 90, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "casque_fer_3": { "id": "casque_fer_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 113, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "casque_fer_4": { "id": "casque_fer_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 135, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "casque_fer_5": { "id": "casque_fer_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 158, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-fer.webp" },
-    "arme_acier": { "id": "arme_acier", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 100, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "arme_acier_1": { "id": "arme_acier_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 150, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "arme_acier_2": { "id": "arme_acier_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 200, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "arme_acier_3": { "id": "arme_acier_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 250, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "arme_acier_4": { "id": "arme_acier_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 300, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "arme_acier_5": { "id": "arme_acier_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 350, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-acier.webp" },
-    "plastron_acier": { "id": "plastron_acier", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 138, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "plastron_acier_1": { "id": "plastron_acier_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 206, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "plastron_acier_2": { "id": "plastron_acier_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 275, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "plastron_acier_3": { "id": "plastron_acier_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 344, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "plastron_acier_4": { "id": "plastron_acier_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 413, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "plastron_acier_5": { "id": "plastron_acier_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 481, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-acier.webp" },
-    "casque_acier": { "id": "casque_acier", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 113, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "casque_acier_1": { "id": "casque_acier_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 169, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "casque_acier_2": { "id": "casque_acier_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 225, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "casque_acier_3": { "id": "casque_acier_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 281, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "casque_acier_4": { "id": "casque_acier_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 338, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "casque_acier_5": { "id": "casque_acier_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 394, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-acier.webp" },
-    "arme_royal": { "id": "arme_royal", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 240, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "arme_royal_1": { "id": "arme_royal_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 360, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "arme_royal_2": { "id": "arme_royal_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 480, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "arme_royal_3": { "id": "arme_royal_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 600, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "arme_royal_4": { "id": "arme_royal_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 720, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "arme_royal_5": { "id": "arme_royal_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 840, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-arme-royal.webp" },
-    "plastron_royal": { "id": "plastron_royal", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 330, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "plastron_royal_1": { "id": "plastron_royal_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 495, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "plastron_royal_2": { "id": "plastron_royal_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 660, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "plastron_royal_3": { "id": "plastron_royal_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 825, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "plastron_royal_4": { "id": "plastron_royal_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 990, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "plastron_royal_5": { "id": "plastron_royal_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 1155, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-plastron-royal.webp" },
-    "casque_royal": { "id": "casque_royal", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 270, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "casque_royal_1": { "id": "casque_royal_1", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 405, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "casque_royal_2": { "id": "casque_royal_2", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 540, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "casque_royal_3": { "id": "casque_royal_3", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 675, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "casque_royal_4": { "id": "casque_royal_4", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 810, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "casque_royal_5": { "id": "casque_royal_5", "zone": "socle/economie", "type": "piece", "phase": 3, "produitPar": "forgeron", "valeur": 945, "plafonne": false, "barre": false, "icone": "assets/tycoon/forge/piece-casque-royal.webp" },
-    "engrais": { "id": "engrais", "zone": "socle/economie", "type": "alchimie", "phase": 3, "produitPar": "alchimiste", "valeur": 15, "plafonne": true, "barre": false, "icone": "assets/socle/economie/engrais.svg" },
-    "potion_de_soin": { "id": "potion_de_soin", "zone": "socle/economie", "type": "potion", "phase": 3, "produitPar": "alchimiste", "valeur": 45, "plafonne": false, "barre": false, "icone": "assets/socle/economie/potion_de_soin.svg" },
-    "potion_de_force": { "id": "potion_de_force", "zone": "socle/economie", "type": "potion", "phase": 3, "produitPar": "alchimiste", "valeur": 55, "plafonne": false, "barre": false, "icone": "assets/socle/economie/potion_de_force.svg" },
-    "cle_commune": { "id": "cle_commune", "zone": "socle/economie", "type": "cle", "phase": 12, "produitPar": "gemmes", "valeur": 0, "plafonne": false, "barre": false, "volable": false, "vendable": false, "icone": "assets/socle/economie/cle_commune.webp" },
-    "cle_rare": { "id": "cle_rare", "zone": "socle/economie", "type": "cle", "phase": 12, "produitPar": "gemmes", "valeur": 0, "plafonne": false, "barre": false, "volable": false, "vendable": false, "icone": "assets/socle/economie/cle_rare.webp" },
-    "cle_epique": { "id": "cle_epique", "zone": "socle/economie", "type": "cle", "phase": 12, "produitPar": "gemmes", "valeur": 0, "plafonne": false, "barre": false, "volable": false, "vendable": false, "icone": "assets/socle/economie/cle_epique.webp" },
-    "gemme": { "id": "gemme", "zone": "socle/economie", "type": "gemme", "phase": 6, "produitPar": "recompenses", "valeur": 40, "plafonne": false, "volable": false, "vendable": false, "icone": "assets/socle/economie/gemme.svg" }
+    "or": {
+      "id": "or",
+      "zone": "socle/economie",
+      "type": "base",
+      "phase": 1,
+      "produitPar": "magasin",
+      "valeur": 1,
+      "plafonne": false,
+      "icone": "assets/socle/economie/or.svg"
+    },
+    "ble": {
+      "id": "ble",
+      "zone": "socle/economie",
+      "type": "base",
+      "phase": 1,
+      "produitPar": "ferme",
+      "valeur": 2,
+      "plafonne": true,
+      "icone": "assets/socle/economie/ble.svg"
+    },
+    "bois": {
+      "id": "bois",
+      "zone": "socle/economie",
+      "type": "base",
+      "phase": 2,
+      "produitPar": "scierie",
+      "valeur": 3,
+      "plafonne": true,
+      "icone": "assets/socle/economie/bois.svg"
+    },
+    "pierre": {
+      "id": "pierre",
+      "zone": "socle/economie",
+      "type": "base",
+      "phase": 2,
+      "produitPar": "carriere",
+      "valeur": 4,
+      "plafonne": true,
+      "icone": "assets/socle/economie/pierre.svg"
+    },
+    "fer": {
+      "id": "fer",
+      "zone": "socle/economie",
+      "type": "base",
+      "phase": 2,
+      "produitPar": "mine",
+      "valeur": 6,
+      "plafonne": true,
+      "icone": "assets/socle/economie/fer.svg"
+    },
+    "farine": {
+      "id": "farine",
+      "zone": "socle/economie",
+      "type": "transforme",
+      "phase": 2,
+      "produitPar": "moulin",
+      "valeur": 5,
+      "plafonne": true,
+      "icone": "assets/socle/economie/farine.svg"
+    },
+    "pain": {
+      "id": "pain",
+      "zone": "socle/economie",
+      "type": "transforme",
+      "phase": 2,
+      "produitPar": "boulangerie",
+      "valeur": 9,
+      "plafonne": true,
+      "icone": "assets/socle/economie/pain.svg"
+    },
+    "outils": {
+      "id": "outils",
+      "zone": "socle/economie",
+      "type": "transforme",
+      "phase": 2,
+      "produitPar": "forgeron",
+      "valeur": 14,
+      "plafonne": true,
+      "icone": "assets/socle/economie/outils.svg"
+    },
+    "herbe_de_lune": {
+      "id": "herbe_de_lune",
+      "zone": "socle/economie",
+      "type": "rare",
+      "phase": 3,
+      "produitPar": "butin",
+      "valeur": 25,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/herbe_de_lune.svg"
+    },
+    "graine_doree": {
+      "id": "graine_doree",
+      "zone": "socle/economie",
+      "type": "rare",
+      "phase": 3,
+      "produitPar": "butin",
+      "valeur": 35,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/graine_doree.svg"
+    },
+    "cristal": {
+      "id": "cristal",
+      "zone": "socle/economie",
+      "type": "rare",
+      "phase": 3,
+      "produitPar": "butin",
+      "valeur": 60,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/cristal.svg"
+    },
+    "epee": {
+      "id": "epee",
+      "zone": "socle/economie",
+      "type": "equipement",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 40,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/epee.svg"
+    },
+    "arc": {
+      "id": "arc",
+      "zone": "socle/economie",
+      "type": "equipement",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 36,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/arc.svg"
+    },
+    "bouclier": {
+      "id": "bouclier",
+      "zone": "socle/economie",
+      "type": "equipement",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 34,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/bouclier.svg"
+    },
+    "armure_de_cuir": {
+      "id": "armure_de_cuir",
+      "zone": "socle/economie",
+      "type": "equipement",
+      "phase": 3,
+      "produitPar": "butin",
+      "valeur": 55,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/armure_de_cuir.svg"
+    },
+    "amulette": {
+      "id": "amulette",
+      "zone": "socle/economie",
+      "type": "equipement",
+      "phase": 3,
+      "produitPar": "butin",
+      "valeur": 120,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/amulette.svg"
+    },
+    "arme_fer": {
+      "id": "arme_fer",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 40,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "arme_fer_1": {
+      "id": "arme_fer_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 60,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "arme_fer_2": {
+      "id": "arme_fer_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 80,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "arme_fer_3": {
+      "id": "arme_fer_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 100,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "arme_fer_4": {
+      "id": "arme_fer_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 120,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "arme_fer_5": {
+      "id": "arme_fer_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 140,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-fer.webp"
+    },
+    "plastron_fer": {
+      "id": "plastron_fer",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 55,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "plastron_fer_1": {
+      "id": "plastron_fer_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 83,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "plastron_fer_2": {
+      "id": "plastron_fer_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 110,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "plastron_fer_3": {
+      "id": "plastron_fer_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 138,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "plastron_fer_4": {
+      "id": "plastron_fer_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 165,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "plastron_fer_5": {
+      "id": "plastron_fer_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 193,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
+    },
+    "casque_fer": {
+      "id": "casque_fer",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 45,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "casque_fer_1": {
+      "id": "casque_fer_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 68,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "casque_fer_2": {
+      "id": "casque_fer_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 90,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "casque_fer_3": {
+      "id": "casque_fer_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 113,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "casque_fer_4": {
+      "id": "casque_fer_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 135,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "casque_fer_5": {
+      "id": "casque_fer_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 158,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-fer.webp"
+    },
+    "arme_acier": {
+      "id": "arme_acier",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 100,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "arme_acier_1": {
+      "id": "arme_acier_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 150,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "arme_acier_2": {
+      "id": "arme_acier_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 200,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "arme_acier_3": {
+      "id": "arme_acier_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 250,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "arme_acier_4": {
+      "id": "arme_acier_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 300,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "arme_acier_5": {
+      "id": "arme_acier_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 350,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-acier.webp"
+    },
+    "plastron_acier": {
+      "id": "plastron_acier",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 138,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "plastron_acier_1": {
+      "id": "plastron_acier_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 206,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "plastron_acier_2": {
+      "id": "plastron_acier_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 275,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "plastron_acier_3": {
+      "id": "plastron_acier_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 344,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "plastron_acier_4": {
+      "id": "plastron_acier_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 413,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "plastron_acier_5": {
+      "id": "plastron_acier_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 481,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
+    },
+    "casque_acier": {
+      "id": "casque_acier",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 113,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "casque_acier_1": {
+      "id": "casque_acier_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 169,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "casque_acier_2": {
+      "id": "casque_acier_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 225,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "casque_acier_3": {
+      "id": "casque_acier_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 281,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "casque_acier_4": {
+      "id": "casque_acier_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 338,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "casque_acier_5": {
+      "id": "casque_acier_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 394,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-acier.webp"
+    },
+    "arme_royal": {
+      "id": "arme_royal",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 240,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "arme_royal_1": {
+      "id": "arme_royal_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 360,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "arme_royal_2": {
+      "id": "arme_royal_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 480,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "arme_royal_3": {
+      "id": "arme_royal_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 600,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "arme_royal_4": {
+      "id": "arme_royal_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 720,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "arme_royal_5": {
+      "id": "arme_royal_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 840,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-arme-royal.webp"
+    },
+    "plastron_royal": {
+      "id": "plastron_royal",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 330,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "plastron_royal_1": {
+      "id": "plastron_royal_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 495,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "plastron_royal_2": {
+      "id": "plastron_royal_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 660,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "plastron_royal_3": {
+      "id": "plastron_royal_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 825,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "plastron_royal_4": {
+      "id": "plastron_royal_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 990,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "plastron_royal_5": {
+      "id": "plastron_royal_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 1155,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
+    },
+    "casque_royal": {
+      "id": "casque_royal",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 270,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "casque_royal_1": {
+      "id": "casque_royal_1",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 405,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "casque_royal_2": {
+      "id": "casque_royal_2",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 540,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "casque_royal_3": {
+      "id": "casque_royal_3",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 675,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "casque_royal_4": {
+      "id": "casque_royal_4",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 810,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "casque_royal_5": {
+      "id": "casque_royal_5",
+      "zone": "socle/economie",
+      "type": "piece",
+      "phase": 3,
+      "produitPar": "forgeron",
+      "valeur": 945,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/tycoon/forge/piece-casque-royal.webp"
+    },
+    "engrais": {
+      "id": "engrais",
+      "zone": "socle/economie",
+      "type": "alchimie",
+      "phase": 3,
+      "produitPar": "alchimiste",
+      "valeur": 15,
+      "plafonne": true,
+      "barre": false,
+      "icone": "assets/socle/economie/engrais.svg"
+    },
+    "potion_de_soin": {
+      "id": "potion_de_soin",
+      "zone": "socle/economie",
+      "type": "potion",
+      "phase": 3,
+      "produitPar": "alchimiste",
+      "valeur": 45,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/potion_de_soin.svg"
+    },
+    "potion_de_force": {
+      "id": "potion_de_force",
+      "zone": "socle/economie",
+      "type": "potion",
+      "phase": 3,
+      "produitPar": "alchimiste",
+      "valeur": 55,
+      "plafonne": false,
+      "barre": false,
+      "icone": "assets/socle/economie/potion_de_force.svg"
+    },
+    "cle_commune": {
+      "id": "cle_commune",
+      "zone": "socle/economie",
+      "type": "cle",
+      "phase": 12,
+      "produitPar": "gemmes",
+      "valeur": 0,
+      "plafonne": false,
+      "barre": false,
+      "volable": false,
+      "vendable": false,
+      "icone": "assets/socle/economie/cle_commune.webp"
+    },
+    "cle_rare": {
+      "id": "cle_rare",
+      "zone": "socle/economie",
+      "type": "cle",
+      "phase": 12,
+      "produitPar": "gemmes",
+      "valeur": 0,
+      "plafonne": false,
+      "barre": false,
+      "volable": false,
+      "vendable": false,
+      "icone": "assets/socle/economie/cle_rare.webp"
+    },
+    "cle_epique": {
+      "id": "cle_epique",
+      "zone": "socle/economie",
+      "type": "cle",
+      "phase": 12,
+      "produitPar": "gemmes",
+      "valeur": 0,
+      "plafonne": false,
+      "barre": false,
+      "volable": false,
+      "vendable": false,
+      "icone": "assets/socle/economie/cle_epique.webp"
+    },
+    "gemme": {
+      "id": "gemme",
+      "zone": "socle/economie",
+      "type": "gemme",
+      "phase": 6,
+      "produitPar": "recompenses",
+      "valeur": 40,
+      "plafonne": false,
+      "volable": false,
+      "vendable": false,
+      "icone": "assets/socle/economie/gemme.svg"
+    }
   },
   "butin": {
     "_note": "Butin rare (document §2 et §3.4) : quand une expédition est récupérée, un camp gagné ou un donjon franchi, chaque ligne de « tirages » dont l'étape est atteinte (etapeMin) a sa chance de tomber, plus chanceParEtape par étape au-delà (plus on avance, plus ça rapporte), au plus chanceMax. Nombre : nombre + nombreParEtape × étapes au-delà, arrondi en dessous. sources : multiplie les chances selon la façon dont le butin est gagné. Un donjon franchi donne toujours au moins la première ressource de « garantiAuDonjon » que son étape permet.",
     "chanceMax": 0.9,
-    "sources": { "expedition": 1, "combat": 1, "donjon": 2 },
-    "garantiAuDonjon": ["cristal", "graine_doree", "herbe_de_lune"],
+    "sources": {
+      "expedition": 1,
+      "combat": 1,
+      "donjon": 2
+    },
+    "garantiAuDonjon": [
+      "cristal",
+      "graine_doree",
+      "herbe_de_lune"
+    ],
     "tirages": [
-      { "id": "herbe_de_lune", "etapeMin": 1, "chance": 0.25, "chanceParEtape": 0.03, "nombre": 1, "nombreParEtape": 0.25 },
-      { "id": "graine_doree", "etapeMin": 2, "chance": 0.15, "chanceParEtape": 0.03, "nombre": 1, "nombreParEtape": 0.2 },
-      { "id": "cristal", "etapeMin": 3, "chance": 0.1, "chanceParEtape": 0.02, "nombre": 1, "nombreParEtape": 0.15 },
-      { "id": "epee", "etapeMin": 2, "chance": 0.06, "chanceParEtape": 0.01, "nombre": 1, "nombreParEtape": 0 },
-      { "id": "bouclier", "etapeMin": 2, "chance": 0.06, "chanceParEtape": 0.01, "nombre": 1, "nombreParEtape": 0 },
-      { "id": "arc", "etapeMin": 3, "chance": 0.05, "chanceParEtape": 0.01, "nombre": 1, "nombreParEtape": 0 },
-      { "id": "armure_de_cuir", "etapeMin": 4, "chance": 0.04, "chanceParEtape": 0.01, "nombre": 1, "nombreParEtape": 0 },
-      { "id": "amulette", "etapeMin": 6, "chance": 0.03, "chanceParEtape": 0.005, "nombre": 1, "nombreParEtape": 0 }
+      {
+        "id": "herbe_de_lune",
+        "etapeMin": 1,
+        "chance": 0.25,
+        "chanceParEtape": 0.03,
+        "nombre": 1,
+        "nombreParEtape": 0.25
+      },
+      {
+        "id": "graine_doree",
+        "etapeMin": 2,
+        "chance": 0.15,
+        "chanceParEtape": 0.03,
+        "nombre": 1,
+        "nombreParEtape": 0.2
+      },
+      {
+        "id": "cristal",
+        "etapeMin": 3,
+        "chance": 0.1,
+        "chanceParEtape": 0.02,
+        "nombre": 1,
+        "nombreParEtape": 0.15
+      },
+      {
+        "id": "epee",
+        "etapeMin": 2,
+        "chance": 0.06,
+        "chanceParEtape": 0.01,
+        "nombre": 1,
+        "nombreParEtape": 0
+      },
+      {
+        "id": "bouclier",
+        "etapeMin": 2,
+        "chance": 0.06,
+        "chanceParEtape": 0.01,
+        "nombre": 1,
+        "nombreParEtape": 0
+      },
+      {
+        "id": "arc",
+        "etapeMin": 3,
+        "chance": 0.05,
+        "chanceParEtape": 0.01,
+        "nombre": 1,
+        "nombreParEtape": 0
+      },
+      {
+        "id": "armure_de_cuir",
+        "etapeMin": 4,
+        "chance": 0.04,
+        "chanceParEtape": 0.01,
+        "nombre": 1,
+        "nombreParEtape": 0
+      },
+      {
+        "id": "amulette",
+        "etapeMin": 6,
+        "chance": 0.03,
+        "chanceParEtape": 0.005,
+        "nombre": 1,
+        "nombreParEtape": 0
+      }
     ]
   },
   "album": {
     "_note": "Album de collection (document §4) : une page par catégorie. Une page de ressources montre les fiches des types listés ; la page des bêtes montre les bêtes de la ménagerie (data/guerre). Une entrée est trouvée dès que la ressource est entrée une fois dans le stock, ou que la bête a été adoptée.",
     "pages": [
-      { "id": "recoltes", "types": ["base", "transforme", "alchimie"] },
-      { "id": "tresors", "types": ["rare"] },
-      { "id": "equipements", "types": ["equipement", "potion"] },
-      { "id": "betes", "betes": true }
+      {
+        "id": "recoltes",
+        "types": [
+          "base",
+          "transforme",
+          "alchimie"
+        ]
+      },
+      {
+        "id": "tresors",
+        "types": [
+          "rare"
+        ]
+      },
+      {
+        "id": "equipements",
+        "types": [
+          "equipement",
+          "potion"
+        ]
+      },
+      {
+        "id": "betes",
+        "betes": true
+      }
     ]
   },
   "accelerateurs": {
     "_note": "Accélérateurs (phase 8, mission Romain 3) : des objets qui retirent leurs minutes de jeu à un chantier, gagnés en jeu (quêtes, tutoriel), jamais achetés (E4). minutes : les durées existantes. icone : leur image (une image existante, phase 8 : pas de nouvelle image hors des missions d'images).",
-    "minutes": [1, 5, 15, 30, 60],
+    "minutes": [
+      1,
+      5,
+      15,
+      30,
+      60
+    ],
     "icone": "assets/socle/effets/icones/accelerer.webp"
   }
 }

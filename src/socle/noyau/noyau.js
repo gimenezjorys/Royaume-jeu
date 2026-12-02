@@ -20,6 +20,7 @@ export { agir, declarerAction, gesteCommun, auteurDeLAction } from './actions.js
 export { jeMene, partieCommune, modeDeLaPartie } from './meneur.js';
 export { envoyerPosition, positionsDesJoueurs, communesPossibles, creerUneCommune, rejoindreUneCommune, quitterLaCommune, peutRenvoyer, renvoyerUnJoueur } from './commune.js';
 export { finirLEntrainement } from './entrainement.js';
+export { montrerUnePub, pubPossible, quelPortail, surUnPortail } from './portail.js';
 export {
   envoyerMaCopie, voisins, envoyerUnRapport, rapportsDAttaque, classementDeRenommee, attaquesEnLigne, commencerUneAttaque, finirUneAttaque, rapportsDesAttaques,
   rejeuDeLAttaque, alliancesEnLigne, changerLAlliance, chercherDesRoyaumes, ficheDuRoyaume,

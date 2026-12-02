@@ -161,5 +161,8 @@
   "refus.offre": "Cette offre n'est plus possible",
   "refus.accelerateurs": "Ces accélérateurs ne sont plus là, ou le chantier est fini",
   "refus.deblayage.occupe": "Cet objet est déjà en cours de déblayage",
-  "refus.deblayage.cout": "Pas assez d'or pour déblayer"
+  "refus.deblayage.cout": "Pas assez d'or pour déblayer",
+  "gemmes.pub.bouton": "Regarder une pub : +{n} gemmes ({reste} aujourd'hui)",
+  "gemmes.pub.message": "Pub regardée : {n} gemmes.",
+  "gemmes.pub.rate": "La pub n'a pas pu s'afficher. Réessaie plus tard."
 }

@@ -157,5 +157,8 @@
   "refus.offre": "Esta oferta ya no está disponible",
   "refus.accelerateurs": "Estos aceleradores ya no están, o la obra ha terminado",
   "refus.deblayage.occupe": "Este objeto ya se está despejando",
-  "refus.deblayage.cout": "No hay suficiente oro para despejar"
+  "refus.deblayage.cout": "No hay suficiente oro para despejar",
+  "gemmes.pub.bouton": "Ver un anuncio: +{n} gemas ({reste} hoy)",
+  "gemmes.pub.message": "Anuncio visto: {n} gemas.",
+  "gemmes.pub.rate": "No se pudo mostrar el anuncio. Inténtalo más tarde."
 }

@@ -152,6 +152,8 @@ export const EVENEMENTS = {
   paulin: [
     { nom: 'village_libere', emetteur: 'guerre', ecouteurs: ['ville', 'socle/interface', 'socle/progression'], donnees: 'id (du village), contree, villageois (combien il en envoie) ; V1, émis par la mission A5, déclaré en avance par Paulin 5 (le VILLAGE_LIBERE des missions)' },
     { nom: 'jeu_fige', emetteur: 'socle/noyau', ecouteurs: ['socle/interface'], donnees: 'aucune ; la boîte noire voit que l\'horloge ne bat plus alors que la page est visible : l\'interface propose de recharger (phase 8, mission Paulin 5, faite par Romain)' },
+    { nom: 'pub_commencee', emetteur: 'socle/noyau', ecouteurs: ['socle/effets'], donnees: 'aucune ; une pub d\'un portail de jeux commence : le temps est arrêté, le son se coupe (portail.js, 1er déc. 2026)' },
+    { nom: 'pub_finie', emetteur: 'socle/noyau', ecouteurs: ['socle/effets'], donnees: 'aucune ; la pub est finie : le temps et le son reprennent' },
     { nom: 'partie_chargee', emetteur: 'socle/noyau', ecouteurs: ['toutes les zones'], donnees: 'nouvelle (vrai si la partie vient d\'être créée), arrivee (partie commune rejointe, à sa première ouverture : \'court\' ou \'complet\' après la partie d\'entraînement ; sinon null ; phase 9, Paulin 9-1)' },
     { nom: 'jour_commence', emetteur: 'socle/noyau', ecouteurs: ['toutes les zones'], donnees: 'jour (numéro du jour de jeu qui commence)' },
     { nom: 'nuit_commencee', emetteur: 'socle/noyau', ecouteurs: ['toutes les zones'], donnees: 'jour (numéro du jour de jeu en cours)' },

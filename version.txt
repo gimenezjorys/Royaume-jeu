@@ -1,1 +1,1 @@
-Jeu publié : 1er déc. 2026, main d95887d (forge hors ligne, retour Carte → Ville, V2 FIN, portails, promo)
+Jeu publié : 2 déc. 2026, main e211f35 (V2 FIN : manoir libérable pendant l'histoire, chargement du corps recoloré, pubs et portails)
