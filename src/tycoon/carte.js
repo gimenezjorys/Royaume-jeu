@@ -5,13 +5,14 @@
 import { lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
 import { declarerObjetDeCarte, declarerToutRamasser, poserBulle, poserBulleDuMonde, retirerBulle, retirerBulleDuMonde } from '../socle/rendu/rendu.js';
 import { declarerRevenuDuMonde, encaisserLeRevenuDuMonde, ficheRessource, joursDuMonde, revenusDuMonde } from '../socle/economie/economie.js';
-import { encaisserLesRoutes, ficheDuNiveau, listeDesContrees, routes, revenuDesRoutes, villagesDuMonde } from '../guerre/guerre.js';
+import { encaisserLesRoutes, ficheDuNiveau, listeDesContrees, routes, revenuAToucher, revenuDesRoutes, villagesDuMonde } from '../guerre/guerre.js';
 import { reserveMax } from './batiments.js';
 import { commandesVisibles, peutRemplir } from './commandes.js';
 import { ZONE, batiment, ficheActive, ficheDe, fiches } from './etat.js';
 import { manqueUneMatiere, mettreEnVente, miseEnVentePossible, recoltePossible, recolter } from './production.js';
 import { ouvrirTableauDesCommandes } from './tableau.js';
 import { ouvrirLeMarche } from './marcheVue.js';
+import { bulleDuRush } from './interieurMagasin.js';
 import { declarerGeste, faire } from '../socle/economie/gestes.js';
 
 const TABLEAU = 'tableau_des_commandes';
@@ -39,6 +40,7 @@ function bulleVoulue(idBatiment) {
   if (ficheDe(idBatiment).marche) return { idRessource: RESSOURCE_DU_MARCHE, auTap: ouvrirLeMarche };
   const aRecolter = ressourceARecolter(idBatiment);
   if (aRecolter) return { idRessource: aRecolter, auTap: () => recolter(idBatiment), nombre: recoltePossible(idBatiment)[aRecolter], recolte: true };
+  if (bulleDuRush(idBatiment)) return bulleDuRush(idBatiment); // V3-R3 : le rush du magasin s'annonce sur la ville
   const aVendre = Object.keys(miseEnVentePossible(idBatiment));
   if (aVendre.length && manqueUneMatiere(idBatiment)) return { idRessource: aVendre[0], auTap: () => mettreEnVente(idBatiment) };
   return null;
@@ -94,7 +96,8 @@ declarerGeste('tycoon.toutRamasser', jouerToutRamasser, { unique: true });
 
 // ----- Le revenu du monde (V1, mission Romain 6) : routes et villages libres, sur la carte du monde -----
 
-// Les routes versent revenuDesRoutes() par jour ; chaque village libre, le lot fixe de data/tycoon (clé revenuDuMonde).
+// Les routes versent le lot que la guerre a cumulé jour après jour, au tarif de chaque moment (revenuAToucher, E10) ;
+// chaque village libre, le lot fixe de data/tycoon (clé revenuDuMonde) par jour du monde.
 function revenuDesVillages() {
   const libres = villagesDuMonde().filter((village) => village.etat === 'libere').length;
   const { village } = lireDonnees(ZONE).revenuDuMonde;
@@ -102,12 +105,24 @@ function revenuDesVillages() {
 }
 
 // Après l'encaissement, le cumul provisoire des routes (guerre) repart de 0 : il ne se touche pas deux fois.
-declarerRevenuDuMonde('routes', revenuDesRoutes, () => encaisserLesRoutes(0));
+declarerRevenuDuMonde('routes', revenuAToucher, () => encaisserLesRoutes(0), true);
 declarerRevenuDuMonde('villages', revenuDesVillages);
 
 function lotDuLieu(parJour) {
   const lot = {};
   for (const [id, n] of Object.entries(parJour)) if (Math.floor(n * joursDuMonde()) > 0) lot[id] = Math.floor(n * joursDuMonde());
+  return lot;
+}
+
+// La part d'une route dans le lot cumulé des routes : celle de son revenu du jour dans le revenu de toutes.
+function lotDeLaRoute(parJour) {
+  const tout = revenuDesRoutes();
+  const cumule = revenuAToucher();
+  const lot = {};
+  for (const [id, n] of Object.entries(parJour)) {
+    const part = tout[id] > 0 ? Math.floor((cumule[id] || 0) * n / tout[id]) : 0;
+    if (part > 0) lot[id] = part;
+  }
   return lot;
 }
 
@@ -119,7 +134,7 @@ function lieuxARamasser() {
   for (const v of villagesDuMonde().filter((lieu) => lieu.etat === 'libere')) lieux.push({ sorte: 'village', id: v.id, lot: lotDuLieu(village) });
   for (const route of routes()) {
     const placeForte = listeDesContrees().find((contree) => contree.id === route.contree)?.placeForte;
-    if (placeForte) lieux.push({ sorte: 'placeForte', id: placeForte, lot: lotDuLieu(ficheDuNiveau(route.id, route.niveau)?.revenu || {}) });
+    if (placeForte) lieux.push({ sorte: 'placeForte', id: placeForte, lot: lotDeLaRoute(ficheDuNiveau(route.id, route.niveau)?.revenu || {}) });
   }
   return lieux.filter(({ lot }) => Object.keys(lot).length);
 }

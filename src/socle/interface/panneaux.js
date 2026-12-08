@@ -197,6 +197,11 @@ export function fermerPanneau(nom) {
   if (entree) fermer(entree);
 }
 
+// Les noms de tous les panneaux déclarés (npm run verifier les ouvre un à un pour mesurer leur largeur).
+export function panneauxDeclares() {
+  return [...fabriques.keys()];
+}
+
 // Le nom du panneau du dessus, ou null si aucun n'est ouvert.
 export function panneauOuvert() {
   return pile.length ? pile[pile.length - 1].nom : null;

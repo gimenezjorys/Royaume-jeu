@@ -2,15 +2,15 @@
 // lot), la commande spéciale et la caravane ; en bas, Gemmes (l'écran des gemmes de socle/economie, qui se pose sur
 // celle-ci). Il s'ouvre par la bulle du marché. Textes : data/tycoon/textes.fr.json. Mise en page : marche.css.
 
-import { ecouter, formatDeLaLangue, jourDeJeu, lireDonnees, surChaqueTic, texte } from '../socle/noyau/noyau.js';
+import { ecouter, formatDeLaLangue, lireDonnees, surChaqueTic, texte } from '../socle/noyau/noyau.js';
 import { apresSynchro, ficheRessource, nomDeRessource, quantite } from '../socle/economie/economie.js';
 import { ZONE } from './etat.js';
 import {
   accepterUneOffre, caravane, caravaneRevenue, commandeSpeciale, envoyerLaCaravane, offresDesVoisins, peutAccepterUneOffre, livrerLaSpeciale, lotDeCaravane, peutLivrerLaSpeciale,
-  prixDuJour, prixEnHausse, recupererLaCaravane, ressourcesDuMarche, vendre,
+  prixDAvant, prixDuJour, prixEnHausse, recupererLaCaravane, ressourcesDuMarche, secondesAvantLesPrixSuivants, vendre,
 } from './marche.js';
 import { ouvrirLesGemmes } from '../socle/economie/gemmesVue.js';
-import { declarerPanneau, fermerPanneau, ouvrirPanneau } from '../socle/interface/interface.js';
+import { declarerPanneau, fermerPanneau, nombreCourt, ouvrirPanneau } from '../socle/interface/interface.js';
 
 const SECONDES_PAR_MINUTE = 60;
 const EVENEMENTS_SUIVIS = ['ressource_changee', 'vente_au_marche', 'commande_speciale_remplie', 'caravane_partie', 'caravane_revenue', 'jour_commence'];
@@ -58,15 +58,31 @@ function nom(idRessource) {
   return nomDeRessource(idRessource).toLowerCase();
 }
 
-// Une ligne de prix : icône, prix du jour avec sa tendance, stock, et Vendre.
+// Une ligne de prix : icône, nom et stock, le prix d'avant et celui de l'heure avec la tendance (C-D9), puis Vendre 10,
+// 100 ou Tout (C-D7 : 5 000 unités en un toucher).
 function ligneDePrix({ id }) {
-  const lot = Math.min(lireDonnees(ZONE).marche.prix.lot, Math.floor(quantite(id)));
-  const prix = texte(ZONE, 'marche.prix', { prix: prixDuJour(id).toLocaleString(formatDeLaLangue(), UN_CHIFFRE_APRES_LA_VIRGULE) });
+  const stock = Math.floor(quantite(id));
+  const { lot, grosLot } = lireDonnees(ZONE).marche.prix;
+  const enOr = (n) => n.toLocaleString(formatDeLaLangue(), UN_CHIFFRE_APRES_LA_VIRGULE);
+  const prix = texte(ZONE, 'marche.prix.avant', { prix: enOr(prixDuJour(id)), avant: enOr(prixDAvant(id)) });
   const tendance = creer('span', prixEnHausse(id) ? 'marche-hausse' : 'marche-baisse', texte(ZONE, prixEnHausse(id) ? 'marche.hausse' : 'marche.baisse'));
+  const infos = creer('div', 'marche-infos');
+  const detail = creer('span', 'marche-detail', `${prix} `);
+  detail.append(tendance);
+  infos.append(creer('span', 'marche-nom', `${nomDeRessource(id)} · ${nombreCourt(stock)}`), detail);
+  const ventes = creer('div', 'marche-ventes');
+  ventes.append(
+    bouton('marche-vendre', String(lot), stock > 0, () => vendre(id, lot)),
+    bouton('marche-vendre', String(grosLot), stock > lot, () => vendre(id, grosLot)),
+    bouton('marche-vendre marche-tout', texte(ZONE, 'marche.vendre.tout'), stock > 0, () => vendre(id, stock)),
+  );
   const ligne = creer('li', 'marche-ligne');
-  ligne.append(icone(id), creer('span', 'marche-stock', String(Math.floor(quantite(id)))), creer('span', 'marche-prix', prix), tendance,
-    bouton('marche-vendre', texte(ZONE, 'marche.vendre', { n: Math.max(lot, 0) }), lot > 0, () => vendre(id)));
+  ligne.append(icone(id), infos, ventes);
   return ligne;
+}
+
+function minutesAvantLesPrixSuivants() {
+  return Math.ceil(secondesAvantLesPrixSuivants() / SECONDES_PAR_MINUTE);
 }
 
 function sectionDesPrix() {
@@ -74,7 +90,7 @@ function sectionDesPrix() {
   const liste = creer('ul', 'marche-liste');
   liste.append(...ressources.map(ligneDePrix));
   if (!ressources.length) liste.append(creer('li', 'marche-vide', texte(ZONE, 'marche.rien')));
-  return [creer('h3', 'marche-sous-titre', texte(ZONE, 'marche.jour', { n: jourDeJeu() })), liste];
+  return [creer('h3', 'marche-sous-titre', texte(ZONE, 'marche.jour', { m: minutesAvantLesPrixSuivants() })), liste];
 }
 
 function sectionSpeciale() {
@@ -89,7 +105,7 @@ function sectionSpeciale() {
     : bouton('marche-livrer', texte(ZONE, 'marche.speciale.livrer'), peutLivrerLaSpeciale(), livrerLaSpeciale);
   const carte = creer('div', 'marche-carte');
   carte.append(demande, gain, action);
-  return [creer('h3', 'marche-sous-titre', `${texte(ZONE, 'marche.speciale.titre')} · ${texte(ZONE, 'marche.speciale.fin')}`), carte];
+  return [creer('h3', 'marche-sous-titre', `${texte(ZONE, 'marche.speciale.titre')} · ${texte(ZONE, 'marche.speciale.fin', { m: minutesAvantLesPrixSuivants() })}`), carte];
 }
 
 function sectionCaravane() {
@@ -134,7 +150,7 @@ function ongletsDuMarche() {
 
 // Ce qui est affiché, résumé : on ne redessine que si ça change (le compte à rebours de la caravane compris).
 function etatAffiche() {
-  return JSON.stringify([onglet, Math.floor(quantite('or')), offresDesVoisins(), jourDeJeu(), ressourcesDuMarche().map(({ id }) => Math.floor(quantite(id))), commandeSpeciale(), caravane() && { ...caravane(), reste: Math.ceil(caravane().reste) }]);
+  return JSON.stringify([onglet, Math.floor(quantite('or')), offresDesVoisins(), minutesAvantLesPrixSuivants(), ressourcesDuMarche().map(({ id }) => Math.floor(quantite(id))), commandeSpeciale(), caravane() && { ...caravane(), reste: Math.ceil(caravane().reste) }]);
 }
 
 function remplir() {

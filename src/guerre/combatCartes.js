@@ -8,11 +8,16 @@
 // la part de butin gardée, un conseil et Rejouer ; la préparation dit quel couloir l'ennemi a renforcé.
 // À la fin : le résultat (issue, butin, expérience) et Continuer. Les boutons sont cachés, jamais retirés : un doigt
 // peut être dessus (règle de docs/contrats.md, socle/rendu).
+// V3-R5 (zone prêtée à Romain) : les commandes sont en colonne à droite et la barre de la ville est cachée pendant le
+// combat (classe combat-fini de la racine : elle revient avec le résultat) ; le résultat arrive delaiDuResultatMs après
+// le dernier coup (le vaincu a le temps de tomber), dans le cadre parchemin du kit, avec les portraits de l'équipe ;
+// le butin s'envole de sa ligne vers ses compteurs.
 // Textes : data/guerre/textes.fr.json, clés combat.*. Style : guerre.css (« Combat »).
 
 import { texte } from '../socle/noyau/noyau.js';
 import { nomDeRessource } from '../socle/economie/economie.js';
 import { creer, surTap } from '../socle/interface/interface.js';
+import { envolerGain } from '../socle/effets/effets.js';
 import { ZONE, donnees } from './etat.js';
 import { AVANT, autoActif, basculerAuto } from './formation.js';
 import { herosDe } from './heros.js';
@@ -85,8 +90,21 @@ function cibleDe(unite) {
   return cible;
 }
 
-// Monte le HTML dans #interface. revenir : ce que fait Continuer. Renvoie { mettreAJour, retirer }.
-export function monterLesCartesDuCombat({ revenir }) {
+// Les portraits de l'équipe dans le résultat : ceux qui sont tombés sont grisés.
+function portraitsDe(equipe) {
+  return creer('div.combat-equipe', {}, equipe.map((unite) => creer(`img.combat-membre${unite.vie > 0 ? '' : '.combat-membre-tombe'}`, { src: adresse(unite.portrait ?? unite.image), alt: unite.nom })));
+}
+
+// Le butin part de sa ligne du résultat vers les compteurs de la barre du haut (les sensations du socle).
+function envolerLeButin(butin, ligne) {
+  const cadre = ligne.getBoundingClientRect();
+  if (!cadre.width) return;
+  for (const [id, n] of Object.entries(butin || {})) if (n > 0) envolerGain(id, n, { x: cadre.left + cadre.width / 2, y: cadre.top + cadre.height / 2 });
+}
+
+// Monte le HTML dans #interface. revenir : ce que fait Continuer ; delaiDuResultatMs : le temps laissé au dernier coup
+// avant le résultat. Renvoie { mettreAJour, retirer, cibleMarquee } (cibleMarquee : la clé de l'ennemi marqué, ou null).
+export function monterLesCartesDuCombat({ revenir, delaiDuResultatMs = 0 }) {
   chargerLeStyle();
   const combat = combatEnCours();
   combat.aLEcran = true; // montré au joueur jusqu'à ce qu'il soit oublié (combatALEcran)
@@ -107,9 +125,11 @@ export function monterLesCartesDuCombat({ revenir }) {
   const avis = combat.appris ? t('attendent', { couloir: t(`couloirOu.${combat.appris}`) }) : '';
   const preparation = combat.enPreparation ? ouvrirLaPreparation(combat, { avis }) : null;
   let resultatAffiche = false;
+  let finDepuis = null; // l'heure (performance.now) où l'issue a été vue
 
   function afficherLeResultat(fini) {
     resultatAffiche = true;
+    racine.classList.add('combat-fini');
     const lot = texteDuLot(fini.butin || {});
     const heros = fini.equipe.some((u) => herosDe(u.uid));
     resultat.className = `combat-resultat combat-${fini.issue}`;
@@ -120,7 +140,8 @@ export function monterLesCartesDuCombat({ revenir }) {
       creer('p.combat-issue', { texte: t(`issue.${fini.issue}`) }),
       fini.etoiles > 0 ? etoilesDeLaNote(fini.etoiles) : null,
       fini.meneParLeJoueur ? creer('p.combat-detail.combat-mene-gagne', { texte: texteMene }) : null,
-      creer('p.combat-detail', { texte: perdu ? t('butinDefaite', { part, lot: lot || t('rien') }) : lot ? t('butin', { lot }) : t('rien') }),
+      portraitsDe(fini.equipe),
+      creer('p.combat-detail.combat-butin', { texte: perdu ? t('butinDefaite', { part, lot: lot || t('rien') }) : lot ? t('butin', { lot }) : t('rien') }),
       fini.gemmes > 0 ? creer('p.combat-detail.combat-gemmes', { texte: t('gemmesDesEtoiles', { n: fini.gemmes }) }) : null,
       fini.experience > 0 && heros ? creer('p.combat-detail', { texte: t('experience', { n: fini.experience }) }) : null,
       perdu ? creer('p.combat-detail.combat-conseil', { texte: t('conseil', { couloir: t(`couloirDu.${fini.chute}`) }) }) : null,
@@ -130,6 +151,7 @@ export function monterLesCartesDuCombat({ revenir }) {
       ].filter(Boolean)),
     ].filter(Boolean));
     resultat.hidden = false;
+    envolerLeButin(fini.butin, resultat.querySelector('.combat-butin'));
   }
 
   function mettreAJourUneCarte(unite, dessin, fini) {
@@ -181,9 +203,10 @@ export function monterLesCartesDuCombat({ revenir }) {
     commandes.hidden = fini;
     passer.hidden = !peutPasser();
     vitesse.hidden = enCours.enPreparation;
-    if (fini && !resultatAffiche) afficherLeResultat(enCours);
+    if (fini) finDepuis ??= performance.now();
+    if (fini && !resultatAffiche && performance.now() - finDepuis >= delaiDuResultatMs) afficherLeResultat(enCours);
   }
 
   mettreAJour();
-  return { mettreAJour, retirer: () => racine.remove() };
+  return { mettreAJour, retirer: () => racine.remove(), cibleMarquee };
 }

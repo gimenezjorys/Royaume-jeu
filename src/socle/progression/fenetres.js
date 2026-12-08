@@ -4,7 +4,8 @@
 // - une page du journal du grand-père trouvée (V1, mission B3) : sa phrase et son bonus pour toujours ;
 // - le couronnement (V1, mission B5) : la scène du mentor, puis la fenêtre « Tu es Roi » avec le butin du roi ;
 // - la récompense du calendrier (P29) au premier lancement d'un nouveau jour réel : les 7 cases, celle du jour qui brille,
-//   « Récupérer ». Une seule fois par jour (calendrier.fenetreLe), jamais au lancement d'une partie neuve.
+//   « Récupérer ». Une seule fois par jour (calendrier.fenetreLe), jamais au lancement d'une partie neuve ;
+// - la fin d'une saison, puis la saison qui arrive (V3, mission JB3 ; fenetreDeSaison.js).
 // Elles attendent leur moment : aucune fenêtre ouverte (« Pendant ton absence » passe d'abord), aucune étape guidée du
 // tutoriel, aucune boîte du mentor, ni attaque ni combat en cours, ni scène de révélation ; et jamais avant que le joueur
 // soit entré dans la partie (la partie chargée derrière la page d'accueil attend : partie_chargee). Le moment est relu
@@ -24,6 +25,8 @@ import { guidageEnCours } from './tutoriel.js';
 import { feteEnAttente, prendreUneFete } from './rang.js';
 import { pageEnAttente, phraseDuBonus, prendreUnePage } from './pages.js';
 import { jouerLaScene, sceneAMontrer } from './actes.js';
+import { declarerLesFenetresDeSaison, montrerUneAnnonceDeSaison } from './fenetreDeSaison.js';
+import { annonceDeSaison } from './saisons.js';
 import { couronnementAMontrer, jouerLaSceneDuCouronnement, lotDuCouronnement, noterLaFenetreDuCouronnement } from './couronnement.js';
 
 const ZONE = 'socle/progression';
@@ -222,6 +225,7 @@ function verifierLeMoment() {
   if (jeMene() && couronnementAMontrer()) return jouerLeCouronnement();
   if (jeMene() && feteEnAttente()) return ouvrir(FETE_DU_RANG, prendreUneFete());
   if (jeMene() && sceneAMontrer()) return jouerLaScene(sceneAMontrer());
+  if (annonceDeSaison()) return montrerUneAnnonceDeSaison(ouvrir);
   if (calendrierAProposer) montrerLeCalendrier();
 }
 
@@ -238,6 +242,7 @@ export function brancherLesFenetres() {
   declarerPanneau(FETE_DU_RANG, monterLaFeteDuRang);
   declarerPanneau(PAGE_DU_JOURNAL, monterLaPageDuJournal);
   declarerPanneau(COURONNEMENT, monterLeCouronnement);
+  declarerLesFenetresDeSaison();
   ecouter('partie_chargee', (donnees) => {
     dansLaPartie = true;
     proposerLeCalendrier(donnees);

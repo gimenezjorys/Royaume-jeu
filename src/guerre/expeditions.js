@@ -25,6 +25,15 @@ export function texteDuLot(lot) {
   return Object.entries(lot).map(([id, n]) => `+${Math.floor(n)} ${nomDeRessource(id).toLowerCase()}`).join(', ');
 }
 
+// Un lot à lire d'un coup d'œil (V3, mission JA1 : pillage et pertes) : les plus grosses quantités (expeditions.lotCourt),
+// puis « et N autres ».
+export function texteCourtDuLot(lot) {
+  const max = donnees().expeditions.lotCourt;
+  const tries = Object.entries(lot).filter(([, n]) => Math.floor(n) > 0).sort((a, b) => b[1] - a[1]);
+  const texteDe = tries.slice(0, max).map(([id, n]) => `${Math.floor(n)} ${nomDeRessource(id).toLowerCase()}`).join(', ');
+  return tries.length > max ? texte(ZONE, 'lot.et_autres', { lot: texteDe, n: tries.length - max }) : texteDe;
+}
+
 // ----- Carte -----
 
 export function etapes() {

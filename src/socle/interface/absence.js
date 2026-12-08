@@ -36,7 +36,8 @@ const sections = []; // { nom, fonction }, dans l'ordre où les zones les décla
 // les gains attendent (secondes) et la part que les zones n'ont pas encore rattrapée (aRattraper : le temps à faire
 // avancer, une seule fois) ; elle renvoie null s'il n'y a rien à dire, sinon { lignes, actions, recuperer } :
 // lignes : des textes, ou { texte, icone, bouton } (icone : chemin d'une image depuis la racine du dépôt ; bouton :
-// { texte, faire() }, un petit bouton dans la ligne, qui récupère tout puis agit, comme la Revanche d'une attaque) ;
+// { texte, faire() }, un petit bouton dans la ligne, qui récupère tout puis agit, comme la Revanche d'une attaque), ou
+// { lot: [{ icone, texte }] } : des pastilles côte à côte, une par ressource (les gains, V3-R1) ;
 // actions : ce qu'elle propose de faire, [{ id, texte, cible }] (cible de montrer() : { batiment }, { quartier }
 // ou { fenetre, onglet }) ; la fenêtre garde la plus utile, d'après les priorités des données ;
 // recuperer : ce que fait « Tout récupérer » pour cette partie (les gains entrent dans le stock).
@@ -70,6 +71,7 @@ function calculer(absence) {
 
 function enLigne(ligne) {
   if (typeof ligne === 'string') return { texte: ligne, icone: null, bouton: null };
+  if (ligne.lot) return { texte: ligne.lot.map((piece) => piece.texte).join(' '), lot: ligne.lot };
   return { texte: ligne.texte, icone: ligne.icone ?? null, bouton: ligne.bouton ?? null };
 }
 
@@ -141,11 +143,12 @@ function conduire(cible) {
 
 // ----- La fenêtre -----
 
+// « Absence : 5 h », « Absence : 1 j 3 h », « Absence : 2 h 12 min » : neutre, sans les zéros (V3-R1, A27).
 function texteDeLaDuree(secondesAbsent) {
   const { jours, heures, minutes } = decouperDuree(secondesAbsent * MILLISECONDES_PAR_SECONDE);
-  if (jours > 0) return texte(ZONE, 'absence.duree.jours', { j: jours, h: heures });
-  if (heures > 0) return texte(ZONE, 'absence.duree.heures', { h: heures, m: minutes });
-  return texte(ZONE, 'absence.duree.minutes', { m: minutes });
+  const morceaux = [['j', jours], ['h', heures], ['min', jours > 0 ? 0 : minutes]].filter(([, n]) => n > 0);
+  const duree = morceaux.map(([unite, n]) => texte(ZONE, `absence.duree.${unite}`, { n })).join(' ') || texte(ZONE, 'absence.duree.min', { n: 0 });
+  return texte(ZONE, 'absence.duree', { duree });
 }
 
 // L'accueil du mentor après une longue absence (phase 7, mission Jorys 6) : socle/progression donne la fonction qui
@@ -174,7 +177,12 @@ function boutonDeLaLigne({ texte: libelle, faire }, donnees, signal) {
   return element;
 }
 
-function ligneDeLaPartie({ texte: phrase, icone, bouton }, donnees, signal) {
+function pastille({ icone, texte: nombre }) {
+  return creer('span.absence-piece', {}, [creer('img.absence-icone', { src: new URL(icone, RACINE_DU_DEPOT).href, alt: '' }), creer('span', { texte: nombre })]);
+}
+
+function ligneDeLaPartie({ texte: phrase, icone, bouton, lot }, donnees, signal) {
+  if (lot) return creer('li.absence-ligne.absence-lot', {}, lot.map(pastille));
   const image = icone ? creer('img.absence-icone', { src: new URL(icone, RACINE_DU_DEPOT).href, alt: '' }) : null;
   const action = bouton ? boutonDeLaLigne(bouton, donnees, signal) : null;
   return creer('li.absence-ligne', {}, [image, creer('span', { texte: phrase }), action]);
@@ -202,17 +210,40 @@ function piedDeLaFenetre(donnees, signal) {
   return creer('div.absence-pied', {}, [tout, aller]);
 }
 
+// La fenêtre tient sans défiler (V3-R1) : tant qu'elle déborde, la dernière partie encore dépliée se replie (les gains
+// restent ouverts) ; son titre reste, on la déplie d'un toucher.
+function ancetreQuiDefile(element) {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowY)) return parent;
+  }
+  return null;
+}
+
+function replierCeQuiDeborde(carte) {
+  const defilant = ancetreQuiDefile(carte);
+  if (!defilant) return;
+  const deborde = () => defilant.scrollHeight > defilant.clientHeight + 1;
+  for (const partie of [...carte.querySelectorAll('.absence-partie[open]')].reverse()) {
+    if (!deborde()) return;
+    if (partie.dataset.partie !== 'gains') partie.open = false;
+  }
+}
+
 // Une fenêtre qui attend une réponse : la fermer (toucher à côté, croix, Retour) récupère aussi tout.
 // Le titre est celui de la fenêtre ; l'accueil du mentor vient en tête de son contenu.
 function monter(donnees, signal) {
   const { secondesAbsent, parties } = donnees.resume;
-  return creer('div.absence-carte', {}, [
-    blocDeLAccueil(secondesAbsent),
+  // La durée n'est dite qu'une fois : par le mentor quand il accueille, sinon sous le titre.
+  const accueil = blocDeLAccueil(secondesAbsent);
+  const carte = creer('div.absence-carte.absence-retour', {}, [
+    accueil,
     creer('h2.absence-titre', { texte: texte(ZONE, 'absence.titre') }),
-    secondesAbsent > 0 ? creer('p.absence-duree', { texte: texteDeLaDuree(secondesAbsent) }) : null,
+    secondesAbsent > 0 && !accueil ? creer('p.absence-duree', { texte: texteDeLaDuree(secondesAbsent) }) : null,
     ...parties.map((partie) => blocDeLaPartie(partie, donnees, signal)),
     piedDeLaFenetre(donnees, signal),
   ]);
+  requestAnimationFrame(() => replierCeQuiDeborde(carte));
+  return carte;
 }
 
 // ----- Le retour -----

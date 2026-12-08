@@ -17,9 +17,11 @@ import {
   choisirLaLangue, envoyerLaPartie, LANGUES, langueDuJeu, lireDonnees, modeDeLaPartie, quitterLaCommune, sauvegarder, texte,
 } from '../noyau/noyau.js';
 import { reglerLesPreferences } from '../effets/effets.js';
+import { reglerLEntonnoir } from '../noyau/entonnoir.js';
 import { rejouerLeTutoriel } from '../progression/progression.js';
 import { creer } from './elements.js';
 import { ligneSignalerUnProbleme } from './gel.js';
+import { reglageDesNotifications } from './notifications.js';
 import { estInstalle, estIphone, peutProposer, proposerInstallation, quandInstallationChange } from './installation.js';
 import { sectionDeLaCommune } from './multijoueur.js';
 import { PANNEAU_DES_PARAMETRES } from './noms.js';
@@ -28,7 +30,7 @@ import { surTap } from './tap.js';
 
 const ZONE = 'socle/interface';
 const CLE = 'jeu-du-royaume.preferences';
-const PAR_DEFAUT = { musique: 1, bruitages: 1, vibrations: true, noms: 'toujours', effetsReduits: false, economie: false, gaucher: false, grandTexte: false };
+const PAR_DEFAUT = { musique: 1, bruitages: 1, vibrations: true, noms: 'toujours', effetsReduits: false, economie: false, gaucher: false, grandTexte: false, mesure: true };
 
 function reglages() {
   return lireDonnees(ZONE).accueilDuJeu;
@@ -51,16 +53,19 @@ function changerPreference(nom, valeur) {
   }
   reglerLesPreferences({ [nom]: valeur });
   appliquerLeConfort();
+  if (nom === 'mesure') reglerLEntonnoir(valeur);
 }
 
 // Confort (V2, G3+) : « Mode gaucher » (le joystick et les boutons d'action passent de l'autre côté : la classe
 // gaucher sur #interface, lue par les feuilles de style et par joystick.js) et « Grand texte » (l'unité de texte
 // --ut grandit de confort.grandTexte, data/socle/interface). Gardés sur ce téléphone, comme les réglages du son.
+// « Effets réduits » pose aussi la classe effets-reduits : les boutons ne rebondissent plus (interface.css, V3-PA2).
 function appliquerLeConfort() {
   const interface_ = document.getElementById('interface');
   if (!interface_) return;
-  const { gaucher, grandTexte } = lirePreferences();
+  const { gaucher, grandTexte, effetsReduits } = lirePreferences();
   interface_.classList.toggle('gaucher', Boolean(gaucher));
+  interface_.classList.toggle('effets-reduits', Boolean(effetsReduits));
   interface_.classList.toggle('grand-texte', Boolean(grandTexte));
   interface_.style.setProperty('--grand-texte', grandTexte ? String(lireDonnees(ZONE).confort.grandTexte) : '1');
 }
@@ -69,6 +74,7 @@ function appliquerLeConfort() {
 export function appliquerLesPreferences() {
   reglerLesPreferences(lirePreferences());
   appliquerLeConfort();
+  reglerLEntonnoir(lirePreferences().mesure);
 }
 
 function bouton(classe, contenu, auTap, signal) {
@@ -196,6 +202,8 @@ export function contenuDesParametres({ enPartie = false, fermer = PANNEAU_DES_PA
     interrupteur('economie', signal),
     interrupteur('gaucher', signal),
     interrupteur('grandTexte', signal),
+    interrupteur('mesure', signal),
+    ...(enPartie ? reglageDesNotifications(signal) : []),
     creer('h3', { texte: texte(ZONE, 'parametres.installer') }),
     installation,
     ...(enPartie ? boutonsDeLaPartie(signal, { fermer, avecRetour }) : []),

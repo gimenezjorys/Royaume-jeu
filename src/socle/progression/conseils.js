@@ -46,11 +46,11 @@ function minuscule(phrase) {
   return phrase.charAt(0).toLowerCase() + phrase.slice(1);
 }
 
-// « 2 j et 3 h », « 1 h 20 min », « 12 min », « 40 s ».
+// « 2 j et 3 h », « 2 j », « 1 h 20 min », « 5 h », « 12 min », « 40 s » : jamais de zéro à la fin.
 export function dureeEnClair(secondes) {
   const { jours, heures, minutes, secondes: reste } = decouperDuree(secondes * MILLISECONDES_PAR_SECONDE);
-  if (jours > 0) return replique('aide.duree.jours', { j: jours, h: heures });
-  if (heures > 0) return replique('aide.duree.heures', { h: heures, m: minutes });
+  if (jours > 0) return replique(heures > 0 ? 'aide.duree.jours' : 'aide.duree.jours_ronds', { j: jours, h: heures });
+  if (heures > 0) return replique(minutes > 0 ? 'aide.duree.heures' : 'aide.duree.heures_rondes', { h: heures, m: minutes });
   if (minutes > 0) return replique('aide.duree.minutes', { m: minutes });
   return replique('aide.duree.secondes', { s: Math.max(1, reste) });
 }

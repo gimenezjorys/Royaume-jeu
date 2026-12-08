@@ -32,12 +32,20 @@ export function raisonDeNePasMettreDEngrais(idBatiment) {
   return null;
 }
 
-// Met une dose : paie 1 engrais du stock et rallonge la durée.
+// Les doses qu'un toucher pose : au plus dosesParToucher, autant qu'il y en a et qu'il en tient avant le maximum.
+function dosesAPoser(idBatiment) {
+  const { ressource, secondes, secondesMax, dosesParToucher } = reglages();
+  const place = Math.floor((secondesMax - engraisRestant(idBatiment)) / secondes);
+  return Math.max(0, Math.min(dosesParToucher, Math.floor(quantite(ressource)), place));
+}
+
+// Met les doses d'un toucher (C-D17 : jusqu'à six d'un coup) : les paie dans le stock et rallonge la durée.
 function jouerMettreDeLEngrais(idBatiment) {
   if (raisonDeNePasMettreDEngrais(idBatiment)) return false;
   const { ressource, secondes } = reglages();
-  retirer(ressource, 1);
-  batiment(idBatiment).engraisJusqua = tempsDeJeu() + engraisRestant(idBatiment) + secondes;
+  const doses = dosesAPoser(idBatiment);
+  retirer(ressource, doses);
+  batiment(idBatiment).engraisJusqua = tempsDeJeu() + engraisRestant(idBatiment) + secondes * doses;
   emettre('engrais_mis', { id: idBatiment, secondes: engraisRestant(idBatiment) });
   return true;
 }

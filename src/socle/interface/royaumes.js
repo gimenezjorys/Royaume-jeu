@@ -8,17 +8,18 @@
 // La fiche d'un joueur : rang, renommée, guilde, alliance ; Visiter (son village, en lecture seule), Attaquer, l'alliance,
 // inviter dans sa guilde. Rien n'est affiché sans compte, ni tant que le serveur ne connaît pas ces fonctions (GET /sante).
 // Tout est du kit (creer, surTap, .bouton) ; un pseudo ou un nom de guilde est toujours posé en texte, jamais en HTML.
-// Règle « on cache, on ne retire pas » (piège 21) : le bouton de la barre est caché, jamais retiré.
+// Règle « on cache, on ne retire pas » (piège 22) : le bouton de la barre est caché, jamais retiré.
 
 import { attaquerLaCopie, blocDeDiplomatie, revoirLAttaque, voisinsDuMonde } from '../../guerre/guerre.js';
 import { declarerFacteurDeProduction, nomDeRessource, offresEnGemmes, quantite } from '../economie/economie.js';
 import { imageDe } from '../effets/effets.js';
 import {
-  attaquesEnLigne, bloquerAuSalon, bloquesAuSalon, chercherDesGuildes, chercherDesRoyaumes, classementDesGuildes, direAuSalon, ecouter, etat, fermerLeSalon, ficheDuRoyaume,
+  attaquesEnLigne, bloquerAuSalon, bloquesAuSalon, chercherDesGuildes, chercherDesRoyaumes, classementDeRenommee, classementDesGuildes, direAuSalon, ecouter, etat, fermerLeSalon, ficheDuRoyaume,
   gesteDeGuilde, guildesEnLigne, invitationsDeGuilde, lireDonnees, lireLeGrandLivre, lireMaGuilde, maGuilde, messagesDuSalon, ouvrirLeSalon, pseudoConnecte, rapportsDesAttaques,
   signalerAuSalon, texte, formatDeLaLangue,
 } from '../noyau/noyau.js';
 import { ouvrirLaVisite } from '../rendu/rendu.js';
+import { demanderLeCompte } from './compte.js';
 import { creer } from './elements.js';
 import { afficherMessage } from './messages.js';
 import { PANNEAU_DES_ROYAUMES, PANNEAU_DU_JOUEUR } from './noms.js';
@@ -27,7 +28,7 @@ import { placeDansLaBarre } from './places.js';
 import { surTap } from './tap.js';
 
 const ZONE = 'socle/interface';
-const ONGLETS = ['guilde', 'royaumes', 'attaques'];
+const ONGLETS = ['guilde', 'royaumes', 'attaques', 'classement'];
 const MS_HEURE = 3600000;
 
 function regles() {
@@ -75,6 +76,17 @@ function pourcent(part) {
 
 // ----- La fiche d'un joueur -----
 
+// V3-PA7 : la pastille d'un royaume de la machine (machine : vrai, serveur/cloudflare/voisins.js), et sa feuille.
+const FEUILLE = new URL('./royaumes.css', import.meta.url).href;
+
+function poserLaFeuille() {
+  if (!document.querySelector(`link[href="${FEUILLE}"]`)) document.head.append(creer('link', { rel: 'stylesheet', href: FEUILLE }));
+}
+
+function pastilleDeLaMachine() {
+  return creer('span.royaumes-machine', { texte: texte(ZONE, 'royaumes.machine') });
+}
+
 function ouvrirLaFiche(pseudo) {
   ouvrirPanneau(PANNEAU_DU_JOUEUR, { pseudo });
 }
@@ -92,31 +104,35 @@ function remplirLaFiche(corps, fiche, signal) {
   const voisin = { pseudo: fiche.pseudo, copie: fiche.copie, allie: fiche.allies, bouclier: fiche.bouclier };
   const moi = maGuilde();
   const heures = fiche.bouclier ? Math.max(1, Math.ceil((fiche.bouclier - Date.now()) / MS_HEURE)) : 0;
+  // Un royaume de la machine : ni guilde, ni alliance, ni invitation ; on le visite et on l'attaque.
+  const machine = Boolean(fiche.machine);
   const lignes = [
+    machine ? creer('p.royaumes-ligne', {}, [pastilleDeLaMachine(), creer('span', { texte: texte(ZONE, 'joueur.machine') })]) : null,
     ligne('joueur.rang', { rang: nomDuRang(fiche.rang), renommee: fiche.renommee }),
     fiche.copie?.nom ? ligne('joueur.royaume', { nom: fiche.copie.nom }) : null,
-    fiche.guilde ? creer('p.royaumes-ligne', {}, [blason(fiche.guilde.blason), creer('span', { texte: texte(ZONE, 'joueur.guilde', { nom: fiche.guilde.nom }) })]) : ligne('joueur.sans_guilde'),
-    ligne('joueur.alliance', { etat: diplomatie.etat }),
+    machine ? null : fiche.guilde ? creer('p.royaumes-ligne', {}, [blason(fiche.guilde.blason), creer('span', { texte: texte(ZONE, 'joueur.guilde', { nom: fiche.guilde.nom }) })]) : ligne('joueur.sans_guilde'),
+    machine ? null : ligne('joueur.alliance', { etat: diplomatie.etat }),
     heures ? ligne('joueur.bouclier', { h: heures }) : null,
-    ...diplomatie.lignes.map((l) => creer('p.royaumes-ligne', { texte: `${l.libelle} : ${l.valeur}` })),
+    ...(machine ? [] : diplomatie.lignes.map((l) => creer('p.royaumes-ligne', { texte: `${l.libelle} : ${l.valeur}` }))),
   ];
   const actions = [
     bouton('joueur.visiter', () => { fermerPanneau(PANNEAU_DU_JOUEUR); fermerPanneau(PANNEAU_DES_ROYAUMES); ouvrirLaVisite(fiche); }, signal),
     fiche.allies ? null : bouton('joueur.attaquer', () => { fermerPanneau(PANNEAU_DU_JOUEUR); fermerPanneau(PANNEAU_DES_ROYAUMES); attaquerLaCopie(voisin); }, signal, { desactive: Boolean(fiche.refus && fiche.refus !== 'equipe') }),
     // Alliés par la guilde : pas d'alliance à proposer en plus.
-    ...(fiche.allies && !fiche.alliance ? [] : diplomatie.actions ?? [diplomatie.action]).filter(Boolean).map((action) => {
+    ...(machine || (fiche.allies && !fiche.alliance) ? [] : diplomatie.actions ?? [diplomatie.action]).filter(Boolean).map((action) => {
       const element = creer('button.bouton.secondaire', { type: 'button', texte: action.texte });
       surTap(element, action.faire, signal);
       return element;
     }),
-    moi && moi.role !== 'membre' && !fiche.guilde && !fiche.pseudo.startsWith('#')
+    moi && moi.role !== 'membre' && !fiche.guilde && !machine && !fiche.pseudo.startsWith('#')
       ? bouton('joueur.inviter', async () => { const reponse = await gesteDeGuilde('inviter', { pseudo: fiche.pseudo }); if (reponse.ok) afficherMessage(ZONE, 'guilde.invite', { nom }); else direLeRefus('guilde.refus', reponse.raison); }, signal, { classe: '.secondaire' })
       : null,
   ];
-  corps.replaceChildren(...[...lignes, fiche.refus && fiche.refus !== 'allies' ? ligne(`joueur.refus.${fiche.refus}`, { nom }, '.royaumes-note') : null, creer('div.royaumes-actions', {}, actions.filter(Boolean))].filter(Boolean));
+  corps.replaceChildren(...[...lignes.filter(Boolean), fiche.refus && fiche.refus !== 'allies' ? ligne(`joueur.refus.${fiche.refus}`, { nom }, '.royaumes-note') : null, creer('div.royaumes-actions', {}, actions.filter(Boolean))].filter(Boolean));
 }
 
 function monterLaFiche({ pseudo }, signal) {
+  poserLaFeuille();
   const corps = creer('div.royaumes-corps', {}, [ligne('royaumes.attente')]);
   ficheDuRoyaume(pseudo).then((fiche) => {
     if (signal.aborted) return;
@@ -126,14 +142,26 @@ function monterLaFiche({ pseudo }, signal) {
   return creer('section.royaumes.royaumes-fiche', {}, [creer('h2', { texte: String(pseudo).replace('#', '') }), corps]);
 }
 
+// Sans compte ni serveur : l'avis, et un bouton qui crée le compte là, tout de suite (demande de V3-PA2, B18).
+function avisSansCompte(cle, signal) {
+  if (pseudoConnecte()) return ligne(cle);
+  const creerLeCompte = async () => {
+    if ((await demanderLeCompte()) !== 'connecte') return;
+    fermerPanneau(PANNEAU_DES_ROYAUMES);
+    ouvrirLesRoyaumes();
+  };
+  return creer('div.royaumes-bloc', {}, [ligne(cle), creer('div.royaumes-actions', {}, [bouton('accueil.creer', creerLeCompte, signal)])]);
+}
+
 // ----- L'onglet Royaumes -----
 
 function ligneDeRoyaume(royaume, signal) {
   return creer('li.royaumes-element', {}, [
     royaume.guilde ? blason(royaume.guilde.blason) : creer('span.royaumes-blason'),
     nomTouchable(royaume.pseudo, signal),
+    royaume.machine ? pastilleDeLaMachine() : null,
     creer('span.royaumes-detail', { texte: texte(ZONE, 'royaumes.detail', { rang: nomDuRang(royaume.rang), renommee: royaume.renommee ?? '?' }) }),
-  ]);
+  ].filter(Boolean));
 }
 
 function ongletRoyaumes(signal) {
@@ -175,7 +203,7 @@ function ongletAttaques(signal) {
   const corps = creer('div.royaumes-onglet', {}, [ligne('royaumes.attente')]);
   rapportsDesAttaques().then((reponse) => {
     if (signal.aborted) return;
-    if (!reponse) return void corps.replaceChildren(ligne('attaques.hors_ligne'));
+    if (!reponse) return void corps.replaceChildren(avisSansCompte('attaques.hors_ligne', signal));
     const heures = reponse.bouclier ? Math.max(1, Math.ceil((reponse.bouclier - Date.now()) / MS_HEURE)) : 0;
     corps.replaceChildren(
       ligne('attaques.restantes', { n: reponse.restantes }),
@@ -225,10 +253,14 @@ function sansGuilde(reponse, redessiner, signal) {
     afficherMessage(ZONE, retour.guilde ? 'guilde.entree' : 'guilde.demandee', { nom: guilde.nom });
     return redessiner();
   };
+  // Champ vide : les guildes ouvertes, proposées sans rien taper (V3-PA7) ; sinon, celles dont le nom commence ainsi.
+  const sousTitre = creer('p.royaumes-note');
   const chercher = async () => {
-    const trouvees = await chercherDesGuildes(champ.value.trim().toLowerCase());
+    const nom = champ.value.trim().toLowerCase();
+    const trouvees = await chercherDesGuildes(nom);
     if (signal.aborted) return;
-    liste.replaceChildren(...(trouvees.length ? trouvees.map((g) => ligneDeGuilde(g, signal, bouton('guilde.demander', () => demander(g), signal, { classe: '.secondaire', desactive: g.membres >= g.max }))) : [creer('li.royaumes-vide', { texte: texte(ZONE, 'guilde.aucune') })]));
+    sousTitre.textContent = texte(ZONE, nom ? 'guilde.resultats' : 'guilde.ouvertes');
+    liste.replaceChildren(...(trouvees.length ? trouvees.map((g) => ligneDeGuilde(g, signal, bouton('guilde.demander', () => demander(g), signal, { classe: '.secondaire', desactive: g.membres >= g.max }))) : [creer('li.royaumes-vide', { texte: texte(ZONE, nom ? 'guilde.aucune' : 'guilde.aucune_ouverte') })]));
   };
   champ.addEventListener('keydown', (evenement) => { if (evenement.key === 'Enter') chercher(); }, { signal });
   chercher();
@@ -241,7 +273,7 @@ function sansGuilde(reponse, redessiner, signal) {
   return creer('div.royaumes-onglet', {}, [
     reponse.invitations?.length ? creer('div.royaumes-bloc', {}, [creer('h3', { texte: texte(ZONE, 'guilde.invitations') }), creer('ul.royaumes-liste', {}, reponse.invitations.map((g) => ligneDeGuilde(g, signal, creer('div.royaumes-actions', {}, [bouton('guilde.rejoindre', () => repondre(g, true), signal), bouton('guilde.decliner', () => repondre(g, false), signal, { classe: '.secondaire' })]))))]) : null,
     reponse.demandes?.length ? ligne('guilde.demande_en_cours', { nom: reponse.demandes[0].nom }, '.royaumes-note') : null,
-    creer('div.royaumes-bloc', {}, [creer('h3', { texte: texte(ZONE, 'guilde.rejoindre.titre') }), creer('div.royaumes-recherche', {}, [champ, bouton('royaumes.trouver', chercher, signal)]), liste]),
+    creer('div.royaumes-bloc', {}, [creer('h3', { texte: texte(ZONE, 'guilde.rejoindre.titre') }), creer('div.royaumes-recherche', {}, [champ, bouton('royaumes.trouver', chercher, signal)]), sousTitre, liste]),
     formulaireDeCreation(redessiner, signal),
   ].filter(Boolean));
 }
@@ -412,7 +444,7 @@ function ongletGuilde(signal) {
     const local = enCours.signal;
     const reponse = await lireMaGuilde();
     if (signal.aborted || local.aborted) return;
-    if (!reponse) return void corps.replaceChildren(ligne('guilde.hors_ligne'));
+    if (!reponse) return void corps.replaceChildren(avisSansCompte('guilde.hors_ligne', local));
     corps.replaceChildren(reponse.guilde ? maGuildeOuverte(reponse.guilde, redessiner, local) : sansGuilde(reponse, redessiner, local));
   };
   redessiner();
@@ -422,11 +454,55 @@ function ongletGuilde(signal) {
   return corps;
 }
 
+// ----- L'onglet Classement (V3-PA7) : les royaumes par renommée et les guildes de la saison, avec sa place -----
+
+function ligneDeRenommee(royaume, rang, moi, signal) {
+  return creer(`li.royaumes-element${royaume.pseudo === moi ? '.moi' : ''}`, {}, [
+    creer('span.royaumes-place', { texte: texte(ZONE, 'classement.rang', { n: rang }) }),
+    nomTouchable(royaume.pseudo, signal),
+    creer('span.royaumes-detail', { texte: texte(ZONE, 'royaumes.detail', { rang: nomDuRang(royaume.rang), renommee: royaume.renommee }) }),
+  ]);
+}
+
+function blocDesRoyaumes(signal) {
+  const liste = creer('ol.royaumes-liste', {}, [creer('li.royaumes-vide', { texte: texte(ZONE, 'classement.attente') })]);
+  const place = creer('p.royaumes-note');
+  classementDeRenommee().then((classement) => {
+    if (signal.aborted) return;
+    const lignes = classement?.liste ?? [];
+    liste.replaceChildren(...(lignes.length ? lignes.map((r, i) => ligneDeRenommee(r, i + 1, classement.moi?.pseudo, signal)) : [creer('li.royaumes-vide', { texte: texte(ZONE, 'classement.vide') })]));
+    const moi = classement?.moi;
+    place.textContent = moi?.place ? texte(ZONE, 'classement.royaumes.place', { n: moi.place, renommee: moi.renommee }) : texte(ZONE, 'classement.royaumes.sans_place');
+  });
+  return creer('div.royaumes-bloc', {}, [creer('h3', { texte: texte(ZONE, 'classement.royaumes.titre') }), place, liste]);
+}
+
+function blocDesGuildes(signal) {
+  const liste = creer('ol.royaumes-liste', {}, [creer('li.royaumes-vide', { texte: texte(ZONE, 'classement.attente') })]);
+  const place = creer('p.royaumes-note');
+  classementDesGuildes().then((reponse) => {
+    if (signal.aborted) return;
+    const lignes = reponse?.liste ?? [];
+    liste.replaceChildren(...(lignes.length ? lignes.map((g, i) => creer(`li.royaumes-element${g.id === reponse.mienne ? '.moi' : ''}`, {}, [
+      creer('span.royaumes-place', { texte: texte(ZONE, 'classement.rang', { n: i + 1 }) }), blason(g.blason), creer('strong', { texte: g.nom }),
+      creer('span.royaumes-detail', { texte: texte(ZONE, 'guilde.guerre.points', { n: g.points }) }),
+    ])) : [creer('li.royaumes-vide', { texte: texte(ZONE, 'guilde.guerre.sans_points') })]));
+    const mienne = reponse?.maPlace;
+    place.textContent = !mienne ? texte(ZONE, 'classement.guildes.sans') : mienne.place ? texte(ZONE, 'classement.guildes.place', { n: mienne.place, points: mienne.points }) : texte(ZONE, 'classement.guildes.sans_points');
+  });
+  return creer('div.royaumes-bloc', {}, [creer('h3', { texte: texte(ZONE, 'classement.guildes.titre') }), place, liste]);
+}
+
+function ongletClassement(signal) {
+  return creer('div.royaumes-onglet', {}, [blocDesRoyaumes(signal), blocDesGuildes(signal)]);
+}
+
 // ----- La fenêtre et son bouton -----
 
-const MONTEURS = { guilde: ongletGuilde, royaumes: ongletRoyaumes, attaques: ongletAttaques };
+const MONTEURS = { guilde: ongletGuilde, royaumes: ongletRoyaumes, attaques: ongletAttaques, classement: ongletClassement };
 
 function monterLesRoyaumes({ onglet } = {}, signal) {
+  poserLaFeuille();
   let ouvert = ONGLETS.includes(onglet) ? onglet : ONGLETS[0];
   let fermeture = null;
   const contenu = creer('div.profil-contenu.royaumes-contenu');

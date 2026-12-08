@@ -1,18 +1,23 @@
-// Quêtes du jour, reprises de Fort Boutique : chaque jour réel, N quêtes tirées parmi des fiches, avec le même tirage
-// pour tout le monde le même jour (graine = numéro du jour), et un changement gratuit par jour.
+// Quêtes du jour, reprises de Fort Boutique : chaque jour réel, N quêtes tirées parmi des fiches (graine = numéro du jour),
+// et un changement gratuit par jour. V3-JB2 (F5) : une quête de chaque domaine ouvert (boutique, guerre, ville, en ligne),
+// jamais une fiche de la veille (hier) ; une fiche dont l'événement n'est pas encore déclaré attend sans erreur.
 // Fiches : data/socle/progression/equilibrage.json, clé quetesDuJour. Une fiche compte un événement du jeu.
-// L'état est etat.socle.progression.quetes : { jour, liste: [{ id, cible, fait, reclamee }], changements }.
+// L'état est etat.socle.progression.quetes : { jour, liste: [{ id, cible, fait, reclamee }], changements, hier: [ids], coffre }
+// (coffre : vrai quand le coffre du jour est ouvert ; V3-JB2, P2).
 // Phase 8 (mission Jorys 6, T26) : une quête donne parfois en plus un petit accélérateur (clé accelerateurs.tirages des
 // données), tiré d'après le jour et la quête : rien à garder dans l'état, et la carte le montre d'avance.
 
-import { emettre, lireDonnees, partieDe } from '../noyau/noyau.js';
-import { donnerLeLot, reunirLesLots } from './recompenses.js';
+import { emettre, lireDonnees, maGuilde, partieDe } from '../noyau/noyau.js';
+import { EVENEMENTS } from '../noyau/evenements.js';
+import { donnerLeLot, lotALEchelle, reunirLesLots } from './recompenses.js';
 
 const ZONE = 'socle/progression';
 
 export function quetesNeuves() {
-  return { jour: -1, liste: [], changements: 0 };
+  return { jour: -1, liste: [], changements: 0, hier: [], coffre: false };
 }
+
+const evenementsDeclares = new Set(Object.values(EVENEMENTS).flat().map((evenement) => evenement.nom));
 
 // Générateur de nombres reproductible : même graine, même suite.
 export function creerAleatoire(graine) {
@@ -46,19 +51,42 @@ export function ficheDeQuete(id) {
   return reglages().fiches.find((fiche) => fiche.id === id) || null;
 }
 
+// Un domaine est ouvert quand son système est dévoilé (la liste de l'état : importer devoilement.js ici ferait un cycle
+// d'imports) et, s'il le demande, quand le joueur a une guilde.
+function domaineOuvert(id) {
+  const domaine = reglages().domaines[id];
+  if (!domaine) return false;
+  if (domaine.devoile && !(partieDe(ZONE).devoiles ?? []).includes(domaine.devoile)) return false;
+  return !domaine.guilde || Boolean(maGuilde());
+}
+
+// Les fiches qu'on peut tirer aujourd'hui : domaine ouvert, événement déclaré.
+function fichesOuvertes() {
+  return reglages().fiches.filter((fiche) => evenementsDeclares.has(fiche.evenement) && domaineOuvert(fiche.domaine));
+}
+
 function nouvelleQuete(fiche, palier) {
   return { id: fiche.id, cible: Math.max(1, Math.floor(fiche.base + (fiche.parPalier || 0) * palier)), fait: 0, reclamee: false };
 }
 
-// Tire les quêtes d'un jour. palier = avancement du joueur, qui augmente les quantités demandées.
-export function tirerQuetesDuJour(numeroDuJour, palier = 0) {
+// Tire les quêtes d'un jour : une par domaine ouvert, puis d'autres jusqu'à parJour, sans les fiches de hier (ids).
+// palier = avancement du joueur, qui augmente les quantités demandées.
+export function tirerQuetesDuJour(numeroDuJour, palier = 0, hier = []) {
   const aleatoire = creerAleatoire(numeroDuJour * 7919 + 17);
-  return melanger(reglages().fiches, aleatoire).slice(0, reglages().parJour).map((fiche) => nouvelleQuete(fiche, palier));
+  const possibles = melanger(fichesOuvertes().filter((fiche) => !hier.includes(fiche.id)), aleatoire);
+  const tirees = [];
+  for (const domaine of Object.keys(reglages().domaines)) {
+    const fiche = possibles.find((f) => f.domaine === domaine);
+    if (fiche) tirees.push(fiche);
+  }
+  for (const fiche of possibles) if (tirees.length < reglages().parJour && !tirees.includes(fiche)) tirees.push(fiche);
+  return tirees.map((fiche) => nouvelleQuete(fiche, palier));
 }
 
-// Nouveau jour : nouvelles quêtes et changements remis à zéro.
+// Nouveau jour : nouvelles quêtes (pas celles de la veille) et changements remis à zéro.
 export function renouvelerLesQuetes(numeroDuJour, palier) {
-  Object.assign(quetes(), { jour: numeroDuJour, liste: tirerQuetesDuJour(numeroDuJour, palier), changements: 0 });
+  const hier = quetes().liste.map((quete) => quete.id);
+  Object.assign(quetes(), { jour: numeroDuJour, liste: tirerQuetesDuJour(numeroDuJour, palier, hier), changements: 0, hier, coffre: false });
 }
 
 export function changementsRestants() {
@@ -69,9 +97,11 @@ export function changementsRestants() {
 export function changerQuete(rang, palier) {
   const quete = quetes().liste[rang];
   if (!quete || quete.fait >= quete.cible || changementsRestants() <= 0) return false;
-  const presentes = new Set(quetes().liste.map((q) => q.id));
+  const exclues = new Set([...quetes().liste.map((q) => q.id), ...(quetes().hier || [])]);
   const aleatoire = creerAleatoire(quetes().jour * 104729 + quetes().changements * 31 + rang);
-  const fiche = melanger(reglages().fiches.filter((f) => !presentes.has(f.id)), aleatoire)[0];
+  const autres = melanger(fichesOuvertes().filter((f) => !exclues.has(f.id)), aleatoire);
+  // Une quête du même domaine d'abord, pour garder un domaine par jour.
+  const fiche = autres.find((f) => f.domaine === ficheDeQuete(quete.id)?.domaine) || autres[0];
   if (!fiche) return false;
   quetes().liste[rang] = nouvelleQuete(fiche, palier);
   quetes().changements += 1;
@@ -98,9 +128,9 @@ export function compterPourLesQuetes(nom, donnees) {
   }
 }
 
-// Les événements que les fiches de quêtes écoutent.
+// Les événements que les fiches de quêtes écoutent (seulement ceux déjà déclarés).
 export function evenementsDesQuetes() {
-  return new Set(reglages().fiches.map((fiche) => fiche.evenement));
+  return new Set(reglages().fiches.map((fiche) => fiche.evenement).filter((nom) => evenementsDeclares.has(nom)));
 }
 
 // Un nombre tiré du nom de la quête, pour la graine de son accélérateur.
@@ -119,19 +149,43 @@ export function accelerateurDeLaQuete(quete) {
   return {};
 }
 
-// Réclame une quête finie. bonus : facteur de série (0,1 = +10 %), pas sur l'accélérateur. Renvoie le lot reçu, ou null.
-export function reclamerQuete(rang, bonus = 0) {
+// Ce que la quête donnera (V3-JB2) : sa fiche à l'échelle du manoir, avec la série, plus son accélérateur rare.
+export function recompenseDeLaQuete(quete, bonus = 0, niveau = 1) {
+  const fiche = ficheDeQuete(quete.id);
+  return reunirLesLots(lotALEchelle(fiche.recompense, { parNiveau: reglages().parNiveauDuManoir, bonus, niveau }), accelerateurDeLaQuete(quete));
+}
+
+// Réclame une quête finie. bonus : facteur de série (0,1 = +10 %), pas sur l'accélérateur ; niveau : du manoir.
+// Renvoie le lot reçu, ou null.
+export function reclamerQuete(rang, bonus = 0, niveau = 1) {
   const quete = quetes().liste[rang];
   if (!quete || quete.reclamee || quete.fait < quete.cible) return null;
-  const lot = {};
-  for (const [id, nombre] of Object.entries(ficheDeQuete(quete.id).recompense)) lot[id] = Math.round(nombre * (1 + bonus));
   quete.reclamee = true;
-  const recompense = donnerLeLot(reunirLesLots(lot, accelerateurDeLaQuete(quete)));
+  const recompense = donnerLeLot(recompenseDeLaQuete(quete, bonus, niveau));
   emettre('quete_reclamee', { id: quete.id, recompense });
   return recompense;
 }
 
-// Nombre de quêtes finies et pas encore réclamées (pour une pastille).
+// Le coffre du jour (V3-JB2, P2) : { faites (quêtes finies, plafonnées), cible, lot, etat ('en_cours', 'pret', 'ouvert') }.
+export function coffreDuJour() {
+  const { quetes: cible, lot } = reglages().coffre;
+  const faites = Math.min(cible, quetes().liste.filter((q) => q.fait >= q.cible).length);
+  const etat = quetes().coffre ? 'ouvert' : faites >= cible ? 'pret' : 'en_cours';
+  return { faites, cible, lot, etat };
+}
+
+// Ouvre le coffre du jour s'il est prêt. Renvoie le lot reçu, ou null.
+export function ouvrirLeCoffreDuJour() {
+  const coffre = coffreDuJour();
+  if (coffre.etat !== 'pret') return null;
+  quetes().coffre = true;
+  const recompense = donnerLeLot(coffre.lot);
+  emettre('quete_reclamee', { id: 'coffre_du_jour', recompense });
+  return recompense;
+}
+
+// Nombre de quêtes finies et pas encore réclamées, coffre du jour compris (pour une pastille).
 export function quetesPretes() {
-  return quetes().liste.filter((q) => q.fait >= q.cible && !q.reclamee).length;
+  const pretes = quetes().liste.filter((q) => q.fait >= q.cible && !q.reclamee).length;
+  return pretes + (coffreDuJour().etat === 'pret' ? 1 : 0);
 }

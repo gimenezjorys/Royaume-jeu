@@ -6,12 +6,11 @@
 
 import { decouperDuree, lireDonnees, partieDe, tempsAvantJourSuivant, texte } from '../noyau/noyau.js';
 import { creer } from '../interface/interface.js';
-import { carteDeQuete, etatEcrit, lotEnIcones } from './cartes.js';
-import { reunirLesLots } from './recompenses.js';
+import { barreDeProgression, carteDeQuete, etatEcrit, lotEnIcones } from './cartes.js';
 import { cibleAMontrer, iconeDe, montrer } from './montrer.js';
 import { boutonDeCarte, declarerOnglet } from './panneauQuetes.js';
-import { accelerateurDeLaQuete, changementsRestants, ficheDeQuete } from './quetes.js';
-import { bonusDuJour, changerQueteDuJour, joursDuCalendrier, reclamerCalendrier, reclamerQueteDuJour } from './quotidien.js';
+import { changementsRestants, coffreDuJour, ficheDeQuete } from './quetes.js';
+import { bonusDuJour, changerQueteDuJour, joursDuCalendrier, ouvrirCoffreDuJour, reclamerCalendrier, reclamerQueteDuJour, recompenseDeLaQueteDuJour } from './quotidien.js';
 
 const ZONE = 'socle/progression';
 
@@ -26,11 +25,6 @@ function texteAccorde(cle, n) {
 
 function partie() {
   return partieDe(ZONE);
-}
-
-// Un lot avec le bonus de série du jour : ce que le joueur recevra vraiment.
-function avecLeBonus(lot) {
-  return Object.fromEntries(Object.entries(lot).map(([id, n]) => [id, Math.round(n * (1 + bonusDuJour()))]));
 }
 
 function blocDeLaSerie() {
@@ -51,7 +45,7 @@ export function casesDuCalendrier() {
   const courant = pret || suivant;
   const cases = jours.map((jour) => creer(`li.calendrier-case.calendrier-${jour.etat}${jour === courant ? '.calendrier-courant' : ''}`, { 'data-jour': jour.jour }, [
     creer('span.calendrier-numero', { texte: texte(ZONE, 'calendrier.jour', { n: jour.jour }) }),
-    lotEnIcones(avecLeBonus(jour.recompense)),
+    lotEnIcones(jour.recompense),
     jour.etat === 'recu' ? creer('span.calendrier-marque', { texte: texte(ZONE, 'calendrier.recu') }) : null,
   ]));
   return { liste: creer('ol.calendrier-cases', {}, cases), pret, suivant };
@@ -81,7 +75,7 @@ function carteDeLaQuete(quete, rang, rafraichir, signal) {
   const fiche = ficheDeQuete(quete.id);
   return carteDeQuete({
     icone: iconeDe(fiche) ?? lireDonnees(ZONE).carnets.icone, titre: texteAccorde(`quete.${quete.id}.objectif`, quete.cible), fait: quete.fait, cible: quete.cible,
-    recompense: reunirLesLots(avecLeBonus(fiche.recompense), accelerateurDeLaQuete(quete)), etat: quete.reclamee ? 'recue' : quete.fait >= quete.cible ? 'prete' : 'en_cours',
+    recompense: recompenseDeLaQueteDuJour(quete), etat: quete.reclamee ? 'recue' : quete.fait >= quete.cible ? 'prete' : 'en_cours',
     actions: actionsDeLaQuete(quete, fiche, rang, rafraichir, signal),
   });
 }
@@ -91,10 +85,25 @@ function texteDuTempsRestant() {
   return heures > 0 ? texte(ZONE, 'duree.heures', { h: heures, m: minutes }) : texte(ZONE, 'duree.minutes', { m: Math.max(1, minutes) });
 }
 
+// Le coffre du jour (V3-JB2, P2) : une barre 0/3 au-dessus des quêtes, son lot, et « Ouvrir » quand les trois sont finies.
+function blocDuCoffre(rafraichir, signal) {
+  const coffre = coffreDuJour();
+  const action = coffre.etat === 'pret'
+    ? boutonDeCarte('carte-reclamer', texte(ZONE, 'coffre_du_jour.ouvrir'), ouvrirCoffreDuJour, signal, rafraichir)
+    : etatEcrit(texte(ZONE, coffre.etat === 'ouvert' ? 'coffre_du_jour.ouvert' : 'coffre_du_jour.encore', { n: coffre.cible - coffre.faites }));
+  return creer(`div.jour-coffre.jour-coffre-${coffre.etat}`, {}, [
+    creer('span.jour-coffre-nom', { texte: texte(ZONE, 'coffre_du_jour.titre') }),
+    barreDeProgression(coffre.faites, coffre.cible),
+    lotEnIcones(coffre.lot),
+    action,
+  ]);
+}
+
 function blocDesQuetes(rafraichir, signal) {
   const liste = creer('ol.carte-liste', {}, partie().quetes.liste.map((quete, rang) => carteDeLaQuete(quete, rang, rafraichir, signal)));
   return creer('div.jour-quetes', {}, [
     creer('h3.jour-titre', { texte: texte(ZONE, 'quete.titre') }),
+    blocDuCoffre(rafraichir, signal),
     liste,
     creer('p.quetes-explication', { texte: texte(ZONE, 'quete.nouvelles', { temps: texteDuTempsRestant() }) }),
   ]);

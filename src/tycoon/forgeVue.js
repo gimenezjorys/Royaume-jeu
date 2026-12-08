@@ -1,5 +1,6 @@
 // L'écran de la forge (forge.js), ouvert par le bouton Forge de la fiche du forgeron : trois colonnes (arme, plastron,
-// casque) ; dans chacune, les trois qualités à forger et les pièces qu'on a, à améliorer. En haut, la pièce en cours.
+// casque) ; dans chacune, une carte par qualité à forger et par pièce qu'on a, son bouton dedans (B17). En haut, la
+// pièce en cours.
 // Textes : data/tycoon/textes.fr.json. Mise en page : forge.css.
 
 import { ecouter, lireDonnees, surChaqueTic, texte } from '../socle/noyau/noyau.js';

@@ -1,19 +1,21 @@
 // Les notifications sur le téléphone, jeu fermé, côté joueur (phase 7, mission Paulin 4) :
-// - la question, posée une fois par téléphone par le mentor, au bon moment : après le tutoriel (tutoriel_termine), ou au
-//   lancement d'une partie dont le tutoriel est fini, quand rien n'est ouvert et que le serveur répond ;
-// - le réglage pour les couper ou les remettre (bouton de l'écran du manoir, boutonDesNotifications) ;
+// - la question, posée une fois par téléphone par le mentor, au bon moment (V3-PA7) : après une première expédition
+//   (une étape de la carte franchie ou une route tenue), ou au lancement d'une partie qui en a déjà fait, quand rien
+//   n'est ouvert et que le serveur répond ;
+// - le réglage pour les couper ou les remettre (écran du manoir et Paramètres : boutonDesNotifications) ;
 // - les moments à venir, que le noyau envoie au serveur en quittant le jeu (declarerLesMoments) : fin d'un chantier
-//   (« Ta ferme a fini son amélioration. »), retour d'une expédition, entrepôt plein (d'après les gains hors ligne de
-//   l'économie), prochaine attaque (son annonce, avant la nuit).
+//   (« Ta ferme a fini son amélioration. »), retour des éclaireurs (le coffre d'exploration plein), quêtes du jour
+//   neuves (minuit en temps universel), le colporteur de passage, entrepôt plein (d'après les gains hors ligne de
+//   l'économie), prochaine attaque (son annonce, avant la nuit). Que des envies de revenir : jamais une perte.
 // Le temps d'un chantier ou d'une expédition est compté en secondes de jeu, qui valent des secondes réelles au rythme
 // normal. Réglages : data/socle/interface clé notifications ; limites et heures calmes : data/socle/noyau.
 
 import {
   activerLesRappels, choixDesRappels, couperLesRappels, declarerLesMoments, ecouter, estNuit, lireDonnees, partieDe,
-  rappelsActifs, rappelsDisponibles, rappelsPossibles, secondesAvantChangement, texte,
+  rappelsActifs, rappelsDisponibles, rappelsPossibles, secondesAvantChangement, tempsAvantJourSuivant, texte,
 } from '../noyau/noyau.js';
 import { gainsHorsLigne, placeLibre, plafond, productionTotaleParMinute } from '../economie/economie.js';
-import { attaqueAnnoncee, attaquesPermises, preavisSecondes } from '../../guerre/guerre.js';
+import { attaqueAnnoncee, attaquesPermises, etapesFranchies, preavisSecondes, secondesDuCoffre } from '../../guerre/guerre.js';
 import { mentor, tutorielEnCours } from '../progression/progression.js';
 import { afficherDialogue, dialogueOuvert, fermerDialogue } from './dialogue.js';
 import { creer } from './elements.js';
@@ -96,12 +98,32 @@ function prochaineAttaque() {
   return [{ type: 'attaque', dans: Math.max(0, dans), texte: texte(ZONE, 'notification.attaque') }];
 }
 
+// Le retour des éclaireurs : le coffre d'exploration atteint son plafond (data/guerre, clé coffre), s'il se remplit.
+function retourDesEclaireurs() {
+  if (etapesFranchies() <= 0) return [];
+  const plafond = lireDonnees('guerre').coffre.plafondHeures * SECONDES_PAR_HEURE;
+  const dans = plafond - secondesDuCoffre();
+  return dans > 0 ? [{ type: 'expedition', dans, texte: texte(ZONE, 'notification.expedition') }] : [];
+}
+
+// Les quêtes du jour neuves : minuit en temps universel (quotidien.js). Les heures calmes du serveur les gardent au matin.
+function quetesDuJour() {
+  const dans = tempsAvantJourSuivant() / MS_PAR_SECONDE;
+  return [{ type: 'quetes', dans, texte: texte(ZONE, 'notification.quetes') }];
+}
+
+// Le colporteur s'arrête chaque matin du jeu, une fois la partie rouverte : on le dit un peu après le départ du joueur.
+function colporteurDePassage() {
+  if (tutorielEnCours()) return [];
+  return [{ type: 'colporteur', dans: reglesDuNoyau().colporteurHeures * SECONDES_PAR_HEURE, texte: texte(ZONE, 'notification.colporteur') }];
+}
+
 // Tous les moments à venir, du plus proche au plus lointain, dans l'horizon et la limite des données du noyau :
 // [{ type, dans (secondes), texte }]. C'est ce que le téléphone envoie au serveur en quittant le jeu.
 export function momentsAVenir() {
   const { types, momentsMax, horizonHeures } = reglesDuNoyau();
   const horizon = horizonHeures * SECONDES_PAR_HEURE;
-  const moments = [...chantiers(), ...entrepotPlein(horizon), ...prochaineAttaque()];
+  const moments = [...chantiers(), ...retourDesEclaireurs(), ...quetesDuJour(), ...colporteurDePassage(), ...entrepotPlein(horizon), ...prochaineAttaque()];
   return moments.filter((moment) => types.includes(moment.type) && moment.dans <= horizon)
     .sort((a, b) => a.dans - b.dans)
     .slice(0, momentsMax)
@@ -158,7 +180,9 @@ async function essayerDeDemander() {
   if (disponibles && choixDesRappels() === null && !occupe()) poserLaQuestion();
 }
 
+// Seulement après une première expédition : le joueur sait alors ce qu'on lui rappellera.
 function prevoirLaQuestion() {
+  if (etapesFranchies() <= 0) return;
   if (questionPrevue || choixDesRappels() !== null || tutorielEnCours() || !rappelsPossibles()) return;
   questionPrevue = true;
   setTimeout(essayerDeDemander, reglages().questionSecondes * MS_PAR_SECONDE);
@@ -191,9 +215,16 @@ export function boutonDesNotifications(signal) {
   return bouton;
 }
 
+// Le réglage de la fenêtre Paramètres : rien là où les notifications ne peuvent pas exister (portail, navigateur ancien).
+export function reglageDesNotifications(signal) {
+  if (!rappelsPossibles()) return [];
+  const bouton = boutonDesNotifications(signal);
+  bouton.className = 'bouton secondaire parametres-notifications';
+  return [bouton];
+}
+
 // À appeler une fois, au démarrage.
 export function brancherLesNotifications() {
   declarerLesMoments(momentsAVenir);
-  ecouter('tutoriel_termine', prevoirLaQuestion);
-  ecouter('partie_chargee', prevoirLaQuestion);
+  for (const nom of ['etape_franchie', 'route_montee', 'partie_chargee']) ecouter(nom, prevoirLaQuestion);
 }

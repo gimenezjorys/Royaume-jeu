@@ -1,10 +1,17 @@
 // La simulation du combat, pure (V2, mission M ; docs/conception/13-multijoueur.md) : aucun import, ni Phaser, ni page,
 // ni état du jeu. Chaque fonction reçoit les données de la guerre (g : data/guerre/equilibrage.json) et ce qu'elle
-// change. Le jeu la conduit depuis combat.js (les combats contre l'IA gardent leur hasard, Math.random) ; le serveur
-// (serveur/cloudflare/attaques.js) rejoue avec elle un combat entre joueurs : même départ, même graine, mêmes gestes,
-// donc même issue.
-// Un combat : { temps, equipe, ennemis, protection, issue, marque, options }. Une unité : { cote, cle, uid, vie, vieMax,
+// change. Le jeu la conduit depuis combat.js ; le serveur (serveur/cloudflare/attaques.js) rejoue avec elle un combat
+// entre joueurs : même départ, même graine, mêmes gestes, donc même issue.
+// V3-JA2 : le hasard d'un combat (coup critique, esquive, variation des dégâts : clé combat.hasard) sort de sa graine
+// (c.graine, qui avance à chaque tirage) : deux combats de même départ, même graine et mêmes gestes ont la même issue.
+// Un combat contre l'IA sans graine en tire une au premier coup.
+// Les familles de l'équipe (familles.js) et les capacités des ennemis (capacitesEnnemies.js, V3 JA3) n'ont ici que leurs
+// points d'appel.
+// Un combat : { temps, equipe, ennemis, protection, protections, graine, issue, marque, options }. Une unité : { cote, cle, uid, vie, vieMax,
 // attaque, defense, vitesse, attente, ligne, couloir, competence, ultime, recharge, rechargeMax, pretDepuis, jauge }.
+
+import { appliquerLesFamilles, familleDeLaFiche } from './familles.js';
+import { creerLesCapacitesEnnemies } from './capacitesEnnemies.js';
 
 export const AVANT = 'avant';
 export const ARRIERE = 'arriere';
@@ -14,15 +21,49 @@ export const COULOIRS = ['haut', 'milieu', 'bas'];
 // ----- Le hasard à graine -----
 
 // Un générateur pseudo-aléatoire (mulberry32) : la même graine rend la même suite de nombres entre 0 et 1.
+const PAS_DE_LA_GRAINE = 0x6d2b79f5;
+
+function nombreDeLaGraine(a) {
+  let t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
 export function creerGenerateur(graine) {
   let a = (Number(graine) || 0) >>> 0;
   return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    a = (a + PAS_DE_LA_GRAINE) >>> 0;
+    return nombreDeLaGraine(a);
   };
+}
+
+// Le hasard d'un combat (V3-JA2) : le même générateur, dont l'état est la graine gardée dans le combat (c.graine). Elle
+// avance à chaque tirage : un combat repris, copié ou rejoué continue la même suite. Sans graine (un combat contre
+// l'IA), une graine est tirée ici.
+export function hasardDuCombat(c) {
+  if (!Number.isFinite(c.graine)) c.graine = Math.floor(Math.random() * 4294967296);
+  return () => {
+    c.graine = (c.graine + PAS_DE_LA_GRAINE) >>> 0;
+    return nombreDeLaGraine(c.graine);
+  };
+}
+
+// La graine du hasard d'un combat entre joueurs, tirée de celle de son départ (les premiers coups gardent leur suite).
+export function graineDeJoute(graine) {
+  return (((Number(graine) || 0) >>> 0) ^ 0x9e3779b9) >>> 0;
+}
+
+// La chance d'un coup critique (l'esprit de celui qui frappe) et d'une esquive (l'agilité de celui qui est visé),
+// entre 0 et 1 : clé combat.hasard. Servent au combat et à la fiche d'un héros.
+export function chanceDeCritiquePure(g, esprit) {
+  const regle = g.combat.hasard?.critique;
+  return regle ? Math.min(regle.max, regle.base + (esprit || 0) * regle.parEsprit) : 0;
+}
+
+export function chanceDEsquivePure(g, agilite) {
+  const regle = g.combat.hasard?.esquive;
+  return regle ? Math.min(regle.max, Math.max(0, (agilite || 0) - regle.seuil) * regle.parAgilite) : 0;
 }
 
 // ----- Statistiques d'un héros ou d'une bête -----
@@ -49,18 +90,35 @@ const arrondi = (valeur) => Math.round(valeur * 100) / 100;
 // Les statistiques d'un héros tel qu'il est dans la partie ({ id, niveau, etoiles, points: { stat: n }, equipement:
 // { emplacement: id } }) : la base de sa fiche à son niveau, ses points placés, ses étoiles (bonusParEtoile chacune, sauf
 // sur ce qui ne grandit pas), puis son équipement. Le jeu (heros.js) et le serveur font le même calcul.
-export function statistiquesDuHerosPures(g, heros) {
-  const stats = statistiquesDeBasePures(g, g.heros[heros.id], heros.niveau);
+// niveau (V3-JA4) : le niveau auquel il combat, quand la salle d'armes le porte plus haut que son niveau propre.
+export function statistiquesDuHerosPures(g, heros, niveau = heros.niveau) {
+  const stats = statistiquesDeBasePures(g, g.heros[heros.id], niveau);
   for (const [stat, n] of Object.entries(heros.points || {})) {
     for (const [nom, valeur] of Object.entries(g.progression.points[stat] || {})) stats[nom] = arrondi((stats[nom] ?? 0) + valeur * n);
   }
   const facteur = 1 + g.progression.etoiles.bonusParEtoile * (heros.etoiles || 0);
   for (const nom of STATISTIQUES) if (!NE_GRANDIT_PAS.includes(nom)) stats[nom] = Math.round(stats[nom] * facteur);
-  for (const idEquipement of Object.values(heros.equipement || {})) {
+  return avecLEquipement(g, stats, Object.values(heros.equipement || {}));
+}
+
+function avecLEquipement(g, stats, idsDEquipement) {
+  for (const idEquipement of idsDEquipement) {
     const fiche = idEquipement && !String(idEquipement).startsWith('_') ? g.equipements[idEquipement] : null;
     for (const [nom, valeur] of Object.entries(fiche?.bonus || {})) stats[ANCIENS_NOMS[nom] || nom] = arrondi((stats[ANCIENS_NOMS[nom] || nom] ?? 0) + valeur);
   }
   return stats;
+}
+
+// V3-JA4, la salle d'armes : le niveau partagé est celui du dernier des meneurs (g.salleDArmes.meneurs héros les plus
+// hauts). niveaux : le niveau propre de chaque héros du royaume. 0 tant qu'il n'y a pas assez de héros.
+export function niveauPartagePur(g, niveaux) {
+  const { meneurs } = g.salleDArmes;
+  return niveaux.length < meneurs ? 0 : [...niveaux].sort((a, b) => b - a)[meneurs - 1];
+}
+
+// V3-JA4 : une bête telle que la partie la garde ({ id, niveau, objet }) : la base de sa fiche à son niveau, puis son objet.
+export function statistiquesDeLaBetePures(g, bete) {
+  return avecLEquipement(g, statistiquesDeBasePures(g, g.betes[bete.id], Math.max(1, bete.niveau || 1)), [bete.objet]);
 }
 
 // Le plus haut que chaque statistique peut atteindre pour cette fiche à ce niveau : tous ses points placés sur elle,
@@ -202,13 +260,37 @@ const enVie = (unites) => unites.filter((u) => u.vie > 0);
 // quand le combat a son issue (il doit poser c.issue). Rend les gestes du combat.
 export function creerSimulation(g, c, { signaler = () => {}, contre = () => 1, dureeMax, finir }) {
   const regles = g.combat;
+  const tirage = hasardDuCombat(c);
+  appliquerLesFamilles(g, c);
+  const ennemies = creerLesCapacitesEnnemies(g, c, signaler);
 
   function degats(attaque, defense) {
     return Math.max(1, Math.round((attaque * regles.attenuation) / (regles.attenuation + defense)));
   }
 
+  // Les protections en cours (E8) : la plus forte compte, une plus faible lancée après ne l'écrase pas et prend le
+  // relais quand la forte s'arrête. c.protection reste la protection qui compte (pour l'écran), ou null.
   function protectionActive() {
-    return c.protection && c.protection.jusqua > c.temps ? c.protection.facteur : 0;
+    const actives = (c.protections || (c.protection ? [c.protection] : [])).filter((p) => p.jusqua > c.temps);
+    c.protections = actives;
+    c.protection = actives.reduce((forte, p) => (!forte || p.facteur > forte.facteur ? p : forte), null);
+    return c.protection ? c.protection.facteur : 0;
+  }
+
+  function proteger(facteur, duree) {
+    c.protections = [...(c.protections || (c.protection ? [c.protection] : [])), { facteur, jusqua: c.temps + duree }];
+    protectionActive();
+  }
+
+  // Le hasard d'un coup (clé combat.hasard), tiré de la graine du combat : { esquive } ou { facteur, critique }.
+  // Un coup simple peut être esquivé (l'agilité de la cible) ; une capacité touche toujours. Tout coup peut être
+  // critique (l'esprit de celui qui frappe) et varie un peu.
+  function hasardDuCoup(source, cible, coupSimple) {
+    const hasard = regles.hasard;
+    if (!hasard) return { facteur: 1, critique: false };
+    if (coupSimple && tirage() < chanceDEsquivePure(g, cible.vitesse)) return { esquive: true };
+    const critique = tirage() < chanceDeCritiquePure(g, source.esprit);
+    return { facteur: (1 + (tirage() * 2 - 1) * hasard.variation) * (critique ? hasard.critique.degats : 1), critique };
   }
 
   // La jauge d'ultime d'un membre de l'équipe gagne des points ; ultime_pret quand elle se remplit.
@@ -222,13 +304,22 @@ export function creerSimulation(g, c, { signaler = () => {}, contre = () => 1, d
 
   // coupSimple : un coup ordinaire (pas une capacité) remplit les jauges d'ultime.
   function frapper(source, cible, multiplicateur = 1, coupSimple = false) {
-    let valeur = degats(source.attaque * multiplicateur * contre(source, cible), cible.defense);
+    const { parCoupPorte, parCoupRecu } = regles.ultime;
+    const coup = hasardDuCoup(source, cible, coupSimple);
+    if (coup.esquive) {
+      signaler('coup_esquive', { source: source.cle, cible: cible.cle, cote: cible.cote });
+      if (source.cote === 'equipe') remplirLaJauge(source, parCoupPorte);
+      return;
+    }
+    const facteur = ennemies.avantLeCoup(source, cible);
+    let valeur = degats(source.attaque * multiplicateur * contre(source, cible) * coup.facteur, cible.defense);
     if (cible.cote === 'equipe') valeur = Math.max(1, Math.round(valeur * (1 - protectionActive())));
+    valeur = Math.round(valeur * facteur);
     cible.vie = Math.max(0, cible.vie - valeur);
     if (cible.vie <= 0 && cible.cote === 'equipe' && cible.tombeA === undefined) cible.tombeA = c.temps;
-    signaler('coup_porte', { source: source.cle, cible: cible.cle, cote: cible.cote, degats: valeur });
+    signaler('coup_porte', { source: source.cle, cible: cible.cle, cote: cible.cote, degats: valeur, critique: coup.critique });
+    ennemies.apresLeCoup(source, cible);
     if (!coupSimple) return;
-    const { parCoupPorte, parCoupRecu } = regles.ultime;
     if (source.cote === 'equipe') remplirLaJauge(source, parCoupPorte);
     if (cible.cote === 'equipe') remplirLaJauge(cible, parCoupRecu);
   }
@@ -253,7 +344,7 @@ export function creerSimulation(g, c, { signaler = () => {}, contre = () => 1, d
     if (capacite.type === 'degats' && premiere) frapper(unite, premiere, capacite.puissance);
     if (capacite.type === 'zone') for (const cible of cibles) frapper(unite, cible, capacite.puissance);
     if (capacite.type === 'soin') for (const u of enVie(c.equipe)) u.vie = Math.min(u.vieMax, Math.round(u.vie + u.vieMax * capacite.puissance));
-    if (capacite.type === 'protection') c.protection = { facteur: capacite.puissance, jusqua: c.temps + capacite.duree };
+    if (capacite.type === 'protection') proteger(capacite.puissance, capacite.duree);
   }
 
   function membreDuCombat(uid) {
@@ -355,10 +446,11 @@ export function pasDeJoute(g) {
 }
 
 // Le combat d'un départ figé par le serveur : { graine, armee: [{ uid, statistiques, capacite, recharge, ultime }],
-// groupes: [{ id, nombre }], facteur }. Les premiers coups sont tirés de la graine, dans l'ordre : l'armée, puis la garnison.
+// groupes: [{ id, nombre }], facteur }. Les premiers coups sont tirés de la graine, dans l'ordre : l'armée, puis la
+// garnison ; le hasard des coups (critique, esquive, variation) sort de la même graine (graineDeJoute).
 export function preparerLaJoute(g, depart) {
   const aleatoire = creerGenerateur(depart.graine);
-  const equipe = depart.armee.map((membre, rang) => ({ ...uniteDuMembrePure(g, membre, aleatoire), rang }));
+  const equipe = depart.armee.map((membre, rang) => ({ ...uniteDuMembrePure(g, membre, aleatoire), rang, famille: familleDeLaFiche(g, membre.genre, membre.id) }));
   const vieDesEnnemis = (g.combat.vieDesEnnemis[SORTE_DE_JOUTE] ?? 1) * depart.facteur;
   const renfort = { attaque: depart.facteur, defense: depart.facteur };
   const ennemis = depart.groupes.flatMap(({ id, nombre }) => Array.from({ length: nombre }, () => id)).map((id, rang) => uniteEnnemiePure(g, id, rang, aleatoire, renfort, SORTE_DE_JOUTE, vieDesEnnemis));
@@ -366,7 +458,7 @@ export function preparerLaJoute(g, depart) {
   allongerPure([...equipe, ...ennemis], g.combat.longueur?.[SORTE_DE_JOUTE] ?? 1);
   placerLEquipePure(g, equipe);
   placerLesEnnemisPurs(g, ennemis);
-  return { temps: 0, equipe, ennemis, protection: null, issue: null, marque: null, options: {} };
+  return { temps: 0, equipe, ennemis, protection: null, graine: graineDeJoute(depart.graine), issue: null, marque: null, options: {} };
 }
 
 export function dureeMaxDeJoute(g) {

@@ -1,19 +1,21 @@
 // Le bonheur des habitants (document §3.2) : de 0 à 100, il part de 50 et va doucement vers sa cible.
 // La cible monte avec la nourriture, les logements et les demandes satisfaites ; elle baisse avec la famine.
 // La taverne, le temple et l'hôpital ajoutent chacun un terme par niveau, et une « soirée animée » (tournée servie au comptoir) un bonus pour un temps.
-// Les victoires s'y ajouteront dans leur phase (un terme de plus dans termesDeLaCible).
-// Effets (question B2, ouverte, faite selon la recommandation, sans punition lourde) :
+// Chaque terme a son plafond et leur somme dépasse à peine 100 : 100 demande tout (V3-PA4, D4).
+// Effets (décision 9 du 8 déc. 2026 : la famine baisse la production, personne ne part) :
 // - la production, de −20 % à +20 % (facteurDeBonheur, à passer à productionParMinute) ;
-// - les arrivées de villageois, seulement si le bonheur est assez haut ;
-// - les départs, un par un et jamais sous un minimum, seulement si le bonheur est très bas.
-// L'état est etat.ville.bonheur : { valeur, nourris, prochainRepas, prochainDepart }.
+// - les arrivées de villageois, seulement si le bonheur est assez haut.
+// L'âge d'or (D-P9) : le bonheur tenu au plus haut un jour de jeu donne une fête, une fois par jour réel au plus.
+// L'état est etat.ville.bonheur : { valeur, nourris, prochainRepas, soireeJusqua, feteJusqua, ageDor: { depuis, jour } }
+// (prochainDepart, d'avant la V3, ne sert plus ; gardé pour ne pas changer la forme de la sauvegarde).
 // Chiffres : data/ville/equilibrage.json, clé bonheur.
 
-import { dureeDUneJournee, emettre, lireDonnees, partieDe, tempsDeJeu } from '../socle/noyau/noyau.js';
-import { retirer } from '../socle/economie/economie.js';
+import { dureeDUneJournee, emettre, lireDonnees, numeroDuJour, partieDe, tempsDeJeu } from '../socle/noyau/noyau.js';
+import { encaisser, retirer } from '../socle/economie/economie.js';
 import { ficheDe, niveauDe } from './batiments.js';
 import { nombreDeDemandesSatisfaites } from './demandes.js';
-import { faireUnDepart, population } from './villageois.js';
+import { population } from './villageois.js';
+import { bonheurDesDecorations } from './decorations.js';
 
 const ZONE = 'ville';
 const SECONDES_PAR_MINUTE = 60;
@@ -29,23 +31,40 @@ function etat() {
 
 export function bonheurDeDepart() {
   const r = reglages();
-  return { valeur: r.depart, nourris: true, prochainRepas: r.secondesEntreRepas, prochainDepart: r.secondesParDepart, soireeJusqua: 0 };
+  return { valeur: r.depart, nourris: true, prochainRepas: r.secondesEntreRepas, soireeJusqua: 0, ageDor: { depuis: null, jour: null } };
 }
 
 export function bonheur() {
   return etat().valeur;
 }
 
+// Les termes qui grandissent avec la ville : [{ id, points, max }].
+function termesQuiGrandissent() {
+  const r = reglages();
+  const parNiveau = (id, max) => ({ id, points: Math.min(max, ficheDe(id).bonheurParNiveau * niveauDe(id)), max });
+  return [
+    { id: 'nourriture', points: etat().nourris ? r.nourris : r.famine, max: r.nourris },
+    { id: 'logements', points: Math.min(r.logementsMax, r.logementsParNiveau * niveauDe('logements')), max: r.logementsMax },
+    { id: 'demandes', points: Math.min(r.demandesMax, r.parDemandeSatisfaite * nombreDeDemandesSatisfaites()), max: r.demandesMax },
+    parNiveau('taverne', r.taverneMax),
+    parNiveau('temple', r.templeMax),
+    parNiveau('hopital', r.hopitalMax),
+    { id: 'decorations', points: bonheurDesDecorations(), max: lireDonnees(ZONE).decorations.bonheurMax },
+  ];
+}
+
+// Ce qui manque pour monter, le plus gros d'abord : [{ id, points }] (points à gagner sur ce terme). Vide au plus haut.
+export function ceQuiManqueAuBonheur() {
+  if (cibleDuBonheur() >= reglages().max) return [];
+  return termesQuiGrandissent().map(({ id, points, max }) => ({ id, points: max - points }))
+    .filter((terme) => terme.points > 0).sort((a, b) => b.points - a.points);
+}
+
 // Ce qui compose la cible, terme par terme, pour l'afficher : [{ id, points }].
 export function termesDeLaCible() {
   const r = reglages();
   return [
-    { id: 'nourriture', points: etat().nourris ? r.nourris : r.famine },
-    { id: 'logements', points: Math.min(r.logementsMax, r.logementsParNiveau * niveauDe('logements')) },
-    { id: 'demandes', points: Math.min(r.demandesMax, r.parDemandeSatisfaite * nombreDeDemandesSatisfaites()) },
-    { id: 'taverne', points: Math.min(r.taverneMax, ficheDe('taverne').bonheurParNiveau * niveauDe('taverne')) },
-    { id: 'temple', points: Math.min(r.templeMax, ficheDe('temple').bonheurParNiveau * niveauDe('temple')) },
-    { id: 'hopital', points: Math.min(r.hopitalMax, ficheDe('hopital').bonheurParNiveau * niveauDe('hopital')) },
+    ...termesQuiGrandissent().map(({ id, points }) => ({ id, points })),
     { id: 'soiree', points: (etat().soireeJusqua ?? 0) > tempsDeJeu() ? r.soiree : 0 },
     { id: 'fete', points: (etat().feteJusqua ?? 0) > tempsDeJeu() ? lireDonnees(ZONE).villagesLiberes.fete : 0 },
   ].filter((terme) => terme.points !== 0);
@@ -85,23 +104,28 @@ function servirLeRepas(secondes) {
   etat().nourris = nourris;
 }
 
-// Très malheureux, un villageois finit par partir ; jamais sous le minimum.
-function laisserPartir(secondes) {
-  const r = reglages();
-  if (bonheur() >= r.seuilDepart || population() <= r.populationMin) {
-    etat().prochainDepart = r.secondesParDepart;
+// L'âge d'or : le bonheur tenu au plus haut pendant ageDor.joursDeJeu donne une fête (récompense, terme « fete » pendant
+// un jour de jeu, événement age_d_or pour l'effet à l'écran). Une fois par jour réel au plus ; le compte repart ensuite.
+function veillerALAgeDOr() {
+  const age = etat().ageDor ?? (etat().ageDor = { depuis: null, jour: null });
+  if (bonheur() < reglages().max) {
+    age.depuis = null;
     return;
   }
-  etat().prochainDepart -= secondes;
-  if (etat().prochainDepart > 0) return;
-  etat().prochainDepart += r.secondesParDepart;
-  faireUnDepart();
+  if (age.depuis === null) age.depuis = tempsDeJeu();
+  const tenu = tempsDeJeu() - age.depuis >= reglages().ageDor.joursDeJeu * dureeDUneJournee();
+  if (!tenu || age.jour === numeroDuJour()) return;
+  age.jour = numeroDuJour();
+  age.depuis = tempsDeJeu();
+  etat().feteJusqua = tempsDeJeu() + dureeDUneJournee();
+  const recompense = encaisser(reglages().ageDor.recompense);
+  emettre('age_d_or', { recompense });
 }
 
 export function avancerLeBonheur(secondes) {
   servirLeRepas(secondes);
   rapprocherDeLaCible(secondes);
-  laisserPartir(secondes);
+  veillerALAgeDOr();
 }
 
 // La ville fête un village libéré (V1, mission Paulin 5) : le bonheur monte tout de suite, et sa cible reste plus

@@ -1,11 +1,22 @@
-// Le décor des intérieurs (phase 8, mission Romain 2) : sol, murs, fenêtres et objets (caisses, sacs, tonneaux, plantes,
-// outils, foin), dessinés en code selon la famille de la pièce (ferme, magasin, atelier, taverne). Quand l'image de la
-// pièce arrive au registre (Jorys 8 : interieur-<famille>-propre et -sale, par imageDe), elle remplace ce dessin.
-// Réglages : data/socle/rendu, clé interieur.decors (familles, parBatiment, couleurs, murPx, murHautPx).
+// Le décor des pièces sans peinture (phase 8, mission Romain 2 ; redessiné par V3-JB6) : chaque métier a sa famille
+// (scierie, carrière, moulin, boulangerie, forgeron, alchimiste, mine…), son sol et son mur à sa matière, une fenêtre et
+// son rai de lumière chaude venu du haut à gauche, son mobilier en volume (dossier decors/) et la pénombre brune vers les
+// bords : la pièce remplit l'écran. Tout est peint une seule fois dans une texture à l'ouverture (de la taille de
+// l'écran, piège 31), rendue à la fermeture ; repeint seulement si le bâtiment passe un palier pendant la visite.
+// Quand l'image peinte de la pièce arrive au registre (interieur-<famille>-propre et -sale, par imageDe), elle remplace
+// ce dessin. Réglages : data/socle/rendu, clé interieur.decors (familles, parBatiment, teintes, couleurs, murPx, murHautPx).
 
-import { lireDonnees } from '../noyau/noyau.js';
+import { ecouter, lireDonnees } from '../noyau/noyau.js';
 import { imageDe } from '../effets/effets.js';
 import { PALETTE } from './palette.js';
+import { niveauDuBatiment } from './batiments.js';
+import { FORMES } from './decors/formes.js';
+import { enNombre, planche, sombre } from './decors/peinture.js';
+import {
+  dessinerClarte, dessinerFenetre, dessinerMur, dessinerPenombre, dessinerPoussiere, dessinerRai, dessinerSol, ombreDeLaPlinthe,
+} from './decors/matieres.js';
+
+const CLE_DU_DECOR = 'decor-interieur';
 
 const ZONE = 'socle/rendu';
 
@@ -26,50 +37,6 @@ export function familleDeLaPiece(piece, idBatiment) {
 // L'image peinte de la pièce au registre, propre ou sale ; null tant qu'elle n'existe pas.
 export function imageDeLaPiece(famille, sale) {
   return imageDe(`interieur-${famille}-${sale ? 'sale' : 'propre'}`, null);
-}
-
-// Le sol : planches pour le bois, dalles pour la pierre, terre mouchetée sinon.
-function dessinerLeSol(dessin, x, y, largeur, hauteur, sol, casePx) {
-  const c = reglages().couleurs;
-  dessin.fillStyle(PALETTE[sol] ?? PALETTE.terre).fillRect(x, y, largeur, hauteur);
-  if (sol === 'bois') {
-    dessin.lineStyle(2, couleur(c.joint), 0.35);
-    for (let ly = y + casePx / 2; ly < y + hauteur; ly += casePx / 2) dessin.lineBetween(x, ly, x + largeur, ly);
-    for (let rang = 0, ly = y; ly < y + hauteur; rang++, ly += casePx / 2) {
-      for (let lx = x + ((rang % 2) * casePx) / 2 + casePx; lx < x + largeur; lx += casePx * 1.5) dessin.lineBetween(lx, ly, lx, ly + casePx / 2);
-    }
-  } else if (sol === 'pierre') {
-    dessin.lineStyle(2, couleur(c.joint), 0.3);
-    for (let ly = y; ly <= y + hauteur; ly += casePx) dessin.lineBetween(x, ly, x + largeur, ly);
-    for (let lx = x; lx <= x + largeur; lx += casePx) dessin.lineBetween(lx, y, lx, y + hauteur);
-  } else {
-    dessin.fillStyle(couleur(c.moucheture), 0.35);
-    for (let i = 0; i < (largeur * hauteur) / (casePx * casePx) * 3; i++) {
-      const px = x + ((i * 97) % 1000) / 1000 * largeur;
-      const py = y + ((i * 61) % 1000) / 1000 * hauteur;
-      dessin.fillCircle(px, py, 2 + (i % 3));
-    }
-  }
-}
-
-// Les murs : une bande épaisse autour, plus haute en haut, avec des fenêtres et la porte en bas.
-function dessinerLesMurs(dessin, x, y, largeur, hauteur, fenetres, casePx, seuil) {
-  const { murPx, murHautPx, couleurs: c } = reglages();
-  dessin.fillStyle(couleur(c.mur)).fillRect(x - murPx, y - murHautPx, largeur + 2 * murPx, murHautPx);
-  dessin.fillRect(x - murPx, y, murPx, hauteur + murPx);
-  dessin.fillRect(x + largeur, y, murPx, hauteur + murPx);
-  dessin.fillRect(x - murPx, y + hauteur, largeur + 2 * murPx, murPx);
-  dessin.fillStyle(couleur(c.murOmbre)).fillRect(x, y - 6, largeur, 6);
-  dessin.lineStyle(3, PALETTE.encre, 0.8).strokeRect(x - murPx, y - murHautPx, largeur + 2 * murPx, hauteur + murHautPx + murPx);
-  for (const part of fenetres) {
-    const fx = x + part * largeur;
-    const l = casePx * 0.9;
-    const h = murHautPx * 0.62;
-    dessin.fillStyle(couleur(c.cadre)).fillRect(fx - l / 2 - 3, y - murHautPx + 4, l + 6, h + 6);
-    dessin.fillStyle(couleur(c.vitre)).fillRect(fx - l / 2, y - murHautPx + 7, l, h);
-    dessin.lineStyle(2, couleur(c.cadre)).lineBetween(fx, y - murHautPx + 7, fx, y - murHautPx + 7 + h);
-  }
-  dessin.fillStyle(PALETTE.seuil).fillRect(seuil.x - casePx / 2, y + hauteur, casePx, murPx);
 }
 
 // Un objet du décor, centré sur (px, py), à la taille t.
@@ -98,33 +65,110 @@ export function dessinerObjet(dessin, forme, px, py, t) {
   }
 }
 
-// Où poser un objet : le long d'un bord (haut, gauche, droite, bas), à une part de sa longueur, collé au mur.
-function placeDeLObjet({ bord, part }, x, y, largeur, hauteur, t) {
-  if (bord === 'gauche') return { px: x + t * 0.45, py: y + part * hauteur };
-  if (bord === 'droite') return { px: x + largeur - t * 0.45, py: y + part * hauteur };
-  if (bord === 'bas') return { px: x + part * largeur, py: y + hauteur - t * 0.45 };
-  return { px: x + part * largeur, py: y + t * 0.45 };
+// Les couleurs de la famille, en nombres : celles de tous (teintes), puis les siennes.
+function teintesDe(decor) {
+  const toutes = { ...reglages().teintes, ...(decor.teintes ?? {}) };
+  return Object.fromEntries(Object.entries(toutes).map(([nom, valeur]) => [nom, enNombre(valeur)]));
 }
 
-// Dessine la pièce entière (sous les postes) et renvoie les objets créés. cle : la clé de l'image peinte chargée, s'il y
-// en a une ; sinon le dessin en code.
+// Ce que la caméra montre, en px du monde (la pièce vient d'être cadrée).
+function vueDeLaCamera(scene) {
+  const camera = scene.cameras.main;
+  const l = camera.width / camera.zoom;
+  const h = camera.height / camera.zoom;
+  return { x: camera.midPoint.x - l / 2, y: camera.midPoint.y - h / 2, l, h };
+}
+
+// Le mur de devant (vu de dessus) et sa porte au seuil, d'où entre un peu de jour.
+function dessinerLeDevant(g, vue, piece, seuil, t, casePx, murPx) {
+  const y = piece.y + piece.h;
+  planche(g, vue.x, y, vue.l, murPx, sombre(t.accent, 0.25), 8);
+  g.fillStyle(PALETTE.seuil).fillRect(seuil.x - casePx / 2, y, casePx, murPx);
+  for (let i = 1; i <= 3; i += 1) g.fillStyle(t.lumiere, 0.07).fillEllipse(seuil.x, y, casePx * (0.8 + i * 0.4), casePx * (0.3 + i * 0.25));
+  planche(g, seuil.x - casePx / 2 - 6, y - 4, 6, murPx + 4, t.accent, 2);
+  planche(g, seuil.x + casePx / 2, y - 4, 6, murPx + 4, t.accent, 3);
+}
+
+// Les poteaux du mur du fond qui encadrent la pièce.
+function dessinerLesPoteaux(g, vue, piece, t, casePx) {
+  for (const x of [piece.x - casePx * 0.18, piece.x + piece.l]) planche(g, x, vue.y, casePx * 0.18, piece.y - vue.y, t.accent, Math.round(x));
+}
+
+// Peint toute la pièce dans un pinceau : sol, poussière, objets à plat, mur, fenêtres, lumière, mobilier, devant, pénombre.
+function peindre(g, { vue, piece, decor, t, casePx, seuil, niveau }) {
+  const { murPx, tailleObjetPart } = reglages();
+  dessinerSol(g, { x: vue.x, y: piece.y, l: vue.l, h: vue.y + vue.h - piece.y }, decor.sol, t, casePx);
+  dessinerPoussiere(g, { x: piece.x - casePx, y: piece.y, l: piece.l + 2 * casePx, h: piece.h }, t, casePx);
+  const objets = decor.objets.filter((objet) => (objet.palier ?? 1) <= niveau).map((objet) => ({
+    ...objet, x: piece.x + objet.case[0] * casePx, y: piece.y + objet.case[1] * casePx, t: casePx * tailleObjetPart * (objet.taille ?? 1),
+  }));
+  const poser = (objet) => (FORMES[objet.forme] ?? FORMES.caisse)(g, objet.x, objet.y, objet.t, t);
+  objets.filter((objet) => objet.plat).forEach(poser);
+  dessinerMur(g, { x: vue.x, y: vue.y, l: vue.l, h: piece.y - vue.y }, decor.mur, t, casePx);
+  dessinerLesPoteaux(g, vue, piece, t, casePx);
+  ombreDeLaPlinthe(g, vue.x, piece.y, vue.l, casePx);
+  dessinerClarte(g, piece, t);
+  const fenetres = decor.fenetres.map((part) => ({ x: piece.x + part * piece.l, y: piece.y - casePx * 0.95, l: casePx * 0.75, h: casePx * 0.8 }));
+  fenetres.forEach((fenetre) => dessinerFenetre(g, fenetre.x, fenetre.y, fenetre.l, fenetre.h, t));
+  if (fenetres.length) dessinerRai(g, fenetres[0], piece, t);
+  objets.filter((objet) => !objet.plat && objet.case[1] < 0).forEach(poser);
+  objets.filter((objet) => !objet.plat && objet.case[1] >= 0).sort((a, b) => a.y - b.y).forEach(poser);
+  dessinerLeDevant(g, vue, piece, seuil, t, casePx, murPx);
+  dessinerPenombre(g, vue, piece, casePx);
+}
+
+// Peint la pièce une fois dans une texture de la taille de l'écran (à la netteté de la caméra) et la pose sous tout ;
+// un fond uni de la couleur des bords couvre au-delà (un écran qui grandit pendant la visite). Renvoie de quoi la rendre.
+function poserLaPeinture(scene, options) {
+  const vue = vueDeLaCamera(scene);
+  const nettete = scene.cameras.main.zoom;
+  const fond = scene.add.graphics().setDepth(-Number.MAX_SAFE_INTEGER);
+  fond.fillStyle(sombre(options.t.sol, 0.75)).fillRect(vue.x - 2 * vue.l, vue.y - 2 * vue.h, 5 * vue.l, 5 * vue.h);
+  const pinceau = scene.make.graphics({}, false);
+  peindre(pinceau, { ...options, vue });
+  if (scene.textures.exists(CLE_DU_DECOR)) scene.textures.remove(CLE_DU_DECOR);
+  const texture = scene.textures.addDynamicTexture(CLE_DU_DECOR, Math.ceil(vue.l * nettete), Math.ceil(vue.h * nettete));
+  pinceau.setScale(nettete);
+  texture.draw(pinceau, -vue.x * nettete, -vue.y * nettete);
+  pinceau.destroy();
+  const image = scene.add.image(vue.x, vue.y, CLE_DU_DECOR).setOrigin(0, 0).setDisplaySize(vue.l, vue.h).setDepth(-Number.MAX_SAFE_INTEGER + 1);
+  return {
+    objets: [fond, image],
+    rendre() {
+      fond.destroy();
+      image.destroy();
+      if (scene.textures.exists(CLE_DU_DECOR)) scene.textures.remove(CLE_DU_DECOR);
+    },
+  };
+}
+
+// Dessine la pièce entière (sous les postes) et renvoie les objets créés. cleImage : la clé de l'image peinte chargée,
+// s'il y en a une ; sinon la peinture en code de sa famille, au niveau du bâtiment (scene.idBatiment).
 export function dessinerLaPieceDecoree(scene, { piece, origine, casePx, famille, cleImage, seuil }) {
   const largeur = piece.colonnes * casePx;
   const hauteur = piece.lignes * casePx;
-  const { murPx, murHautPx, familles, tailleObjetPart } = reglages();
+  const { murPx, murHautPx, familles, parDefaut } = reglages();
   if (cleImage && scene.textures.exists(cleImage)) {
     const image = scene.add.image(origine.x - murPx, origine.y - murHautPx, cleImage).setOrigin(0, 0);
     image.setDisplaySize(largeur + 2 * murPx, hauteur + murHautPx + murPx);
     return [image];
   }
-  const decor = familles[famille] ?? familles[reglages().parDefaut];
-  const dessin = scene.add.graphics();
-  dessinerLeSol(dessin, origine.x, origine.y, largeur, hauteur, piece.sol ?? decor.sol, casePx);
-  dessinerLesMurs(dessin, origine.x, origine.y, largeur, hauteur, decor.fenetres, casePx, seuil);
-  const t = casePx * tailleObjetPart;
-  for (const objet of decor.objets) {
-    const { px, py } = placeDeLObjet(objet, origine.x, origine.y, largeur, hauteur, t);
-    dessinerObjet(dessin, objet.forme, px, py, t * (objet.taille ?? 1));
-  }
-  return [dessin];
+  const decor = familles[famille] ?? familles[parDefaut];
+  const paliers = decor.objets.map((objet) => objet.palier ?? 1);
+  const options = { piece: { x: origine.x, y: origine.y, l: largeur, h: hauteur }, decor, t: teintesDe(decor), casePx, seuil, niveau: niveauDuBatiment(scene.idBatiment) };
+  let peinture = poserLaPeinture(scene, options);
+  // Un palier passé pendant la visite : la pièce est repeinte avec ses nouveaux objets (une fois, pas à chaque image).
+  const arreter = ecouter('batiment_ameliore', ({ id, niveau }) => {
+    if (id !== scene.idBatiment) return;
+    const avant = options.niveau;
+    options.niveau = niveau;
+    if (!paliers.some((palier) => palier > avant && palier <= niveau)) return;
+    peinture.rendre();
+    peinture = poserLaPeinture(scene, options);
+  });
+  scene.events.once('shutdown', () => {
+    arreter();
+    peinture.rendre();
+  });
+  return peinture.objets;
 }

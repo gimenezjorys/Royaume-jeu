@@ -13,14 +13,14 @@ import {
   ouverturesAvantLaGarantie, ouvrirUnCoffre, raretesDesCoffres, raisonDeNePasOuvrir, recrutementOuvert, recruterALaTaverne,
   secondesAvantNouveauxHeros,
 } from '../../ville/ville.js';
-import { accepterOffre, coutPourFinir, nomDeRessource } from '../economie/economie.js';
+import { accepterOffre, coutPourFinir, ficheRessource, nomDeRessource } from '../economie/economie.js';
 import { portraitDuCombattant } from '../../guerre/guerre.js';
 import { creer } from './elements.js';
 import { PANNEAU_DES_HEROS } from './noms.js';
 import { declarerPanneau } from './panneaux.js';
 import { surTap } from './tap.js';
 import { texteDeDuree } from './duree.js';
-import { imageDe, reveler } from '../effets/effets.js';
+import { imageDe, revelerEnGrand } from '../effets/effets.js';
 
 const ZONE = 'socle/interface';
 const GUERRE = 'guerre';
@@ -78,7 +78,6 @@ function remplir(corps, signal) {
 // ----- Onglet Coffres -----
 
 let dernierGain = null; // le résultat du dernier coffre ouvert, montré en haut de l'onglet
-let gainRevele = null; // le gain dont l'effet « révéler » (socle/effets, B4) a déjà été joué
 let chancesVues = null; // la rareté dont les chances sont dépliées
 
 function avecLaRarete(resultat, rarete) {
@@ -91,6 +90,25 @@ function texteDuGain(resultat) {
   if (sorte === 'heros') return texte(ZONE, resultat.nouveau ? 'coffres.gagne.heros' : 'coffres.gagne.etoile', { nom: texte(GUERRE, `heros.${resultat.id}.nom`) });
   if (sorte === 'accelerateur') return texte(ZONE, 'coffres.gagne.accelerateur', { n: resultat.nombre, m: resultat.minutes });
   return texte(ZONE, `coffres.gagne.${sorte}`, { n: resultat.nombre, nom: nomDeRessource(resultat.id).toLowerCase() });
+}
+
+// La carte du gain pour le coffre en grand (socle/effets, V3-JB4) : le portrait du héros dans la couleur de sa rareté,
+// sinon l'icône de la ressource (ou le coffre ouvert).
+function carteDuGain(rarete) {
+  return (resultat) => {
+    const adresse = (chemin) => (chemin ? new URL(chemin, RACINE_DU_DEPOT).href : null);
+    if (resultat.sorte === 'heros') {
+      const fiche = lireDonnees(GUERRE).heros[resultat.id];
+      return { image: adresse(portraitDuCombattant('heros', resultat.id)), titre: texteDuGain(resultat), detail: texte(GUERRE, `rarete.${fiche.rarete}`), couleur: lireDonnees(GUERRE).raretes[fiche.rarete].couleur };
+    }
+    const icone = resultat.id ? ficheRessource(resultat.id)?.icone : null;
+    return { image: adresse(icone ?? imageDe(`coffre-${rarete}-ouvert`)), titre: texteDuGain(resultat), couleur: lireDonnees(VILLE).coffres.couleurs[rarete] };
+  };
+}
+
+// Ouvre le coffre en grand (la scène de socle/effets) ; la fenêtre, dessous, se met à jour tout de suite.
+function ouvrirEnGrand(rarete, options) {
+  dernierGain = avecLaRarete(revelerEnGrand(rarete, () => ouvrirUnCoffre(rarete, options), carteDuGain(rarete)), rarete);
 }
 
 function texteDeChance({ sorte, pourcent, lot, raretes }) {
@@ -110,14 +128,14 @@ function bouton(classe, libelle, auTap, signal, rafraichir, actif = true) {
 function boutonsDuCoffre(rarete, signal, rafraichir) {
   const attente = coffreEnAttente();
   if (attente?.rarete === rarete) {
-    if (attente.reste <= 0) return [bouton('coffre-ouvrir', texte(ZONE, 'coffres.ouvrir'), () => { dernierGain = avecLaRarete(ouvrirUnCoffre(rarete), rarete); }, signal, rafraichir)];
+    if (attente.reste <= 0) return [bouton('coffre-ouvrir', texte(ZONE, 'coffres.ouvrir'), () => ouvrirEnGrand(rarete), signal, rafraichir)];
     return [
       creer('p.coffre-minuterie', { texte: texte(ZONE, 'coffres.attente', { duree: texteDeDuree(attente.reste) }) }),
       bouton('coffre-finir', texte(ZONE, 'coffres.finir', { n: coutPourFinir(attente.reste) }), () => accepterOffre('coffres', 'attente'), signal, rafraichir),
     ];
   }
   return [
-    bouton('coffre-cle', texte(ZONE, 'coffres.cle'), () => { dernierGain = avecLaRarete(ouvrirUnCoffre(rarete, { cle: true }), rarete); }, signal, rafraichir, raisonDeNePasOuvrir(rarete, { cle: true }) === null),
+    bouton('coffre-cle', texte(ZONE, 'coffres.cle'), () => ouvrirEnGrand(rarete, { cle: true }), signal, rafraichir, raisonDeNePasOuvrir(rarete, { cle: true }) === null),
     bouton('coffre-attendre', texte(ZONE, 'coffres.attendre', { duree: texteDeDuree(dureeDAttente(rarete)) }), () => lancerLAttente(rarete), signal, rafraichir, raisonDeNePasOuvrir(rarete) === null),
   ];
 }
@@ -160,11 +178,6 @@ function remplirLesCoffres(corps, signal) {
     creer('ul.heros-liste', {}, raretesDesCoffres().map((r) => carteDuCoffre(r, signal, rafraichir))),
     creer('p.heros-prochains', { texte: texte(ZONE, 'coffres.garantie', { n: ouverturesAvantLaGarantie() }) }),
   );
-  // Le coffre tremble, s'ouvre, puis l'éclat de sa rareté (une fois par coffre ouvert).
-  if (gain && gainRevele !== dernierGain) {
-    gainRevele = dernierGain;
-    reveler(gain, dernierGain.rarete);
-  }
 }
 
 const ONGLETS = { heros: remplir, coffres: remplirLesCoffres };

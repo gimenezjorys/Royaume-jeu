@@ -23,8 +23,10 @@ function etat() {
 
 // Une source de revenu. fournisseur() renvoie le lot par jour { idRessource: n } ; apres(jours, lot) (facultatif) est
 // appelé une fois le revenu encaissé (la source remet ses propres compteurs à zéro). Renvoie une fonction qui la retire.
-export function declarerRevenuDuMonde(nom, fournisseur, apres = null) {
-  sources.set(nom, { fournisseur, apres });
+// cumule : la source tient elle-même son cumul (les routes de la guerre, payées au tarif de chaque jour passé : E10) ;
+// fournisseur() rend alors le lot déjà gagné, pas le lot par jour.
+export function declarerRevenuDuMonde(nom, fournisseur, apres = null, cumule = false) {
+  sources.set(nom, { fournisseur, apres, cumule });
   return () => sources.delete(nom);
 }
 
@@ -43,9 +45,10 @@ export function joursDuMonde() {
 export function revenusDuMonde() {
   const jours = joursDuMonde();
   const liste = [];
-  for (const [nom, { fournisseur }] of sources) {
+  for (const [nom, { fournisseur, cumule }] of sources) {
     const lot = {};
-    for (const [id, n] of Object.entries(fournisseur() || {})) if (Math.floor(n * jours) > 0) lot[id] = Math.floor(n * jours);
+    const fois = cumule ? 1 : jours;
+    for (const [id, n] of Object.entries(fournisseur() || {})) if (Math.floor(n * fois) > 0) lot[id] = Math.floor(n * fois);
     if (Object.keys(lot).length) liste.push({ nom, lot });
   }
   return liste;

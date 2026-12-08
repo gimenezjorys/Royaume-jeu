@@ -3,12 +3,13 @@
 // Au retour, la partie « Gérants » de la fenêtre « Pendant ton absence » (phase 7, mission Paulin 3) : ce que chacun a
 // fait pendant l'absence, et les salaires. Tout ce qu'ils montrent vient de la ville (docs/contrats.md, section ville).
 
-import { ecouter, lireDonnees, texte } from '../noyau/noyau.js';
+import { ecouter, lireDonnees, pubPossible, texte } from '../noyau/noyau.js';
+import { accepterOffre, gemmes } from '../economie/economie.js';
 import {
   candidats, changerConsigne, consignesDuCapitaine, efficacite, embaucher, emplacementsDeGerant, gerantsEmbauches,
   gerantsPayes, gerantsSurLesPlaces, raisonDeNePasEmbaucher, renvoyer, salaireParHeure, secondesAvantNouveauxCandidats,
   gouverneurDe, gouverneursOuverts, gouvernerSoiMeme, raisonDeNePasGouverner, rendreLaVille, texteDuGouverneur, villesAGouverner,
-  rattraperLAbsence,
+  rattraperLAbsence, relancerParUnePub,
 } from '../../ville/ville.js';
 import { pseudoConnecte } from '../noyau/noyau.js';
 import { creer } from './elements.js';
@@ -72,6 +73,19 @@ function carteCandidat(candidat, signal, rafraichir) {
   return creer('li.gerant.candidat', { 'data-candidat': candidat.id }, [...lignesDuGerant(candidat), embaucherLe]);
 }
 
+// « Nouveaux candidats » tout de suite (V3-PA4) : en gemmes, ou par une pub choisie sur un portail.
+function boutonsDeRelance(signal, rafraichir) {
+  const cout = lireDonnees('ville').gerants.gemmesPourNouveauxCandidats;
+  const enGemmes = bouton('gerant-relancer', texte('ville', 'gerant.relancer.gemmes', { n: cout }), signal, () => {
+    if (accepterOffre('gerants', 'candidats')) rafraichir();
+  });
+  enGemmes.disabled = gemmes() < cout;
+  const parPub = pubPossible() ? bouton('gerant-relancer', texte('ville', 'gerant.relancer.pub'), signal, async () => {
+    if (await relancerParUnePub()) rafraichir();
+  }) : null;
+  return creer('div.gerant-relance', {}, [enGemmes, parPub].filter(Boolean));
+}
+
 // Les gouverneurs des villes gardées (manoir 10) : qui gouverne chaque ville, et le joueur connecté au village
 // peut en gouverner une lui-même, ou la rendre.
 function ligneDeVille(idVille, signal, rafraichir) {
@@ -103,7 +117,7 @@ function blocDesGouverneurs(signal, rafraichir) {
 function remplir(corps, signal) {
   const rafraichir = () => { corps.dataset.signature = ''; remplir(corps, signal); };
   const gouverneurs = gouverneursOuverts() ? villesAGouverner().map((id) => [id, gouverneurDe(id)]) : [];
-  const signature = JSON.stringify([emplacementsDeGerant(), gerantsEmbauches().map((g) => g.id), candidats(), consignesDuCapitaine(), gerantsPayes(), Math.ceil(secondesAvantNouveauxCandidats() / 60), gouverneurs, pseudoConnecte()]);
+  const signature = JSON.stringify([emplacementsDeGerant(), gerantsEmbauches().map((g) => g.id), candidats(), consignesDuCapitaine(), gerantsPayes(), Math.ceil(secondesAvantNouveauxCandidats() / 60), gouverneurs, pseudoConnecte(), gemmes() >= lireDonnees('ville').gerants.gemmesPourNouveauxCandidats]);
   if (corps.dataset.signature === signature) return;
   corps.dataset.signature = signature;
   const places = emplacementsDeGerant();
@@ -118,7 +132,8 @@ function remplir(corps, signal) {
     gerantsPayes() ? null : creer('p.gerants-alerte', { texte: texte('ville', 'gerant.non_paye') }),
     creer('ul.gerants-liste', {}, gerantsEmbauches().map((g) => carteEmbauche(g, signal, rafraichir))),
     creer('p.gerants-sous-titre', { texte: texte(ZONE, 'gerants.candidats', { duree: texteDeDuree(secondesAvantNouveauxCandidats()) }) }),
-    creer('ul.gerants-liste', {}, candidats().map((c) => carteCandidat(c, signal, rafraichir))),
+    candidats().length ? creer('ul.gerants-liste', {}, candidats().map((c) => carteCandidat(c, signal, rafraichir))) : creer('p.gerants-vide', { texte: texte('ville', 'gerant.aucun_candidat') }),
+    boutonsDeRelance(signal, rafraichir),
     ...blocDesGouverneurs(signal, rafraichir),
   ].filter(Boolean));
 }

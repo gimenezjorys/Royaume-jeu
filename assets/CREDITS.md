@@ -1,6 +1,7 @@
 # Crédits des images et des sons
 
 Toute image ou tout son utilisé dans le jeu a sa ligne ici, avec sa licence, avant d'être utilisé.
+Les originaux cités ci-dessous (`docs/refonte-graphique/atelier/entree/…`) ne sont plus dans le dépôt depuis le rangement V2 : release GitHub `archives-images-v2`, fichier `entree.zip`.
 Fichier commun : chacun ajoute ses lignes uniquement dans sa section, ce qui évite les conflits de fusion. Les fichiers sont rangés dans assets/<zone>/, comme le code.
 Décision A1 : les images étaient des SVG dessinés en code et les sons synthétisés en code (charte : assets/socle/effets/charte.md). Depuis le chantier graphique (docs/refonte-graphique), des images peintes et des bruitages en CC0 s'y ajoutent, chacun avec sa ligne ici ; un fichier extérieur sans ligne ici n'est pas utilisé. Pour une licence qui demande de citer l'auteur (CC-BY), l'indiquer dans la colonne Source.
 

@@ -328,3 +328,73 @@
   #interface.gaucher .interieur-bas { right: auto; left: calc(8 * var(--u) + var(--encoche-gauche)); }
   #interface.gaucher .interieur-resume { left: calc(214 * var(--u) + var(--encoche-gauche)); right: calc(160 * var(--u) + var(--encoche-droite)); }
 }
+
+/* Un seul style à l'écran (V3, mission R2 : B5, A15, D12, G21). */
+/* Les noms des postes, de la case d'attente et des dalles (nomsDesPostes.js les place à chaque image, sans chevauchement) :
+   une petite banderole de parchemin, en Cinzel à l'encre du kit, comme les noms de la ville. Sur une dalle, le prix suit. */
+#interface > .interieur-noms { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.interieur-nom {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: calc(4 * var(--u));
+  padding: calc(1 * var(--u)) calc(6 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--bois-clair, #8A5A2B);
+  border-radius: calc(5 * var(--u));
+  background: var(--clair);
+  color: var(--encre);
+  font-family: var(--titre);
+  font-weight: 700;
+  font-size: calc(11 * var(--ut));
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(40, 20, 5, 0.35);
+  transition: opacity 0.2s;
+}
+.interieur-nom[hidden] { display: none; }
+.interieur-nom-prix { font-family: var(--texte, "Alegreya Sans", system-ui); font-weight: 800; color: var(--or-fonce); }
+/* Le personnage ou un visiteur passe dessus : le nom s'efface presque. */
+.interieur-nom-sous { opacity: 0.2; }
+/* La flèche de retour : le médaillon du kit, comme les boutons ronds d'un bâtiment. */
+#interface .interieur-retour {
+  width: calc(54 * var(--u));
+  min-width: 0;
+  height: calc(54 * var(--u));
+  min-height: 0;
+  border: 0;
+  border-image: none;
+  border-radius: 50%;
+  background: var(--kit-medaillon) center / contain no-repeat;
+  color: #FFF7E1;
+  font-size: calc(26 * var(--ut));
+  text-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(20, 10, 4, 0.7);
+  box-shadow: 0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(30, 18, 8, 0.4);
+}
+/* La consigne, le résumé du bâtiment, l'astuce du bonus et la note des mains : sur un fond de parchemin, à l'encre. */
+#interface :is(.interieur-consigne, .interieur-resume-batiment, .interieur-bonus-astuce, .interieur-note) {
+  padding: calc(3 * var(--u)) calc(7 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--bois-clair, #8A5A2B);
+  border-radius: calc(8 * var(--u));
+  background: linear-gradient(var(--parchemin-haut, #FBF1D6), var(--parchemin-bas, #EAD9AE));
+  color: var(--encre);
+  -webkit-text-stroke: 0;
+  opacity: 1;
+  box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(40, 20, 5, 0.35);
+}
+#interface .interieur-resume-batiment { color: var(--or-fonce); }
+.interieur-bonus.interieur-bonus-astuce { padding: calc(3 * var(--u)) calc(7 * var(--u)); }
+/* Les cases de ce qu'on porte : des logements de bois sombre cerclés d'or ; une case pleine prend le parchemin. */
+.interieur-case {
+  border: calc(2 * var(--u)) solid var(--or-fonce);
+  border-radius: calc(10 * var(--u));
+  background: radial-gradient(circle at 50% 35%, #6B4423, #3A2414);
+  box-shadow: inset 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.5), 0 0 0 calc(1 * var(--u)) var(--encre);
+}
+.interieur-case:has(.interieur-case-icone) { background: radial-gradient(circle at 50% 35%, #FBF1D6, #EAD9AE); }
+@container (orientation: landscape) {
+  #interface :is(.interieur-consigne, .interieur-resume-batiment, .interieur-bonus-astuce, .interieur-note) {
+    padding: calc(2 * var(--u)) calc(6 * var(--u)); font-size: calc(12 * var(--ut)); line-height: 1.15;
+  }
+  .interieur-haut { gap: calc(6 * var(--u)); }
+}

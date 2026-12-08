@@ -18,6 +18,7 @@
 
 import { ennemisDesZones, imageDuCombattant } from '../../guerre/guerre.js';
 import { chargerUneImage, densite } from './jeu.js';
+import { styleDuTexte } from './textes.js';
 
 const TAILLE_DU_PINCEAU = 128; // px de la texture d'un pinceau (un disque aux bords doux)
 const ETAPES_DU_DEGRADE = 8;
@@ -410,16 +411,21 @@ export class Brouillard {
     });
   }
 
-  // Les silhouettes des ennemis du quartier (au plus garde.silhouettes), en rang devant les emplacements gardés.
+  // Les ennemis du quartier ou du bâtiment occupé (au plus garde.silhouettes), en rang devant les emplacements gardés :
+  // leurs images peintes (celles du combat, V3 R2), à peine assombries par teinteDesEnnemis, posées sur une ombre.
   poserLesSilhouettes(ennemis, devant) {
     const r = this.reglages().garde;
     const ids = ennemis.filter((id) => this.scene.textures.exists(cleDeLEnnemi(id))).slice(0, r.silhouettes);
-    return ids.map((id, rang) => {
+    const profondeur = this.reglages().profondeur + PROFONDEURS.silhouettes;
+    return ids.flatMap((id, rang) => {
       const x = devant.x + (rang - (ids.length - 1) / 2) * r.silhouettePx * r.espacement;
-      const image = this.scene.add.image(x, devant.y + (rang % 2) * r.quinconcePx, cleDeLEnnemi(id)).setDisplaySize(r.silhouettePx, r.silhouettePx);
-      image.setTintFill(couleur(r.couleurDesSilhouettes)).setFlipX(rang % 2 === 1).setDepth(this.reglages().profondeur + PROFONDEURS.silhouettes);
+      const y = devant.y + (rang % 2) * r.quinconcePx;
+      const image = this.scene.add.image(x, y, cleDeLEnnemi(id)).setOrigin(0.5, 0.92);
+      const cote = Math.max(image.frame.width, image.frame.height);
+      image.setScale(r.silhouettePx / cote).setTint(couleur(r.teinteDesEnnemis)).setFlipX(rang % 2 === 1).setDepth(profondeur);
+      const ombre = this.scene.add.ellipse(x, y, r.silhouettePx * 0.7, r.silhouettePx * 0.18, 0x000000, 0.35).setDepth(profondeur - 0.5);
       this.scene.tweens.add({ targets: image, angle: { from: -r.balancementDegres, to: r.balancementDegres }, duration: r.balancementMs + rang * r.decalageMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      return image;
+      return [ombre, image];
     });
   }
 
@@ -430,9 +436,8 @@ export class Brouillard {
     const fond = this.scene.add.graphics();
     fond.fillStyle(couleur(r.couleurDuBouton), 1).fillRoundedRect(-largeur / 2, -hauteur / 2, largeur, hauteur, hauteur / 2);
     fond.lineStyle(r.bordDuBoutonPx, couleur(r.couleurDuBord), 1).strokeRoundedRect(-largeur / 2, -hauteur / 2, largeur, hauteur, hauteur / 2);
-    const style = { fontFamily: 'sans-serif', fontStyle: 'bold', align: 'center' };
-    const action = this.scene.add.text(0, 0, titre.action, { ...style, fontSize: `${r.tailleDuTextePx}px`, color: r.couleurDuTexte }).setOrigin(0.5).setResolution(densite());
-    const nom = this.scene.add.text(0, -hauteur / 2 - r.ecartDuTitrePx, titre.nom, { ...style, fontSize: `${r.tailleDuTitrePx}px`, color: '#F2F6EE', stroke: '#2B1A33', strokeThickness: 4 }).setOrigin(0.5, 1).setResolution(densite());
+    const action = this.scene.add.text(0, 0, titre.action, { ...styleDuTexte('nom', r.tailleDuTextePx, { fond: 'clair' }), align: 'center' }).setOrigin(0.5);
+    const nom = this.scene.add.text(0, -hauteur / 2 - r.ecartDuTitrePx, titre.nom, { ...styleDuTexte('nom', r.tailleDuTitrePx), align: 'center' }).setOrigin(0.5, 1);
     const conteneur = this.scene.add.container(place.x, place.y, [fond, action, nom]).setDepth(this.reglages().profondeur + PROFONDEURS.boutons);
     this.scene.tweens.add({ targets: [fond, action], scale: r.battement, duration: r.battementMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // origine : sa place voulue ; dessus : ce qui dépasse au-dessus de son centre (le nom compris), pour ecarterLesBoutons.

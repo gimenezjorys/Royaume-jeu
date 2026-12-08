@@ -3,7 +3,7 @@
 // Le tableau des gérants ouvre leur recrutement, l'avis de recrutement celui des héros (panneaux de l'interface).
 // Forme de la pièce : data/ville/equilibrage.json, clé interieurs.taverne. Chiffres du bonus : clé bonheur.
 
-import { gesteCommun, jeMene, lireDonnees, partieDe, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
+import { emettre, gesteCommun, jeMene, lireDonnees, partieDe, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
 import { declarerTypeDePoste, declarerVieDInterieur } from '../socle/rendu/rendu.js';
 import { PANNEAU_DES_GERANTS, PANNEAU_DES_HEROS, ouvrirPanneau } from '../socle/interface/interface.js';
 import { recrutementOuvert } from './herosALaTaverne.js';
@@ -43,6 +43,7 @@ export function soireeRestante() {
 // commune (phase 9, mission Paulin 9-2) ; la visite elle-même ne se joue que sur ce téléphone.
 const animerLaSoiree = gesteCommun('ville.soireeALaTaverne', () => {
   bonheurEtat().soireeJusqua = tempsDeJeu() + lireDonnees(ZONE).bonheur.soireeSecondes;
+  emettre('soiree_animee', {});
   return true;
 });
 
@@ -78,7 +79,7 @@ function actionDuTableau() {
   return { texte: texte(ZONE, 'poste.tableau.voir'), possible: true, agir: () => ouvrirPanneau(PANNEAU_DES_GERANTS) };
 }
 
-// L'avis de recrutement des héros : il ouvre leur écran quand le recrutement est ouvert (manoir 6).
+// L'avis de recrutement des héros : il ouvre leur écran quand le recrutement est ouvert (grille du manoir, « heros »).
 function actionDeLAvis() {
   if (!recrutementOuvert()) return null;
   return { texte: texte(ZONE, 'poste.avis.voir'), possible: true, agir: () => ouvrirPanneau(PANNEAU_DES_HEROS) };

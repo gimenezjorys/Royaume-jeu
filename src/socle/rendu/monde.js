@@ -25,11 +25,12 @@ import { hasardFixe } from './biomes.js';
 import { imagePeinteDuBatiment, niveauDuBatiment, visuelActuel } from './batiments.js';
 import { CLE_MONDE, CLE_VUE_VILLE, chargerUneImage, densite } from './jeu.js';
 import { PALETTE } from './palette.js';
+import { styleDuTexte } from './textes.js';
+import { placerLesNoms } from './nomsDuMonde.js';
 import { bullesDuMondeActuelles } from './bulles.js';
 import { poserToutRamasser } from './toutRamasser.js';
 
 const ZONE = 'socle/rendu';
-const ENCRE = '#2b1a33';
 const PROFONDEUR_DES_JETONS = 3400; // au-dessus des lieux (leur profondeur est leur y), sous le brouillard
 const fournisseurs = new Map(); // sorte → fonction qui rend [{ id, x, y, image, etat, texte }]
 
@@ -246,6 +247,20 @@ export class Monde extends Phaser.Scene {
       this.zoomVu = zoom;
       this.reglerSelonLeZoom();
     }
+    this.placerLesNoms(zoom);
+  }
+
+  // Les noms des lieux, à leur place à chaque image (nomsDuMonde.js). Un nom se lit à partir de zooms.nomsDes, sauf
+  // « Ton royaume » ; un lieu encore sous le brouillard (état ferme) ne montre pas son nom (V2 FIN, décision de Jorys).
+  placerLesNoms(zoom) {
+    const { zooms, etiquette } = reglages();
+    const lisible = zoom >= zooms.nomsDes;
+    const noms = [...this.dessines.values()].filter((d) => d.nom).map((d) => {
+      const base = d.bases[d.morceaux.indexOf(d.nom)];
+      return { texte: d.nom, x: base.x + (d.decalage?.x ?? 0), y: base.y + (d.decalage?.y ?? 0), voulu: lisible && d.lieu?.etat !== 'ferme' };
+    });
+    if (this.nomDuRoyaume) noms.push(this.nomDuRoyaume);
+    placerLesNoms(this, noms, { zoom, zoomNet: zooms.nomsDes, r: etiquette });
   }
 
   // Les noms se lisent à partir de zooms.nomsDes ; plus loin que zooms.silhouettes.zoomMax, chaque lieu porte un jeton à
@@ -253,8 +268,6 @@ export class Monde extends Phaser.Scene {
   reglerSelonLeZoom() {
     const { zooms } = reglages();
     const zoom = this.camera.zoom();
-    // V2 FIN, décision de Jorys (T2, bug 9) : un lieu encore sous le brouillard (état ferme) ne montre pas son nom.
-    for (const { nom, lieu } of this.dessines.values()) nom?.setVisible(zoom >= zooms.nomsDes && lieu?.etat !== 'ferme');
     this.jetons.clear();
     const s = zooms.silhouettes;
     if (zoom >= s.zoomMax) return;
@@ -342,13 +355,14 @@ export class Monde extends Phaser.Scene {
     this.add.ellipse(x, y + r.tailleRoyaumePx * 0.26, r.tailleRoyaumePx * 0.85, r.tailleRoyaumePx * 0.2, PALETTE.encre, 0.18).setDepth(y - 1);
     const cle = cleDeLImage(this.cheminDuRoyaume);
     if (this.textures.exists(cle)) this.add.image(x, y, cle).setDisplaySize(r.tailleRoyaumePx, r.tailleRoyaumePx).setDepth(y);
-    this.etiquette(x, y + r.tailleRoyaumePx * 0.36, texte(ZONE, 'monde.royaume')).setDepth(y + 1);
+    const haut = y + r.tailleRoyaumePx * 0.36;
+    this.nomDuRoyaume = { texte: this.etiquette(x, haut, texte(ZONE, 'monde.royaume')).setDepth(y + 1), x, y: haut, voulu: true, premier: true };
   }
 
-  etiquette(x, y, mots) {
-    const { taillePx } = reglages().etiquette;
-    return this.add.text(x, y, mots, { fontFamily: 'sans-serif', fontSize: `${taillePx}px`, fontStyle: 'bold', color: '#ffffff', stroke: ENCRE, strokeThickness: 5 })
-      .setOrigin(0.5, 0).setResolution(densite());
+  // Un nom de lieu, écrit à sa taille d'écran au zoom zooms.nomsDes (nomsDuMonde.js le réduit au-delà) ; taillePx : une
+  // autre taille, en px du monde (le nombre d'une bulle).
+  etiquette(x, y, mots, taillePx = reglages().etiquette.taillePx / reglages().zooms.nomsDes) {
+    return this.add.text(x, y, mots, styleDuTexte('nom', taillePx)).setOrigin(0.5, 0);
   }
 
   // ----- Les lieux -----
@@ -542,7 +556,7 @@ export class Monde extends Phaser.Scene {
       const { x, y } = this.enPx(dessine.lieu);
       const haut = y - r.tailleLieuPx * 0.55;
       const rond = this.add.circle(x, haut, r.tailleLieuPx * 0.2, PALETTE.seuil).setStrokeStyle(4, PALETTE.encre).setDepth(y + 5);
-      const nombre = this.etiquette(x, haut, `+${bulle.nombre}`).setOrigin(0.5, 0.5).setDepth(y + 6);
+      const nombre = this.etiquette(x, haut, `+${bulle.nombre}`, r.etiquette.nombrePx).setOrigin(0.5, 0.5).setDepth(y + 6);
       this.bullesPosees.set(cle, { signature, morceaux: [rond, nombre], bases: [{ x, y: haut }, { x, y: haut }] });
     }
     for (const [cle, posee] of this.bullesPosees) {

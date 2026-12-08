@@ -1,1 +1,1 @@
-Jeu publié : 2 déc. 2026, main e211f35 (V2 FIN : manoir libérable pendant l'histoire, chargement du corps recoloré, pubs et portails)
+Jeu publié : 8 déc. 2026, main 07b55b2 (V3 : toutes les missions sauf la sortie sur les portails), version 55d0fe611a3f

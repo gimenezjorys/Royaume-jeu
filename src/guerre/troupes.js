@@ -171,7 +171,7 @@ function typeDeLEnnemi(id) {
   return reglages().typeDesEnnemis[id] || null;
 }
 
-function multiplicateurDeContre(source, cible) {
+export function multiplicateurDeContre(source, cible) {
   return source.type && cible.type && reglages().types[source.type]?.contre === cible.type ? reglages().bonusContre : 1;
 }
 

@@ -1,6 +1,7 @@
 // Les panneaux de la guerre ouverts par le bouton d'un bâtiment, sur la ville : le camp d'entraînement (les héros, leur niveau,
 // leur expérience, leurs statistiques, Entraîner), la ménagerie (les bêtes, Adopter) et l'armurerie (les équipements
-// qu'elle fabrique, phase 7 mission Jorys 4). Le choix de l'équipe et l'équipement des héros sont les écrans d'équipe
+// qu'elle fabrique, phase 7 mission Jorys 4). V3-JA4 : le camp dit la salle d'armes (le niveau partagé, les meneurs, qui
+// est porté, ce que monter un meneur change) ; la ménagerie dit le niveau de chaque bête et lui donne son objet. Le choix de l'équipe et l'équipement des héros sont les écrans d'équipe
 // de l'interface (Paulin) ; ils utilisent equiper et listeDesMembres.
 
 import { ecouter, texte } from '../socle/noyau/noyau.js';
@@ -10,14 +11,15 @@ import { ZONE, donnees, entrees } from './etat.js';
 import { declarerAction, niveauDe } from './batiments.js';
 import { imageDuCombattant, portraitDuCombattant } from './images.js';
 import {
-  adopter, coutDEntrainement, entrainer, equipementsAFabriquer, fabriquerLEquipement, listeDesBetes, listeDesHeros, membre,
-  niveauMaxDesHeros, placesDeLaMenagerie, raisonDeNePasAdopter, raisonDeNePasEntrainer, raisonDeNePasFabriquerLEquipement,
+  adopter, coutDEntrainement, desequiper, entrainer, equipementsAFabriquer, equipementsConnus, equiper, fabriquerLEquipement, listeDesBetes, listeDesHeros, membre,
+  niveauMaxDesHeros, placesDeLaMenagerie, raisonDeNePasAdopter, raisonDeNePasEntrainer, raisonDeNePasEquiper, raisonDeNePasFabriquerLEquipement,
 } from './heros.js';
+import { meneurs, niveauPartage, niveauPartageAvecUnNiveauDePlus } from './salleDArmes.js';
 import { suivreLEtatRecu } from './commun.js';
 
 const FEUILLE_DE_STYLE = new URL('./guerre.css', import.meta.url).href;
 const RACINE_DU_DEPOT = new URL('../../', import.meta.url);
-const EVENEMENTS = ['ressource_changee', 'heros_recrute', 'heros_entraine', 'heros_niveau_gagne', 'heros_equipe', 'bete_adoptee', 'batiment_ameliore'];
+const EVENEMENTS = ['ressource_changee', 'heros_recrute', 'heros_entraine', 'heros_niveau_gagne', 'heros_equipe', 'bete_adoptee', 'bete_niveau_gagne', 'batiment_ameliore'];
 
 function chargerLeStyle() {
   if (!document.querySelector(`link[href="${FEUILLE_DE_STYLE}"]`)) document.head.append(creer('link', { rel: 'stylesheet', href: FEUILLE_DE_STYLE }));
@@ -69,9 +71,17 @@ function ligneDuHeros(heros, rafraichir, signal) {
   const m = membre(heros.uid);
   const equipement = Object.values(heros.equipement).filter(Boolean).map((id) => texte(ZONE, `equipement.${id}.nom`));
   const experience = m.experienceRequise ? texte(ZONE, 'camp.experience', { n: m.experience, max: m.experienceRequise }) : texte(ZONE, 'camp.experience.max');
-  const lignes = [texte(ZONE, 'camp.niveau', { n: heros.niveau, max: m.niveauMax }), experience, textesDesStats(m.statistiques)];
+  const niveau = texte(ZONE, 'camp.niveau', { n: heros.niveau, max: m.niveauMax });
+  const lignes = [m.porte ? texte(ZONE, 'camp.niveau.porte', { n: m.niveau, propre: heros.niveau }) : m.meneur ? `${niveau} · ${texte(ZONE, 'camp.meneur')}` : niveau, experience, textesDesStats(m.statistiques)];
   if (equipement.length) lignes.push(texte(ZONE, 'camp.equipement', { liste: equipement.join(', ') }));
   const raison = raisonDeNePasEntrainer(heros.uid);
+  // L'effet d'un niveau de plus sur la salle d'armes, dit avant de payer : elle monte, ou, pour un héros porté qui ne
+  // deviendrait pas meneur, rien ne change encore.
+  const partageApres = niveauPartageAvecUnNiveauDePlus(heros.uid);
+  if (raison !== 'rarete' && raison !== 'niveau_max') {
+    if (partageApres > niveauPartage()) lignes.push(texte(ZONE, 'camp.effet', { n: partageApres }));
+    else if (m.porte) lignes.push(texte(ZONE, 'camp.sans_effet'));
+  }
   const textes = { rarete: texte(ZONE, 'camp.max.rarete'), niveau_max: texte(ZONE, 'camp.max', { n: niveauMaxDesHeros() }) };
   const bouton = creer('button.bouton.guerre-action', {
     type: 'button',
@@ -84,9 +94,19 @@ function ligneDuHeros(heros, rafraichir, signal) {
 
 function remplirLeCamp(contenu, rafraichir, signal) {
   const heros = listeDesHeros();
-  contenu.replaceChildren(heros.length
-    ? creer('ol.guerre-liste', {}, heros.map((h) => ligneDuHeros(h, rafraichir, signal)))
-    : creer('p.guerre-vide', { texte: texte(ZONE, 'camp.vide') }));
+  if (!heros.length) return contenu.replaceChildren(creer('p.guerre-vide', { texte: texte(ZONE, 'camp.vide') }));
+  return contenu.replaceChildren(...enTeteDeLaSalleDArmes(), creer('ol.guerre-liste', {}, heros.map((h) => ligneDuHeros(h, rafraichir, signal))));
+}
+
+// La salle d'armes, en tête du camp : son niveau et ses meneurs, ou ce qu'il faut pour qu'elle serve.
+function enTeteDeLaSalleDArmes() {
+  const combien = donnees().salleDArmes.meneurs;
+  const uids = meneurs();
+  if (!uids.length) return [creer('p.guerre-vide', { texte: texte(ZONE, 'salle.attente', { n: combien }) })];
+  return [
+    creer('p.guerre-places', { texte: texte(ZONE, 'salle.titre', { n: niveauPartage() }) }),
+    creer('p.guerre-vide', { texte: texte(ZONE, 'salle.meneurs', { liste: uids.map((uid) => membre(uid).nom).join(', ') }) }),
+  ];
 }
 
 // ----- Ménagerie -----
@@ -105,8 +125,49 @@ function ligneDAdoption(fiche, rafraichir, signal) {
   return carte(apercuDeLaBete(fiche), [textesDesStats(fiche), capacite], action);
 }
 
+// La bête dont on choisit l'objet (une à la fois) : ses choix se déplient sous sa carte.
+let beteOuverte = null;
+
+function nomDeLEquipement(id) {
+  return texte(ZONE, `equipement.${id}.nom`);
+}
+
+function ligneDeLaBete(bete, rafraichir, signal) {
+  const m = membre(bete.uid);
+  const fiche = m.objet ? equipementsConnus().find((f) => f.id === m.objet) : null;
+  const lignes = [
+    texte(ZONE, 'menagerie.niveau', { n: m.niveau, max: m.niveauMax }),
+    m.experienceRequise ? texte(ZONE, 'camp.experience', { n: m.experience, max: m.experienceRequise }) : texte(ZONE, 'menagerie.plafond'),
+    textesDesStats(m.statistiques),
+    m.objet ? texte(ZONE, 'menagerie.objet', { nom: nomDeLEquipement(m.objet), bonus: fiche ? texteDuBonus(fiche.bonus) : '' }) : texte(ZONE, 'menagerie.objet.aucun'),
+  ];
+  const bouton = creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, beteOuverte === bete.uid ? 'menagerie.objet.fermer' : 'menagerie.objet.choisir') });
+  surTap(bouton, () => { beteOuverte = beteOuverte === bete.uid ? null : bete.uid; rafraichir(); }, signal);
+  return [carte(m, lignes, bouton), ...(beteOuverte === bete.uid ? choixDeLObjet(m, rafraichir, signal) : [])];
+}
+
+function ligneDeChoix(image, nom, detail, libelle, bloque, auTap, signal) {
+  const bouton = creer('button.bouton.guerre-action', { type: 'button', texte: libelle, disabled: bloque });
+  if (!bloque) surTap(bouton, auTap, signal);
+  return creer('li.guerre-carte', {}, [
+    creer('img.guerre-portrait', { src: adresse(image), alt: '' }),
+    creer('div.guerre-lignes', {}, [creer('span.guerre-nom', { texte: nom }), creer('span.guerre-detail', { texte: detail })]),
+    bouton,
+  ]);
+}
+
+// Les objets qu'on peut lui donner : les équipements en stock, puis « Retirer » si elle en porte un.
+function choixDeLObjet(m, rafraichir, signal) {
+  const choix = equipementsConnus().filter((fiche) => fiche.id !== m.objet && quantite(fiche.id) >= 1).map((fiche) => ligneDeChoix(
+    ficheRessource(fiche.id).icone, nomDeLEquipement(fiche.id), `${texteDuBonus(fiche.bonus)} · ${texte(ZONE, 'armurerie.stock', { n: Math.floor(quantite(fiche.id)) })}`,
+    texte(ZONE, 'menagerie.objet.donner'), Boolean(raisonDeNePasEquiper(m.uid, fiche.id)), () => { equiper(m.uid, fiche.id); beteOuverte = null; rafraichir(); }, signal,
+  ));
+  if (m.objet) choix.push(ligneDeChoix(ficheRessource(m.objet).icone, nomDeLEquipement(m.objet), texte(ZONE, 'menagerie.objet.porte'), texte(ZONE, 'menagerie.objet.retirer'), false, () => { desequiper(m.uid); rafraichir(); }, signal));
+  return choix.length ? choix : [creer('li.guerre-carte', {}, [creer('span.guerre-detail', { texte: texte(ZONE, 'menagerie.objet.vide') })])];
+}
+
 function remplirLaMenagerie(contenu, rafraichir, signal) {
-  const adoptees = listeDesBetes().map((b) => carte(membre(b.uid), [textesDesStats(membre(b.uid).statistiques)], creer('span.guerre-detail', { texte: texte(ZONE, 'menagerie.adoptee') })));
+  const adoptees = listeDesBetes().flatMap((b) => ligneDeLaBete(b, rafraichir, signal));
   const aAdopter = entrees(donnees().betes).map((fiche) => ligneDAdoption(fiche, rafraichir, signal));
   contenu.replaceChildren(
     creer('p.guerre-places', { texte: texte(ZONE, 'menagerie.places', { n: listeDesBetes().length, max: placesDeLaMenagerie() }) }),

@@ -6,10 +6,10 @@
 
 import { lireDonnees, texte } from '../noyau/noyau.js';
 import { imageDe } from '../effets/effets.js';
-import { densite } from './jeu.js';
 import { PALETTE } from './palette.js';
 import { selonLEcran } from './format.js';
-import { dallesOuvertes } from './pieces.js';
+import { dallesOuvertes, texteDeLaPiece } from './pieces.js';
+import { poserEtiquette } from './reperes.js';
 
 const ZONE = 'socle/rendu';
 export const CLE_DE_LA_DALLE = 'dalle-a-prix';
@@ -37,9 +37,10 @@ function pointilles(trace, cote, pas) {
   }
 }
 
-// Une dalle posée dans la scène : son dessin, son prix et sa jauge. dalle : une entrée de dallesOuvertes.
-function poserUneDalle(scene, dalle) {
-  const { casePx, dalles: r } = reglages();
+// Une dalle posée dans la scène : son dessin, sa jauge et, comme un poste, son nom, ici suivi du prix (nomsDesPostes.js).
+// dalle : une entrée de dallesOuvertes.
+function poserUneDalle(scene, idBatiment, dalle) {
+  const { casePx, taillePostePx, dalles: r } = reglages();
   const { colonne, ligne } = dalle.poste;
   const centre = scene.centreDeCase(colonne, ligne);
   const cote = casePx * r.coteVisePart;
@@ -53,12 +54,12 @@ function poserUneDalle(scene, dalle) {
     pointilles(trace, cote, r.pointillePx);
     fond.add(trace);
   }
-  const prix = scene.add.text(0, -r.jaugeHauteurPx, '', {
-    fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: `${r.prixTaillePx}px`, color: '#FFE28A', stroke: '#2B1A33', strokeThickness: 3,
-  }).setOrigin(0.5).setResolution(densite());
   const jauge = scene.add.graphics();
-  fond.add([prix, jauge]);
-  const vue = { dalle, fond, prix, jauge, cote, depuis: 0, enCours: false };
+  fond.add(jauge);
+  const nomDuPoste = texteDeLaPiece(idBatiment, `poste.${dalle.poste.type}.nom`) ?? '';
+  const bas = centre.y + (taillePostePx * (scene.echelleA?.(centre.y) ?? 1)) / 2;
+  const nom = poserEtiquette(scene, centre.x, bas, nomDuPoste);
+  const vue = { dalle, fond, nom, nomDuPoste, jauge, cote, depuis: 0, enCours: false };
   dessinerLaJauge(vue);
   return vue;
 }
@@ -69,7 +70,7 @@ function dessinerLaJauge(vue) {
   const part = Math.min(1, verse / vue.dalle.prix);
   const largeur = vue.cote * 0.8;
   const y = vue.cote / 2 - jaugeHauteurPx * 2;
-  vue.prix.setText(texte(ZONE, 'interieur.dalle.prix', { reste: Math.max(0, vue.dalle.prix - verse) }));
+  vue.nom.changer(vue.nomDuPoste, texte(ZONE, 'interieur.dalle.prix', { reste: Math.max(0, vue.dalle.prix - verse) }));
   vue.jauge.clear().fillStyle(PALETTE.encre, 0.7).fillRect(-largeur / 2, y, largeur, jaugeHauteurPx);
   vue.jauge.fillStyle(PALETTE.or, 1).fillRect(-largeur / 2, y, largeur * part, jaugeHauteurPx);
 }
@@ -77,7 +78,7 @@ function dessinerLaJauge(vue) {
 // Les dalles de la pièce. surAchat(poste) : appelé quand un poste vient d'être acheté (la scène le pose).
 // mettreAJour(caseDuPersonnage, deltaMs) : verse une tranche tant que le personnage est sur une dalle.
 export function creerDalles(scene, idBatiment, surAchat) {
-  let vues = dallesOuvertes(idBatiment).map((dalle) => poserUneDalle(scene, dalle));
+  let vues = dallesOuvertes(idBatiment).map((dalle) => poserUneDalle(scene, idBatiment, dalle));
 
   function verserUneTranche(vue) {
     const { tranchePart } = reglages().dalles;
@@ -95,6 +96,7 @@ export function creerDalles(scene, idBatiment, surAchat) {
   function finir(vue) {
     vues = vues.filter((v) => v !== vue);
     vue.fond.destroy();
+    vue.nom.retirer();
     surAchat(vue.dalle.poste);
   }
 

@@ -135,6 +135,7 @@ function monterLeMultijoueur({ auBout, choisirLaPlace }, signal) {
     if (signal.aborted) return;
     const avisDe = { oui: '', sans_compte: texte(ZONE, 'multi.sans_compte'), ancien: texteDuRefus('serveur_ancien') };
     avis.textContent = avisDe[possible] ?? texteDuRefus('hors_ligne');
+    compte.hidden = possible !== 'sans_compte';
     creerUne.disabled = possible === 'ancien';
     rejoindre.disabled = possible === 'ancien';
   };
@@ -173,6 +174,9 @@ function monterLeMultijoueur({ auBout, choisirLaPlace }, signal) {
   const creerUne = bouton('multi-creer', texte(ZONE, 'multi.creer'), enTour(creerLaPartie), signal, { disabled: true });
   const rejoindre = bouton('multi-rejoindre', texte(ZONE, 'multi.rejoindre'), enTour(rejoindreLaPartie), signal, { disabled: true });
   const village = bouton('secondaire.multi-village', texte(ZONE, 'multi.village'), () => finir({ village: true }), signal);
+  // Sans compte, l'avis le dit, et un bouton le crée là, tout de suite (V3-PA2, B18).
+  const compte = bouton('multi-compte', texte(ZONE, 'accueil.creer'), enTour(async () => {}), signal);
+  compte.hidden = true;
   verifier();
   return creer('section.multi', {}, [
     creer('h2', { texte: texte(ZONE, 'multi.titre') }),
@@ -182,6 +186,7 @@ function monterLeMultijoueur({ auBout, choisirLaPlace }, signal) {
       carte(village, texte(ZONE, 'multi.village_explication')),
     ]),
     avis,
+    compte,
   ]);
 }
 

@@ -7,7 +7,7 @@
 import { lireDonnees, texte } from '../noyau/noyau.js';
 import { imageDuBatiment } from '../rendu/rendu.js';
 import {
-  affecter, herosPostables, herosPosteA, liberer, metierDe, metierDeHerosDuBatiment, peutAffecter, placesDeTravail, posterUnHeros,
+  affecter, herosPostables, herosPosteA, liberer, metierDe, metierDeHerosDuBatiment, peutAffecter, placesDeTravail, posterUnHeros, raisonDeNePasPoster,
   retirerLeHeros, travailDesVillageois, travailDuHeros, villageoisAffectes,
 } from '../../ville/ville.js';
 import { membre } from '../../guerre/guerre.js';
@@ -46,6 +46,8 @@ function herosDe(idBatiment) {
   const poste = herosPosteA(idBatiment);
   if (poste) return { texte: texte(ZONE, 'infos.heros_poste', { nom: membre(poste)?.nom, bonus: bonusDuHeros(poste) }), bouton: 'infos.heros_retirer', actif: true };
   const libre = herosPostables(idBatiment)[0];
+  const complet = raisonDeNePasPoster(idBatiment);
+  if (libre && complet) return { texte: complet, bouton: 'infos.heros_poster', actif: false };
   if (libre) return { texte: texte(ZONE, 'infos.heros_libre', { nom: membre(libre)?.nom, bonus: bonusDuHeros(libre) }), bouton: 'infos.heros_poster', actif: true };
   return { texte: texte(ZONE, 'infos.heros_aucun', { metier: texte('ville', `heros_metier.${metier}`) }), bouton: 'infos.heros_poster', actif: false };
 }
@@ -138,7 +140,8 @@ function monter({ idBatiment }, signal) {
   elements.travail = creer('div.infos-travail', {}, [elements.moins, elements.travailTexte, elements.plus]);
   elements.herosTexte = creer('span.infos-travail-texte');
   elements.herosBouton = petitBouton('infos-heros', 'infos.heros_poster', signal, () => {
-    if (!retirerLeHeros(idBatiment)) posterUnHeros(idBatiment);
+    if (herosPosteA(idBatiment)) retirerLeHeros(idBatiment);
+    else posterUnHeros(idBatiment);
     relire();
   });
   elements.heros = creer('div.infos-travail.infos-heros-ligne', {}, [elements.herosTexte, elements.herosBouton]);

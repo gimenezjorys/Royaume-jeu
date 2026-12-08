@@ -3,10 +3,12 @@
 // raccourcit avec des accélérateurs. L'offre « chantiers » est déclarée à l'écran des gemmes de socle/economie, avec la
 // même règle de prix (coutPourFinir) ; elle donne aussi reste et accelerer(secondes). Le bouton Finir tout de suite
 // paie en un toucher s'il y a assez de gemmes, sinon il ouvre la fenêtre Accélérer (question E11).
+// V3-PA4 : l'offre « gérants » donne de nouveaux candidats tout de suite (gerants.gemmesPourNouveauxCandidats).
 
 import { lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
 import { accelererChantier, coutPourFinir, declarerOffres } from '../socle/economie/economie.js';
 import { finirOuAccelerer, ouvrirLAcceleration } from '../socle/economie/accelerationVue.js';
+import { emplacementsDeGerant, relancerLesCandidatsIci } from './gerants.js';
 
 const ZONE = 'ville';
 const SECONDES_PAR_MINUTE = 60;
@@ -49,6 +51,19 @@ export function actionAccelerer(idBatiment) {
   return { id: 'accelerer', icone: lireDonnees(ZONE).actions.icones.accelerer, texte: texte(ZONE, 'action.accelerer'), possible: true, raison: null, auTap: () => ouvrirLAcceleration(idBatiment) };
 }
 
+// Nouveaux candidats gérants tout de suite (V3-PA4) : seulement quand une place de gérant est ouverte.
+function offresDesGerants() {
+  if (emplacementsDeGerant() <= 0) return [];
+  return [{
+    id: 'candidats',
+    titre: texte(ZONE, 'gemmes.candidats.titre'),
+    detail: texte(ZONE, 'gemmes.candidats.detail'),
+    cout: lireDonnees(ZONE).gerants.gemmesPourNouveauxCandidats,
+    acheter: relancerLesCandidatsIci,
+  }];
+}
+
 export function brancherLesGemmesDeLaVille() {
   declarerOffres('chantiers', offresDeChantier, { onglet: 'accelerer' });
+  declarerOffres('gerants', offresDesGerants, { onglet: 'booster' });
 }

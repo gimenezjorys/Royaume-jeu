@@ -7,10 +7,16 @@
     "bouclierTousLesJours": 7,
     "bouclierMax": 2
   },
+  "echelleDesRecompenses": {
+    "_note": "V3-JB2 (F4, F13) : les récompenses du calendrier et des quêtes du jour sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1 (la règle des trouvailles et du colporteur), puis par la série, et arrondies à deux chiffres (src/socle/progression/recompenses.js, lotALEchelle). Les clés qui commencent par un mot de fixes ne bougent pas.",
+    "fixes": ["gemme", "cle_", "coffre_", "accelerateur_"]
+  },
   "quetesDuJour": {
     "_note": "3 quêtes par jour réel (le jour change à minuit en temps universel), tirées parmi les fiches, 1 changement gratuit par jour. Une fiche compte un événement : mesure « nombre » (une fois par événement) ou « quantite » (la somme d'un champ des données, par exemple la variation de ressource_changee) ; filtre facultatif sur les données. Cible = base + parPalier × palier, où palier = niveau du manoir − 1. Récompense augmentée par le bonus de série. Textes : quete.<id>.objectif. montrer (phase 7, mission Jorys 5) : la cible du bouton « Montrer » de la quête, { batiment: id d'un emplacement de la carte } ou { fenetre: nom, onglet } ; icone : { ressource: id } quand l'icône de la carte n'est pas celle de la cible.",
     "parJour": 3,
     "changementsGratuits": 1,
+    "parNiveauDuManoir": 1,
+    "coffre": { "_note": "V3-JB2 (P2) : le coffre du jour s'ouvre quand quetes quêtes du jour sont finies ; lot donné une fois par jour (un coffre de la taverne, par donnerUnCoffre de la ville).", "quetes": 3, "lot": { "coffre_commun": 1 } },
     "accelerateurs": {
       "_note": "Phase 8 (mission Jorys 6, T26) : une quête du jour donne parfois en plus un petit accélérateur, gain rare pour que le jeu reste fluide sans devenir trop simple. Tirage fixé par le jour et la quête (le même pour tout le monde, connu d'avance et montré sur la carte) : les tirages sont essayés dans l'ordre, chance cumulée ; le lot n'est pas augmenté par la série.",
       "tirages": [
@@ -18,19 +24,36 @@
         { "chance": 0.22, "lot": { "accelerateur_1": 1 } }
       ]
     },
+    "domaines": {
+      "_note": "V3-JB2 (F5) : chaque jour, une quête de chaque domaine ouvert (dans cet ordre), puis le reste jusqu'à parJour ; jamais une fiche de la veille. Un domaine est ouvert quand son système est dévoilé (devoile : id de devoilement.systemes) et, avec guilde vrai, quand le joueur a une guilde (donc un compte). Une fiche dont l'événement n'est pas encore déclaré (evenements.js) attend sans erreur.",
+      "boutique": {},
+      "guerre": { "devoile": "carte" },
+      "ville": { "devoile": "habitants" },
+      "enligne": { "guilde": true }
+    },
     "fiches": [
-      { "id": "recolter", "evenement": "recolte_faite", "mesure": "nombre", "base": 3, "parPalier": 1, "montrer": { "batiment": "ferme" }, "recompense": { "or": 30, "gemme": 1 } },
-      { "id": "vendre", "evenement": "mise_en_vente", "mesure": "nombre", "base": 2, "parPalier": 1, "montrer": { "batiment": "magasin" }, "recompense": { "or": 30, "gemme": 1 } },
-      { "id": "commandes", "evenement": "commande_remplie", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "tableau_des_commandes" }, "recompense": { "or": 60, "gemme": 1 } },
-      { "id": "ameliorer", "evenement": "batiment_ameliore", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 50, "gemme": 1 } },
-      { "id": "chantiers", "evenement": "chantier_lance", "mesure": "nombre", "base": 2, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 40, "gemme": 1 } },
-      { "id": "gagner_or", "evenement": "ressource_changee", "filtre": { "id": "or" }, "mesure": "quantite", "champ": "variation", "base": 100, "parPalier": 80, "montrer": { "batiment": "magasin" }, "icone": { "ressource": "or" }, "recompense": { "or": 40, "gemme": 1 } }
+      { "id": "recolter", "domaine": "boutique", "evenement": "recolte_faite", "mesure": "nombre", "base": 3, "parPalier": 1, "montrer": { "batiment": "ferme" }, "recompense": { "or": 120, "gemme": 1 } },
+      { "id": "vendre", "domaine": "boutique", "evenement": "mise_en_vente", "mesure": "nombre", "base": 2, "parPalier": 1, "montrer": { "batiment": "magasin" }, "recompense": { "or": 120, "gemme": 1 } },
+      { "id": "commandes", "domaine": "boutique", "evenement": "commande_remplie", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "tableau_des_commandes" }, "recompense": { "or": 200, "gemme": 1 } },
+      { "id": "ameliorer", "domaine": "boutique", "evenement": "batiment_ameliore", "mesure": "nombre", "base": 1, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 200, "gemme": 1 } },
+      { "id": "chantiers", "domaine": "boutique", "evenement": "chantier_lance", "mesure": "nombre", "base": 2, "parPalier": 0.5, "montrer": { "batiment": "manoir" }, "recompense": { "or": 150, "gemme": 1 } },
+      { "id": "gagner_or", "domaine": "boutique", "evenement": "ressource_changee", "filtre": { "id": "or" }, "mesure": "quantite", "champ": "variation", "base": 100, "parPalier": 80, "montrer": { "batiment": "magasin" }, "icone": { "ressource": "or" }, "recompense": { "or": 150, "gemme": 1 } },
+      { "id": "combats", "domaine": "guerre", "evenement": "combat_gagne", "mesure": "nombre", "base": 2, "parPalier": 0.5, "montrer": { "fenetre": "carte" }, "recompense": { "or": 200, "gemme": 1 } },
+      { "id": "expedition", "domaine": "guerre", "evenement": "coffre_ouvert", "mesure": "nombre", "base": 1, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 150, "gemme": 1 } },
+      { "id": "nuit", "domaine": "guerre", "evenement": "attaque_terminee", "filtre": { "issue": "victoire" }, "mesure": "nombre", "base": 1, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 200, "gemme": 2 } },
+      { "id": "donjon", "domaine": "guerre", "evenement": "donjon_etage_gagne", "mesure": "nombre", "base": 2, "parPalier": 0.5, "montrer": { "fenetre": "carte" }, "recompense": { "or": 200, "gemme": 1 } },
+      { "id": "soiree", "domaine": "ville", "evenement": "soiree_animee", "mesure": "nombre", "base": 1, "montrer": { "batiment": "taverne" }, "recompense": { "or": 150, "gemme": 1 } },
+      { "id": "demande", "domaine": "ville", "evenement": "demande_satisfaite", "mesure": "nombre", "base": 1, "parPalier": 0.25, "montrer": { "fenetre": "habitants" }, "recompense": { "or": 150, "gemme": 1 } },
+      { "id": "embaucher", "domaine": "ville", "evenement": "villageois_affecte", "mesure": "nombre", "base": 2, "montrer": { "fenetre": "habitants" }, "recompense": { "or": 120, "gemme": 1 } },
+      { "id": "coffre_taverne", "domaine": "ville", "evenement": "coffre_taverne_ouvert", "mesure": "nombre", "base": 1, "montrer": { "batiment": "taverne" }, "recompense": { "or": 120, "gemme": 1 } },
+      { "id": "guilde", "domaine": "enligne", "evenement": "guilde_aidee", "mesure": "nombre", "base": 1, "montrer": { "fenetre": "royaumes" }, "recompense": { "or": 200, "gemme": 2 } }
     ]
   },
   "calendrier": {
-    "_note": "Calendrier de connexion sur 7 jours (B5, recommandation A) : une récompense par jour réel où l'on joue, à réclamer ; un jour raté ne fait rien perdre, on reprend où on en était ; après le 7e, on repart au 1er.",
+    "_note": "Calendrier de connexion sur 7 jours (B5, recommandation A) : une récompense par jour réel où l'on joue, à réclamer ; un jour raté ne fait rien perdre, on reprend où on en était ; après le 7e, on repart au 1er. V3-JB2 (F4, P13) : l'or est multiplié par le niveau du manoir (parNiveauDuManoir, clé echelleDesRecompenses) ; le jour 2 donne un coffre, le jour 7 un coffre rare et des gemmes (au manoir 5, plus d'une heure de production).",
+    "parNiveauDuManoir": 1,
     "recompenses": [
-      { "or": 50 }, { "or": 80 }, { "or": 120 }, { "or": 160 }, { "or": 200 }, { "or": 250 }, { "or": 400 }
+      { "or": 150 }, { "coffre_commun": 1 }, { "or": 300, "gemme": 2 }, { "or": 400, "accelerateur_15": 1 }, { "or": 500, "gemme": 3 }, { "or": 700, "coffre_commun": 1 }, { "or": 1000, "coffre_rare": 1, "gemme": 10 }
     ]
   },
   "histoire": {
@@ -94,7 +117,11 @@
       "habitants": { "selecteur": ".barre-haut .compteur-habitants", "etape": "entrepot_revele" },
       "volet": { "selecteur": ".barre-haut .volet-fleche", "etape": "entrepot_revele" },
       "carte": { "selecteur": ".barre-bas [data-bouton=\"carte\"]", "etape": "fin" },
-      "aide": { "selecteur": ".aide-bouton", "etape": "fin" }
+      "aide": { "selecteur": ".aide-bouton", "etape": "fin" },
+      "onglet_jour": { "selecteur": ".quetes-onglet[data-onglet=\"jour\"]", "etape": "fin" },
+      "onglet_route": { "selecteur": ".quetes-onglet[data-onglet=\"route\"]", "etape": "fin" },
+      "onglet_succes": { "selecteur": ".quetes-onglet[data-onglet=\"succes\"]", "etape": "fin" },
+      "onglet_saison": { "selecteur": ".quetes-onglet[data-onglet=\"saison\"]", "etape": "fin" }
     }
   },
   "fenetres": {
@@ -125,10 +152,10 @@
         "objectifs": [
           { "id": "entrepot_renove", "type": "niveau", "batiment": "entrepot", "niveau": 1, "recompense": { "or": 50 } },
           { "id": "premiere_nuit", "type": "evenement", "evenement": "nuit_commencee", "cible": 1, "montrer": { "batiment": "manoir" }, "recompense": { "or": 40 } },
-          { "id": "remparts_construits", "type": "niveau", "batiment": "remparts", "niveau": 1, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 50, "gemme": 1 } },
+          { "id": "remparts_construits", "type": "niveau", "batiment": "remparts", "niveau": 1, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 200, "gemme": 1 } },
           { "id": "ferme_niveau_3", "type": "niveau", "batiment": "ferme", "niveau": 3, "recompense": { "or": 60 } },
           { "id": "entrepot_niveau_2", "type": "niveau", "batiment": "entrepot", "niveau": 2, "recompense": { "or": 80 } },
-          { "id": "premiere_quete", "type": "evenement", "evenement": "quete_reclamee", "cible": 1, "montrer": { "fenetre": "quetes", "onglet": "jour" }, "recompense": { "or": 60, "gemme": 1 } },
+          { "id": "premiere_quete", "type": "evenement", "evenement": "quete_reclamee", "cible": 1, "montrer": { "fenetre": "quetes", "onglet": "jour" }, "recompense": { "or": 200, "gemme": 1 } },
           { "id": "manoir_niveau_3", "type": "niveau", "batiment": "manoir", "niveau": 3, "recompense": { "or": 120, "gemme": 1, "accelerateur_1": 2 } }
         ]
       },
@@ -285,7 +312,7 @@
     ]
   },
   "route": {
-    "_note": "La route du royaume (document §4) : une longue piste de récompenses qui avance avec la puissance globale (la somme des niveaux des bâtiments, data/guerre clé puissance). Un palier se réclame quand la puissance atteint son seuil, dans l'ordre ; les seuils sont croissants. Phase 8 (mission Jorys 6, P30) : revus avec la feuille de rythme de Romain 4 pour qu'un palier tombe toutes les une à trois minutes au début (puissance 5 à ferme 2 et magasin 2, 9 au manoir 3, 18 au manoir 4) ; une clé accelerateur_<minutes> donne des accélérateurs. Valeurs de départ, à équilibrer.",
+    "_note": "La route du royaume (document §4) : une longue piste de récompenses qui avance avec la puissance globale (la somme des niveaux des bâtiments, data/guerre clé puissance). Un palier se réclame quand la puissance atteint son seuil, dans l'ordre ; les seuils sont croissants. V3-JB2 (F8) : prolongée jusqu'à la puissance 300 (tout au niveau 10 donne 295), un palier tous les 12 ou 13 points après 100. Phase 8 (mission Jorys 6, P30) : revus avec la feuille de rythme de Romain 4 pour qu'un palier tombe toutes les une à trois minutes au début (puissance 5 à ferme 2 et magasin 2, 9 au manoir 3, 18 au manoir 4) ; une clé accelerateur_<minutes> donne des accélérateurs. Valeurs de départ, à équilibrer.",
     "paliers": [
       { "puissance": 5, "recompense": { "or": 40, "gemme": 2 } },
       { "puissance": 7, "recompense": { "or": 50, "gemme": 2 } },
@@ -303,11 +330,27 @@
       { "puissance": 60, "recompense": { "or": 650, "gemme": 2 } },
       { "puissance": 70, "recompense": { "or": 800, "gemme": 5, "accelerateur_15": 1 } },
       { "puissance": 80, "recompense": { "or": 1000, "gemme": 2 } },
-      { "puissance": 100, "recompense": { "or": 1300, "gemme": 2 } }
+      { "puissance": 100, "recompense": { "or": 1300, "gemme": 2 } },
+      { "puissance": 112, "recompense": { "or": 1500, "gemme": 2 } },
+      { "puissance": 125, "recompense": { "or": 1700, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 137, "recompense": { "or": 2000, "gemme": 2 } },
+      { "puissance": 150, "recompense": { "or": 2200, "gemme": 5, "coffre_rare": 1 } },
+      { "puissance": 162, "recompense": { "or": 2400, "gemme": 2 } },
+      { "puissance": 175, "recompense": { "or": 2700, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 187, "recompense": { "or": 2900, "gemme": 2 } },
+      { "puissance": 200, "recompense": { "or": 3200, "gemme": 5, "coffre_rare": 1 } },
+      { "puissance": 212, "recompense": { "or": 3500, "gemme": 2 } },
+      { "puissance": 225, "recompense": { "or": 3700, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 237, "recompense": { "or": 4000, "gemme": 2 } },
+      { "puissance": 250, "recompense": { "or": 4300, "gemme": 5, "coffre_rare": 1 } },
+      { "puissance": 262, "recompense": { "or": 4500, "gemme": 2 } },
+      { "puissance": 275, "recompense": { "or": 4800, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 287, "recompense": { "or": 5100, "gemme": 2 } },
+      { "puissance": 300, "recompense": { "or": 5400, "gemme": 10, "coffre_epique": 1 } }
     ]
   },
   "saisons": {
-    "_note": "Saisons (phase 5, mode solo en attendant le serveur de Paulin) : une saison dure joursParSaison jours réels (numeroDuJour, minuit en temps universel). Chacune a sa faction : elle attaque la nuit chanceDeLaFaction fois plus souvent (si elle est déjà apparue). Toute renommée gagnée (renommee.js : village, étoile, nuit repoussée, route, rang) compte aussi en points de saison. Les autres victoires rapportent des points (points : événement → points ; une attaque de nuit ne compte que si elle est repoussée, un donjon que s'il est franchi). Les paliers se réclament dans l'ordre ; à la fin de la saison, les paliers atteints mais pas réclamés sont donnés d'office (rien n'est perdu), puis les points repartent de zéro.",
+    "_note": "Saisons (phase 5, mode solo en attendant le serveur de Paulin) : une saison dure joursParSaison jours réels (numeroDuJour, minuit en temps universel). Chacune a sa faction : elle attaque la nuit chanceDeLaFaction fois plus souvent (si elle est déjà apparue). Toute renommée gagnée (renommee.js : village, étoile, nuit repoussée, route, rang) compte aussi en points de saison. Les autres victoires rapportent des points (points : événement → points ; une attaque de nuit ne compte que si elle est repoussée, un donjon que s'il est franchi). Les paliers se réclament dans l'ordre ; à la fin de la saison, les paliers atteints mais pas réclamés sont donnés d'office (rien n'est perdu), puis les points repartent de zéro. V3 (JB3) : quêtes du jour (quete_reclamee), commandes livrées et améliorations finies rapportent aussi des points, pour qu'un joueur de boutique atteigne le palier 5 en jouant chaque jour (3 quêtes × 2 + quelques commandes et améliorations ≈ 12 par jour). banniere : le palier donne aussi la bannière de la faction de la saison (dessinée en code, montrée sur le profil). Les annonces de fin et de début (fenetreDeSaison.js) n'ont pas de réglage.",
     "joursParSaison": 14,
     "factions": ["pillards", "nuees", "monstres", "revenants", "rouages"],
     "chanceDeLaFaction": 2,
@@ -317,7 +360,11 @@
       "route_montee": 1,
       "ville_prise": 10,
       "ville_tenue": 3,
-      "ville_gardee": 8
+      "ville_gardee": 8,
+      "quete_reclamee": 2,
+      "commande_remplie": 1,
+      "commande_speciale_remplie": 2,
+      "batiment_ameliore": 2
     },
     "paliers": [
       {
@@ -350,7 +397,8 @@
       },
       {
         "points": 330,
-        "recompense": { "or": 3600, "cristal": 3, "coffre_epique": 1, "cle_epique": 1 }
+        "recompense": { "or": 3600, "cristal": 3, "coffre_epique": 1, "cle_epique": 1 },
+        "banniere": true
       }
     ]
   },
@@ -376,14 +424,19 @@
     "medaille": "medaille-de-renommee"
   },
   "defisDeRoi": {
-    "_note": "Les défis de roi (V1, mission B5 ; defisDeRoi.js) : après le couronnement, un défi par saison, tiré dans `liste` par le numéro de la saison (liste[numero % taille]). genre : liberer, tenir ou amasser (titre et note dans textes.fr.json, defi.<id>.*). mesure `evenement` : l'événement compte `pas` (1 par défaut), ou les étoiles gagnées en plus quand `compte` vaut `etoiles` ; `si` : valeurs que ses données doivent avoir. mesure `stock` : la quantité de la ressource en stock. Le défi fini se réclame dans l'onglet Saison ; sinon, il est donné d'office à la fin de la saison (rien n'est perdu). Valeurs de départ, à équilibrer.",
+    "domaines": ["guerre", "boutique", "ville"],
+    "_note": "Les défis de roi (V1, mission B5 ; defisDeRoi.js) : après le couronnement, V3-JB2 (F11) : trois défis par saison, un par domaine (guerre, boutique, ville, dans l'ordre de `domaines`), tirés dans `liste` par le numéro de la saison (les fiches du domaine, [numero % leur nombre]). genre : liberer, tenir ou amasser (titre et note dans textes.fr.json, defi.<id>.*). mesure `evenement` : l'événement compte `pas` (1 par défaut), ou les étoiles gagnées en plus quand `compte` vaut `etoiles` ; `si` : valeurs que ses données doivent avoir. mesure `stock` : la quantité de la ressource en stock. Le défi fini se réclame dans l'onglet Saison ; sinon, il est donné d'office à la fin de la saison (rien n'est perdu). Valeurs de départ, à équilibrer.",
     "liste": [
-      { "id": "etoiles", "genre": "liberer", "mesure": "evenement", "evenement": "etoiles_gagnees", "compte": "etoiles", "cible": 6, "recompense": { "or": 3000, "gemme": 5, "coffre_rare": 1 } },
-      { "id": "nuits", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 3, "recompense": { "or": 3500, "gemme": 6, "cle_rare": 1 } },
-      { "id": "or", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 250000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
-      { "id": "combats", "genre": "liberer", "mesure": "evenement", "evenement": "combat_gagne", "cible": 12, "recompense": { "or": 2500, "gemme": 5, "cle_rare": 1 } },
-      { "id": "nuits_dures", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 6, "recompense": { "or": 6000, "gemme": 10, "coffre_rare": 1 } },
-      { "id": "grand_tresor", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 500000, "recompense": { "gemme": 15, "coffre_epique": 1 } }
+      { "id": "etoiles", "domaine": "guerre", "genre": "liberer", "mesure": "evenement", "evenement": "etoiles_gagnees", "compte": "etoiles", "cible": 6, "recompense": { "or": 3000, "gemme": 5, "coffre_rare": 1 } },
+      { "id": "nuits", "domaine": "guerre", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 3, "recompense": { "or": 3500, "gemme": 6, "cle_rare": 1 } },
+      { "id": "or", "domaine": "boutique", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 250000, "recompense": { "gemme": 8, "coffre_commun": 2 } },
+      { "id": "combats", "domaine": "guerre", "genre": "liberer", "mesure": "evenement", "evenement": "combat_gagne", "cible": 12, "recompense": { "or": 2500, "gemme": 5, "cle_rare": 1 } },
+      { "id": "nuits_dures", "domaine": "guerre", "genre": "tenir", "mesure": "evenement", "evenement": "attaque_terminee", "si": { "issue": "victoire" }, "cible": 6, "recompense": { "or": 6000, "gemme": 10, "coffre_rare": 1 } },
+      { "id": "grand_tresor", "domaine": "boutique", "genre": "amasser", "mesure": "evenement", "evenement": "ressource_changee", "si": { "id": "or" }, "compte": "variation", "cible": 500000, "recompense": { "gemme": 15, "coffre_epique": 1 } },
+      { "id": "commandes", "domaine": "boutique", "genre": "amasser", "mesure": "evenement", "evenement": "commande_remplie", "cible": 40, "recompense": { "or": 4000, "gemme": 6, "cle_rare": 1 } },
+      { "id": "demandes", "domaine": "ville", "genre": "regner", "mesure": "evenement", "evenement": "demande_satisfaite", "cible": 15, "recompense": { "or": 3000, "gemme": 6, "coffre_rare": 1 } },
+      { "id": "coffres", "domaine": "ville", "genre": "regner", "mesure": "evenement", "evenement": "coffre_taverne_ouvert", "cible": 10, "recompense": { "or": 3000, "gemme": 5, "cle_rare": 1 } },
+      { "id": "habitants", "domaine": "ville", "genre": "regner", "mesure": "evenement", "evenement": "villageois_arrive", "cible": 8, "recompense": { "or": 4000, "gemme": 8, "coffre_rare": 1 } }
     ]
   }
 }

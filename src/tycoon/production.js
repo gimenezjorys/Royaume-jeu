@@ -100,7 +100,7 @@ function jouerMettreEnVente(idBatiment, source = PAR_LA_RESERVE) {
 // Vrai s'il manque au moins une de ses matières dans le rayon : le bâtiment s'arrête.
 export function manqueUneMatiere(idBatiment) {
   const { rayon } = batiment(idBatiment);
-  return Object.keys(ficheActive(idBatiment).rayonDeBase || {}).some((id) => (rayon[id] || 0) < 1);
+  return Object.keys(ficheActive(idBatiment).consommationDeBase || {}).some((id) => (rayon[id] || 0) < 1);
 }
 
 // Ce que les bâtiments du tycoon font seuls, par minute, pour les gains hors ligne (socle/economie, declarerProducteur) :

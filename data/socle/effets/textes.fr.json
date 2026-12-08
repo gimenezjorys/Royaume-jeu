@@ -1,5 +1,7 @@
 {
   "gain.plus": "+{n}",
+  "coffre.continuer": "Touche pour continuer",
+  "coffre.toutPasser": "Tout passer",
   "commune.fait.batiment_ameliore": "{qui} a amélioré {batiment} (niveau {niveau})",
   "commune.fait.heros_recrute": "{qui} a recruté {heros}",
   "commune.fait.quete_reclamee": "{qui} a pris la récompense d'une quête du jour",

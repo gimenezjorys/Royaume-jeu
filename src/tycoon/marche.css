@@ -5,7 +5,12 @@
 .marche-contenu { display: grid; gap: calc(6 * var(--u)); align-content: start; }
 .marche-sous-titre { margin: calc(4 * var(--u)) 0 0; font-size: calc(16 * var(--ut)); font-weight: 800; }
 .marche-liste { display: grid; gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
-.marche-ligne { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: calc(8 * var(--u)); align-items: center; font-weight: 700; }
+.marche-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: center; font-weight: 700; }
+.marche-infos { display: grid; min-width: 0; }
+.marche-nom { font-size: calc(15 * var(--ut)); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marche-detail { font-size: calc(13 * var(--ut)); font-weight: 600; white-space: nowrap; }
+.marche-ventes { display: flex; gap: calc(4 * var(--u)); }
+.marche-panneau .marche-vendre { min-width: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); }
 .marche-icone { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
 .marche-hausse { color: #3E8E41; }
 .marche-baisse { color: #D9534F; }

@@ -1,5 +1,7 @@
 {
   "gain.plus": "+{n}",
+  "coffre.continuer": "Toca para continuar",
+  "coffre.toutPasser": "Saltar todo",
   "commune.fait.batiment_ameliore": "{qui} ha mejorado {batiment} (nivel {niveau})",
   "commune.fait.heros_recrute": "{qui} ha reclutado a {heros}",
   "commune.fait.quete_reclamee": "{qui} ha cogido la recompensa de una misión diaria",

@@ -4,7 +4,7 @@
 // reprendre une route par les brigands (au plus une par nuit, jamais sous bouclier) : elle retombe d'un niveau tant qu'on
 // ne rejoue pas ce niveau.
 // Réglages : data/guerre/equilibrage.json, clé routes. État : etat.guerre.routes = { tenus: { id: niveau },
-// reprises: { id: true }, nuit (jour de la dernière reprise), secondes (revenu cumulé, provisoire), dus (lot d'une ancienne
+// reprises: { id: true }, nuit (jour de la dernière reprise), secondes et lot (le temps et le revenu cumulés, provisoire), dus (lot d'une ancienne
 // expédition à rendre) }. Événements émis : route_montee, route_reprise.
 
 import { ecouter, emettre, jeMene, texte } from '../socle/noyau/noyau.js';
@@ -73,20 +73,30 @@ export function revenuDesRoutes() {
   return additionner(reglages().liste.map(({ id }) => ficheDuNiveau(id, niveauTenu(id))?.revenu || {}));
 }
 
-// Encaisse le revenu de jours jours (au plus joursMax) ; renvoie le lot entré au stock. Le cumul provisoire repart de 0.
+// Encaisse le revenu cumulé, au prorata de jours jours sur les jours cumulés (0 : rien, le cumul est remis à zéro après
+// le revenu du monde) ; renvoie le lot entré au stock. Le cumul repart de 0.
 function encaisserLesRoutesIci(jours) {
-  etat().secondes = 0;
-  const lot = lotConnu(fois(revenuDesRoutes(), Math.min(Math.max(0, jours), reglages().joursMax)));
+  const cumules = joursCumules();
+  const part = cumules > 0 ? Math.min(1, Math.max(0, jours) / cumules) : 0;
+  const lot = lotConnu(fois(etat().lot || {}, part));
+  Object.assign(etat(), { secondes: 0, lot: {} });
   if (!Object.keys(lot).length) return null;
   return encaisser(lot);
 }
 
 // ----- Provisoire, en attendant R6 (le revenu touché à la connexion) : le temps cumulé et le bouton « Toucher » -----
 
+// Le cumul ne commence qu'avec une route tenue, et chaque seconde cumulée se paie au revenu de ce moment-là (E10) : le lot
+// cumulé (etat.lot) grandit à chaque tic, jusqu'à joursMax jours.
 function cumuler(secondes) {
   if (secondes <= 0 || !jeMene()) return;
+  const revenu = revenuDesRoutes();
+  if (!Object.keys(revenu).length) return;
   const { joursMax, secondesParJour } = reglages();
-  etat().secondes = Math.min(joursMax * secondesParJour, (etat().secondes || 0) + secondes);
+  const ajout = Math.min(secondes, joursMax * secondesParJour - (etat().secondes || 0));
+  if (ajout <= 0) return;
+  etat().secondes = (etat().secondes || 0) + ajout;
+  etat().lot = additionner([etat().lot || {}, fois(revenu, ajout / secondesParJour)]);
 }
 
 export function joursCumules() {
@@ -94,7 +104,7 @@ export function joursCumules() {
 }
 
 export function revenuAToucher() {
-  return lotConnu(fois(revenuDesRoutes(), joursCumules()));
+  return lotConnu(etat().lot || {});
 }
 
 // ----- Jouer un niveau -----

@@ -53,6 +53,14 @@ function jouerPoser(idRessource) {
   return true;
 }
 
+// Pose tout ce qui tient, les objets les plus chers d'abord (C-D16 : un toucher au lieu de trente). Renvoie le nombre posé.
+function jouerPoserTout() {
+  let poses = 0;
+  const parPrix = ressourcesDuButin().map((fiche) => fiche.id).sort((a, b) => prixALEtal(b) - prixALEtal(a));
+  for (const id of parPrix) while (peutPoser(id) && jouerPoser(id)) poses += 1;
+  return poses;
+}
+
 // Reprend un objet de l'étal (il retourne au stock).
 function jouerReprendre(idRessource) {
   if (!etal()[idRessource] || ajouter(idRessource, 1) < 1) return false;
@@ -97,6 +105,11 @@ export function poser(...args) {
   return faire('tycoon.poserALEtal', ...args);
 }
 declarerGeste('tycoon.poserALEtal', jouerPoser, { raison: () => texte(ZONE, 'refus.etal') });
+
+export function poserTout(...args) {
+  return faire('tycoon.poserToutALEtal', ...args);
+}
+declarerGeste('tycoon.poserToutALEtal', jouerPoserTout, { refus: (poses) => !(poses > 0), raison: () => texte(ZONE, 'refus.etal') });
 
 export function reprendre(...args) {
   return faire('tycoon.reprendreDeLEtal', ...args);

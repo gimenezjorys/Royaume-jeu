@@ -1,4 +1,18 @@
 /* Mise en page commune : la page, l'écran du jeu au bon format, et les menus HTML par-dessus Phaser. */
+
+/* ===== Ordre des couches (V3-PA2) : une seule table, que tout le monde suit. =====
+   Un élément posé dans #interface prend l'une de ces valeurs de z-index, jamais une autre (dans une couche, ses
+   morceaux s'empilent entre eux comme ils veulent).
+     20  scène HTML d'un combat (guerre.css), boutons posés sur les places de l'écran
+     30  boutons d'un bâtiment touché (actions.js), aménagement (amenagement.css)
+     35  page d'accueil du jeu
+     38  messages courts (messages.js) : sous les fenêtres ; une fenêtre ouverte les retient dans leur file
+     40  voile et fenêtres (panneaux.js)
+     48  coffre en grand (sensations.css)
+     50  sensations : halo du tutoriel, éclats ; les gains qui volent se cachent derrière une fenêtre ouverte
+     60  boîte du mentor (dialogue.js)
+     70  scène d'arrivée
+    100  « Tourne ton téléphone » (hors de #ecran) */
 /* Couleurs : palette de la charte (assets/socle/effets/charte.md). */
 
 :root {
@@ -488,6 +502,8 @@ body { display: grid; place-items: center; }
 .amelioration-barre { height: calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--bois); border-radius: calc(6 * var(--u)); background: rgb(43 26 51 / 12%); overflow: hidden; }
 .amelioration-avance { width: calc(var(--avance, 0) * 1%); height: 100%; background: linear-gradient(#9BD07F, #5E9E45); transition: width 0.25s linear; }
 .amelioration-raison { font-size: calc(14 * var(--ut)); font-weight: 700; color: #B3261E; }
+/* Le niveau maximum (ou celui que permet la grille du manoir) n'est pas une erreur : en encre, pas en rouge (V3-PA2, B19). */
+.amelioration-raison:is([data-blocage="niveau_max"], [data-blocage="grille"]) { color: var(--encre); }
 .amelioration-lancer, .amelioration-finir { min-height: calc(52 * var(--u)); font-size: calc(18 * var(--ut)); }
 .amelioration-finir { display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
 .amelioration-nettoyer { min-height: calc(44 * var(--u)); font-size: calc(16 * var(--ut)); }
@@ -549,10 +565,49 @@ body { display: grid; place-items: center; }
 .habitants-bonheur, .habitants-demande { display: grid; gap: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); }
 .habitants-bonheur-valeur { font-size: calc(17 * var(--ut)); font-weight: 800; }
 .habitants-bonheur-termes, .habitants-demande-recompense { font-size: calc(13 * var(--ut)); opacity: 0.85; }
-.habitants-demande { background: #FFF3C4; }
+.habitants-demande { background: #FFF3C4; grid-template-columns: auto 1fr; align-items: center; column-gap: calc(10 * var(--u)); }
+.habitants-demande-texte-bloc { display: grid; gap: calc(2 * var(--u)); grid-column: -2; }
+.habitants-demande-avancement { font-weight: 800; }
 .habitants-demande-titre { font-size: calc(13 * var(--ut)); font-weight: 700; opacity: 0.8; }
 .habitants-demande-texte { font-weight: 800; }
 .habitants-demande.vide { font-size: calc(14 * var(--ut)); opacity: 0.7; }
+
+/* Les personnes (V3-PA5) : onglets, tris, liste de gens avec visage et pastilles d'aptitudes, fiche, poste. */
+.habitants-onglets, .habitants-tris { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)); }
+.habitants-tris-titre { font-size: calc(13 * var(--ut)); font-weight: 700; opacity: 0.8; }
+.bouton.habitants-puce { min-height: calc(36 * var(--u)); padding: 0 calc(10 * var(--u)); font-size: calc(13 * var(--ut)); text-transform: capitalize; opacity: 0.7; }
+.bouton.habitants-puce.choisi { opacity: 1; outline: calc(2 * var(--u)) solid var(--encre); }
+.habitants-personnes { display: grid; gap: calc(6 * var(--u)); }
+.habitants-gens { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(4 * var(--u)); }
+.habitants-personne {
+  display: grid; grid-template-columns: calc(40 * var(--u)) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center;
+  gap: calc(8 * var(--u)); min-height: calc(44 * var(--u)); padding: calc(2 * var(--u)) calc(6 * var(--u));
+  border-radius: calc(10 * var(--u)); background: rgba(255, 255, 255, 0.35); cursor: pointer;
+}
+.habitants-visage { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: cover; object-position: top; border-radius: 50%; background: #E8D8B0; }
+.habitants-visage.grand { width: calc(88 * var(--u)); height: calc(88 * var(--u)); }
+.habitants-personne-nom { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habitants-personne-metier { font-size: calc(13 * var(--ut)); opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habitants-pastilles { display: flex; gap: calc(3 * var(--u)); }
+.habitants-pastille {
+  min-width: calc(24 * var(--u)); padding: 0 calc(3 * var(--u)); border-radius: calc(6 * var(--u)); text-align: center;
+  font-size: calc(12 * var(--ut)); font-weight: 800; line-height: calc(22 * var(--u)); border: calc(1.5 * var(--u)) solid var(--encre);
+}
+.habitants-pastille.niveau-faible, .habitants-fiche-aptitudes .niveau-faible { background: #E9DFCB; opacity: 0.6; }
+.habitants-pastille.niveau-moyen { background: #F4E7C5; }
+.habitants-pastille.niveau-bon, .habitants-fiche-aptitudes .niveau-bon { background: #A8D08D; }
+.habitants-pastille.niveau-excellent, .habitants-fiche-aptitudes .niveau-excellent { background: var(--or); box-shadow: 0 0 calc(4 * var(--u)) var(--or); }
+.habitants-fiche { display: flex; gap: calc(12 * var(--u)); align-items: flex-start; }
+.habitants-fiche-texte { display: grid; gap: calc(2 * var(--u)); }
+.habitants-fiche-nom { font-size: calc(20 * var(--ut)); font-weight: 800; }
+.habitants-fiche-arrive, .habitants-fiche-travail { font-size: calc(14 * var(--ut)); }
+.habitants-fiche-aptitudes { margin: calc(4 * var(--u)) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); }
+.habitants-fiche-aptitudes li { padding: 0 calc(8 * var(--u)); border-radius: calc(8 * var(--u)); font-size: calc(13 * var(--ut)); font-weight: 700; line-height: calc(26 * var(--u)); border: calc(1.5 * var(--u)) solid var(--encre); }
+.habitants-fiche-changer, .habitants-poste-titre { font-weight: 800; }
+.habitants-choix-liste { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.bouton.habitants-choix { min-height: calc(40 * var(--u)); padding: 0 calc(10 * var(--u)); font-size: calc(13 * var(--ut)); }
+.bouton.habitants-choix.choisi { outline: calc(2 * var(--u)) solid var(--encre); }
+button.habitants-nom { font: inherit; font-weight: 700; text-align: left; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline dotted; cursor: pointer; min-height: calc(44 * var(--u)); }
 
 /* Écran des gérants : une carte par gérant ou candidat. */
 .gerants { display: grid; gap: calc(10 * var(--u)); }
@@ -714,9 +769,12 @@ body { display: grid; place-items: center; }
 .combat-qui, .combat-forces, .combat-sous-titre { margin: 0; font-weight: 700; }
 .combat-sous-titre { font-weight: 900; }
 .combat-detail { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(2 * var(--u)); font-size: calc(14 * var(--ut)); }
-.combat-gains { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8 * var(--u)); }
-.combat-gain { display: flex; align-items: center; gap: calc(4 * var(--u)); font-weight: 800; }
-.combat-icone { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+/* Une liste de ressources (nombres.js, listeDeRessources ; V3-PA2) : icône et nombre côte à côte, qui passent à la ligne. */
+.ressources-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: calc(4 * var(--u)) calc(10 * var(--u)); font-weight: 800; }
+.ressources-liste > li { display: inline-flex; align-items: center; gap: calc(3 * var(--u)); white-space: nowrap; }
+.ressources-liste img { width: calc(24 * var(--u)); height: calc(24 * var(--u)); object-fit: contain; }
+.ressources-liste > .ressources-autres { font-weight: 700; opacity: 0.8; }
 
 /* Village partagé : compte, rôles et votes. */
 .village { display: grid; gap: calc(10 * var(--u)); }
@@ -840,7 +898,6 @@ body { display: grid; place-items: center; }
     width: min(calc(300 * var(--u)), calc(100% - 424 * var(--u) - var(--encoche-gauche) - var(--encoche-droite)));
   }
   .consigne { padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--ut)); }
-  #interface > .messages { top: calc(58 * var(--u)); left: calc(200 * var(--u)); right: calc(200 * var(--u)); }
   .bouton { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(16 * var(--u)); font-size: calc(15 * var(--ut)); }
 }
 
@@ -853,7 +910,7 @@ body { display: grid; place-items: center; }
   }
 }
 
-/* ===== Habillage (chantier graphique, docs/refonte-graphique/DIRECTION_ARTISTIQUE.md) =====
+/* ===== Habillage (chantier graphique, docs/refonte-graphique/STYLE-UNIQUE.md) =====
    Parchemin pour les panneaux, bois pour les cadres, or pour les boutons, bleu nuit pour les compteurs.
    Tout passe par les quatre couleurs du haut et par ces règles : aucun écran n'a sa propre couleur de fond. */
 @font-face { font-family: "Cinzel"; font-weight: 700; font-display: swap; src: url("../../../assets/socle/interface/polices/cinzel-700.woff2") format("woff2"); }
@@ -931,7 +988,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
    la fenêtre prend la part de cette place que disent les données (--fenetre-largeur, --fenetre-hauteur), sa hauteur
    suit son contenu jusque-là, puis son corps défile. En haut : le titre du panneau (son h2) et la croix, qui ne défilent
    pas. Voile et fenêtres passent sous le halo du guidage (50) et la boîte du mentor (60) ; les messages courts devant. */
-#interface > .messages { z-index: 45; }
+#interface > .messages { z-index: 38; }
 .voile {
   position: absolute;
   inset: 0;
@@ -941,11 +998,11 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   justify-content: center;
   padding: max(calc(8 * var(--u)), env(safe-area-inset-top)) max(calc(8 * var(--u)), env(safe-area-inset-right))
     max(calc(8 * var(--u)), env(safe-area-inset-bottom)) max(calc(8 * var(--u)), env(safe-area-inset-left));
-  background: rgb(26 20 70 / 60%);
+  background: rgb(46 26 12 / 62%); /* brun chaud, jamais de noir ni de bleu froid (V3-PA2, G25) */
   animation: voile-vient 0.15s ease-out;
 }
 /* Une fenêtre posée sur une autre : la ville est déjà sombre, la fenêtre du dessous s'assombrit un peu. */
-.voile ~ .voile { background: rgb(26 20 70 / 35%); }
+.voile ~ .voile { background: rgb(46 26 12 / 35%); }
 .fenetre {
   --titre-fenetre: 50;
   position: relative;
@@ -1102,6 +1159,14 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .accueil-ligne { display: flex; gap: calc(8 * var(--u)); }
 .accueil-ligne .bouton { flex: 1; min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); font-size: calc(15 * var(--ut)); }
 .accueil-resume { display: block; font-family: ui-rounded, system-ui, sans-serif; font-size: calc(13 * var(--ut)); font-weight: 700; }
+/* V3-PA3 : « Autres choix », un petit lien sous le gros bouton ; il déplie le mode, les parties et le compte. */
+.accueil-autres-bouton {
+  align-self: flex-start; min-height: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)); cursor: pointer;
+  border: 0; background: none; color: #F4E7C5; font: inherit; font-size: calc(14 * var(--ut)); font-weight: 700;
+  text-decoration: underline; text-underline-offset: calc(3 * var(--u)); text-shadow: 0 1px 2px #000;
+}
+.accueil-autres { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+.accueil-autres[hidden] { display: none; }
 .accueil-compte {
   display: grid; gap: calc(6 * var(--u)); margin-top: calc(4 * var(--u));
   padding: calc(8 * var(--u)) calc(10 * var(--u));
@@ -1140,7 +1205,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .parametres-boutons { display: grid; gap: calc(8 * var(--u)); }
 .parametres-langues { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(6 * var(--u)); }
 .parametres-langues .parametres-interrupteur { min-width: calc(84 * var(--u)); }
-.parametres-version { margin: calc(4 * var(--u)) 0 0; font-size: calc(12 * var(--ut)); opacity: 0.7; text-align: right; }
+.parametres-version { margin: calc(6 * var(--u)) 0 0; font-size: calc(13 * var(--ut)); font-weight: 700; text-align: right; }
 .nouvelle-partie p { margin: 0; }
 .nouvelle-compte { font-weight: 700; }
 .nouvelle-boutons { display: flex; gap: calc(8 * var(--u)); }
@@ -1166,6 +1231,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 
 /* Création du personnage (phase 8, mission Paulin 2 : creation.js) : l'aperçu à gauche, les choix à droite. */
 .creation { display: grid; gap: calc(6 * var(--u)); }
+.creation-note { margin: 0; font-size: calc(13 * var(--ut)); font-weight: 600; }
 .creation-corps { display: grid; grid-template-columns: calc(150 * var(--u)) 1fr; gap: calc(12 * var(--u)); align-items: start; }
 .creation-gauche { display: grid; gap: calc(8 * var(--u)); justify-items: center; }
 .creation-apercu { width: calc(130 * var(--u)); height: calc(130 * var(--u)); }
@@ -1287,7 +1353,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .dialogue-page-gauche + .dialogue-corps .dialogue-nom-court { display: none; }
 #interface > .dialogue .dialogue-texte { grid-column: 1; grid-row: auto; font-size: calc(12 * var(--ut)); font-weight: 500; line-height: 1.35; }
 #interface > .dialogue .dialogue-boutons { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: flex-end; align-items: center; gap: calc(8 * var(--u)); }
-#interface > .dialogue .dialogue-bouton { min-height: calc(30 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(11 * var(--ut)); font-family: var(--titre); }
+#interface > .dialogue .dialogue-bouton { min-height: calc(44 * var(--u)); padding: calc(2 * var(--u)) calc(12 * var(--u)); font-size: calc(12 * var(--ut)); font-family: var(--titre); }
 #interface > .dialogue .dialogue-secondaire { background: none; border-color: transparent; box-shadow: none; text-decoration: underline; color: #6B4423; }
 .dialogue-reduire { position: absolute; top: calc(10 * var(--u)); right: calc(10 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); padding: 0;
   border-radius: 50%; border: calc(1.5 * var(--u)) solid var(--bois-clair); background: rgba(255, 255, 255, 0.45); color: #6B4423;
@@ -1296,9 +1362,24 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .dialogue-reduite .dialogue-livre { padding: 0; background: none; box-shadow: none; }
 .dialogue-reduite .dialogue-livre::after, .dialogue-reduite .dialogue-page-gauche, .dialogue-reduite .dialogue-boutons,
 .dialogue-reduite .dialogue-reduire, .dialogue-reduite .dialogue-nom-court { display: none !important; }
-#interface > .dialogue-reduite .dialogue-corps { width: auto; max-width: calc(220 * var(--u)); margin-bottom: calc(10 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)) calc(16 * var(--u));
+#interface > .dialogue-reduite .dialogue-corps { width: auto; max-width: calc(250 * var(--u)); margin-bottom: calc(10 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)) calc(3 * var(--u)) calc(16 * var(--u));
   border: calc(1.5 * var(--u)) solid var(--bois-clair); border-left: 0; border-radius: 0 calc(10 * var(--u)) calc(10 * var(--u)) 0; background: rgba(251, 241, 214, 0.94); box-shadow: none; }
-#interface > .dialogue-reduite .dialogue-texte { font-size: calc(11 * var(--ut)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+/* V3 (JB1, A2 et A4) : réduite, elle montre la consigne (la dernière phrase) sur trois lignes au plus, et les boutons en
+   retrait (Passer le tutoriel), loin de « Suite ». Ouverte, ni consigne ni boutons en retrait. */
+.dialogue-consigne, .dialogue-en-retrait { display: none; }
+.dialogue-reduite .dialogue-texte { display: none !important; }
+#interface > .dialogue-reduite .dialogue-consigne { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  margin: 0; font-size: calc(12 * var(--ut)); font-weight: 700; line-height: 1.3; cursor: pointer; }
+#interface > .dialogue-reduite .dialogue-en-retrait { display: flex; justify-content: flex-end; }
+#interface > .dialogue-reduite .dialogue-en-retrait .dialogue-bouton { min-height: calc(30 * var(--u)); padding: 0 calc(4 * var(--u)); font-size: calc(10 * var(--ut)); position: relative; }
+#interface > .dialogue-reduite .dialogue-en-retrait .dialogue-bouton::after { content: ""; position: absolute; inset: calc(-7 * var(--u)) 0; }
+/* En combat (A3, A24) : la boîte reste en haut à gauche, au-dessus des équipes et assez étroite pour laisser le
+   centre, et s'efface devant le résultat. */
+#interface[data-barres-masquees~="combat"] > .dialogue .dialogue-corps { max-width: calc(270 * var(--u)); }
+/* La barre du haut est cachée pendant un combat : la boîte monte à sa place, au-dessus des têtes et des barres de vie de
+   notre équipe, qui tient toute la hauteur à gauche depuis V3-R5 (E14, A17). */
+#interface[data-barres-masquees~="combat"]:has(> .combat-html:not(.combat-fini)) > .dialogue { top: calc(4 * var(--u) + var(--encoche-haut)); bottom: auto; }
+#interface:has(.combat-html > .combat-resultat:not([hidden])) > .dialogue { display: none; }
 
 @container (orientation: landscape) {
   .blason { top: calc(6 * var(--u) + var(--encoche-haut)); left: calc(8 * var(--u) + var(--encoche-gauche)); }
@@ -1353,6 +1434,10 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .barre-haut .compteur, .barre-haut .moment { padding-right: calc(7 * var(--u)); }
 /* L'icône de chaque capsule déborde à gauche : la flèche, qui n'en a pas, se rapproche d'autant pour des écarts égaux à l'œil. */
 #interface > .barre-haut .volet-fleche { margin-left: calc(-9 * var(--u)); }
+/* Cibles de la barre du haut (V3-PA2, B12) : capsules et flèche de 36 px de haut au moins, la production lisible (11 px). */
+#interface > .barre-haut :is(.compteur, .moment, .compteur-habitants) { height: calc(36 * var(--u)); min-width: calc(36 * var(--u)); }
+#interface > .barre-haut .volet-fleche { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+#interface > .barre-haut .compteur-production { font-size: calc(11 * var(--ut)); }
 
 /* La production à l'heure, en petit sous la quantité (« +520/h », barres.js) ; rien quand elle est nulle. Le stock plein :
    la capsule se cerne de rouge et son chiffre rougit. L'interface ne change pas la nuit : même contraste. */
@@ -1377,6 +1462,19 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
     right: calc(282 * var(--u) + var(--encoche-droite)); translate: none; width: fit-content; max-width: none; margin-inline: auto; }
   #interface > .alerte .alerte-texte { font-size: calc(13 * var(--ut)); line-height: 1.2; }
 }
+/* Au kit (V3-PA2, G8) : le cadre parchemin, plus de pavé orange. La phrase garde sa largeur et tient sur une ou deux
+   lignes ; loin de la ville, « Rentrer » et « Préparer » passent dessous au lieu de l'écraser. Pendant l'attaque, le
+   même cadre autour d'un fond rouge. */
+#interface > .alerte {
+  flex-wrap: wrap; justify-content: center; row-gap: calc(4 * var(--u));
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+  border-style: solid; border-color: transparent; border-width: calc(8 * var(--u)); border-radius: 0;
+  border-image: var(--kit-parchemin) 64 fill / calc(18 * var(--u)) stretch;
+  background: none; color: var(--encre); filter: drop-shadow(var(--ombre-douce));
+}
+#interface > .alerte .alerte-texte { flex: 1 1 calc(220 * var(--u)); min-width: min(calc(220 * var(--u)), 100%); }
+#interface > .alerte.alerte-en-cours { padding-right: calc(8 * var(--u)); border-image: var(--kit-parchemin) 64 / calc(18 * var(--u)) stretch;
+  background: #C9342C padding-box; color: #FFF7EA; }
 /* L'objectif : sa phrase, sa barre et sa récompense restent dans leur colonne, à gauche du bouton Montrer (rien ne passe
    dessous) ; la phrase revient à la ligne. */
 .carnet-lignes { grid-template-columns: minmax(0, 1fr); }
@@ -1428,8 +1526,11 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
     right: calc(282 * var(--u) + var(--encoche-droite)); gap: calc(5 * var(--u)); }
   #interface:has(> .alerte:where(:not([hidden]))) > .messages { top: calc(110 * var(--u) + var(--encoche-haut)); }
 }
-#interface .message { padding: calc(5 * var(--u)) calc(14 * var(--u)); border: calc(2 * var(--u)) solid var(--liseré); border-radius: calc(10 * var(--u));
-  background: linear-gradient(#3F2716, #23150B); box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 220, 140, 0.3), var(--ombre-forte);
+/* Un message à la fois (messages.js), sur la bande-message du kit : bois sombre bordé d'or, texte clair. */
+#interface .message { max-width: 100%; padding: calc(4 * var(--u)) calc(14 * var(--u)); border-style: solid; border-color: transparent;
+  border-width: calc(6 * var(--u)) calc(16 * var(--u)); border-radius: 0;
+  border-image: url("../../../assets/socle/effets/kit/bande-message.webp") 24 56 fill / calc(12 * var(--u)) calc(28 * var(--u)) stretch;
+  background: none; box-shadow: none; filter: drop-shadow(var(--ombre-douce));
   color: var(--texte-sur-bois); font-size: calc(13 * var(--ut)); line-height: 1.25; }
 
 /* ===== Écran dégagé et profil (phase 8, mission Paulin 3 ; places.js, profil.js) ===== */
@@ -1459,10 +1560,11 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   padding: 0 calc(4 * var(--u)); box-sizing: border-box; border-radius: calc(9 * var(--u)); background: #C0392B; color: #fff;
   font: 800 calc(11 * var(--u))/calc(18 * var(--u)) system-ui, sans-serif; text-align: center;
 }
-/* Le colporteur (socle/progression, colporteur.js) : son bouton, à gauche de « À améliorer », seulement pendant sa visite. */
+/* Le colporteur (socle/progression, colporteur.js) : son bouton, en bas à droite, à gauche de la Carte, seulement pendant
+   sa visite : loin de « Tout ramasser » et de « À améliorer », qu'il chevauchait (V3-PA2, B11). */
 #interface > .place-barre[data-place="colporteur"] {
-  position: absolute; right: calc(70 * var(--u) + var(--encoche-droite)); bottom: calc(168 * var(--u) + var(--encoche-bas));
-  min-height: calc(34 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--ut)); pointer-events: auto; z-index: 20;
+  position: absolute; right: calc(112 * var(--u) + var(--encoche-droite)); bottom: calc(22 * var(--u) + var(--encoche-bas));
+  min-height: calc(44 * var(--u)); padding: calc(2 * var(--u)) calc(14 * var(--u)); font-size: calc(13 * var(--ut)); pointer-events: auto; z-index: 20;
   animation: colporteur-appelle 1.2s ease-in-out infinite alternate;
 }
 #interface > .place-barre[data-place="colporteur"][hidden] { display: none; }
@@ -1516,15 +1618,10 @@ button.compteur { font: inherit; cursor: pointer; }
 
 /* Le profil : des onglets en haut, puis l'onglet ouvert. */
 .profil { display: grid; gap: calc(8 * var(--u)); }
-.profil-onglets { position: sticky; top: 0; z-index: 3; display: flex; gap: calc(8 * var(--u)); padding-bottom: calc(6 * var(--u)); background: #FBF1D6; }
-.profil-onglet {
-  flex: 1; min-height: calc(44 * var(--u)); border: calc(3 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: var(--clair); color: var(--encre); font: inherit; font-weight: 800; cursor: pointer;
-}
-.profil-onglet.actif { background: var(--or); }
-.profil-onglet.presse { transform: scale(0.97); }
-.profil-contenu { display: grid; gap: calc(8 * var(--u)); }
-.profil-personnage { display: grid; grid-template-columns: calc(160 * var(--u)) 1fr; gap: calc(14 * var(--u)); align-items: start; }
+.profil-onglet { cursor: pointer; }
+.profil-contenu { display: grid; gap: calc(8 * var(--u)); min-width: 0; }
+/* Le petit téléphone (V3-PA2, B2) : la colonne des statistiques prend ce qui reste, jamais plus (minmax(0, …)). */
+.profil-personnage { display: grid; grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr); gap: calc(12 * var(--u)); align-items: start; }
 .profil-gauche { display: grid; gap: calc(6 * var(--u)); justify-items: center; }
 .profil-apercu { width: calc(120 * var(--u)); height: calc(120 * var(--u)); }
 .profil-nom { margin: 0; font-family: var(--titre); font-weight: 700; font-size: calc(16 * var(--ut)); color: #4A2A10; }
@@ -1576,6 +1673,13 @@ button.compteur { font: inherit; cursor: pointer; }
 }
 .bouton.choisi, .bouton.gemmes-bouton { background: none; box-shadow: none; }
 .bouton.presse, .bouton:active, .triche.presse, .triche:active { border-image-source: var(--kit-bouton-appuye); transform: translateY(calc(1.5 * var(--u))); }
+/* Tout bouton s'écrase sous le doigt puis rebondit en le lâchant (V3-PA2) : l'écrasement est rapide, le retour dépasse un
+   peu sa taille et revient (courbe qui déborde). Rien avec « Effets réduits » ni quand le téléphone demande moins de
+   mouvement. */
+.bouton, .triche { transition: transform 0.22s cubic-bezier(0.34, 1.9, 0.6, 1); }
+.bouton:not(:disabled):is(.presse, :active), .triche:is(.presse, :active) { transform: translateY(calc(1.5 * var(--u))) scale(0.95, 0.9); transition-duration: 0.06s; }
+#interface.effets-reduits :is(.bouton, .triche) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bouton, .triche { transition: none; } }
 .bouton:disabled { border-image-source: var(--kit-bouton-grise); filter: none; opacity: 0.8; text-shadow: none; }
 /* Secondaires (parchemin) et danger (rouge) gardent leur dessin en code, aux couleurs du kit ; les commandes du combat
    (Auto, Fuir) aussi. */
@@ -1602,9 +1706,27 @@ button.compteur { font: inherit; cursor: pointer; }
 }
 .fenetre-corps { padding-left: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
 
-/* Onglets (profil, quêtes, gemmes) : le parchemin bordé d'or pour celui qui est ouvert, le bois sombre pour les autres. */
-#interface :is(.profil-onglet, .quetes-onglet, .gemmes-onglet) {
+/* Onglets (V3-PA2, B7) : une seule rangée, un seul style pour toutes les fenêtres (profil, taverne, royaumes, quêtes,
+   gemmes, marché), par ces classes communes. Collée sous le titre sur un fond plein, d'un bord à l'autre du corps :
+   rien ne passe entre le titre et les onglets, ni dessous. Trop d'onglets pour la largeur : la rangée défile sur
+   elle-même, la fenêtre ne s'élargit pas. Le parchemin bordé d'or pour l'onglet ouvert, le bois sombre pour les autres. */
+#interface .fenetre-corps :is(.profil-onglets, .quetes-onglets, .gemmes-onglets, .marche-onglets) {
+  position: sticky; top: calc(-2 * var(--u)); z-index: 3;
+  display: flex; flex-wrap: nowrap; gap: calc(6 * var(--u));
+  margin: calc(-2 * var(--u)) calc(-10 * var(--u)) calc(2 * var(--u));
+  padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x;
+  background: #EFD8A4; box-shadow: 0 calc(2 * var(--u)) 0 rgba(107, 68, 35, 0.35);
+}
+#interface .fenetre-corps :is(.profil-onglets, .quetes-onglets, .gemmes-onglets, .marche-onglets)::-webkit-scrollbar { display: none; }
+#interface :is(.profil-onglet, .quetes-onglet, .gemmes-onglet, .marche-onglet) {
+  flex: 1 0 auto;
   min-height: calc(44 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  white-space: nowrap;
+  font-size: calc(14 * var(--ut));
+  transform: none;
+  text-shadow: none;
   border-style: solid;
   border-width: calc(3 * var(--u));
   border-color: transparent;
@@ -1615,12 +1737,12 @@ button.compteur { font: inherit; cursor: pointer; }
   font-family: var(--titre);
   font-weight: 700;
 }
-#interface :is(.profil-onglet.actif, .quetes-onglet.actif, .gemmes-onglet.gemmes-actif) {
+#interface :is(.profil-onglet, .quetes-onglet, .gemmes-onglet, .marche-onglet).presse { transform: scale(0.96); }
+#interface :is(.profil-onglet.actif, .quetes-onglet.actif, .gemmes-onglet.gemmes-actif, .marche-onglet.marche-onglet-actif) {
   border-image-source: var(--kit-onglet-actif);
   background: none;
   color: var(--encre);
 }
-#interface :is(.profil-onglets, .quetes-onglets) { background: #EFD8A4; }
 
 /* Pastilles : le compte rond du kit, rouge pour « quelque chose t'attend ». */
 #interface .pastille {
@@ -1680,7 +1802,7 @@ button.compteur { font: inherit; cursor: pointer; }
    gros, en chasse fixe, lettres espacées, choisi en entier d'un toucher. Rejoindre : le champ en majuscules et son bouton.
    La liste des joueurs dans les Paramètres : pastille verte en ligne, « mène la partie » en or. À l'accueil : l'avis d'une
    partie commune qui n'a pas pu s'ouvrir (à la place du sous-titre) et l'attente de la connexion. Boutons de 44 px au moins. */
-.multi, .commune-partage, .commune-rejoindre-panneau, .commune-fin { display: grid; gap: calc(8 * var(--u)); }
+.multi, .commune-partage, .commune-rejoindre-panneau, .commune-fin { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(8 * var(--u)); }
 .multi-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--u)), 1fr)); gap: calc(8 * var(--u)); }
 .multi-carte {
   display: grid; align-content: start; gap: calc(6 * var(--u)); padding: calc(8 * var(--u));
@@ -1690,6 +1812,8 @@ button.compteur { font: inherit; cursor: pointer; }
 .multi-explication, .commune-explication { margin: 0; font-size: calc(13 * var(--ut)); line-height: 1.3; }
 .multi-avis, .commune-avis { margin: 0; font-size: calc(14 * var(--ut)); font-weight: 700; }
 .multi-avis:empty, .commune-avis:empty { display: none; }
+.multi-compte { justify-self: center; min-height: calc(44 * var(--u)); padding: 0 calc(18 * var(--u)); }
+.multi-compte[hidden] { display: none; }
 .commune-code {
   justify-self: center; margin: 0; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(12 * var(--u) + 0.3em);
   border: calc(2.5 * var(--u)) dashed var(--bois); border-radius: calc(12 * var(--u)); background: #FFFBEE;
@@ -1700,7 +1824,7 @@ button.compteur { font: inherit; cursor: pointer; }
 .commune-boutons .bouton { flex: 1; min-height: calc(44 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); }
 .commune-ligne { display: flex; gap: calc(8 * var(--u)); }
 .commune-champ {
-  flex: 1; min-width: 0; font: 800 calc(22 * var(--u)) ui-monospace, "Courier New", monospace; letter-spacing: 0.25em;
+  flex: 1; width: 0; min-width: 0; font: 800 calc(22 * var(--u)) ui-monospace, "Courier New", monospace; letter-spacing: 0.25em;
   text-transform: uppercase;
 }
 .commune-champ::placeholder { font: 500 calc(15 * var(--u)) "Alegreya Sans", system-ui, sans-serif; letter-spacing: normal; text-transform: none; }
@@ -1786,10 +1910,18 @@ button.compteur { font: inherit; cursor: pointer; }
 /* Corrections du 30 nov. 2026 (journal/demandes.md).
    - Création : la pastille de couleur choisie garde sa couleur (le kit la dorait). */
 .bouton.creation-teinte.choisi { background: var(--teinte); border-image: none; }
-/* - Les messages courts ne couvrent plus le titre d'une fenêtre ouverte : ils descendent en bas de l'écran. */
-#interface:has(.voile) > .messages { top: auto; bottom: calc(10 * var(--u) + var(--encoche-bas)); }
+/* - Les gains qui volent ne passent plus sur une fenêtre ouverte (V3-PA2, B4) : la couche des sensations (50) reste
+     devant pour le halo du tutoriel, mais ses gains se cachent derrière le voile (sauf pendant le coffre en grand). */
+#interface:has(> .voile):not(:has(> .coffre-scene)) > .sensations > :is(.sensation-gain, .sensation-texte) { visibility: hidden; }
 /* - La bulle du mentor ne couvre plus la grille de préparation d'un combat : elle revient au combat. */
 #interface:has(.combat-html > .prep:not([hidden])) > .dialogue { display: none; }
+
+/* La carte du nom du royaume (nomDuRoyaume.js) au cadre parchemin du kit, comme « Ton personnage » (V3-PA2, G26). */
+#interface .royaume-carte {
+  border-style: solid; border-color: transparent; border-width: calc(8 * var(--u)); border-radius: 0;
+  border-image: var(--kit-parchemin) 64 fill / calc(26 * var(--u)) stretch;
+  background: none; box-shadow: none; filter: drop-shadow(0 calc(8 * var(--u)) calc(12 * var(--u)) rgba(20, 10, 4, 0.4));
+}
 
 /* Le dévoilement (devoilement.js) : ce que le tutoriel n'a pas encore montré est caché, pas retiré. */
 #interface .pas-devoile, .pas-devoile { visibility: hidden !important; pointer-events: none !important; }

@@ -22,7 +22,7 @@ export {
 } from './noms.js';
 export { declarerBlocDeLieu } from './lieu.js';
 export { equipeChoisie } from './equipe.js';
-export { nombreCourt } from './nombres.js';
+export { listeDeRessources, nombre, nombreCourt, texteDeDuree, texteDeRessources } from './nombres.js';
 import './manoir.js';
 import './gerants.js';
 import './herosTaverne.js';

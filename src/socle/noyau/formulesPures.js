@@ -4,10 +4,15 @@
 // (serveur/cloudflare/vraisemblance.js) les appelle avec le même fichier de données, pour borner ce qu'une partie
 // annonce. Une formule se change ici, et nulle part ailleurs.
 
-// Coût du niveau N = coût de base × croissance^(N−1), pour chaque ressource du coût.
+// Coût du niveau N = coût de base × croissance^(N−1), pour chaque ressource du coût. Une fiche avec hautsNiveaux
+// ({ apresNiveau, croissance }, V3-R6) ralentit la hausse au-delà de apresNiveau : chaque niveau de plus coûte
+// croissance fois le précédent, pour que les niveaux 11 à 25 restent à la portée du revenu du moment.
 export function coutDuNiveauPur(regles, fiche, niveau) {
   const croissance = fiche.croissanceDuCout ?? regles.formules.croissanceDuCout;
-  const facteur = Math.pow(croissance, niveau - 1);
+  const haut = fiche.hautsNiveaux;
+  const facteur = haut && niveau > haut.apresNiveau
+    ? Math.pow(croissance, haut.apresNiveau - 1) * Math.pow(haut.croissance, niveau - haut.apresNiveau)
+    : Math.pow(croissance, niveau - 1);
   const cout = {};
   for (const [id, base] of Object.entries(fiche.coutDeBase)) cout[id] = Math.round(base * facteur);
   return cout;

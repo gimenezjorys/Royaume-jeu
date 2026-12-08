@@ -11,6 +11,7 @@ import { creer, declarerPanneau, surTap } from '../interface/interface.js';
 import { puissanceGlobale } from '../../guerre/guerre.js';
 import { amenerALaVue, carteDeQuete, chargerLeStyleDesQuetes, etatEcrit } from './cartes.js';
 import { paliersDeLaRoute, prochainPalier, reclamerPalier } from './route.js';
+import { brancherLaFlamme } from './flamme.js';
 
 const ZONE = 'socle/progression';
 export const NOM_DU_PANNEAU = 'quetes';
@@ -149,3 +150,4 @@ function monter(parametres, signal) {
 }
 
 declarerPanneau(NOM_DU_PANNEAU, monter);
+brancherLaFlamme();

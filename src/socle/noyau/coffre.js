@@ -66,3 +66,18 @@ export function retrouver(base) {
   }
   return null;
 }
+
+// Vrai si ce texte est déjà dans le coffre : la sauvegarde ou une de ses copies de secours.
+export function dejaDansLeCoffre(base, texte) {
+  return nomsDe(base).some((nom) => lireStockage(nom) === texte);
+}
+
+// Met un texte de côté sous <base>.<nom>, sans rien perdre (V3-PA1) : ce qui y était déjà glisse en <base>.<nom>.avant.
+// Les deux dernières mises de côté sont donc gardées ; rien n'est écrit si le texte y est déjà.
+export function garderACote(base, nom, texte) {
+  const cle = `${base}${SEPARATEUR_DES_NOMS}${nom}`;
+  const enPlace = lireStockage(cle);
+  if (texte === null || texte === enPlace) return;
+  if (enPlace !== null) ecrireStockage(`${cle}${SEPARATEUR_DES_NOMS}avant`, enPlace);
+  ecrireStockage(cle, texte);
+}

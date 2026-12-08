@@ -9,6 +9,9 @@
 // l'autre) ; un toucher sur le portrait ou la ligne la rouvre.
 // Une boîte fermée ou remplacée pendant qu'un doigt touche l'écran est cachée, puis retirée au lever du doigt
 // (on cache, on ne retire pas : retirerApresLeDoigt). Mise en page : interface.css (.dialogue).
+// V3 (mission JB1 : A2, A4) : réduite, la boîte montre la consigne (la dernière phrase, celle qui dit quoi toucher),
+// pas le début coupé. Les boutons « en retrait » (Passer le tutoriel) ne sont jamais à côté de « Suite » : ils
+// n'apparaissent que dans la boîte réduite, derrière « – ».
 
 import { texte as texteDe } from '../noyau/noyau.js';
 import { creer, retirerApresLeDoigt } from './elements.js';
@@ -49,6 +52,12 @@ function pageDeGauche(nom, etape) {
   ]);
 }
 
+// La dernière phrase d'un texte : la consigne (« Touche-le. »). Un texte d'une seule phrase est sa propre consigne.
+export function consigneDe(texte) {
+  const phrases = texte.split(/(?<=[.!?…](?:[\s\u00a0]?»)?)\s+/).filter((phrase) => phrase.trim());
+  return phrases[phrases.length - 1] ?? texte;
+}
+
 function reduire(element, oui, parLeJoueur = false) {
   element.classList.toggle('dialogue-reduite', oui);
   if (parLeJoueur) reduiteParLeJoueur = oui;
@@ -57,11 +66,13 @@ function reduire(element, oui, parLeJoueur = false) {
 // Affiche la boîte. portrait : chemin d'une image ; nom : qui parle ; texte : ce qu'il dit ;
 // boutons : [{ texte, action, secondaire }] (le premier est le bouton principal) ; place : 'bas' ou 'haut' ;
 // auTap : ce que fait un tap sur la phrase ou le portrait (le conseil suivant, par exemple) ;
-// etape : { chapitre, chapitres, nom, rang, total } pour le tutoriel (rang et total : dans le chapitre) ; reduite : la boîte s'ouvre réduite à une ligne.
-export function afficherDialogue({ portrait, nom, texte, boutons = [], place = 'bas', auTap = null, etape = null, reduite = false }) {
+// etape : { chapitre, chapitres, nom, rang, total } pour le tutoriel (rang et total : dans le chapitre) ; reduite : la boîte s'ouvre réduite à une ligne ;
+// enRetrait : des boutons montrés seulement dans la boîte réduite (Passer le tutoriel).
+export function afficherDialogue({ portrait, nom, texte, boutons = [], place = 'bas', auTap = null, etape = null, reduite = false, enRetrait = [] }) {
   fermerDialogue();
   const fermeture = new AbortController();
   const ligne = creer(`p.dialogue-texte${auTap ? '.dialogue-touchable' : ''}`, { texte });
+  const consigne = creer('p.dialogue-consigne', { texte: consigneDe(texte) });
   // Un ou deux boutons : ils se rangent à droite de la phrase, la boîte reste basse. Davantage : sous la phrase.
   const forme = boutons.length > 2 ? 'dialogue-large' : 'dialogue-compacte';
   const image = creer('img.dialogue-portrait', { src: new URL(portrait, RACINE_DU_DEPOT).href, alt: '' });
@@ -73,7 +84,9 @@ export function afficherDialogue({ portrait, nom, texte, boutons = [], place = '
       creer('div.dialogue-corps', {}, [
         creer('p.dialogue-nom.dialogue-nom-court', { texte: nom }),
         ligne,
+        consigne,
         boutons.length ? creer('div.dialogue-boutons', {}, boutons.map((bouton) => boutonDe(bouton, fermeture.signal))) : null,
+        enRetrait.length ? creer('div.dialogue-en-retrait', {}, enRetrait.map((bouton) => boutonDe({ ...bouton, secondaire: true }, fermeture.signal))) : null,
       ]),
       moins,
     ]),
@@ -81,18 +94,20 @@ export function afficherDialogue({ portrait, nom, texte, boutons = [], place = '
   reduire(element, reduite || reduiteParLeJoueur);
   surTap(moins, () => reduire(element, true, true), fermeture.signal);
   // Réduite, un toucher sur le portrait ou la ligne la rouvre ; ouverte, il fait ce que demande auTap.
-  for (const zone of [ligne, image]) {
+  for (const zone of [ligne, consigne, image]) {
     surTap(zone, () => {
       if (element.classList.contains('dialogue-reduite')) reduire(element, false, true);
       else auTap?.();
     }, fermeture.signal);
   }
   document.getElementById('interface').append(element);
-  boite = { element, texte: ligne, fermeture };
+  boite = { element, texte: ligne, consigne, fermeture };
   return element;
 }
 
 // Change seulement la phrase de la boîte ouverte (un compte à rebours, par exemple), sans la refaire.
 export function changerLeTexteDuDialogue(texte) {
-  if (boite && boite.texte.textContent !== texte) boite.texte.textContent = texte;
+  if (!boite || boite.texte.textContent === texte) return;
+  boite.texte.textContent = texte;
+  boite.consigne.textContent = consigneDe(texte);
 }

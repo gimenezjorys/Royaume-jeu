@@ -53,7 +53,9 @@ import {
 import { facteurAvecToi, fermerTableauDesCommandes } from '../../tycoon/tycoon.js';
 import { pointDesCibles } from './cibles.js';
 import { donneesDuTutoriel, replique } from './donneesDuTutoriel.js';
+import { brancherLeDebut, etapeDAujourdhui, variablesDuDebut } from './debut.js';
 import { demanderLeNomDuRoyaume, fermerLeNomDuRoyaume } from './nomDuRoyaume.js';
+import { brancherLaNuitDuTutoriel, nuitAnnoncee, suivreLaNuitDuTutoriel } from './nuitDuTutoriel.js';
 import { nomDuRoyaume } from '../noyau/noyau.js';
 
 
@@ -68,14 +70,17 @@ export function tutorielNeuf() {
 // Sauvegarde (phase 8) : une partie arrêtée sur une étape dont la forme a changé (etapesChangees) reprend à l'étape
 // suivante, sans rien redonner (ce que donne l'étape suivante n'était pas encore donné : il le sera normalement).
 // Le don de l'étape sautée, s'il n'était pas encore fait, attend dans donsEnAttente et vient avec le prochain don.
-// Une étape qui n'existe plus reprend à la première étape de la liste.
-export function migrerLeTutoriel(tutoriel) {
-  const { formeDesEtapes, etapesChangees = [], etapes: liste } = donneesDuTutoriel();
+// Une étape retirée ou déplacée reprend à l'étape que donne reprises (V3, JB1 : la première du nouvel ordre que l'ancien
+// n'avait pas encore faite) ; une autre étape qui n'existe plus reprend à la première étape de la liste.
+export function migrerLeTutoriel(ancien) {
+  const tutoriel = { ...ancien, etape: etapeDAujourdhui(ancien.etape) }; // V3-JB7 : l'ancienne route (debut.js)
+  const { formeDesEtapes, formeDesEtapesChangees = formeDesEtapes, etapesChangees = [], reprises = {}, etapes: liste } = donneesDuTutoriel();
   if ((tutoriel.forme ?? 1) >= formeDesEtapes) return tutoriel;
   const ids = liste.map((etape) => etape.id);
   let etape = tutoriel.etape;
-  if (etape && !ids.includes(etape)) etape = ids[0];
-  else if (etape && etapesChangees.includes(etape)) etape = ids[ids.indexOf(etape) + 1] ?? etape;
+  if (etape && reprises[etape]) etape = reprises[etape];
+  else if (etape && !ids.includes(etape)) etape = ids[0];
+  else if (etape && (tutoriel.forme ?? 1) < formeDesEtapesChangees && etapesChangees.includes(etape)) etape = ids[ids.indexOf(etape) + 1] ?? etape;
   const sautee = etape !== tutoriel.etape ? liste.find((fiche) => fiche.id === tutoriel.etape) : null;
   const dejaDonnes = tutoriel.donnes ?? [];
   const enAttente = sautee?.donne && !dejaDonnes.includes(sautee.id) ? [sautee.id] : [];
@@ -179,11 +184,13 @@ const CONDITIONS = {
     if (voulu === 'aucune') return !attaqueAnnoncee() && !attaqueEnCours();
     return voulu === 'enCours' ? Boolean(attaqueEnCours()) : Boolean(attaqueAnnoncee() || attaqueEnCours());
   },
-  // Vrai quand cette fenêtre n'est pas celle du dessus (fermée, ou jamais ouverte).
+  // Vrai quand cette fenêtre n'est pas celle du dessus (fermée, ou jamais ouverte) ; fenetre : quand elle l'est.
   sansFenetre: (nom) => panneauOuvert() !== nom,
+  fenetre: (nom) => panneauOuvert() === nom,
   // Phase 8 (mission Jorys 5) : ce bâtiment n'est pas (ou plus) occupé ; le royaume a (ou n'a pas) de nom.
   libre: (id) => !batimentOccupe(id),
   royaumeNomme: (voulu) => Boolean(nomDuRoyaume()) === voulu,
+  nuitAnnoncee: (voulu) => nuitAnnoncee() === voulu, // V3 (JB1) : la nuit du tutoriel est annoncée (nuitDuTutoriel.js)
 };
 
 function remplie(condition) {
@@ -222,24 +229,27 @@ let boiteFermee = false; // étape d'attente : le joueur a touché « D'accord �
 let place = 'bas'; // où est la boîte du mentor : 'bas', ou 'haut' quand elle couvrirait la cible
 let placeChangee = false; // la boîte a déjà changé de place pour ce que l'étape montre en ce moment
 let cacheParUneFenetre = false; // le joueur a ouvert une fenêtre sans rapport avec le tutoriel (village, compte…)
+let effaceeDevantLaFenetre = false; // la boîte couvrait un bouton d'une fenêtre guidée : elle attend sa fermeture
 let paroleCedee = false; // une bulle des premières rencontres parle : la boîte et le halo de l'étape attendent
 let reactionsJouees = new Set(); // les réactions uneFois déjà jouées dans l'étape en cours (phase 8, Jorys 5)
 let ouverteDepuis = 0; // quand la phrase affichée est apparue (ms de la page) : en mode objectif, la boîte se ferme seule
 let aCadrer = null; // l'étape dont la caméra attend que la ville soit libre pour glisser vers sa cible
 
-// Les fenêtres que le tutoriel ne guide jamais (data/socle/progression/tutoriel.json, fenetresSansMentor) : tant que l'une
-// d'elles est ouverte, la boîte du mentor et le halo se retirent pour ne pas la couvrir, et reviennent à sa fermeture.
+// Le mentor se retire devant toute fenêtre (V3, mission JB1 : B1) : il ne reste que devant une fenêtre guidée
+// (data/socle/progression/tutoriel.json, fenetresGuidees) où l'étape en cours montre quelque chose (un bouton de la
+// fenêtre, ou une offre de l'écran des gemmes). Devant toute autre fenêtre (absence, rapport, infos, village…), la
+// boîte du mentor et le halo se retirent pour ne rien couvrir, et reviennent à sa fermeture.
 function fenetreSansMentor() {
-  return (donneesDuTutoriel().fenetresSansMentor || []).includes(panneauOuvert()) || fenetreDeCombatSansCible();
+  const nom = panneauOuvert();
+  if (!nom) return false;
+  if (!(donneesDuTutoriel().fenetresGuidees || []).includes(nom)) return true;
+  const fenetre = [...document.querySelectorAll(`#interface .fenetre[data-panneau="${nom}"]`)].pop();
+  return !fenetre || !montreDans(fenetre, nom, etapeCourante());
 }
 
-// La fenêtre « Libérer » ou « Intercepter » (socle/rendu) est ouverte, et l'étape ne montre rien dedans : la boîte du
-// mentor se retire pour ne pas cacher son bouton Combattre ; elle revient à la fermeture.
-function fenetreDeCombatSansCible() {
-  const fenetre = document.querySelector('.liberation-carte');
-  if (!fenetre) return false;
-  const etape = etapeCourante();
-  return !ciblesDe(etape || {}).some((cible) => cible.bouton && fenetre.querySelector(cible.bouton));
+// Vrai si l'étape (ou sa réaction) montre quelque chose dans cette fenêtre.
+function montreDans(fenetre, nom, etape) {
+  return ciblesDe(etape || {}).some((cible) => (cible.bouton && fenetre.querySelector(cible.bouton)) || (cible.offre && nom === 'gemmes'));
 }
 
 function nettoyerLEcran() {
@@ -299,7 +309,7 @@ function montrerLaCible(etape) {
 }
 
 // Les boutons de la boîte : « Suite » pour une étape de parole (et pour toute étape quand on rejoue), « D'accord » en
-// mode objectif, puis « Passer ».
+// mode objectif. « Passer » n'est plus à côté (V3, JB1 : A4) : il est en retrait, dans la boîte réduite (passerDe).
 function boutonsDe(etape) {
   if (reaction?.daccord) return [{ texte: dire('bouton.daccord'), action: fermerLaReaction }];
   if (reaction && etape.combat) return []; // une bulle d'un combat d'apprentissage : pas de « Passer » par-dessus
@@ -310,14 +320,19 @@ function boutonsDe(etape) {
     if (!reaction && cibleDeLaVille(etape)) boutons.push({ texte: dire('aide.montrer'), action: () => montrerLaCible(etape) });
     boutons.push({ texte: dire('bouton.daccord'), action: fermerLaBoite });
   }
-  if (!derniere) boutons.push({ texte: dire('bouton.passer'), action: demanderDePasser, secondaire: true });
   return boutons;
+}
+
+// « Passer le tutoriel », derrière « – » : sauf à la dernière étape et dans une bulle d'un combat d'apprentissage.
+function passerDe(etape) {
+  if (etape === etapes()[etapes().length - 1] || (reaction && (reaction.daccord || etape.combat))) return [];
+  return [{ texte: dire('bouton.passer_tutoriel'), action: demanderDePasser }];
 }
 
 // Les variables d'une phrase : ce que l'étape donne (« {gemme} gemmes »), et le facteur du travail à la main (« × 2 »).
 function variablesDe(etape) {
   const facteur = String(Math.round(facteurAvecToi() * 10) / 10).replace('.', texte(ZONE, 'nombre.virgule'));
-  return { ...(etape.donne || {}), facteur };
+  return { ...(etape.donne || {}), facteur, ...variablesDuDebut() };
 }
 
 // La flèche : par défaut, oui pour une étape qui attend un geste, non pour une étape de parole ; une réaction (quand)
@@ -355,6 +370,9 @@ function montrerLEtape() {
     return;
   }
   cacheParUneFenetre = false;
+  effaceeDevantLaFenetre = false;
+  // Devant une fenêtre guidée, la boîte est réduite à sa consigne (V3, JB1).
+  const devantUneFenetre = Boolean(panneauOuvert());
   if (boiteFermee || !phraseDe(etape)) {
     // Seulement la boîte du tutoriel : une autre (l'aide, une première rencontre) reste ouverte.
     if (phraseAffichee !== null) fermerDialogue();
@@ -362,7 +380,8 @@ function montrerLEtape() {
   } else {
     if (phraseDe(etape) !== phraseAffichee) ouverteDepuis = performance.now();
     phraseAffichee = phraseDe(etape);
-    afficherDialogue({ ...mentor(), texte: dire(phraseAffichee, variablesDe(etape)), boutons: boutonsDe(etape), place, etape: chapitreDe(etape), reduite: placeChangee });
+    afficherDialogue({ ...mentor(), texte: dire(phraseAffichee, variablesDe(etape)), boutons: boutonsDe(etape), enRetrait: passerDe(etape), place, etape: chapitreDe(etape), reduite: placeChangee || devantUneFenetre });
+    if (devantUneFenetre) requestAnimationFrame(() => requestAnimationFrame(degagerLaFenetre));
   }
   retirerLeGuidage?.();
   const cibles = ciblesDe(etape);
@@ -420,6 +439,24 @@ function eviterLaCible() {
   // Phase 8, mission Jorys 9 : la boîte reste en bas à gauche ; elle se réduit à une ligne pour laisser voir la cible.
   placeChangee = true;
   boite.classList.add('dialogue-reduite');
+}
+
+// Devant une fenêtre guidée, la boîte réduite ne couvre aucun de ses boutons (V3, JB1 : B1) : sinon elle s'efface (le
+// halo reste, il montre quoi toucher) et revient quand la fenêtre se ferme (verifier).
+function degagerLaFenetre() {
+  const boite = document.querySelector('#interface > .dialogue');
+  if (!boite || phraseAffichee === null) return;
+  const cadre = boite.getBoundingClientRect();
+  const boutons = boutonsDesFenetres();
+  if (!boutons.some((bouton) => seTouchent(cadre, bouton.getBoundingClientRect()))) return;
+  fermerDialogue();
+  phraseAffichee = null;
+  effaceeDevantLaFenetre = true;
+}
+
+// Les boutons visibles d'une fenêtre ou d'une carte posée sur la ville (libération, interception, rapport).
+function boutonsDesFenetres() {
+  return [...document.querySelectorAll(':is(#interface .fenetre, .absence-carte) button')].filter((bouton) => bouton.offsetParent);
 }
 
 // L'endroit de la ville que l'étape montre (un bâtiment ou un quartier), ou null.
@@ -519,7 +556,7 @@ function jouerLaScene(etape) {
     return;
   }
   masquerLesBarres(BARRES);
-  jouerLePlanDeLHistoire({ ...etape.scene, imageDAubin: mentor().portrait }, etape.scene.marcher ? () => avancerApres(etape) : null);
+  jouerLePlanDeLHistoire({ ...etape.scene, imageDAubin: mentor().portrait, heros: mentor().heros }, etape.scene.marcher ? () => avancerApres(etape) : null);
 }
 
 function finirLaScene() {
@@ -650,8 +687,10 @@ function verifier(secondes) {
   if (!tutorielIci()) return;
   depuisLaVerification += secondes;
   if (depuisLaVerification < donneesDuTutoriel().verificationSecondes) return;
+  const ecoule = depuisLaVerification;
   depuisLaVerification = 0;
   const etape = etapeCourante();
+  if (suivreLaNuitDuTutoriel(tutorielEnCours() ? etape : null, ecoule)) rappelerLEtape();
   if (!etape) return;
   if (aPasser(etape)) return avancer();
   lancerLeCombat(etape);
@@ -660,24 +699,40 @@ function verifier(secondes) {
   if (etape.scene && actionsOuvertes()) fermerLesActions();
   // Une fenêtre sans rapport vient de s'ouvrir (le mentor se retire) ou de se fermer (il revient).
   if (paroleCedee) return;
+  if (phraseAffichee) degagerLaFenetre();
+  if (effaceeDevantLaFenetre) return boutonsDesFenetres().length ? undefined : montrerLEtape();
   if (fenetreSansMentor() !== cacheParUneFenetre && (phraseAffichee || retirerLeGuidage || cacheParUneFenetre)) return montrerLEtape();
   if (phraseAffichee && phraseDe(etape) !== phraseAffichee) montrerLEtape();
   else if (luAssezLongtemps(etape)) fermerLaBoite();
   else if (phraseAffichee) eviterLaCible();
 }
 
-// ----- Le verrou (V1, mission B2) -----
+// ----- Le verrou (V1, mission B2 ; V3, mission JB1 : A1) -----
 // Une étape verrou : tant qu'elle guide, rien d'autre ne répond au doigt que ses cibles, la boîte du mentor, ce que ses
 // boutons ouvrent (l'écran des gemmes) et le panneau Test. Sur la carte, seul le bâtiment visé répond (dans un rayon de
 // la maquette). Le lâcher suit le toucher : un doigt posé sur la ferme peut se lever ailleurs.
+// Règle générale (V3, JB1) : la scène d'arrivée (fondu compris) et toute étape à scène verrouillent aussi, réactions
+// comprises : la ville est un décor, seul ce que l'histoire ouvre répond (la scène d'arrivée, le combat, la carte du nom,
+// la fenêtre du manoir quand l'étape la montre). Un toucher pendant le fondu ne traverse plus jusqu'à la ville.
 const TOUCHERS = new Set(['pointerdown', 'mousedown', 'touchstart']);
 const LACHERS = new Set(['pointerup', 'mouseup', 'touchend']);
 const PERMIS = '#interface > .dialogue, .triche, .triches';
+const PERMIS_EN_SCENE = '.arrivee:not(.arrivee-finie), .combat-html, .voile';
 let dernierToucherBloque = false;
 
+// Vrai pendant la scène d'arrivée et les étapes à scène (le décor de l'histoire).
+function enScene(etape) {
+  return Boolean(finirLArrivee) || Boolean(etape?.scene);
+}
+
+// Avant que la partie ne soit ouverte (page d'accueil du jeu), rien n'est verrouillé : sinon une partie quittée pendant
+// une étape à verrou rendait « Continuer » sourd au toucher.
+let partieOuverte = false;
+
 function verrouEnCours() {
+  if (!partieOuverte || !guidageEnCours() || etat().rejoue) return false;
   const etape = etapeCourante();
-  return Boolean(etape?.verrou) && guidageEnCours() && !etat().rejoue && !reaction;
+  return enScene(etape) || (Boolean(etape?.verrou) && !reaction);
 }
 
 function surLaCarte(evenement, cibles) {
@@ -692,10 +747,11 @@ function surLaCarte(evenement, cibles) {
 
 function gestePermis(evenement, etape) {
   const element = evenement.target;
-  const cibles = etape.cibles || [];
+  const cibles = etape ? ciblesDe(etape) : [];
   if (element?.closest?.(PERMIS)) return true;
   if (cibles.some((cible) => cible.bouton && element?.closest?.(cible.bouton))) return true;
   if (cibles.some((cible) => cible.offre) && element?.closest?.('.gemmes-bouton')) return true;
+  if (enScene(etape) && (element?.closest?.(PERMIS_EN_SCENE) || (element?.tagName === 'CANVAS' && combatEnCours()))) return true;
   return element?.tagName === 'CANVAS' && surLaCarte(evenement, cibles);
 }
 
@@ -722,6 +778,7 @@ function jouerLArriveeDuTutoriel() {
   allumerLesRemparts();
   emettre('tutoriel_commence', { rejoue: false });
   finirLArrivee = jouerLArrivee({
+    ...donneesDuTutoriel().arrivee,
     lignes: donneesDuTutoriel().arrivee.lignes.map((cle) => dire(cle)),
     passer: dire('arrivee.passer'),
     continuer: dire('arrivee.continuer'),
@@ -801,7 +858,7 @@ function suivreLeMeneur() {
 
 export function brancherLeTutoriel() {
   ecouter('meneur_change', suivreLeMeneur);
-  ecouter('partie_chargee', () => { tutorielMontre = tutorielIci(); });
+  ecouter('partie_chargee', () => { partieOuverte = true; tutorielMontre = tutorielIci(); });
   for (const nom of evenementsSuivis()) ecouter(nom, (donnees) => surUnEvenement(nom, donnees));
   // En capture : le toucher est vu avant que le bouton touché n'arrête sa propagation (surTap de l'interface).
   document.addEventListener('click', surUnToucher, true);
@@ -810,4 +867,6 @@ export function brancherLeTutoriel() {
   surChaqueTic(verifier);
   declarerContribution('attaquePermise', attaquesPermises);
   brancherLeVerrou();
+  brancherLaNuitDuTutoriel();
+  brancherLeDebut();
 }

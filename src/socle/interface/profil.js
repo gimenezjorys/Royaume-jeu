@@ -16,12 +16,12 @@ import { ecouter, joueur, lireDonnees, resumeDeLaPartie, texte } from '../noyau/
 import {
   listeDesHeros, nomDeLaPuissance, nuitsRepoussees, nuitsRepousseesCompletes, puissanceGlobale, statistiquesDuPersonnage,
 } from '../../guerre/guerre.js';
-import { chapitresDuCarnet, contreesLiberees, rangDuJoueur, rangSuivant, recordsDuRoyaume, renommee } from '../progression/progression.js';
+import { bannieresDuJoueur, chapitresDuCarnet, contreesLiberees, rangDuJoueur, rangSuivant, recordsDuRoyaume, renommee } from '../progression/progression.js';
 import { blocDuClassement } from './voisins.js';
 import { niveauDuBatiment } from '../rendu/rendu.js';
 import { apercuDuPersonnage } from './creation.js';
 import { creer } from './elements.js';
-import { nombreCourt } from './nombres.js';
+import { nombre } from './nombres.js';
 import { PANNEAU_DE_CREATION, PANNEAU_DU_PROFIL } from './noms.js';
 import { declarerPanneau, ouvrirPanneau } from './panneaux.js';
 import { contenuDesParametres, revenirALAccueil } from './parametres.js';
@@ -41,7 +41,7 @@ function ongletPersonnage(signal) {
   // L'écran de création se pose par-dessus ; à sa fermeture, l'onglet se redessine (monterLeProfil, fenetre_fermee).
   surTap(changer, () => ouvrirPanneau(PANNEAU_DE_CREATION, { auBout: () => {} }), signal);
   const statistiques = statistiquesDuPersonnage().map(({ id, nom, valeur }) => creer('div.profil-ligne', { 'data-statistique': id }, [
-    creer('span', { texte: nom }), creer('strong', { texte: String(valeur) }),
+    creer('span', { texte: nom }), creer('strong', { texte: nombre(valeur, 1) }),
   ]));
   return creer('div.profil-personnage', {}, [
     creer('div.profil-gauche', {}, [
@@ -81,14 +81,14 @@ function ongletPartie() {
   const lignes = [
     ['royaume', resume.royaume || texte(ZONE, 'blason.sans_nom')],
     ['jour', String(resume.jour)],
-    ['puissance', String(puissanceGlobale()), nomDeLaPuissance()],
+    ['puissance', nombre(puissanceGlobale()), nomDeLaPuissance()],
     ['manoir', texte(ZONE, 'profil.niveau', { n: resume.manoir })],
     ['renoves', texte(ZONE, 'profil.sur', { n: renoves, total })],
     ['heros', String(listeDesHeros().length)],
     ['chapitre', texteDuChapitre()],
     ['nuits', texteDesNuits()],
     // Les records du royaume (30 nov. 2026) : ce que le joueur a fait depuis que les succès existent.
-    ...recordsDuRoyaume().map(({ id, nom, valeur }) => [`record-${id}`, nombreCourt(valeur), nom]),
+    ...recordsDuRoyaume().map(({ id, nom, valeur }) => [`record-${id}`, nombre(valeur), nom]),
   ];
   return creer('div.profil-partie', {}, lignes.map(([id, valeur, nom]) => creer('div.profil-ligne', { 'data-ligne': id }, [
     creer('span', { texte: nom ?? texte(ZONE, `profil.partie.${id}`) }), creer('strong', { texte: valeur }),
@@ -101,7 +101,7 @@ function texteDuSuivant() {
   const suivant = rangSuivant();
   if (!suivant) return texte(ZONE, 'profil.rang.dernier');
   const manque = Math.max(0, suivant.contrees - contreesLiberees());
-  return texte(ZONE, 'profil.rang.manque', { n: manque, rang: suivant.nom });
+  return texte(ZONE, manque === 1 ? 'profil.rang.manque_un' : 'profil.rang.manque', { n: nombre(manque), rang: suivant.nom });
 }
 
 // Le classement lit le serveur : la signature de l'onglet ne le monte pas (avecClassement faux).
@@ -110,12 +110,13 @@ function ongletRang(signal, avecClassement = true) {
   return creer('div.profil-rang', { 'data-rang': rang.id }, [
     creer('p.profil-rang-nom', { texte: rang.nom }),
     creer('div.profil-ligne', { 'data-ligne': 'renommee' }, [
-      creer('span', { texte: texte(ZONE, 'profil.rang.renommee') }), creer('strong', { texte: String(renommee()) }),
+      creer('span', { texte: texte(ZONE, 'profil.rang.renommee') }), creer('strong', { texte: nombre(renommee()) }),
     ]),
     creer('div.profil-ligne', { 'data-ligne': 'contrees' }, [
       creer('span', { texte: texte(ZONE, 'profil.rang.contrees') }), creer('strong', { texte: String(contreesLiberees()) }),
     ]),
     creer('p.profil-rang-suivant', { texte: texteDuSuivant() }),
+    bannieresDuJoueur(), // les bannières de saison (V3, JB3)
     avecClassement ? blocDuClassement() : null,
   ]);
 }

@@ -2,8 +2,25 @@
    donne la place, le cadre, le titre et la croix, et fait défiler le contenu). */
 /* var(--u) vaut 1 px de la maquette (docs/contrats.md) ; couleurs de la charte. */
 .tableau-commandes { display: grid; gap: calc(10 * var(--u)); }
-.tableau-entete { display: flex; justify-content: space-between; align-items: baseline; }
-.tableau-reputation { font-size: calc(15 * var(--ut)); font-weight: 700; }
+.tableau-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: calc(4 * var(--u)) calc(10 * var(--u)); }
+.tableau-titre { margin: 0; }
+/* Le rang de marchand (V3-R4) : nom, jauge vers le suivant, ce qu'il ouvre. */
+.tableau-rang { display: grid; justify-items: end; gap: calc(2 * var(--u)); flex: 1 1 calc(280 * var(--u)); min-width: 0; text-align: right; }
+.tableau-rang-nom { font-size: calc(16 * var(--ut)); font-weight: 800; }
+.tableau-rang-suite { font-size: calc(13 * var(--ut)); }
+.tableau-jauge { display: block; width: calc(160 * var(--u)); height: calc(8 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(6 * var(--u)); background: #fff; overflow: hidden; }
+.tableau-jauge-plein { display: block; height: 100%; background: var(--or); }
+/* La piste des livraisons du jour : trois paliers. */
+.tableau-piste { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: var(--clair); }
+.tableau-piste-titre { font-weight: 800; font-size: calc(15 * var(--ut)); margin-right: auto; }
+.tableau-palier { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: calc(10 * var(--u)); background: #fff; font-weight: 800; font-size: calc(14 * var(--ut)); }
+.tableau-palier-pris { opacity: 0.55; }
+.tableau-palier-etat { font-weight: 600; }
+.tableau-piste .tableau-prendre { min-height: calc(36 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(14 * var(--ut)); }
+.tableau-haut { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(6 * var(--u)); font-size: calc(13 * var(--ut)); white-space: nowrap; }
+.tableau-grande { font-weight: 800; color: var(--or-fonce); }
+.tableau-echeance { margin-left: auto; }
+.tableau-ambitieuse { border-color: var(--or-fonce); }
 .tableau-liste { display: grid; gap: calc(8 * var(--u)); margin: 0; padding: 0; list-style: none; }
 .tableau-commande {
   display: grid;
@@ -22,6 +39,7 @@
 .tableau-actions { grid-column: 1 / -1; display: flex; gap: calc(8 * var(--u)); }
 .tableau-actions .bouton { flex: 1; padding-left: calc(8 * var(--u)); padding-right: calc(8 * var(--u)); }
 .tableau-refuser { background: var(--clair); }
+.tableau-doubler { flex-basis: 100%; }
 .tableau-commandes .bouton:disabled { opacity: 0.45; cursor: default; }
 .tableau-vide { padding: calc(14 * var(--u)); text-align: center; }
 .tableau-prochaine { margin: 0; min-height: calc(20 * var(--u)); text-align: center; font-size: calc(15 * var(--ut)); }
@@ -30,6 +48,7 @@
 @container (orientation: landscape) {
   .tableau-commandes { gap: calc(6 * var(--u)); }
   .tableau-liste { grid-template-columns: repeat(3, 1fr); }
+  .tableau-actions { flex-wrap: wrap; }
   .tableau-commande { padding: calc(8 * var(--u)); align-content: start; }
   .tableau-demande, .tableau-gain { font-size: calc(15 * var(--ut)); }
   .tableau-actions .bouton { min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)); font-size: calc(15 * var(--ut)); }

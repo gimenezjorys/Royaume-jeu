@@ -5,6 +5,8 @@
 // clés (clés coffre_<rareté> et cle_<rareté> du lot : recompenses.js).
 // Réglages : data/socle/progression/equilibrage.json, clé saisons. État : etat.socle.progression.saison.
 // Événements émis : saison_commencee, saison_palier_reclame, saison_terminee.
+// V3 (mission JB3) : le changement de saison laisse deux annonces (la fin, puis la saison qui arrive) que fenetreDeSaison.js
+// montre au bon moment, même au retour d'une absence ; le dernier palier (banniere: true) donne la bannière de la faction.
 
 import { ecouter, emettre, jeMene, lireDonnees, numeroDuJour, partieDe, surChaqueTic, texte } from '../noyau/noyau.js';
 import { declarerUnGeste, faireUnGeste } from '../effets/gestes.js';
@@ -14,7 +16,7 @@ import { donnerLeLot } from './recompenses.js';
 const ZONE = 'socle/progression';
 
 export function saisonNeuve() {
-  return { numero: null, points: 0, reclames: 0, terminees: 0 };
+  return { numero: null, points: 0, reclames: 0, terminees: 0, annonces: [], bannieres: [] };
 }
 
 function reglages() {
@@ -38,6 +40,11 @@ export function joursRestantsDeLaSaison() {
   return reglages().joursParSaison - (numeroDuJour() % reglages().joursParSaison);
 }
 
+// Ce qui rapporte des points : [{ nom (de l'événement), n }] (data saisons.points).
+export function sourcesDePoints() {
+  return Object.entries(reglages().points).map(([nom, n]) => ({ nom, n }));
+}
+
 export function pointsDeSaison() {
   return saison().points;
 }
@@ -49,7 +56,7 @@ export function paliersDeLaSaison() {
     let etat = 'verrouille';
     if (rang < reclames) etat = 'recu';
     else if (rang === reclames && points >= palier.points) etat = 'pret';
-    return { rang, points: palier.points, recompense: palier.recompense, etat };
+    return { rang, points: palier.points, recompense: palier.recompense, banniere: Boolean(palier.banniere), etat };
   });
 }
 
@@ -64,8 +71,44 @@ function reclamerPalierDeSaisonIci() {
   if (!palier || s.points < palier.points) return null;
   const recompense = donnerLeLot(palier.recompense);
   s.reclames += 1;
+  const faction = factionDeLaSaison(s.numero);
+  if (palier.banniere && !s.bannieres.includes(faction)) s.bannieres.push(faction);
   emettre('saison_palier_reclame', { rang: s.reclames - 1, recompense });
   return recompense;
+}
+
+// Les annonces de saison pas encore montrées (fenetreDeSaison.js) : { genre: 'fin' | 'debut', … }.
+export function annonceDeSaison() {
+  return jeMene() ? (saison().annonces[0] ?? null) : null;
+}
+
+export function prendreUneAnnonceDeSaison() {
+  return saison().annonces.shift() ?? null;
+}
+
+export function bannieresDeSaison() {
+  return saison().bannieres;
+}
+
+function ajouterAuLot(lot, ajout) {
+  for (const [id, n] of Object.entries(ajout ?? {})) lot[id] = (lot[id] ?? 0) + n;
+}
+
+// La saison qui finit : ses paliers atteints sont donnés d'office, et son annonce est préparée.
+function annonceDeFin(s) {
+  const lot = {};
+  let donnes = 0;
+  for (let recu = reclamerPalierDeSaisonIci(); recu; recu = reclamerPalierDeSaisonIci()) {
+    ajouterAuLot(lot, recu);
+    donnes += 1;
+  }
+  const faction = factionDeLaSaison(s.numero);
+  return { genre: 'fin', numero: s.numero, faction, points: s.points, recus: s.reclames, total: reglages().paliers.length, donnes, lot, banniere: gagneeCetteSaison(s) ? faction : null };
+}
+
+// Vrai si un palier à bannière a été reçu dans la saison en cours.
+function gagneeCetteSaison(s) {
+  return reglages().paliers.some((palier, rang) => palier.banniere && rang < s.reclames);
 }
 
 // Une nouvelle saison : la précédente donne ses paliers atteints, puis tout repart de zéro.
@@ -75,10 +118,11 @@ function verifierLaSaison() {
   const numero = numeroDeLaSaison();
   if (s.numero === numero) return;
   if (s.numero !== null) {
-    let donnes = 0;
-    while (reclamerPalierDeSaisonIci()) donnes += 1;
+    const fin = annonceDeFin(s);
     s.terminees += 1;
-    emettre('saison_terminee', { numero: s.numero, points: s.points, donnes });
+    emettre('saison_terminee', { numero: s.numero, points: s.points, donnes: fin.donnes });
+    const jours = reglages().joursParSaison;
+    s.annonces = [fin, { genre: 'debut', numero, faction: factionDeLaSaison(numero), debut: numero * jours, fin: (numero + 1) * jours - 1 }];
   }
   Object.assign(s, { numero, points: 0, reclames: 0 });
   emettre('saison_commencee', { numero, faction: factionDeLaSaison(numero) });

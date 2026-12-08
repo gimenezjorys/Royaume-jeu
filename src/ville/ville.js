@@ -11,7 +11,7 @@ import { declarerPartieNeuve, emettre, gesteCommun, lireDonnees, partieDe, surCh
 import { avancerChantier, coutDuNiveau, dureeDuNiveau, lancerChantier, nomDeRessource, payer, peutPayer, quantite, raisonDuRefus } from '../socle/economie/economie.js';
 import { ficheDe, niveauDe, niveauxDesBatiments, nomDe, toutesLesFiches } from './batiments.js';
 import { batimentsDebloques, conditionsManquantes, niveauDuQuartier as niveauDuQuartierSelonLaGrille, toutesLesConditions } from './manoir.js';
-import { avancerLesVillageois, villageoisDeDepart, migrerLesVillageois, recevoirLesVillageois } from './villageois.js';
+import { avancerLesVillageois, villageoisDeDepart, migrerLesVillageois, recevoirLesVillageois, logesDesLogements } from './villageois.js';
 import { avancerLeBonheur, bonheurDeDepart, bonheurPermetLesArrivees, decalerLeBonheur, feterLaLiberation } from './bonheur.js';
 import { avancerLesDemandes, demandesDeDepart } from './demandes.js';
 import { avancerLesGerants, efficacite as efficaciteDuGerant, gerantsDeDepart, migrerLesGerants } from './gerants.js';
@@ -22,34 +22,42 @@ import { avancerLaTaverne } from './taverne.js';
 import { avancerLeRecrutement, declarerLeVerrouDesHeros, herosALaTaverneDeDepart, recrutementOuvert } from './herosALaTaverne.js';
 import { avancerLesCoffres, brancherLesCoffres, coffresDeDepart, coffresOuverts, migrerLesCoffres } from './coffres.js';
 import { PANNEAU_DES_HABITANTS, PANNEAU_DES_HEROS, PANNEAU_DU_MANOIR, declarerTriche, ouvrirPanneau } from '../socle/interface/interface.js';
-import { aUnePiece, nettoyerALaMain } from '../socle/rendu/rendu.js';
+import { aUnePiece, nettoyerALaMain, poserBulle, retirerBulle } from '../socle/rendu/rendu.js';
+import { benir, raisonDeNePasBenir } from './temple.js';
+import { raisonDeNePasSoigner, soigner } from './hopital.js';
 import { ecouter, pseudoConnecte } from '../socle/noyau/noyau.js';
 import { manoirParVote } from './village.js';
 import { actionAccelerer, brancherLesGemmesDeLaVille, finirEnGemmes } from './gemmesDeLaVille.js';
+import { migrerLesPlaces } from './places.js';
+import { brancherLesDecorations, decorationsDeDepart, migrerLesDecorations } from './decorations.js';
 import { avecLaRenovation, brancherLaRenovation, etapeDeRenovation, migrerLaRenovation, raisonDeLaRenovation, renovationDeDepart, renoverUneEtape } from './renovation.js';
 
-export { batimentsDebloques, conditionsManquantes } from './manoir.js';
+export { batimentsDebloques, conditionsManquantes, titreAuNiveau } from './manoir.js';
 export {
   population, capaciteDeLogement, prochaineArrivee, batimentsAvecMetier, metierDe, placesDeTravail,
   villageoisAffectes, villageoisSansMetier, peutAffecter, affecter, liberer, logementsPleins,
   aptitudeDuMetier, facteurDuVillageois, travailDesVillageois, listeDesVillageois, villageoisEnAttente, aptitudeDuVillage,
+  villageoisParId, meilleurDisponible, changerDeMetier,
 } from './villageois.js';
+export { nomDuVillageois, apparenceDuVillageois } from './personnes.js';
 export { listeDesAptitudes } from './aptitudes.js';
-export { bonheur, cibleDuBonheur, termesDeLaCible, facteurDeBonheur, bonheurPermetLesArrivees } from './bonheur.js';
+export { bonheur, cibleDuBonheur, termesDeLaCible, facteurDeBonheur, bonheurPermetLesArrivees, ceQuiManqueAuBonheur } from './bonheur.js';
 export { demandeEnCours } from './demandes.js';
 export {
-  herosPosteA, posteDuHeros, metierDuHeros, metierDeHerosDuBatiment, herosPostables, travailDuHeros, travailDuHerosPoste, posterUnHeros, retirerLeHeros,
+  herosPosteA, posteDuHeros, metierDuHeros, metierDeHerosDuBatiment, herosPostables, travailDuHeros, travailDuHerosPoste, posterUnHeros, retirerLeHeros, raisonDeNePasPoster, placesDeHeros,
 } from './herosAuTravail.js';
 export {
   emplacementsDeGerant, gerantsEmbauches, candidats, secondesAvantNouveauxCandidats, gerantsPayes, salaireParHeure,
-  efficacite, raisonDeNePasEmbaucher, embaucher, renvoyer, gerantsSurLesPlaces, rattraperLAbsence,
+  efficacite, raisonDeNePasEmbaucher, embaucher, renvoyer, gerantsSurLesPlaces, rattraperLAbsence, relancerParUnePub,
   consignesDuCapitaine, changerConsigne,
 } from './gerants.js';
 export { soireeRestante, brancherLaTaverne } from './taverne.js';
 export {
   gouverneursOuverts, villesAGouverner, gouverneurDe, villesSansGouverneur, raisonDeNePasGouverner, gouvernerSoiMeme, rendreLaVille, texteDuGouverneur,
 } from './gouverneurs.js';
-export { bonusEnSiege, facteurDeSoin, brancherLeTempleEtLHopital } from './temple.js';
+export { bonusEnSiege, facteurDeSoin, brancherLeTempleEtLHopital, benedictionDeLaNuit, ligneDeLaBenediction } from './temple.js';
+export { rechargeDuSoin } from './hopital.js';
+export { revenuDuBureau, bureauPret } from './manoir.js';
 export { recrutementOuvert, herosCandidats, secondesAvantNouveauxHeros, recruterALaTaverne } from './herosALaTaverne.js';
 export {
   raretesDesCoffres, coffresOuverts, coffresPossedes, clesPossedees, coffreEnAttente, dureeDAttente, chancesDuCoffre,
@@ -61,6 +69,8 @@ export {
 } from './village.js';
 export { PANNEAU_DES_GERANTS, PANNEAU_DU_MANOIR, PANNEAU_DES_HEROS } from '../socle/interface/interface.js';
 export { etapeDeRenovation, raisonDeLaRenovation, avecLaRenovation, renoverUneEtape } from './renovation.js';
+export { placeDe, occupantDe, quartierDe, peutBouger, placesDuQuartier, raisonDeNePasDeplacer, texteDeLaRaison, deplacer, remettreLesPlaces, copieDesPlaces, villeAmenagee } from './places.js';
+export { listeDesDecorations, decorationPosee, placeDeLaDecoration, poserUneDecoration, rangerLaDecoration, remettreLesDecorations, copieDesDecorations, bonheurDesDecorations } from './decorations.js';
 
 const ZONE = 'ville';
 const MANOIR = 'manoir';
@@ -96,10 +106,16 @@ function ficheDeLaVille(idBatiment) {
   return fiche;
 }
 
+// Les gestes à la main du manoir, du temple et de l'hôpital (V3-PA6) : le dernier jour réel où le bureau a été ramassé,
+// la bénédiction ({ jour, valeur }) et l'heure de jeu du prochain soin. Une ancienne partie les reçoit par migrer.
+function gestesDeDepart() {
+  return { bureauJour: null, benediction: null, soinPretA: 0 };
+}
+
 function partieNeuve() {
   const batiments = {};
   for (const fiche of fiches()) batiments[fiche.id] = { niveau: fiche.niveauDeDepart, chantier: null };
-  return { batiments, villageois: villageoisDeDepart(), bonheur: bonheurDeDepart(), demandes: demandesDeDepart(), gerants: gerantsDeDepart(), herosALaTaverne: herosALaTaverneDeDepart(), coffres: coffresDeDepart(), herosAuTravail: herosAuTravailDeDepart(), gouverneurs: gouverneursDeDepart(), ...renovationDeDepart() };
+  return { batiments, villageois: villageoisDeDepart(), bonheur: bonheurDeDepart(), demandes: demandesDeDepart(), gerants: gerantsDeDepart(), herosALaTaverne: herosALaTaverneDeDepart(), coffres: coffresDeDepart(), herosAuTravail: herosAuTravailDeDepart(), gouverneurs: gouverneursDeDepart(), places: {}, decorations: decorationsDeDepart(), gestes: gestesDeDepart(), ...renovationDeDepart() };
 }
 
 // Sauvegarde : complète une ancienne partie avec ce qui lui manque. Une partie d'avant la phase 2 n'a ni logements
@@ -118,7 +134,11 @@ export function migrer(partieAncienne = {}) {
   const herosALaTaverne = { ...neuve.herosALaTaverne, ...partieAncienne.herosALaTaverne };
   const coffres = migrerLesCoffres(partieAncienne.coffres);
   const herosAuTravail = migrerLesHerosAuTravail(partieAncienne.herosAuTravail);
-  return { ...neuve, ...partieAncienne, batiments, villageois, bonheur, demandes, gerants, herosALaTaverne, coffres, herosAuTravail, ...migrerLaRenovation(partieAncienne) };
+  // V3-PA8 : une partie d'avant l'aménagement n'a ni bâtiment déplacé ni décoration.
+  const places = migrerLesPlaces(partieAncienne.places);
+  const decorations = migrerLesDecorations(partieAncienne.decorations);
+  const gestes = { ...neuve.gestes, ...partieAncienne.gestes };
+  return { ...neuve, ...partieAncienne, batiments, villageois, bonheur, demandes, gerants, herosALaTaverne, coffres, herosAuTravail, places, decorations, gestes, ...migrerLaRenovation(partieAncienne) };
 }
 
 declarerPartieNeuve(ZONE, partieNeuve);
@@ -242,7 +262,7 @@ function ceQueDebloqueLeManoir(niveau) {
 
 // L'effet d'un niveau, en clair : « Débloque : Entrepôt » pour le manoir, « Loge 4 villageois » pour les logements.
 function effetDuNiveau(idBatiment, niveau) {
-  if (idBatiment === 'logements') return texte(ZONE, 'logements.effet', { n: ficheDeLaVille(idBatiment).logesParNiveau * niveau });
+  if (idBatiment === 'logements') return texte(ZONE, 'logements.effet', { n: logesDesLogements(niveau) });
   if (idBatiment === 'taverne') return texte(ZONE, 'taverne.effet', { n: Math.min(lireDonnees(ZONE).bonheur.taverneMax, ficheDeLaVille(idBatiment).bonheurParNiveau * niveau) });
   if (idBatiment === 'temple' || idBatiment === 'hopital') return effetDuTempleOuDeLHopital(idBatiment, niveau);
   const noms = ceQueDebloqueLeManoir(niveau);
@@ -340,7 +360,32 @@ function actionsDuBatiment(idBatiment, plusHaut) {
     idBatiment === 'taverne' && recrutementOuvert() && action('heros', PANNEAU_DES_HEROS),
     idBatiment === 'taverne' && coffresOuverts() && action('coffres', PANNEAU_DES_HEROS, { onglet: 'coffres' }),
     idBatiment === 'logements' && action('habitants', PANNEAU_DES_HABITANTS),
+    idBatiment === 'temple' && actionDuGeste('temple', 'benir', benir, raisonDeNePasBenir),
+    idBatiment === 'hopital' && actionDuGeste('hopital', 'soigner', soigner, raisonDeNePasSoigner),
   ].filter(Boolean);
+}
+
+// ----- Les gestes du temple et de l'hôpital (V3-PA6, P12) : un bouton sous le bâtiment, et une bulle quand c'est prêt -----
+
+const GESTES = [
+  { idBatiment: 'temple', faire: benir, raison: raisonDeNePasBenir, bulle: () => ficheDeLaVille('temple').benediction.bulle },
+  { idBatiment: 'hopital', faire: soigner, raison: raisonDeNePasSoigner, bulle: () => ficheDeLaVille('hopital').soin.bulle },
+];
+
+// Le bouton d'un geste, sous un bâtiment rénové ; grisé avec sa raison quand il n'est pas prêt.
+function actionDuGeste(idBatiment, id, faire, raison) {
+  if (etatDe(idBatiment).niveau <= 0) return null;
+  const pourquoi = raison();
+  const auTap = () => { faire(); mettreAJourLesBullesDesGestes(); };
+  return { id, icone: lireDonnees(ZONE).actions.icones[id], texte: texte(ZONE, `action.${id}`), possible: !pourquoi, raison: pourquoi, auTap };
+}
+
+// Sur la ville, temple et hôpital portent une bulle quand leur geste est prêt (comme une récolte) ; la toucher fait le geste.
+function mettreAJourLesBullesDesGestes() {
+  for (const { idBatiment, faire, raison, bulle } of GESTES) {
+    if (raison()) retirerBulle(idBatiment);
+    else poserBulle(idBatiment, bulle(), () => { faire(); mettreAJourLesBullesDesGestes(); });
+  }
 }
 
 // Ce qu'il faut pour monter le manoir au niveau suivant, prêt à afficher (écran « ce qui manque ») :
@@ -385,15 +430,22 @@ export function ameliorer(idBatiment = MANOIR) {
   return ameliorerLaVille(idBatiment);
 }
 
+// Une demande des habitants n'est proposée que si son bâtiment peut être monté (V3-PA5, D2) : débloqué par le manoir,
+// et hors du brouillard ou des ennemis tant qu'il est en ruine (la guerre le dit).
+function demandePossible(idBatiment) {
+  return estDebloque(idBatiment) && !(niveauDe(idBatiment) <= 0 && domaine('guerre')?.raisonDeLaZone?.(idBatiment));
+}
+
 function unTic(secondes) {
   avancerLesChantiers(secondes);
   avancerLeBonheur(secondes);
   avancerLesVillageois(secondes, bonheurPermetLesArrivees());
-  avancerLesDemandes(secondes);
+  avancerLesDemandes(secondes, demandePossible);
   avancerLesGerants(secondes);
   avancerLaTaverne(secondes);
   avancerLeRecrutement(secondes);
   avancerLesCoffres(secondes);
+  mettreAJourLesBullesDesGestes();
 }
 
 // Triches de la ville (panneau de test, adresse avec ?debug=1) : faire monter ou descendre le bonheur.
@@ -417,6 +469,7 @@ export function declarerDomaine(zone, module) {
 brancherLaRenovation();
 brancherLesGemmesDeLaVille();
 brancherLesCoffres(declarerTriche);
+brancherLesDecorations(declarerTriche);
 declarerLeVerrouDesHeros(() => estDebloque('heros'));
 ecouter('vote_termine', apresLeVote);
 

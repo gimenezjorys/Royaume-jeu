@@ -71,6 +71,7 @@ function monterLeMotDePasse({ force = false }, signal) {
     creer('h2', { texte: texte(ZONE, 'motdepasse.titre') }),
     creer('p.compte-explication', { texte: texte(ZONE, force ? 'motdepasse.force' : 'motdepasse.explication') }),
     creer('div.compte-champs.mot-de-passe-champs', {}, [ancien, nouveau, confirme]),
+    creer('p.compte-regles', { texte: texte(ZONE, 'motdepasse.regle') }),
     avis,
     creer('div.compte-boutons', {}, [valider]),
   ]);
@@ -83,7 +84,7 @@ export function exigerLeNouveauMotDePasse() {
   if (document.querySelector('.mot-de-passe.force')) return true;
   const contenu = ouvrirPanneau(PANNEAU_DU_MOT_DE_PASSE, { force: true }, { fermerDehors: false });
   const croix = contenu?.closest('.fenetre')?.querySelector('.fenetre-croix');
-  if (croix) croix.hidden = true; // on cache, on ne retire pas (piège 21)
+  if (croix) croix.hidden = true; // on cache, on ne retire pas (piège 22)
   return true;
 }
 
@@ -116,7 +117,7 @@ function monterLEffacement(donnees, signal) {
     avis.textContent = texte(ZONE, 'effacer.fait');
     fermerPanneau(PANNEAU_DE_L_EFFACEMENT);
     fermerPanneau(PANNEAU_DE_MON_COMPTE);
-    setTimeout(() => window.location.reload(), lireDonnees(ZONE).monCompte.retourALAccueilMs); // piège 42 : au tour suivant
+    setTimeout(() => window.location.reload(), lireDonnees(ZONE).monCompte.retourALAccueilMs); // piège 47 : au tour suivant
   });
   effacer.hidden = true;
   return creer('section.compte.effacer', {}, [

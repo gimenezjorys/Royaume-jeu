@@ -9,6 +9,7 @@ import { lireDonnees } from '../noyau/noyau.js';
 import { envoyerPosition, positionsDesJoueurs } from '../economie/economie.js';
 import { dessinDuPersonnage } from './personnage.js';
 import { densite } from './jeu.js';
+import { styleDuTexte } from './textes.js';
 
 const ZONE = 'socle/rendu';
 
@@ -55,9 +56,7 @@ export class AutresJoueurs {
   poser(joueur, point) {
     const r = reglages();
     const { cle, adresse } = dessinDuPersonnage(joueur.apparence ?? {});
-    const nom = this.scene.add.text(0, -r.taillePx / 2 - 2, joueur.pseudo, {
-      fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: `${r.nomPx}px`, color: '#F2F6EE', stroke: '#2B1A33', strokeThickness: 4,
-    }).setOrigin(0.5, 1).setResolution(densite());
+    const nom = this.scene.add.text(0, -r.taillePx / 2 - 2, joueur.pseudo, styleDuTexte('nom', r.nomPx)).setOrigin(0.5, 1);
     const conteneur = this.scene.add.container(point.x, point.y, [nom]).setDepth(this.profondeur(point.y));
     const dessine = { conteneur, cle, x: point.x, y: point.y, apparence: JSON.stringify(joueur.apparence ?? {}) };
     const poserLImage = () => {

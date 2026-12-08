@@ -4,7 +4,9 @@
 // Sur un portail :
 // - le jeu accepte d'être dans le cadre du site du portail (c'est ainsi que les portails montrent les jeux) ;
 // - pas de compte ni de jeu en ligne (règle des portails : pas de connexion extérieure) : serveurConnu() répond non ;
-// - le SDK du portail est chargé : début de partie, et les pubs (décision de Jorys, 1er déc. 2026 : B14 levée).
+// - le SDK du portail est chargé : début de partie, et les pubs (décision de Jorys, 1er déc. 2026 : B14 levée) ;
+// - sur CrazyGames, la partie est aussi gardée par le module de données du SDK (V3-PA1, audit F1) : il devient le second
+//   rangement du stockage (stockage.js), et la sauvegarde s'accorde avec lui au lancement (sauvegarde.js).
 // Les pubs : une pub récompensée que le joueur choisit (des gemmes, écran des gemmes), et une pub de pause après un
 // combat, au plus une toutes les minutesEntrePubs (data/socle/noyau, clé portail). Pendant une pub, le temps du jeu
 // s'arrête (raison 'pub') et le son se coupe (événements pub_commencee et pub_finie).
@@ -12,6 +14,7 @@
 import { ecouter, emettre } from './diffusion.js';
 import { lireDonnees } from './donnees.js';
 import { mettreEnPause, reprendre } from './horloge.js';
+import { brancherLeSecondRangement, debrancherLeSecondRangement, secondRangementBranche } from './stockage.js';
 
 const ZONE = 'socle/noyau';
 const SDK_CRAZYGAMES = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
@@ -22,6 +25,9 @@ let crazy = null; // le SDK de CrazyGames, une fois prêt
 let gd = false; // le SDK de GameDistribution est prêt
 let derniereRecompenseGD = false;
 let finDeLaDernierePub = 0;
+let branchement = Promise.resolve(); // le SDK du portail en train de se brancher
+let garderLeNom = () => false; // les noms que le module de données reçoit (sauvegarde.js le dit)
+let rangementTardif = null; // à appeler si le module de données n'arrive qu'après le lancement
 
 // Le nom du portail, ou null hors portail.
 export function quelPortail() {
@@ -71,12 +77,26 @@ function pubFinie() {
 
 // ----- CrazyGames -----
 
+// Le module de données (docs.crazygames.com/sdk/data, lu le 8 déc. 2026) : les gestes de localStorage, déjà chargé quand
+// init() répond ; 1 Mo en tout ; il lève dataModuleDisabled tant que « Progress Save » n'est pas coché à la soumission.
+function brancherLesDonneesDeCrazyGames(sdk) {
+  const donnees = essayer(() => sdk.data);
+  if (!donnees || typeof donnees.getItem !== 'function') return;
+  brancherLeSecondRangement({
+    lire: (cle) => donnees.getItem(cle),
+    ecrire: (cle, texte) => donnees.setItem(cle, texte),
+    effacer: (cle) => donnees.removeItem(cle),
+  }, (nom) => garderLeNom(nom));
+  if (rangementTardif) essayer(rangementTardif);
+}
+
 async function brancherCrazyGames() {
   await chargerLeScript(SDK_CRAZYGAMES);
   const sdk = window.CrazyGames?.SDK;
   if (!sdk) return;
   await sdk.init();
   crazy = sdk;
+  brancherLesDonneesDeCrazyGames(sdk);
   essayer(() => sdk.game.loadingStart());
   ecouter('partie_chargee', () => essayer(() => {
     sdk.game.loadingStop();
@@ -157,8 +177,34 @@ function pubDePause() {
   montrerUnePub('midgame');
 }
 
+// Attend, au lancement, que le module de données du portail soit prêt à rendre la partie du joueur : au plus
+// attenteDuSdkSecondes (data/socle/noyau, clé portail), pour qu'un SDK lent ou absent ne retienne jamais le jeu.
+// garder(nom) : les noms que le portail reçoit. tardif : appelé si le module n'arrive qu'après l'attente.
+// Rend vrai si le module est prêt. Hors CrazyGames : faux, tout de suite.
+export function attendreLesDonneesDuPortail(garder, tardif) {
+  if (quelPortail() !== 'crazygames') return Promise.resolve(false);
+  garderLeNom = garder;
+  let minuteur = null;
+  const attente = new Promise((resoudre) => {
+    minuteur = setTimeout(() => {
+      rangementTardif = tardif;
+      resoudre(false);
+    }, reglages().attenteDuSdkSecondes * 1000);
+  });
+  return Promise.race([branchement.then(() => secondRangementBranche()), attente]).then((pret) => {
+    clearTimeout(minuteur);
+    if (pret) rangementTardif = null;
+    return pret;
+  });
+}
+
 // Appelé au lancement du jeu (demarrage.js). Hors portail : rien.
-export async function brancherLePortail() {
+export function brancherLePortail() {
+  branchement = brancher();
+  return branchement;
+}
+
+async function brancher() {
   portail = quelPortail();
   if (!portail) return;
   document.documentElement.classList.add('portail');
@@ -171,5 +217,6 @@ export async function brancherLePortail() {
     // Pas de SDK (réseau, bloqueur de pubs) : le jeu se joue quand même, sans pub.
     crazy = null;
     gd = false;
+    debrancherLeSecondRangement();
   }
 }

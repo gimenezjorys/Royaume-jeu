@@ -13,14 +13,17 @@
     "gerbesPortees": 4
   },
   "clientsDuMagasin": {
-    "_note": "Dans le magasin, un client entre à intervalle régulier et attend au comptoir : patience en secondes de jeu, panier en articles. primeDeService : un client servi à la main paie plus que la vente seule.",
+    "_note": "Dans le magasin, un client entre à intervalle régulier et attend au comptoir : patience en secondes de jeu, panier en articles. primeDeService : un client servi à la main paie plus que la vente seule. V3-R3 : il demande un produit parmi les rayons ouverts (fiche magasin, clé rayons) ; partEnRayon : la part des clients qui choisissent parmi ce qui est en rayon ; sans son produit en rayon ni dans les mains du joueur, il ne reste que patienceSansProduit secondes. parNiveau : son panier et ce qu'il paie montent avec le niveau du magasin (× (1 + n × (niveau − 1))), le panier jusqu'à panierMax (ce que portent les mains).",
     "intervalleSecondes": 5,
     "primeDeService": 1.5,
-    "ressourceVendue": "ble",
+    "partEnRayon": 0.8,
+    "patienceSansProduit": 6,
+    "parNiveau": { "panier": 0.34, "prix": 0.15 },
+    "panierMax": 4,
     "rush": {
-      "_note": "Les heures de rush (V1, mission Romain R8) : de debut à fin (heures de la journée de jeu, de 0 à 24 ; la nuit commence vers 19 h 12), cinq clients arrivent d'un coup ; servis à la main, leur pourboire est multiplié par pourboireMultiplie. L'annonce vient annonceSecondes (de jeu) avant. file : les cases où ils attendent, la première est la case d'attente du magasin.",
-      "heures": [{ "debut": 12, "fin": 13 }, { "debut": 17, "fin": 18 }], "clients": 5, "pourboireMultiplie": 1.5, "annonceSecondes": 60, "dureeAnnonceMs": 4000,
-      "file": [{ "colonne": 5, "ligne": 4 }, { "colonne": 6, "ligne": 4 }, { "colonne": 6, "ligne": 3 }, { "colonne": 6, "ligne": 2 }, { "colonne": 5, "ligne": 5 }]
+      "_note": "Les heures de rush (V1, mission Romain R8) : de debut à fin (heures de la journée de jeu, de 0 à 24 ; la nuit commence vers 19 h 12), cinq clients arrivent d'un coup ; servis à la main, leur pourboire est multiplié par pourboireMultiplie (× 3 depuis V3-R3). L'annonce vient annonceSecondes (de jeu) avant, dans la pièce et sur la ville (un message et une bulle sur le magasin, ressourceDeLaBulle, qui y fait entrer). file : les cases où ils attendent, la première est la case d'attente du magasin.",
+      "heures": [{ "debut": 12, "fin": 13 }, { "debut": 17, "fin": 18 }], "clients": 5, "pourboireMultiplie": 3, "ressourceDeLaBulle": "or", "annonceSecondes": 60, "dureeAnnonceMs": 4000,
+      "file": [{ "colonne": 5, "ligne": 4 }, { "colonne": 6, "ligne": 4 }, { "colonne": 6, "ligne": 3 }, { "colonne": 5, "ligne": 5 }, { "colonne": 6, "ligne": 5 }]
     }
   },
   "clients": {
@@ -62,10 +65,18 @@
         { "id": "reserve", "type": "reserve", "colonne": 1, "ligne": 2 },
         { "id": "etagere1", "type": "etagere", "colonne": 3, "ligne": 2 },
         { "id": "etagere2", "type": "etagere", "colonne": 2, "ligne": 1 },
+        { "id": "rayon_farine", "type": "rayon_farine", "colonne": 4, "ligne": 1 },
+        { "id": "rayon_pain", "type": "rayon_pain", "colonne": 5, "ligne": 1 },
+        { "id": "rayon_outils", "type": "rayon_outils", "colonne": 1, "ligne": 4 },
+        { "id": "rayon_potions", "type": "rayon_potions", "colonne": 6, "ligne": 1 },
         { "id": "comptoir", "type": "comptoir", "colonne": 5, "ligne": 3 }
       ],
       "aAcheter": [
-        { "poste": "etagere2", "prix": 25, "niveau": 1 }
+        { "poste": "etagere2", "prix": 25, "niveau": 1 },
+        { "poste": "rayon_farine", "prix": 150, "niveau": 2 },
+        { "poste": "rayon_pain", "prix": 400, "niveau": 3 },
+        { "poste": "rayon_outils", "prix": 900, "niveau": 4 },
+        { "poste": "rayon_potions", "prix": 2000, "niveau": 5 }
       ],
       "mobilier": [
         { "image": "meuble-magasin-jarres", "forme": "pots", "case": [0.6, -0.35], "palier": 4, "taille": 0.65 },
@@ -123,7 +134,9 @@
   },
   "batiments": {
     "_format": {
-      "id": "", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 10,
+      "id": "", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25,
+      "paliers": "vrai : la production (et ce qu'il consomme, garde et met en vente) double aux niveaux 10 et 25 (data/socle/economie, clé paliers)",
+      "hautsNiveaux": "au-delà de apresNiveau, chaque niveau coûte croissance fois le précédent (au lieu de croissanceDuCout) : V3-R6, niveaux 11 à 25",
       "niveauDeDepart": "niveau dans une partie neuve (0 = en ruine)",
       "coutDeBase": "coût pour atteindre le niveau 1, multiplié à chaque niveau",
       "productionDeBase": "par minute, au niveau 1",
@@ -137,39 +150,52 @@
       "interieur": "nom d'une pièce toute faite de socle/rendu (production), si le bâtiment n'a pas sa propre pièce sous interieurs",
       "recettes": "plusieurs fabrications au choix : chaque recette (id, niveauMin) a ses productionDeBase, consommationDeBase, rayonDeBase, reserveDeBase, qui remplacent ceux de la fiche ; la première est choisie au départ",
       "engrais": "vrai : l'engrais de l'alchimiste peut y être mis (clé engrais)",
+      "bonusParPosteAchete": "part de production (et de consommation) ajoutée par chaque poste acheté sur sa dalle (clé interieurs, aAcheter) : un champ de la ferme",
       "etalDuButin": "vrai : on y vend le butin (clé etalDuButin)",
       "commandes": "vrai : le tableau des commandes s'ouvre aussi depuis ce bâtiment (son bouton Commandes, sur la ville)"
     },
     "ferme": {
-      "id": "ferme", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 10,
+      "id": "ferme", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 1,
       "engrais": true,
       "coutDeBase": { "or": 15 },
-      "productionDeBase": { "ble": 12 },
+      "productionDeBase": { "ble": 20 },
+      "bonusParPosteAchete": 0.15,
       "reserveDeBase": { "ble": 40 },
       "reserveDeDepart": { "ble": 12 }
     },
     "magasin": {
-      "id": "magasin", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 10,
+      "id": "magasin", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 1,
       "coutDeBase": { "or": 20 },
       "consommationDeBase": { "ble": 20 },
       "productionDeBase": { "or": 40 },
       "rayonDeBase": { "ble": 100 },
       "reserveDeBase": { "or": 200 },
+      "rayons": {
+        "_note": "V3-R3 : un rayon par produit (src/tycoon/rayons.js). type : le type de ses étagères dans la pièce (interieurs.magasin) ; batiment : le rayon ouvre quand ce bâtiment est rénové et qu'une de ses étagères est posée (achetée sur sa dalle) ; produits : ce qu'il vend et sa place au niveau 1 (× niveau). Prix d'un article : valeur (data/socle/economie) × prime × (1 + primeParNiveau × (niveau − 1)), puis la réputation. La vente seule garde son débit en or (productionDeBase) : elle vend un rayon garni à la fois, secondesParRayon chacun, et prend d'autant moins d'articles qu'ils sont chers. consommationDeBase et rayonDeBase de la fiche ne servent plus qu'aux outils qui lisent la fiche brute.",
+        "prime": 1.7, "primeParNiveau": 0.05, "secondesParRayon": 10,
+        "liste": [
+          { "type": "etagere", "batiment": "ferme", "produits": { "ble": 100 } },
+          { "type": "rayon_farine", "batiment": "moulin", "produits": { "farine": 40 } },
+          { "type": "rayon_pain", "batiment": "boulangerie", "produits": { "pain": 30 } },
+          { "type": "rayon_outils", "batiment": "forgeron", "produits": { "outils": 10 } },
+          { "type": "rayon_potions", "batiment": "alchimiste", "produits": { "potion_de_soin": 2, "potion_de_force": 2 } }
+        ]
+      },
       "prixSelonReputation": true,
       "etalDuButin": true,
       "commandes": true
     },
     "entrepot": {
-      "id": "entrepot", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 10,
+      "id": "entrepot", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 8,
       "coutDeBase": { "or": 40 },
       "productionDeBase": {},
-      "stockage": { "base": 150, "croissance": 1.5 }
+      "stockage": { "base": 150, "croissance": 1.7 }
     },
     "scierie": {
-      "id": "scierie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "scierie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 10,
       "interieur": "production",
       "coutDeBase": { "or": 60 },
@@ -177,7 +203,7 @@
       "reserveDeBase": { "bois": 40 }
     },
     "carriere": {
-      "id": "carriere", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "carriere", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 10,
       "interieur": "production",
       "coutDeBase": { "or": 70, "bois": 20 },
@@ -185,7 +211,7 @@
       "reserveDeBase": { "pierre": 30 }
     },
     "mine": {
-      "id": "mine", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "mine", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 12,
       "interieur": "production",
       "coutDeBase": { "or": 140, "bois": 30, "pierre": 20 },
@@ -193,7 +219,7 @@
       "reserveDeBase": { "fer": 20 }
     },
     "moulin": {
-      "id": "moulin", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "moulin", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production",
       "coutDeBase": { "or": 150, "bois": 30, "pierre": 20 },
@@ -203,7 +229,7 @@
       "reserveDeBase": { "farine": 30 }
     },
     "boulangerie": {
-      "id": "boulangerie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "boulangerie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production",
       "coutDeBase": { "or": 200, "bois": 40, "pierre": 30 },
@@ -213,7 +239,7 @@
       "reserveDeBase": { "pain": 20 }
     },
     "forgeron": {
-      "id": "forgeron", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "forgeron", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production",
       "forge": true,
@@ -224,14 +250,14 @@
       "reserveDeBase": { "outils": 8 },
       "recettes": [
         { "id": "outils", "niveauMin": 1, "consommationDeBase": { "fer": 3, "bois": 3 }, "productionDeBase": { "outils": 1 }, "rayonDeBase": { "fer": 9, "bois": 9 }, "reserveDeBase": { "outils": 8 } },
-        { "id": "epee", "niveauMin": 2, "consommationDeBase": { "fer": 4, "bois": 1 }, "productionDeBase": { "epee": 0.2 }, "rayonDeBase": { "fer": 12, "bois": 3 }, "reserveDeBase": { "epee": 2 } },
-        { "id": "bouclier", "niveauMin": 2, "consommationDeBase": { "bois": 4, "fer": 2 }, "productionDeBase": { "bouclier": 0.2 }, "rayonDeBase": { "bois": 12, "fer": 6 }, "reserveDeBase": { "bouclier": 2 } },
-        { "id": "arc", "niveauMin": 3, "consommationDeBase": { "bois": 5 }, "productionDeBase": { "arc": 0.2 }, "rayonDeBase": { "bois": 15 }, "reserveDeBase": { "arc": 2 } }
+        { "id": "epee", "niveauMin": 2, "consommationDeBase": { "fer": 4, "bois": 1 }, "productionDeBase": { "epee": 0.3 }, "rayonDeBase": { "fer": 12, "bois": 3 }, "reserveDeBase": { "epee": 2 } },
+        { "id": "bouclier", "niveauMin": 2, "consommationDeBase": { "bois": 4, "fer": 2 }, "productionDeBase": { "bouclier": 0.3 }, "rayonDeBase": { "bois": 12, "fer": 6 }, "reserveDeBase": { "bouclier": 2 } },
+        { "id": "arc", "niveauMin": 3, "consommationDeBase": { "bois": 5 }, "productionDeBase": { "arc": 0.3 }, "rayonDeBase": { "bois": 15 }, "reserveDeBase": { "arc": 2 } }
       ]
     },
     "banque": {
       "_note": "Banque (phase 4) : son coffre met à l'abri du pillage base × croissance^(niveau - 1) de chaque ressource, multiplié par facteurs pour celles qui y sont citées. croissanceDuCout 1,45 (V2 T1, au lieu de 1,6) : à 1,6, la pierre de chaque niveau dépassait la place de l'entrepôt du même niveau, et le niveau 10 (10 308 pierre) celle de l'entrepôt 10 (5 767).",
-      "id": "banque", "zone": "tycoon", "quartier": "economie", "phase": 4, "niveauMax": 10,
+      "id": "banque", "zone": "tycoon", "quartier": "economie", "phase": 4, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 60,
       "coutDeBase": { "or": 900, "bois": 100, "pierre": 150, "fer": 60 },
       "croissanceDuCout": 1.45,
@@ -239,7 +265,7 @@
       "coffre": { "base": 80, "croissance": 1.5, "facteurs": { "or": 5 } }
     },
     "alchimiste": {
-      "id": "alchimiste", "zone": "tycoon", "quartier": "militaire", "phase": 3, "niveauMax": 10,
+      "id": "alchimiste", "zone": "tycoon", "quartier": "militaire", "phase": 3, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 45,
       "interieur": "production",
       "coutDeBase": { "or": 600, "bois": 80, "pierre": 80 },
@@ -249,13 +275,13 @@
       "reserveDeBase": { "engrais": 4 },
       "recettes": [
         { "id": "engrais", "niveauMin": 1, "consommationDeBase": { "ble": 6 }, "productionDeBase": { "engrais": 0.5 }, "rayonDeBase": { "ble": 18 }, "reserveDeBase": { "engrais": 4 } },
-        { "id": "potion_de_soin", "niveauMin": 1, "consommationDeBase": { "herbe_de_lune": 0.25, "pain": 2 }, "productionDeBase": { "potion_de_soin": 0.25 }, "rayonDeBase": { "herbe_de_lune": 3, "pain": 12 }, "reserveDeBase": { "potion_de_soin": 3 } },
-        { "id": "potion_de_force", "niveauMin": 2, "consommationDeBase": { "graine_doree": 0.25, "farine": 3 }, "productionDeBase": { "potion_de_force": 0.25 }, "rayonDeBase": { "graine_doree": 3, "farine": 12 }, "reserveDeBase": { "potion_de_force": 3 } },
+        { "id": "potion_de_soin", "niveauMin": 1, "consommationDeBase": { "herbe_de_lune": 0.25, "pain": 0.5 }, "productionDeBase": { "potion_de_soin": 0.25 }, "rayonDeBase": { "herbe_de_lune": 3, "pain": 3 }, "reserveDeBase": { "potion_de_soin": 3 } },
+        { "id": "potion_de_force", "niveauMin": 2, "consommationDeBase": { "graine_doree": 0.25, "farine": 1 }, "productionDeBase": { "potion_de_force": 0.25 }, "rayonDeBase": { "graine_doree": 3, "farine": 4 }, "reserveDeBase": { "potion_de_force": 3 } },
         { "id": "amulette", "niveauMin": 2, "consommationDeBase": { "cristal": 0.1, "fer": 2 }, "productionDeBase": { "amulette": 0.1 }, "rayonDeBase": { "cristal": 2, "fer": 12 }, "reserveDeBase": { "amulette": 1 } }
       ]
     },
     "marche": {
-      "id": "marche", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 10,
+      "id": "marche", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
       "niveauDeDepart": 0, "dureeDeRenovation": 30,
       "marche": true,
       "coutDeBase": { "or": 300, "bois": 60, "pierre": 60 },
@@ -306,11 +332,12 @@
     }
   },
   "engrais": {
-    "_note": "L'engrais de l'alchimiste, mis dans un bâtiment marqué « engrais » (la ferme) : sa production est multipliée par facteur pendant secondes de jeu. Une nouvelle dose rallonge la durée, jusqu'à secondesMax.",
+    "_note": "L'engrais de l'alchimiste, mis dans un bâtiment marqué « engrais » (la ferme) : sa production est multipliée par facteur pendant secondes de jeu. Une nouvelle dose rallonge la durée, jusqu'à secondesMax. Un toucher pose jusqu'à dosesParToucher doses, autant qu'il en tient et qu'il y en a (V3-R1, C-D17).",
     "ressource": "engrais",
     "facteur": 2,
     "secondes": 300,
-    "secondesMax": 1800
+    "secondesMax": 1800,
+    "dosesParToucher": 6
   },
   "bulles": {
     "_note": "Une bulle « prêt » apparaît sur un bâtiment quand sa réserve atteint partDeLaReserve de son maximum (0,6 depuis le 30 nov. 2026 : moins de bulles sur la ville) ; pendant le tutoriel, partPendantLeTutoriel (il montre la première bulle). Un bâtiment arrêté faute de matières montre toujours ce qu'il reste à prendre.",
@@ -318,8 +345,8 @@
     "partPendantLeTutoriel": 0.2
   },
   "marche": {
-    "_note": "Prix variables : chaque jour de jeu, le prix d'une ressource est sa valeur (data/socle/economie) × un facteur tiré entre facteurMin et facteurMax, + bonusDePrixParNiveau par niveau du marché au-delà du premier. lot : ce que vend un tap sur « Vendre ». Commande spéciale : une par jour, quantite fois la plus grosse commande du tableau, payée primeDePrix et reputation. Caravane : emporte au plus capaciteParNiveau × niveau d'une ressource, revient après dureeSecondes de jeu avec primeDePrix fois le prix du jour.",
-    "prix": { "facteurMin": 0.7, "facteurMax": 1.4, "bonusDePrixParNiveau": 0.05, "lot": 10 },
+    "_note": "Prix variables : chaque période de secondesParPeriode réelles (une heure, V3-R1), le prix d'une ressource est sa valeur (data/socle/economie) × un facteur entre facteurMin et facteurMax, qui glisse d'un repère tiré au suivant en periodesParTendance périodes (une tendance), + bonusDePrixParNiveau par niveau du marché au-delà du premier. lot et grosLot : ce que vendent les boutons 10 et 100 (Tout vend le stock). Commande spéciale : une par période, quantite fois la plus grosse commande du tableau, payée primeDePrix et reputation. Caravane : emporte au plus capaciteParNiveau × niveau d'une ressource, revient après dureeSecondes de jeu avec primeDePrix fois le prix du jour.",
+    "prix": { "facteurMin": 0.7, "facteurMax": 1.4, "bonusDePrixParNiveau": 0.05, "lot": 10, "grosLot": 100, "secondesParPeriode": 3600, "periodesParTendance": 4 },
     "commandeSpeciale": { "quantite": 3, "primeDePrix": 2.5, "reputation": 3 },
     "caravane": { "dureeSecondes": 180, "capaciteParNiveau": 20, "primeDePrix": 1.6 },
     "voisins": {
@@ -339,34 +366,66 @@
     }
   },
   "reputation": {
-    "_note": "Chaque point de réputation augmente le prix de vente du magasin et la taille des commandes, jusqu'à un maximum.",
+    "_note": "Chaque point de réputation augmente le prix de vente du magasin, jusqu'à un maximum (production.js). V3-R4 : elle se lit en rangs (clé rangs) ; une attaque de nuit repoussée en donne parAttaqueRepoussee. tailleDesCommandes* ne sert plus qu'à la commande spéciale du marché (facteurDeTaille).",
     "bonusDePrixParPoint": 0.01,
     "bonusDePrixMax": 0.5,
     "tailleDesCommandesParPoint": 0.05,
-    "tailleDesCommandesMax": 4
+    "tailleDesCommandesMax": 4,
+    "parAttaqueRepoussee": 3
+  },
+  "rangs": {
+    "_note": "V3-R4 (C-P11) : les rangs de marchand, du plus bas au plus haut. reputation : le seuil du rang. Ce que le rang donne (valeurs totales, pas en plus du rang d'avant) : commandesEnPlus (places du tableau en plus de commandes.visiblesMax), clientsRiches (part des clients riches au magasin, lue par clients.js via partDesClientsRiches), prix (bonus sur l'or des commandes). Nom : textes rang.<id>.",
+    "liste": [
+      { "id": "colporteur", "reputation": 0, "commandesEnPlus": 0, "clientsRiches": 0, "prix": 0 },
+      { "id": "marchand", "reputation": 15, "commandesEnPlus": 0, "clientsRiches": 0.05, "prix": 0.05 },
+      { "id": "negociant", "reputation": 45, "commandesEnPlus": 1, "clientsRiches": 0.1, "prix": 0.05 },
+      { "id": "maitre", "reputation": 100, "commandesEnPlus": 1, "clientsRiches": 0.15, "prix": 0.1 },
+      { "id": "prevot", "reputation": 200, "commandesEnPlus": 1, "clientsRiches": 0.25, "prix": 0.15 },
+      { "id": "fournisseur", "reputation": 350, "commandesEnPlus": 1, "clientsRiches": 0.35, "prix": 0.2 }
+    ]
+  },
+  "piste": {
+    "_note": "V3-R4 (C-P10) : la piste des livraisons du jour (jour réel, numeroDuJour), trois paliers à réclamer une fois chacun. Un palier donne or (+ orParNiveauDuMagasin × niveau du magasin), accelerateur ({ minutes, nombre }) ou gemmes.",
+    "paliers": [
+      { "livraisons": 1, "or": 30, "orParNiveauDuMagasin": 30 },
+      { "livraisons": 2, "accelerateur": { "minutes": 15, "nombre": 1 } },
+      { "livraisons": 3, "gemmes": 5 }
+    ]
   },
   "revenuDuMonde": { "_note": "V1, mission Romain 6 : ce que chaque village libre verse par jour (se cumule 2 jours au plus, data/socle/economie clé revenuDuMonde) ; les routes versent leur revenu de data/guerre.", "village": { "or": 20, "bois": 5 } },
   "toutRamasser": { "_note": "Phase 8 (mission Romain 5, P19) : le bouton « Tout ramasser » de la ville se montre dès que minimum bâtiments ont une récolte prête.", "minimum": 2 },
   "commandes": {
-    "_note": "A7 : 3 visibles, 1 à 3 produits, une nouvelle toutes les 5 minutes de jeu, un refus gratuit par jour. primeDePrix : une commande paie plus que le magasin.",
-    "visiblesMax": 3,
+    "_note": "V3-R4 (C-P9) : visiblesMax commandes (plus commandesEnPlus du rang), 1 à 3 produits, une nouvelle toutes les intervalleSecondes de jeu jusqu'au plein, une remplaçante dès qu'une part (livrée, refusée ou échue). Chaque commande échoit après echeanceSecondes de jeu. Une faisable tout de suite (facile) si aucune ne l'est, une ambitieuse si aucune ne l'est (dès 2 commandes au tableau). refusGratuitsParJour : refus gratuits par période du marché (heure réelle). primeDePrix : une commande paie plus que le magasin.",
+    "visiblesMax": 5,
     "visiblesAuDepart": 1,
     "intervalleSecondes": 300,
     "auDebut": { "_note": "Phase 8 (mission Romain 4) : les commandes premières arrivent plus souvent, pour avoir toujours quelque chose à faire au début.", "commandes": 8, "intervalleSecondes": 90 },
+    "echeanceSecondes": 14400,
     "refusGratuitsParJour": 1,
     "produitsMaxParCommande": 3,
     "produits": {
-      "_note": "Ce que les clients commandent, et combien (avant le bonus de réputation). Seules les ressources que le joueur a déjà eues sont commandées.",
-      "ble": { "min": 8, "max": 20 },
-      "farine": { "min": 4, "max": 10 },
-      "pain": { "min": 3, "max": 8 },
-      "outils": { "min": 1, "max": 3 }
+      "_note": "Ce que les clients commandent : un produit est commandé dès que son bâtiment est rénové (niveau 1, ou niveauMin pour une fabrication). Quantité : entre min et max, fois (1 + parNiveau × (niveau du bâtiment - 1)), au plus partDuPlafond du stock maximum.",
+      "ble": { "batiment": "ferme", "min": 8, "max": 20, "parNiveau": 0.5 },
+      "farine": { "batiment": "moulin", "min": 4, "max": 10, "parNiveau": 0.5 },
+      "pain": { "batiment": "boulangerie", "min": 3, "max": 8, "parNiveau": 0.5 },
+      "bois": { "batiment": "scierie", "min": 8, "max": 18, "parNiveau": 0.5 },
+      "pierre": { "batiment": "carriere", "min": 6, "max": 15, "parNiveau": 0.5 },
+      "fer": { "batiment": "mine", "min": 4, "max": 10, "parNiveau": 0.5 },
+      "outils": { "batiment": "forgeron", "min": 1, "max": 3, "parNiveau": 0.4 },
+      "epee": { "batiment": "forgeron", "niveauMin": 2, "min": 1, "max": 2, "parNiveau": 0.25 },
+      "bouclier": { "batiment": "forgeron", "niveauMin": 2, "min": 1, "max": 2, "parNiveau": 0.25 },
+      "arc": { "batiment": "forgeron", "niveauMin": 3, "min": 1, "max": 2, "parNiveau": 0.25 },
+      "potion_de_soin": { "batiment": "alchimiste", "min": 1, "max": 3, "parNiveau": 0.3 },
+      "potion_de_force": { "batiment": "alchimiste", "niveauMin": 2, "min": 1, "max": 3, "parNiveau": 0.3 }
     },
+    "partDuPlafond": 0.9,
+    "ambitieuse": { "_note": "La grande commande : 2 produits au moins, quantités × facteur, or × primeEnPlus, réputation × reputationFois.", "facteur": 2.5, "produitsMin": 2, "primeEnPlus": 1.3, "reputationFois": 2 },
     "primeDePrix": 1.5,
     "bonusDesPremieres": {
       "_note": "Phase 8 (mission Romain 4) : les premières commandes d'une partie paient aussi en bois et en pierre (un lot par commande, dans l'ordre d'arrivée), pour pouvoir bâtir la palissade avant la deuxième nuit.",
       "lots": [{ "bois": 15, "pierre": 15 }, { "bois": 15, "pierre": 20 }, { "bois": 10, "pierre": 15 }]
     },
-    "reputationParProduit": 1
+    "reputationParProduit": 1,
+    "pub": { "_note": "Décision 17 : sur un portail seulement, « Doubler cette commande » contre une pub récompensée choisie (fois l'or), au plus parJour fois par jour réel.", "parJour": 3, "fois": 2 }
   }
 }

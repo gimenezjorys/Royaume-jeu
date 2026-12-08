@@ -2,15 +2,16 @@
 // Le siège : l'équipe encercle la ville et abat ses murs, seconde après seconde (en ligne). À tout moment, l'assaut :
 // un combat contre la garnison, plus solide tant que les murs tiennent. Victoire : la ville tombe et rapporte son pillage.
 // Défaite ou retraite : le siège est levé, rien n'est perdu ; les murs se relèvent un peu chaque jour.
+// V3 (mission JA1, décision 10) : les murs tombent aussi pendant l'absence, au même rythme, au plus absenceMaxHeures.
 // V1 (mission A5) : les places fortes et la capitale s'ouvrent par les verrous du monde (monde.js), plus par leur étape.
 // Réglages : data/guerre/equilibrage.json, clés villes et sieges. État : etat.guerre.villes = { id: { murs, siege: { uids, engins }, prise } }.
 // Au village partagé (phase 5), les joueurs prennent une ville ensemble : les murs abattus par chacun sont envoyés aux
 // autres (et s'additionnent), et une ville prise par l'un tombe pour tous (le pillage, déjà entré dans le stock partagé,
 // n'est compté qu'une fois). Événements émis : siege_commence, siege_leve, ville_prise.
 
-import { auVillage, ecouter, emettre, envoyerAuVillage, texte } from '../socle/noyau/noyau.js';
+import { auVillage, ecouter, emettre, envoyerAuVillage, jeMene, texte } from '../socle/noyau/noyau.js';
 import { encaisser } from '../socle/economie/economie.js';
-import { afficherMessage } from '../socle/interface/interface.js';
+import { afficherMessage, declarerSectionDAbsence } from '../socle/interface/interface.js';
 import { ZONE, donnees, entrees, partie } from './etat.js';
 import { membre } from './heros.js';
 import { declarerMembresOccupes, etapesFranchies, forceDeLEquipe, lotConnu, membresOccupes, texteDuLot } from './expeditions.js';
@@ -185,16 +186,26 @@ function apresLAssaut(resultat) {
 
 // Les murs abattus ici et pas encore envoyés au village : { idVille: nombre }.
 const mursAEnvoyer = {};
+const SECONDES_PAR_HEURE = 3600;
 let attenteDEnvoi = 0;
 
-// À chaque tic : les murs des villes assiégées tombent ; au village, ce qui est tombé part chez les autres régulièrement.
-function unTic(secondes) {
+// Les murs des villes assiégées tombent pendant secondes ; ce qui est tombé attend de partir au village.
+// Renvoie [{ id, abattus }] pour les villes dont les murs ont bougé.
+function abattreLesMurs(secondes) {
+  const abattus = [];
   for (const [id, v] of Object.entries(partie().villes)) {
     if (!v.siege || v.murs <= 0) continue;
     const avant = v.murs;
     v.murs = Math.max(0, v.murs - degatsAuxMurs(id) * secondes);
     mursAEnvoyer[id] = (mursAEnvoyer[id] || 0) + (avant - v.murs);
+    abattus.push({ id, abattus: avant - v.murs });
   }
+  return abattus;
+}
+
+// À chaque tic : les murs des villes assiégées tombent ; au village, ce qui est tombé part chez les autres régulièrement.
+function unTic(secondes) {
+  abattreLesMurs(secondes);
   attenteDEnvoi -= secondes;
   if (attenteDEnvoi > 0) return;
   attenteDEnvoi = reglages().envoiDesMursSecondes;
@@ -213,6 +224,16 @@ function recevoirDuVillage({ sujet, ville, valeur }) {
   if (sujet === 'ville_prise') prendre(ville, false);
 }
 
+// L'absence (décision 10) : le siège avance au même rythme, au plus absenceMaxHeures ; une ligne par ville assiégée.
+function siegesPendantLAbsence({ aRattraper }) {
+  const secondes = Math.min(aRattraper, reglages().absenceMaxHeures * SECONDES_PAR_HEURE);
+  if (!(secondes > 0) || !jeMene()) return null;
+  const lignes = abattreLesMurs(secondes).filter(({ abattus }) => abattus >= 1).map(({ id, abattus }) => texte(ZONE, 'absence.siege', {
+    nom: nomDeLaVille(id), n: Math.round(abattus), part: Math.round(100 * partDesMurs(id)),
+  }));
+  return lignes.length ? { lignes } : null;
+}
+
 // Chaque nouveau jour : les villes qui ne sont ni assiégées ni prises relèvent une part de leurs murs.
 function releverLesMurs() {
   for (const ville of listeDesVilles()) {
@@ -224,6 +245,7 @@ function releverLesMurs() {
 export function brancherLesVilles(surChaqueTic) {
   declarerMembresOccupes(assiegeants);
   surChaqueTic(unTic);
+  declarerSectionDAbsence('sieges', siegesPendantLAbsence);
   declarerSuiteDuCombat('siege', apresLAssaut);
   // L'assaut de ce téléphone est fini (son résultat est parti, ou joué ici).
   ecouter('combat_termine', ({ sorte, distant }) => { if (sorte === 'siege' && !distant) assautEnCours = null; });

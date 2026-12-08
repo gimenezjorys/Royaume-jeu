@@ -6,9 +6,10 @@
 
 import { ecouter, emettre, jeMene, lireDonnees, numeroDuJour, partieDe, surChaqueTic, texte } from '../noyau/noyau.js';
 import { declarerUnGeste, faireUnGeste } from '../effets/gestes.js';
-import { encaisser } from '../economie/economie.js';
+import { afficherMessage } from '../interface/interface.js';
 import { niveauDuBatiment } from '../rendu/rendu.js';
-import { changerQuete, compterPourLesQuetes, evenementsDesQuetes, reclamerQuete, renouvelerLesQuetes } from './quetes.js';
+import { changerQuete, compterPourLesQuetes, evenementsDesQuetes, ouvrirLeCoffreDuJour, reclamerQuete, recompenseDeLaQuete, renouvelerLesQuetes } from './quetes.js';
+import { donnerLeLot, lotALEchelle } from './recompenses.js';
 import { bonusDeSerie, marquerJourJoue } from './serie.js';
 
 const ZONE = 'socle/progression';
@@ -26,24 +27,50 @@ function palier() {
   return Math.max(0, niveauDuBatiment('manoir') - 1);
 }
 
+// Ce que donnera une quête du jour : à l'échelle du manoir, avec la série (V3-JB2).
+export function recompenseDeLaQueteDuJour(quete) {
+  return recompenseDeLaQuete(quete, bonusDuJour(), niveauDuBatiment('manoir'));
+}
+
 export function bonusDuJour() {
   return bonusDeSerie(partie().serie);
+}
+
+// Le jour réel déjà vu pendant cette session (V3-JB2, F12) : s'il change jeu ouvert, les quêtes neuves sont annoncées.
+let jourVu = null;
+
+// Ce que la série vient de faire, dit en une ligne chacun (V3-JB2, F7) : jamais une punition.
+function annoncerLaSerie({ monte, repart, boucliersUtilises, bouclierGagne }) {
+  const { jours, record } = partie().serie;
+  if (boucliersUtilises > 0) afficherMessage(ZONE, 'serie.message.bouclier_utilise', { n: jours });
+  else if (repart) afficherMessage(ZONE, 'serie.message.repart', { record });
+  if (monte) afficherMessage(ZONE, 'serie.message.monte', { n: jours });
+  if (bouclierGagne) afficherMessage(ZONE, 'serie.message.bouclier_gagne');
 }
 
 // Au chargement et à chaque tic : si le jour réel a changé, nouvelles quêtes et série mise à jour.
 function verifierLeJour() {
   if (!jeMene()) return; // chez un suiveur, le meneur le fait (partie commune)
   const jour = numeroDuJour();
+  const aMinuit = jourVu !== null && jourVu !== jour;
+  jourVu = jour;
   if (partie().quetes.jour === jour) return;
   renouvelerLesQuetes(jour, palier());
-  marquerJourJoue(partie().serie, jour);
+  const changements = marquerJourJoue(partie().serie, jour);
   emettre('quotidien_renouvele', { jour, serie: partie().serie.jours });
+  if (aMinuit) afficherMessage(ZONE, 'quete.message.neuves');
+  annoncerLaSerie(changements);
 }
 
 // ----- Calendrier -----
 
 function recompensesDuCalendrier() {
   return lireDonnees(ZONE).calendrier.recompenses;
+}
+
+// La récompense d'un jour du calendrier, telle qu'elle sera reçue : à l'échelle du manoir, avec la série (V3-JB2).
+function recompenseDuJour(rang) {
+  return lotALEchelle(recompensesDuCalendrier()[rang], { parNiveau: lireDonnees(ZONE).calendrier.parNiveauDuManoir, bonus: bonusDuJour(), niveau: niveauDuBatiment('manoir') });
 }
 
 export function calendrierPret() {
@@ -62,7 +89,8 @@ function noterLaFenetreDuCalendrierIci() {
 // Les 7 jours, prêts à afficher : { jour (1 à 7), recompense, etat } avec etat 'recu', 'pret' ou 'a_venir'.
 export function joursDuCalendrier() {
   const { rang } = partie().calendrier;
-  return recompensesDuCalendrier().map((recompense, i) => {
+  return recompensesDuCalendrier().map((_, i) => {
+    const recompense = recompenseDuJour(i);
     let etat = 'a_venir';
     if (i < rang) etat = 'recu';
     else if (i === rang) etat = calendrierPret() ? 'pret' : 'a_venir';
@@ -74,12 +102,11 @@ export function joursDuCalendrier() {
 function reclamerCalendrierIci() {
   const calendrier = partie().calendrier;
   if (!calendrierPret()) return null;
-  const lot = {};
-  for (const [id, nombre] of Object.entries(recompensesDuCalendrier()[calendrier.rang])) lot[id] = Math.round(nombre * (1 + bonusDuJour()));
+  const lot = recompenseDuJour(calendrier.rang);
   const jour = calendrier.rang + 1;
   calendrier.rang = (calendrier.rang + 1) % recompensesDuCalendrier().length;
   calendrier.dernierJour = numeroDuJour();
-  const recompense = encaisser(lot);
+  const recompense = donnerLeLot(lot);
   emettre('calendrier_reclame', { jour, recompense });
   return recompense;
 }
@@ -103,7 +130,12 @@ declarerUnGeste('progression.fenetreDuCalendrier', () => { noterLaFenetreDuCalen
 export function reclamerQueteDuJour(...args) {
   return faireUnGeste('progression.queteDuJour', ...args);
 }
-declarerUnGeste('progression.queteDuJour', (rang) => reclamerQuete(rang, bonusDuJour()), { raison: refus });
+declarerUnGeste('progression.queteDuJour', (rang) => reclamerQuete(rang, bonusDuJour(), niveauDuBatiment('manoir')), { raison: refus });
+
+export function ouvrirCoffreDuJour(...args) {
+  return faireUnGeste('progression.coffreDuJour', ...args);
+}
+declarerUnGeste('progression.coffreDuJour', ouvrirLeCoffreDuJour, { raison: refus });
 
 export function changerQueteDuJour(...args) {
   return faireUnGeste('progression.changerQuete', ...args);

@@ -16,9 +16,10 @@
 // Réglages : data/socle/interface/equilibrage.json, clé alerte. Textes : data/socle/interface/textes.fr.json.
 
 import { ecouter, estNuit, lireDonnees, secondesAvantChangement, surChaqueTic, texte } from '../noyau/noyau.js';
-import { ficheRessource, nomDeRessource } from '../economie/economie.js';
 import { PANNEAU_DES_DEFENSES, combatALEcran, detailDeLaDefense, groupesDeLAttaque, nomDeLaCible, nomDeLaFaction } from '../../guerre/guerre.js';
+import { benedictionDeLaNuit, ligneDeLaBenediction } from '../../ville/ville.js';
 import { creer } from './elements.js';
+import { listeDeRessources, nombre } from './nombres.js';
 import { imageDe } from '../effets/effets.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
 import { surTap } from './tap.js';
@@ -111,20 +112,25 @@ function montrerLeBandeau(plan, enCours) {
 
 // ----- Rapport de combat -----
 
-function lignesDuLot(lot) {
-  return Object.entries(lot || {}).filter(([, n]) => n > 0).map(([id, n]) => creer('li.combat-gain', {}, [
-    creer('img.combat-icone', { src: new URL(ficheRessource(id).icone, RACINE_DU_DEPOT).href, alt: '' }),
-    texte(ZONE, 'rapport.combat.gain', { n: Math.floor(n), nom: nomDeRessource(id) }),
-  ]));
+// Le butin ou le vol : la liste commune des ressources (nombres.js : au-delà de six, les trois plus grosses et « et N
+// autres », B14), ou la phrase « rien » quand il n'y a rien.
+function blocDuLot(lot, cleDuRien) {
+  const liste = listeDeRessources(lot);
+  return liste.children.length ? liste : creer('p', { texte: texte(ZONE, cleDuRien) });
 }
 
 // Ce qui a fait la défense : chaque défense de la guerre contre cette faction, puis le reste (le quartier, les héros au
-// repos, le temple, les villes militaires…).
+// repos, le temple, les villes militaires…). La bénédiction du temple (V3-PA6) a sa ligne à elle.
 function detailDeLaDefenseVue(resultat) {
   const detail = detailDeLaDefense(resultat.faction);
-  const reste = resultat.defense - detail.reduce((total, d) => total + d.valeur, 0);
-  const lignes = detail.map((d) => creer('li', { texte: texte(ZONE, 'rapport.combat.part', { nom: d.nom, n: d.valeur }) }));
-  if (reste > 0) lignes.push(creer('li', { texte: texte(ZONE, 'rapport.combat.reste', { n: reste }) }));
+  const benediction = benedictionDeLaNuit(resultat.jour);
+  const reste = resultat.defense - detail.reduce((total, d) => total + d.valeur, 0) - benediction;
+  // Deux défenses du même nom font une seule ligne (B14 : cinq lignes « Défense de la branche Centre » identiques).
+  const parNom = new Map();
+  for (const d of detail) parNom.set(d.nom, (parNom.get(d.nom) ?? 0) + d.valeur);
+  const lignes = [...parNom].map(([nom, n]) => creer('li', { texte: texte(ZONE, 'rapport.combat.part', { nom, n: nombre(n) }) }));
+  if (benediction > 0) lignes.push(creer('li', { texte: ligneDeLaBenediction(resultat.jour) }));
+  if (reste > 0) lignes.push(creer('li', { texte: texte(ZONE, 'rapport.combat.reste', { n: nombre(reste) }) }));
   return creer('ul.combat-detail', {}, lignes);
 }
 
@@ -150,19 +156,31 @@ function boutonCompris(signal) {
   return ok;
 }
 
+// Le rapport en trois lignes de la guerre (V3-JA2, A22 : resultat.lignes), plus la bénédiction du temple si elle a
+// compté ; null pour un résultat sans lignes (ancienne forme) : le détail chiffré reste alors.
+function resumeDeLaNuit(resultat) {
+  if (!resultat.lignes?.length) return null;
+  const lignes = resultat.lignes.map((ligne) => creer('li', { texte: ligne }));
+  if (benedictionDeLaNuit(resultat.jour) > 0) lignes.push(creer('li', { texte: ligneDeLaBenediction(resultat.jour) }));
+  return [creer('ul.combat-detail', {}, lignes)];
+}
+
 function monterLeRapport({ resultat }, signal) {
   const victoire = resultat.issue === 'victoire';
+  const resume = resumeDeLaNuit(resultat);
   const lot = victoire ? resultat.butin : resultat.vol;
   const ok = boutonCompris(signal);
   // rapport-carte, pas combat-carte : ce nom est celui des cartes des combattants (guerre.css), en deux colonnes.
   return creer(`div.absence-carte.rapport-carte${victoire ? '.combat-victoire' : '.combat-defaite'}`, {}, [
     creer('h2.absence-titre', { texte: texte(ZONE, victoire ? 'rapport.combat.victoire' : 'rapport.combat.defaite') }),
     creer('p.combat-qui', { texte: texte(ZONE, 'rapport.combat.qui', { type: nomDuType(resultat), faction: nomDeLaFaction(resultat.faction), cible: nomDeLaCible(resultat) }) }),
-    ligneDesGroupes(resultat),
-    creer('p.combat-forces', { texte: texte(ZONE, 'rapport.combat.forces', { force: resultat.force, total: resultat.forceTotale ?? resultat.force, defense: resultat.defense }) }),
-    detailDeLaDefenseVue(resultat),
+    ...(resume ?? [
+      ligneDesGroupes(resultat),
+      creer('p.combat-forces', { texte: texte(ZONE, 'rapport.combat.forces', { force: resultat.force, total: resultat.forceTotale ?? resultat.force, defense: resultat.defense }) }),
+      detailDeLaDefenseVue(resultat),
+    ]),
     creer('p.combat-sous-titre', { texte: texte(ZONE, victoire ? 'rapport.combat.butin' : 'rapport.combat.vol') }),
-    Object.keys(lot || {}).length ? creer('ul.combat-gains', {}, lignesDuLot(lot)) : creer('p', { texte: texte(ZONE, victoire ? 'rapport.combat.butin.rien' : 'rapport.combat.vol.rien') }),
+    blocDuLot(lot, victoire ? 'rapport.combat.butin.rien' : 'rapport.combat.vol.rien'),
     ligneDuConseil(resultat),
     ok,
   ]);

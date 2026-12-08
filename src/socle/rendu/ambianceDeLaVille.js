@@ -4,14 +4,17 @@
 //   automne : feuilles qui tombent, sol plus roux.
 // Une teinte et des particules, rien qui change le jeu. « Effets réduits » ou « Économie de batterie » : ni particules
 // ni fleurs (les teintes restent : elles ne coûtent rien).
-// Réglages : data/socle/rendu, clés ville.ambiance (foyers) et ville.saisonsVisibles.
+// La nuit (V3-R7, G15) : les fenêtres des bâtiments rénovés s'allument une à une à la tombée de la nuit (des points de
+// lumière en mode ADD, posés en parts de l'image), dans une lueur chaude : le voile est plus chaud près des lumières.
+// Rien en « Effets réduits ».
+// Réglages : data/socle/rendu, clés ville.ambiance (foyers), ville.saisonsVisibles et ville.nuit (fenetres, halo).
 
 import { lireDonnees, maintenant } from '../noyau/noyau.js';
 import { effetsReduits } from './ambiance.js';
 import { hasardFixe } from './biomes.js';
-import { niveauDuBatiment } from './batiments.js';
+import { niveauDuBatiment, nomDuVisuel } from './batiments.js';
 import { chantierDe } from './echafaudages.js';
-import { poserDesParticules } from './particules.js';
+import { poserDesParticules, textureDeParticule } from './particules.js';
 
 const ZONE = 'socle/rendu';
 
@@ -41,6 +44,9 @@ export class AmbianceDeLaVille {
     this.objetsDeSaison = [];
     this.pluieDeSaison = null;
     this.reglerLaSaison(saisonDuMoment());
+    this.nuit = false;
+    this.lumieres = new Map(); // `${id}:${rang}` (ou `${id}:halo`) → image de lumière
+    this.depuisLesLumieresMs = 0;
   }
 
   // ----- Les foyers : fumées et étincelles, au-dessus des bâtiments qui en ont -----
@@ -111,7 +117,63 @@ export class AmbianceDeLaVille {
     if (fiche.particules) this.pluieDeSaison = poserDesParticules(this.scene, fiche.particules, 0, 0, { profondeur: this.auDessus - 2, zone: fiche.zone });
   }
 
+  // ----- La nuit : fenêtres allumées et lueurs chaudes -----
+
+  // Ce qui doit luire : par bâtiment rénové hors du brouillard, ses fenêtres (celles de son visuel s'il en a) et sa lueur.
+  lumieresVoulues() {
+    const { fenetres, halo } = reglages().nuit;
+    const voulues = new Map();
+    for (const [id, image] of this.images()) {
+      const places = fenetres.placesParVisuel?.[id]?.[nomDuVisuel(id)] ?? fenetres.places[id];
+      if (!places?.length || !image.active || !image.visible || niveauDuBatiment(id) < 1) continue;
+      const bornes = image.getBounds();
+      const point = ([px, py]) => ({ x: bornes.x + bornes.width * px, y: bornes.y + bornes.height * py });
+      const centre = point(halo.place);
+      if (!this.estDegage(centre.x, centre.y)) continue;
+      voulues.set(`${id}:halo`, { ...centre, taille: bornes.width * halo.taillePart, teinte: halo.couleur, opacite: halo.opacite, profondeur: this.auDessus + 0.4 });
+      places.forEach((place, rang) => voulues.set(`${id}:${rang}`, {
+        ...point(place), taille: bornes.width * fenetres.taillePart, teinte: fenetres.couleur, opacite: fenetres.opacite, profondeur: this.auDessus + 0.5,
+      }));
+    }
+    return voulues;
+  }
+
+  // La nuit tombe ou se lève (vueVille.reglerLaNuit) : les lumières s'allument une à une, ou s'éteignent.
+  reglerLaNuit(nuit) {
+    this.nuit = nuit;
+    this.reglerLesLumieres(true);
+  }
+
+  // Les lumières suivent les bâtiments : une nouvelle s'allume (une à une à la tombée de la nuit), une qui n'est plus
+  // voulue s'éteint, les autres suivent leur bâtiment.
+  reglerLesLumieres(uneAUne = false) {
+    const { fenetres } = reglages().nuit;
+    const voulues = this.nuit && !effetsReduits() ? this.lumieresVoulues() : new Map();
+    for (const [cle, lumiere] of this.lumieres) {
+      const voulue = voulues.get(cle);
+      if (voulue) { lumiere.setPosition(voulue.x, voulue.y); continue; }
+      this.lumieres.delete(cle);
+      this.scene.tweens.killTweensOf(lumiere);
+      this.scene.tweens.add({ targets: lumiere, alpha: 0, duration: fenetres.fonduMs, delay: Math.random() * fenetres.fonduMs, onComplete: () => lumiere.destroy() });
+    }
+    const nouvelles = [...voulues].filter(([cle]) => !this.lumieres.has(cle)).sort(() => Math.random() - 0.5);
+    const cle = textureDeParticule(this.scene);
+    const cote = lireDonnees(ZONE).particules.texturePx;
+    nouvelles.forEach(([nom, voulue], rang) => {
+      const lumiere = this.scene.add.image(voulue.x, voulue.y, cle).setTint(couleur(voulue.teinte)).setBlendMode(Phaser.BlendModes.ADD)
+        .setScale(voulue.taille / cote).setDepth(voulue.profondeur).setAlpha(0);
+      const delai = uneAUne && !nom.endsWith(':halo') ? (rang / nouvelles.length) * fenetres.allumageMs : 0;
+      this.scene.tweens.add({ targets: lumiere, alpha: voulue.opacite, duration: fenetres.fonduMs, delay: delai });
+      this.lumieres.set(nom, lumiere);
+    });
+  }
+
   mettreAJour(deltaMs) {
+    this.depuisLesLumieresMs += deltaMs;
+    if (this.depuisLesLumieresMs > reglages().nuit.rafraichissementMs) {
+      this.depuisLesLumieresMs = 0;
+      this.reglerLesLumieres();
+    }
     this.depuisLeCompteMs += deltaMs;
     if (this.depuisLeCompteMs > reglages().ambiance.rafraichissementMs) {
       this.depuisLeCompteMs = 0;

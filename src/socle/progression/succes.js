@@ -41,6 +41,12 @@ function recompenseDuPalier(rang) {
 
 // Les succès, prêts à afficher : { id, titre, palier (reçus), paliers (en tout), fait, cible, recompense, etat } avec etat
 // 'pret' (un palier à réclamer), 'en_cours' ou 'fini' (tous les paliers reçus).
+// Un titre accordé (V3-JB2, F14) : pour n = 1, la clé « .un » si elle existe (« Libérer 1 village »).
+function titreAccorde(cle, n) {
+  const singulier = n === 1 ? texte(ZONE, `${cle}.un`) : null;
+  return singulier && singulier !== `${cle}.un` ? singulier : texte(ZONE, cle, { n });
+}
+
 export function listeDesSucces() {
   return reglages().liste.map((fiche) => {
     const palier = Math.min(etat().reclames[fiche.id] || 0, fiche.paliers.length);
@@ -48,7 +54,7 @@ export function listeDesSucces() {
     const cible = fiche.paliers[Math.min(palier, fiche.paliers.length - 1)];
     const fait = avancee(fiche);
     return {
-      id: fiche.id, titre: texte(ZONE, `succes.${fiche.id}`, { n: cible }), palier, paliers: fiche.paliers.length, fait: Math.min(fait, cible), cible,
+      id: fiche.id, titre: titreAccorde(`succes.${fiche.id}`, cible), palier, paliers: fiche.paliers.length, fait: Math.min(fait, cible), cible,
       recompense: fini ? {} : recompenseDuPalier(palier), etat: fini ? 'fini' : fait >= cible ? 'pret' : 'en_cours',
     };
   });

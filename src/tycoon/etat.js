@@ -3,13 +3,18 @@
 // recette : la fabrication choisie (fiche à recettes), null = la première. etal : le butin posé à l'étal du magasin
 // ({ idRessource: nombre }), etalAttente : secondes de jeu avant la prochaine vente. engraisJusqua : temps de jeu où finit l'engrais.
 // boostJusqua : temps de jeu où finit le boost de production payé en gemmes (gemmesDuTycoon.js).
-// reserve : ce que le bâtiment a produit et qu'on n'a pas encore récolté. rayon : ce qu'on y a mis en vente.
+// reserve : ce que le bâtiment a produit et qu'on n'a pas encore récolté. rayon : ce qu'on y a mis en vente
+// ({ idRessource: nombre } ; au magasin, un rayon par produit depuis V3-R3 : une ancienne partie garde son blé, le premier rayon).
 // bonusJusqua : temps de jeu où finit le bonus de travail à la main. postes : l'état des postes de sa pièce (champs).
 // achetes, verses (V1, Romain R2) : les postes achetés sur leur dalle et l'or déjà versé sur une dalle (postesAchetes.js).
 // forge (V1.2, Romain R3) : forge.file : la pièce en cours au forgeron ({ piece, qualite, reste } ou null), une seule à la fois (forge.js).
+// commandes (V3-R4) : liste (chaque commande : sorte, echeance en temps de jeu, doublee), piste (livraisons du jour réel,
+// piste.js), pubs (pubs du jour pour doubler). Une ancienne partie garde ses commandes et sa réputation (qui donne son
+// rang) ; une commande sans échéance la reçoit à son premier tic (commandes.js).
 // Seul le tycoon la modifie ; les autres zones la lisent.
 
 import { declarerPartieNeuve, lireDonnees, partieDe } from '../socle/noyau/noyau.js';
+import { ficheDuMagasin } from './rayons.js';
 
 export const ZONE = 'tycoon';
 
@@ -33,9 +38,11 @@ export function recetteDe(idBatiment) {
 }
 
 // La fiche telle qu'elle produit en ce moment : celle des données, avec la production, la consommation,
-// le rayon et la réserve de la recette choisie.
+// le rayon et la réserve de la recette choisie. Le magasin (fiche à rayons, V3-R3) : le produit qu'il vend en ce moment
+// et la place de tous ses rayons ouverts (rayons.js).
 export function ficheActive(idBatiment) {
   const fiche = ficheDe(idBatiment);
+  if (fiche.rayons) return ficheDuMagasin(fiche);
   const recette = recetteDe(idBatiment);
   if (!recette) return fiche;
   const { productionDeBase, consommationDeBase, rayonDeBase, reserveDeBase } = recette;
@@ -54,7 +61,7 @@ function batimentNeuf(fiche) {
 
 function commandesNeuves() {
   const { intervalleSecondes, auDebut } = lireDonnees(ZONE).commandes;
-  return { liste: [], prochaineDans: auDebut?.intervalleSecondes ?? intervalleSecondes, numero: 0, jourDuRefus: 0, refusDuJour: 0 };
+  return { liste: [], prochaineDans: auDebut?.intervalleSecondes ?? intervalleSecondes, numero: 0, jourDuRefus: 0, refusDuJour: 0, piste: null, pubs: null };
 }
 
 // Le marché : la commande spéciale du jour et la caravane en route (ou null).

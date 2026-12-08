@@ -3,10 +3,14 @@
 // à droite les choix : genre, visage, couleurs de la peau, des cheveux et de la tenue, nom. Valider (ou fermer la
 // fenêtre) range le choix dans la partie (changerLeJoueur). Choix possibles : data/socle/noyau, clé joueur ; textes :
 // creation.* ; mise en page : interface.css (« création du personnage »).
+// V3-PA3 (décision 2) : plus d'écran de création avant de jouer. Une partie solo neuve part avec un personnage tiré au
+// hasard (joueur.js) ; la fiche s'ouvre d'elle-même quand le manoir est libéré (proposerLePersonnagePlusTard : les
+// moments de data/socle/noyau, clé joueur.proposerLaFiche), et dit qu'elle reste ouverte depuis le profil.
 // Les visages peints (mission Jorys 8 : personnage-visage-<n> du registre, imageDuVisage de la guerre) : un visage qui a
 // son image la montre sur son bouton, et le visage choisi s'affiche en médaillon sur l'aperçu ; sans image, le dessin.
 
-import { changerLeJoueur, joueur, lireDonnees, sauvegarder, texte } from '../noyau/noyau.js';
+import { changerLeJoueur, ecouter, joueur, lireDonnees, sauvegarder, texte } from '../noyau/noyau.js';
+import { tutorielEnCours } from '../progression/progression.js';
 import { dessinDuPersonnage } from '../rendu/personnage.js';
 // La feuille des images de la guerre (elle ne lit que le noyau et le registre) : pas de boucle d'imports.
 import { corpsAZones, imageDuVisage } from '../../guerre/images.js';
@@ -80,7 +84,7 @@ function ligne(titre, contenu) {
   return creer('div.creation-ligne', {}, [creer('span.creation-titre', { texte: titre }), contenu]);
 }
 
-function monterLaCreation({ auBout }, signal) {
+function monterLaCreation({ auBout, proposee = false }, signal) {
   const choix = joueur();
   if (!choix.nom) choix.nom = texte(ZONE, 'creation.nom_propose');
   const apercu = apercuDuPersonnage('creation-apercu', choix);
@@ -131,6 +135,7 @@ function monterLaCreation({ auBout }, signal) {
   redessiner();
   return creer('section.creation', {}, [
     creer('h2', { texte: texte(ZONE, 'creation.titre') }),
+    creer('p.creation-note', { texte: texte(ZONE, proposee ? 'creation.proposee' : 'creation.plus_tard') }),
     creer('div.creation-corps', {}, [
       creer('div.creation-gauche', {}, [apercu.element, nomAffiche, valider]),
       creer('div.creation-choix', {}, [
@@ -155,6 +160,27 @@ export function creerLePersonnage() {
       },
     });
   });
+}
+
+// Vrai si ces données d'événement ont les valeurs voulues par le moment.
+function convient(moment, donnees) {
+  if (moment.horsTutoriel && tutorielEnCours()) return false;
+  return Object.entries(moment.filtre ?? {}).every(([cle, valeur]) => donnees?.[cle] === valeur);
+}
+
+// Partie solo dont le personnage n'est pas encore fait : la fiche s'ouvre au premier moment de la liste qui arrive
+// (data/socle/noyau, joueur.proposerLaFiche). Fermée sans valider, elle ne revient pas : le profil la garde ouverte.
+export function proposerLePersonnagePlusTard() {
+  if (joueur().cree) return;
+  const arrets = [];
+  const finir = () => arrets.splice(0).forEach((arreter) => arreter());
+  for (const moment of lireDonnees('socle/noyau').joueur.proposerLaFiche ?? []) {
+    arrets.push(ecouter(moment.evenement, (donnees) => {
+      if (!convient(moment, donnees)) return;
+      finir();
+      if (!joueur().cree) ouvrirPanneau(PANNEAU_DE_CREATION, { auBout: () => {}, proposee: true });
+    }));
+  }
 }
 
 declarerPanneau(PANNEAU_DE_CREATION, monterLaCreation);

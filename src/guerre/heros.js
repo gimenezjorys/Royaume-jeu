@@ -9,9 +9,13 @@
 // l'armurerie fixe le rang qu'on peut porter, et fabrique les équipements dont la fiche a une clé fabrication.
 // V1 (mission A3) : chaque niveau gagné donne un point que le joueur place (force, vitalité, agilité, esprit), un héros
 // reçu en double gagne une étoile (accueillirUnHeros), et un héros porte une arme, un plastron et un casque.
-// Événements émis : heros_recrute, heros_entraine, heros_niveau_gagne, heros_equipe, bete_adoptee, point_place.
+// V3-JA4 : la salle d'armes (salleDArmes.js) porte les héros au niveau partagé : statistiquesDuHeros et membre lisent
+// le niveau de combat, tout le reste (expérience, entraînement, points à placer) lit le niveau propre. Une bête gagne de
+// l'expérience (même courbe, plafonnée par la ménagerie) et porte un objet (un équipement, une seule place).
+// Événements émis : heros_recrute, heros_entraine, heros_niveau_gagne, heros_equipe, bete_adoptee, bete_niveau_gagne, point_place.
 
-import { statistiquesDeBasePures, statistiquesDuHerosPures } from './simulation.js';
+import { statistiquesDeLaBetePures, statistiquesDuHerosPures } from './simulation.js';
+import { annoncerLArrivee, annoncerLaSalleDArmes, estPorte, meneurs, niveauDeCombat, niveauPartage } from './salleDArmes.js';
 import { emettre, ecouter, jeMene, texte } from '../socle/noyau/noyau.js';
 import { encaisser, listeDesRessources, payer, peutPayer, quantite, retirer } from '../socle/economie/economie.js';
 import { afficherMessage } from '../socle/interface/interface.js';
@@ -55,11 +59,6 @@ export function ficheDEquipement(id) {
 export function equipementsConnus() {
   const ressources = new Set(listeDesRessources().map((r) => r.id ?? r));
   return entrees(donnees().equipements).filter((fiche) => ressources.has(fiche.id));
-}
-
-// Le calcul est dans simulation.js (pur) : le serveur borne une armée avec le même.
-function statistiquesDeBase(fiche, niveau) {
-  return avecLesAlias(statistiquesDeBasePures(donnees(), fiche, niveau));
 }
 
 // ----- Héros -----
@@ -113,12 +112,14 @@ export function experienceDeLExpedition(numeroDEtape, facteurDeDuree) {
   return Math.round(reglagesDeLExperience().parEtapeDExpedition * numeroDEtape * facteurDeDuree);
 }
 
-// Donne de l'expérience à un héros (une bête n'en gagne pas : son niveau est celui de la ménagerie). Il monte de niveau
-// tout seul tant qu'il en a assez, jusqu'au maximum de sa rareté. Renvoie le nombre de niveaux gagnés.
+// Donne de l'expérience à un héros ou à une bête. Il monte de niveau tout seul tant qu'il en a assez, jusqu'au maximum
+// de sa rareté (une bête : jusqu'au niveau de la ménagerie). Renvoie le nombre de niveaux gagnés.
 export function donnerDeLExperience(uid, points) {
   const heros = herosDe(uid);
-  if (!heros || !(points > 0)) return 0;
+  if (!heros) return donnerDeLExperienceALaBete(uid, points);
+  if (!(points > 0)) return 0;
   const max = niveauMaxDeLaRarete(ficheDuHeros(heros.id).rarete);
+  const partageAvant = niveauPartage();
   let gagnes = 0;
   heros.experience = (heros.experience || 0) + Math.round(points);
   while (heros.niveau < max && heros.experience >= experiencePourMonter(heros.niveau)) {
@@ -130,6 +131,31 @@ export function donnerDeLExperience(uid, points) {
   if (!gagnes) return 0;
   emettre('heros_niveau_gagne', { uid, id: heros.id, niveau: heros.niveau, gagnes });
   afficherMessage(ZONE, 'heros.niveau_gagne', { nom: texte(ZONE, `heros.${heros.id}.nom`), n: heros.niveau });
+  annoncerLaSalleDArmes(partageAvant);
+  return gagnes;
+}
+
+// Le niveau le plus haut d'une bête : celui de la ménagerie.
+export function niveauMaxDesBetes() {
+  return Math.max(1, niveauDe('menagerie'));
+}
+
+// Au plafond, la bête garde au plus de quoi passer le niveau suivant : il vient dès que la ménagerie monte.
+function donnerDeLExperienceALaBete(uid, points) {
+  const bete = beteDe(uid);
+  if (!bete || !(points > 0)) return 0;
+  const max = niveauMaxDesBetes();
+  let gagnes = 0;
+  bete.experience = (bete.experience || 0) + Math.round(points);
+  while (bete.niveau < max && bete.experience >= experiencePourMonter(bete.niveau)) {
+    bete.experience -= experiencePourMonter(bete.niveau);
+    bete.niveau += 1;
+    gagnes += 1;
+  }
+  bete.experience = Math.min(bete.experience, experiencePourMonter(bete.niveau));
+  if (!gagnes) return 0;
+  emettre('bete_niveau_gagne', { uid, id: bete.id, niveau: bete.niveau, gagnes });
+  afficherMessage(ZONE, 'heros.niveau_gagne', { nom: texte(ZONE, `bete.${bete.id}.nom`), n: bete.niveau });
   return gagnes;
 }
 
@@ -146,6 +172,13 @@ function reglagesDesEtoiles() {
 // Les points placés, les étoiles et l'équipement s'ajoutent à la base : le calcul est dans simulation.js (pur), que le
 // serveur fait aussi pour figer l'armée d'une attaque.
 export function statistiquesDuHeros(uid) {
+  const heros = herosDe(uid);
+  return avecLesAlias(statistiquesDuHerosPures(donnees(), heros, niveauDeCombat(heros)));
+}
+
+// Ses statistiques à son niveau propre, sans la salle d'armes : ce que le serveur sait recalculer d'après la sauvegarde
+// (la copie du royaume, voisins.js).
+export function statistiquesPropresDuHeros(uid) {
   return avecLesAlias(statistiquesDuHerosPures(donnees(), herosDe(uid)));
 }
 
@@ -232,6 +265,7 @@ function recruterHerosIci(idFiche) {
   const heros = { uid: nouvelUid('h'), id: fiche.id, niveau: 1, experience: 0, points: pointsVides(), etoiles: 0, equipement: equipementVide() };
   partie().heros.push(heros);
   emettre('heros_recrute', { uid: heros.uid, id: fiche.id, rarete: fiche.rarete });
+  annoncerLArrivee(heros);
   return heros.uid;
 }
 
@@ -266,8 +300,10 @@ export function raisonDeNePasEntrainer(uid) {
 function entrainerIci(uid) {
   if (raisonDeNePasEntrainer(uid)) return false;
   payer(coutDEntrainement(uid));
+  const partageAvant = niveauPartage();
   herosDe(uid).niveau += 1;
   emettre('heros_entraine', { uid, niveau: herosDe(uid).niveau });
+  annoncerLaSalleDArmes(partageAvant);
   return true;
 }
 
@@ -282,6 +318,7 @@ export function raisonDeNePasEquiper(uid, idEquipement) {
 
 // Retire l'équipement d'un emplacement et le rend au stock. Renvoie faux si le stock n'a plus de place.
 function desequiperIci(uid, emplacement) {
+  if (beteDe(uid)) return retirerLObjetDeLaBete(uid);
   const heros = herosDe(uid);
   const actuel = heros.equipement[emplacement];
   if (!actuel) return true;
@@ -294,6 +331,7 @@ function desequiperIci(uid, emplacement) {
 // Prend un équipement du stock et le met dans son emplacement (l'ancien retourne au stock). Renvoie faux si impossible.
 function equiperIci(uid, idEquipement) {
   if (raisonDeNePasEquiper(uid, idEquipement)) return false;
+  if (beteDe(uid)) return donnerLObjetALaBete(uid, idEquipement);
   const { emplacement } = ficheDEquipement(idEquipement);
   if (!desequiperIci(uid, emplacement)) return false;
   retirer(idEquipement, 1);
@@ -345,7 +383,28 @@ export function placesDeLaMenagerie() {
 }
 
 export function statistiquesDeLaBete(uid) {
-  return statistiquesDeBase(ficheDeLaBete(beteDe(uid).id), Math.max(1, niveauDe('menagerie')));
+  return avecLesAlias(statistiquesDeLaBetePures(donnees(), beteDe(uid)));
+}
+
+// L'objet d'une bête (V3-JA4) : un équipement du stock, quel que soit son emplacement, dans sa seule place. Il passe par
+// les mêmes gestes que l'équipement d'un héros (equiper, desequiper) ; l'événement heros_equipe dit emplacement 'objet'.
+const PLACE_DE_LA_BETE = 'objet';
+
+function retirerLObjetDeLaBete(uid) {
+  const bete = beteDe(uid);
+  if (!bete.objet) return true;
+  if (!encaisser({ [bete.objet]: 1 })[bete.objet]) return false;
+  bete.objet = null;
+  emettre('heros_equipe', { uid, emplacement: PLACE_DE_LA_BETE, idEquipement: null });
+  return true;
+}
+
+function donnerLObjetALaBete(uid, idEquipement) {
+  if (!retirerLObjetDeLaBete(uid)) return false;
+  retirer(idEquipement, 1);
+  beteDe(uid).objet = idEquipement;
+  emettre('heros_equipe', { uid, emplacement: PLACE_DE_LA_BETE, idEquipement });
+  return true;
 }
 
 // Pourquoi on ne peut pas adopter : 'menagerie' (niveau trop bas), 'places', 'cout', ou null.
@@ -360,7 +419,7 @@ export function raisonDeNePasAdopter(idBete) {
 function adopterIci(idBete) {
   if (raisonDeNePasAdopter(idBete)) return null;
   payer(ficheDeLaBete(idBete).cout);
-  const bete = { uid: nouvelUid('b'), id: idBete };
+  const bete = { uid: nouvelUid('b'), id: idBete, niveau: 1, experience: 0, objet: null };
   partie().betes.push(bete);
   emettre('bete_adoptee', { uid: bete.uid, id: idBete });
   return bete.uid;
@@ -375,14 +434,19 @@ export function membre(uid) {
     const niveauMax = niveauMaxDeLaRarete(fiche.rarete);
     return {
       uid, genre: 'heros', id: heros.id, nom: texte(ZONE, `heros.${heros.id}.nom`), image: imageDuCombattant('heros', heros.id), portrait: portraitDuCombattant('heros', heros.id), rarete: fiche.rarete,
-      niveau: heros.niveau, niveauMax, experience: heros.experience || 0, experienceRequise: heros.niveau >= niveauMax ? null : experiencePourMonter(heros.niveau),
+      // niveau : celui auquel il combat ; niveauPropre : le sien, que l'expérience et l'entraînement font monter ; porte :
+      // la salle d'armes le porte plus haut ; meneur : il est de ceux qui fixent le niveau partagé (V3-JA4).
+      niveau: niveauDeCombat(heros), niveauPropre: heros.niveau, porte: estPorte(heros), meneur: meneurs().includes(uid),
+      niveauMax, experience: heros.experience || 0, experienceRequise: heros.niveau >= niveauMax ? null : experiencePourMonter(heros.niveau),
       statistiques: statistiquesDuHeros(uid), etoiles: heros.etoiles || 0, points: { ...pointsVides(), ...heros.points }, pointsAPlacer: pointsAPlacer(uid), capacite: fiche.capacite, recharge: fiche.recharge, ultime: fiche.ultime,
     };
   }
   const bete = beteDe(uid);
   if (!bete) return null;
   const fiche = ficheDeLaBete(bete.id);
-  return { uid, genre: 'bete', id: bete.id, nom: texte(ZONE, `bete.${bete.id}.nom`), image: imageDuCombattant('bete', bete.id), portrait: portraitDuCombattant('bete', bete.id), rarete: fiche.rarete, niveau: Math.max(1, niveauDe('menagerie')), statistiques: statistiquesDeLaBete(uid), capacite: fiche.capacite, ultime: fiche.ultime };
+  return { uid, genre: 'bete', id: bete.id, nom: texte(ZONE, `bete.${bete.id}.nom`), image: imageDuCombattant('bete', bete.id), portrait: portraitDuCombattant('bete', bete.id), rarete: fiche.rarete,
+    niveau: bete.niveau, niveauMax: niveauMaxDesBetes(), experience: bete.experience || 0, experienceRequise: bete.niveau >= niveauMaxDesBetes() ? null : experiencePourMonter(bete.niveau), objet: bete.objet || null,
+    statistiques: statistiquesDeLaBete(uid), capacite: fiche.capacite, ultime: fiche.ultime };
 }
 
 export function listeDesMembres() {

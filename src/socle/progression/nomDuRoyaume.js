@@ -1,4 +1,5 @@
-// La carte « nom du royaume » (phase 8, mission Jorys 5) : Aubin fait nommer le royaume au début de l'histoire.
+// La carte « nom du royaume » (phase 8, mission Jorys 5 ; V3-JB7) : Aubin fait nommer le royaume une fois le manoir
+// libéré (« c'est chez toi »). Le nom rangé, royaume_nomme l'annonce (V3-PA3 y propose le personnage).
 // Un champ de texte rempli d'une proposition, « Une autre idée » (la proposition suivante) et « Valider ». Le nom est
 // rangé par nommerLeRoyaume (noyau, Paulin 2) ; un champ vide garde la proposition.
 // Réglages : data/socle/progression/tutoriel.json, clé royaume ; textes : dialogues.fr.json (royaume.*).
@@ -7,7 +8,7 @@
 import { creer, surTap } from '../interface/interface.js';
 import { chargerLeStyleDesQuetes } from './cartes.js';
 import { donneesDuTutoriel, replique } from './donneesDuTutoriel.js';
-import { nommerLeRoyaume } from '../noyau/noyau.js';
+import { emettre, nomDuRoyaume, nommerLeRoyaume } from '../noyau/noyau.js';
 
 let carte = null;
 
@@ -28,6 +29,7 @@ export function demanderLeNomDuRoyaume({ mentor, auBout }) {
   surTap(valider, () => {
     nommerLeRoyaume(champ.value.trim() || proposition(rang));
     fermerLeNomDuRoyaume();
+    emettre('royaume_nomme', { nom: nomDuRoyaume() });
     auBout?.();
   });
   champ.addEventListener('keydown', (evenement) => { if (evenement.key === 'Enter') valider.click(); });

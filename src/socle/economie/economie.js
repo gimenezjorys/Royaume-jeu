@@ -11,7 +11,7 @@ export { quantite, ajouter, retirer, peutPayer, payer, encaisser, rendreAuStock,
 export { apresSynchro, declarerGeste, faire, faireEtAttendre, jeMene } from './gestes.js';
 export { partieCommune, envoyerPosition, positionsDesJoueurs } from '../noyau/noyau.js';
 export { coutDuNiveau, dureeDuNiveau, productionParMinute, multiplicateurDePalier, prochainPalier, facteurDuMoment, declarerFacteurDeProduction } from './formules.js';
-export { declarerProducteur, productionTotaleParMinute, productionParHeure, productionNetteParHeure, gainsHorsLigne, bilanHorsLigne } from './horsLigne.js';
+export { declarerProducteur, productionTotaleParMinute, productionParHeure, productionNetteParHeure, partEnRegime, gainsHorsLigne, bilanHorsLigne } from './horsLigne.js';
 export { declarerRevenuDuMonde, cumulerLeRevenuDuMonde, joursDuMonde, revenusDuMonde, encaisserLeRevenuDuMonde } from './revenuDuMonde.js';
 export { raisonDuRefus, lancerChantier, avancerChantier, accelererChantier } from './chantier.js';
 export { declarerProtection, partProtegee, stockExpose, volPossible, piller } from './coffre.js';

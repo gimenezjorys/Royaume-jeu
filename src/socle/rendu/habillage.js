@@ -126,7 +126,7 @@ export function ouvrirHabillage({ titre, consigne, idBatiment = null }, auRetour
       barreBonus.style.setProperty('--part', String(vue.bonus ? (vue.partDuBonus ?? 1) : 1));
       bonus.classList.toggle('interieur-bonus-astuce', !texteDuDouble);
       bonus.classList.toggle('interieur-bonus-pastille', Boolean(texteDuDouble));
-      note.hidden = vue.pile.length === 0;
+      note.textContent = texte(ZONE, vue.pile.length ? 'interieur.mains' : 'interieur.cases');
       cases.replaceChildren(...Array.from({ length: vue.cases }, (_, i) => caseDInventaire(vue.pile[i])));
       remplirCeQuOnPorte(porte, vue.pile);
       bulle.hidden = !vue.action;

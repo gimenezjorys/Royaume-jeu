@@ -161,6 +161,23 @@ export class DefensesDeLaBordure {
     return null;
   }
 
+  // Les places des torches de la nuit (V3-R7, G15 ; flammes.js) : en parts de l'image de chaque tour visible, et d'un pan
+  // de rempart du haut ou du bas sur unPanSur (data/socle/rendu, clé ville.nuit.torches).
+  pointsDesTorches() {
+    const { unPanSur, places } = lireDonnees(ZONE).ville.nuit.torches;
+    const { casePx } = reglages();
+    const points = [];
+    for (const [id, parts] of Object.entries(places)) {
+      const images = this.imagesVisibles(id).filter((image) => id !== 'remparts' || (!image.getData('variante') && Math.round(image.x / casePx - 0.5) % unPanSur === 0));
+      for (const image of images) {
+        const gauche = image.x - image.displayWidth * image.originX;
+        const haut = image.y - image.displayHeight * image.originY;
+        for (const [px, py] of parts) points.push({ x: gauche + px * image.displayWidth, y: haut + py * image.displayHeight });
+      }
+    }
+    return points;
+  }
+
   // Petit rebond de toutes les images d'une défense améliorée.
   rebondir(idDefense, amplitude, dureeMs) {
     for (const image of this.images.get(idDefense) || []) {

@@ -16,7 +16,7 @@ import { imageDuBatiment } from '../rendu/rendu.js';
 import { creer } from './elements.js';
 import { declarerPanneau, fermerPanneau, panneauOuvert } from './panneaux.js';
 import { surTap } from './tap.js';
-import { texteDeDuree } from './duree.js';
+import { nombre, texteDeDuree } from './nombres.js';
 import { afficherMessage } from './messages.js';
 import { PANNEAU_D_AMELIORATION } from './noms.js';
 import { domaineDuBatiment, nomDuBatiment, ouvrirLaFenetreDuBatiment } from './domaines.js';
@@ -59,12 +59,12 @@ function texteDuChangement(infos) {
 }
 
 // Une ressource du coût : son icône et le nombre, ou ce qu'on a sur ce qu'il faut, en rouge, quand il en manque.
-function articleDuCout(idRessource, nombre) {
+function articleDuCout(idRessource, cout) {
   const aEnStock = Math.floor(quantite(idRessource));
-  const manque = aEnStock < nombre;
+  const manque = aEnStock < cout;
   return creer(`li${manque ? '.manque' : ''}`, { 'data-ressource': idRessource }, [
     creer('img', { src: adresse(ficheRessource(idRessource).icone), alt: '' }),
-    creer('span', { texte: manque ? texte(ZONE, 'amelioration.manque', { a: aEnStock, n: nombre }) : String(nombre) }),
+    creer('span', { texte: manque ? texte(ZONE, 'amelioration.manque', { a: nombre(aEnStock), n: nombre(cout) }) : nombre(cout) }),
   ]);
 }
 
@@ -88,11 +88,12 @@ function vue(infos) {
     travaux: travaux ? texte(ZONE, 'amelioration.travaux', { duree: texteDeDuree(infos.chantier.reste) }) : '',
     avance: travaux ? Math.round((1 - infos.chantier.reste / Math.max(1, infos.chantier.duree)) * POURCENT) : 0,
     raison: !travaux && infos.blocage ? infos.texteDuBlocage || '' : '',
+    blocage: !travaux && infos.blocage ? infos.blocage : '',
     lancer: !travaux && infos.cout ? motDAmeliorer(infos) : null,
     impossible: Boolean(infos.blocage),
     manque: !travaux && infos.cout && infos.blocage === 'cout' ? lotManquant(infos.cout) : {},
     gemmes: Math.floor(quantite(GEMME)),
-    finir: travaux && infos.finir ? texte(ZONE, 'amelioration.finir', { n: infos.finir.cout }) : null,
+    finir: travaux && infos.finir ? texte(ZONE, 'amelioration.finir', { n: nombre(infos.finir.cout) }) : null,
     nettoyer: nettoyage ? nettoyage.texte : null,
     nettoyerImpossible: nettoyage?.possible === false,
   };
@@ -122,6 +123,7 @@ function remplir(elements, idBatiment) {
   elements.travaux.textContent = v.travaux;
   elements.avance.style.setProperty('--avance', v.avance);
   montrerLeTexte(elements.raison, v.raison);
+  elements.raison.dataset.blocage = v.blocage; // le niveau maximum n'est pas une erreur : pas de rouge (B19)
   elements.completer.replaceChildren(...[boutonCompleter(v.manque, () => remplir(elements, idBatiment))].filter(Boolean)); // R4 : Compléter en gemmes
   elements.lancer.hidden = !v.lancer;
   elements.lancer.textContent = v.lancer || '';
