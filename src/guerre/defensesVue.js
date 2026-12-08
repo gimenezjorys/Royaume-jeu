@@ -13,8 +13,9 @@ import { imagePeinteDuBatiment } from '../socle/rendu/rendu.js';
 import { ouvrirLesGemmes } from '../socle/economie/gemmesVue.js';
 import { ZONE, donnees } from './etat.js';
 import { ameliorer, declarerAction, infosDuBatiment, nomDuBatiment } from './batiments.js';
-import { DEFENSES, defenseGenerale } from './defenses.js';
-import { attaqueAnnoncee, attaqueEnCours, brancheLaPlusFaible, defenseDeLaBranche, nomDeLaCible, preavisSecondes, texteDuPillage } from './nuits.js';
+import { DEFENSES } from './defenses.js';
+import { attaqueAnnoncee, attaqueEnCours, brancheLaPlusFaible, defenseDeLaBranche, nomDeLaCible, preavisSecondes } from './nuits.js';
+import { texteCourtDuPillage } from './pillageCourt.js';
 import { factionsPresentes, nomDeLaFaction } from './factions.js';
 import { bouclierRestant, offresDuBouclier, texteDeLaDuree } from './bouclier.js';
 import { suivreLEtatRecu } from './commun.js';
@@ -94,15 +95,22 @@ function rangDeLaLigne(id) {
   return infos.chantier ? 1 : 2;
 }
 
-// La branche visée par l'attaque annoncée (ou en cours), sinon la plus faible ; et ce que l'attaque pillerait.
+// La branche visée par l'attaque annoncée (ou en cours), sinon la plus faible ; et ce que l'attaque pillerait. Sa défense
+// (E16) : un titre, puis une ligne par faction avec un seul nombre, celui que l'attaque affronte.
 function resume() {
   const plan = attaqueEnCours() || attaqueAnnoncee();
   const branche = plan?.branche ?? brancheLaPlusFaible();
-  const lignes = factionsPresentes().map((faction) => texte(ZONE, 'defenses.contre', {
-    branche: texte(ZONE, `branche.${branche}`), total: defenseDeLaBranche(branche, faction), faction: nomDeLaFaction(faction), contre: defenseGenerale(faction),
-  })).concat(texte(ZONE, 'defenses.preavis', { n: preavisSecondes() }));
+  const detail = (cle, variables) => creer('p.guerre-detail', { texte: texte(ZONE, cle, variables) });
+  const lignes = [
+    creer('p.guerre-detail.defense-branche', { texte: texte(ZONE, 'defenses.branche', { branche: texte(ZONE, `branche.${branche}`) }) }),
+    ...factionsPresentes().map((faction) => creer('p.guerre-detail.defense-ligne', {}, [
+      creer('span', { texte: texte(ZONE, 'defenses.contre', { faction: nomDeLaFaction(faction) }) }),
+      creer('strong.defense-nombre', { texte: String(defenseDeLaBranche(branche, faction)) }),
+    ])),
+    detail('defenses.preavis', { n: preavisSecondes() }),
+  ];
   if (!plan) return lignes;
-  return [texte(ZONE, 'defenses.cible', { cible: nomDeLaCible(plan), faction: nomDeLaFaction(plan.faction) }), texteDuPillage(null, plan), ...lignes];
+  return [detail('defenses.cible', { cible: nomDeLaCible(plan), faction: nomDeLaFaction(plan.faction) }), creer('p.guerre-detail', { texte: texteCourtDuPillage(null, plan) }), ...lignes];
 }
 
 // Le bouclier (V1, mission A6) : son temps restant, ou ce qu'il manque, et ses offres en gemmes (écran des gemmes, Booster).
@@ -119,7 +127,7 @@ function monter(parametres, signal) {
   const contenu = creer('div.guerre-contenu');
   const rafraichir = () => contenu.replaceChildren(
     blocDuBouclier(signal),
-    creer('div.expe-bloc', {}, resume().map((t) => creer('p.guerre-detail', { texte: t }))),
+    creer('div.expe-bloc', {}, resume()),
     creer('ol.guerre-liste', {}, [...LISTE].sort((a, b) => rangDeLaLigne(a) - rangDeLaLigne(b)).map((id) => ligne(id, rafraichir, signal))),
   );
   for (const nom of EVENEMENTS) signal.addEventListener('abort', ecouter(nom, rafraichir));

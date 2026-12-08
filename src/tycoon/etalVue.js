@@ -6,7 +6,7 @@ import { ecouter, surChaqueTic, texte } from '../socle/noyau/noyau.js';
 import { apresSynchro, ficheRessource, nomDeRessource, quantite } from '../socle/economie/economie.js';
 import { creer, declarerPanneau, ouvrirPanneau, surTap } from '../socle/interface/interface.js';
 import { ZONE, batiment } from './etat.js';
-import { magasinDeLEtal, objetsALEtal, peutPoser, placesDeLEtal, poser, prixALEtal, prochaineVente, reprendre, ressourcesDuButin } from './etal.js';
+import { magasinDeLEtal, objetsALEtal, peutPoser, placesDeLEtal, poser, poserTout, prixALEtal, prochaineVente, reprendre, ressourcesDuButin } from './etal.js';
 
 const PANNEAU_DE_L_ETAL = 'etal_du_butin';
 const FEUILLE_DE_STYLE = new URL('./etal.css', import.meta.url).href;
@@ -29,19 +29,28 @@ function ligne(id, nombre, cleDuBouton, possible, agir, signal) {
   ]);
 }
 
+function boutonToutPoser(enStock, signal) {
+  if (!enStock.length) return null;
+  const bouton = creer('button.bouton.etal-bouton.etal-tout', { type: 'button', texte: texte(ZONE, 'etal.poserTout') });
+  bouton.disabled = !enStock.some(({ id }) => peutPoser(id));
+  surTap(bouton, () => poserTout(), signal);
+  return bouton;
+}
+
 function remplir(contenu, signal) {
   const posees = Object.entries(batiment(magasinDeLEtal()).etal);
   const enStock = ressourcesDuButin().filter((fiche) => quantite(fiche.id) >= 1);
   const attente = prochaineVente();
-  contenu.replaceChildren(
+  contenu.replaceChildren(...[
     creer('h3.etal-sous-titre', { texte: texte(ZONE, 'etal.pose', { n: objetsALEtal(), max: placesDeLEtal() }) }),
     creer('p.etal-note', { texte: attente === null ? texte(ZONE, 'etal.vide') : texte(ZONE, 'etal.attente', { s: Math.ceil(attente) }) }),
     creer('ul.etal-liste', {}, posees.map(([id, n]) => ligne(id, n, 'etal.reprendre', true, () => reprendre(id), signal))),
     creer('h3.etal-sous-titre', { texte: texte(ZONE, 'etal.stock') }),
+    boutonToutPoser(enStock, signal),
     enStock.length
       ? creer('ul.etal-liste', {}, enStock.map(({ id }) => ligne(id, Math.floor(quantite(id)), 'etal.poser', peutPoser(id), () => poser(id), signal)))
       : creer('p.etal-note', { texte: texte(ZONE, 'etal.rien') }),
-  );
+  ].filter(Boolean));
 }
 
 function monter(parametres, signal) {

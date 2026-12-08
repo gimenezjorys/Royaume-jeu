@@ -5,6 +5,9 @@
 // ({ id }) part : une bulle des premières rencontres (premiere.devoile.<id>) dit la phrase d'Aubin hors du guidage.
 // État : etat.socle.progression.devoiles = [ids]. Une ancienne partie a tout de dévoilé (toutDevoile, migration).
 // L'interface (src/socle/interface/devoilement.js) cache, sans le retirer, ce qui n'est pas dévoilé.
+// V3 (mission JB1, A5) : les onglets Jour, Route, Succès et Saison des Quêtes se dévoilent après le tutoriel. Ils sont
+// posés quand la fenêtre s'ouvre, après les événements que suit l'interface : ce qui apparaît pendant le tutoriel et
+// n'est pas encore dévoilé reçoit ici la même classe (cacherCeQuiApparait).
 
 import { ecouter, emettre, jeMene, lireDonnees, partieDe } from '../noyau/noyau.js';
 import { etapeAtteinte } from './tutoriel.js';
@@ -53,6 +56,18 @@ function relire() {
   }
 }
 
+// Un élément posé après coup (une fenêtre qui s'ouvre) et pas encore dévoilé est caché tout de suite. Rien à faire une
+// fois tout dévoilé (le tutoriel fini).
+const CLASSE = 'pas-devoile';
+function cacherCeQuiApparait() {
+  if (!partieDe(ZONE)) return;
+  for (const [id, fiche] of Object.entries(systemes())) {
+    if (estDevoile(id)) continue;
+    for (const element of document.querySelectorAll(fiche.selecteur)) element.classList.add(CLASSE);
+  }
+}
+
 export function brancherLeDevoilement() {
   for (const nom of ['partie_chargee', 'tutoriel_etape', 'tutoriel_termine']) ecouter(nom, relire);
+  new MutationObserver(cacherCeQuiApparait).observe(document.getElementById('interface') ?? document.body, { childList: true, subtree: true });
 }

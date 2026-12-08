@@ -8,11 +8,13 @@
 // Chacun a une rareté, un trait et un salaire en or par heure de jeu ; non payé, il travaille à moitié.
 // Question B3, ouverte, faite selon la recommandation A : chaque trait négatif vient avec un avantage.
 // Les niveaux du manoir de la liste « emplacements » ouvrent chacun une place ; un seul gérant par type.
+// Les candidats (V3-PA4) : trois de types différents, d'aucun type déjà embauché ; un candidat embauché n'est remplacé
+// qu'au renouvellement suivant (ou tout de suite contre des gemmes, ou une pub choisie sur un portail).
 // L'état est etat.ville.gerants : { embauches, candidats, prochainsCandidats, ordre, salaireDu, payes, numero, consignes }
 // (ordre et consignes.reserve ne servent plus depuis la V1 ; gardés pour ne pas changer la forme de la sauvegarde).
 // Chiffres et noms : data/ville/equilibrage.json, clé gerants.
 
-import { emettre, gesteCommun, lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
+import { emettre, gesteCommun, lireDonnees, montrerUnePub, partieDe, pubPossible, texte } from '../socle/noyau/noyau.js';
 import { quantite, plafond, retirer } from '../socle/economie/economie.js';
 import { ficheDe, niveauDe } from './batiments.js';
 import { domaine } from './domaines.js';
@@ -68,8 +70,22 @@ function typesDisponibles() {
     .map(([id]) => id);
 }
 
-function nouveauCandidat() {
-  const type = tirer(typesDisponibles().map((id) => ({ id }))).id;
+// Les types proposés au renouvellement : disponibles, sans ceux déjà embauchés (un gouverneur par ville : il reste
+// proposé tant qu'une ville en attend un).
+function typesACandidater() {
+  const embauches = new Set(gerantsSurLesPlaces().map((g) => g.type));
+  return typesDisponibles().filter((id) => !embauches.has(id));
+}
+
+// Des types tous différents, au hasard, au plus n.
+function typesAuHasard(n) {
+  const reste = [...typesACandidater()];
+  const choisis = [];
+  while (reste.length && choisis.length < n) choisis.push(...reste.splice(Math.floor(Math.random() * reste.length), 1));
+  return choisis;
+}
+
+function nouveauCandidat(type) {
   etat().numero += 1;
   return {
     id: `gerant${etat().numero}`,
@@ -81,8 +97,15 @@ function nouveauCandidat() {
 }
 
 function renouvelerLesCandidats() {
-  etat().candidats = Array.from({ length: reglages().candidatsVisibles }, nouveauCandidat);
+  etat().candidats = typesAuHasard(reglages().candidatsVisibles).map(nouveauCandidat);
   etat().prochainsCandidats = reglages().secondesEntreCandidats;
+}
+
+// De nouveaux candidats tout de suite, le compte à rebours repart (payé avant : gemmes ou pub). Faux sans place de gérant.
+export function relancerLesCandidatsIci() {
+  if (emplacementsDeGerant() <= 0) return false;
+  renouvelerLesCandidats();
+  return true;
 }
 
 function rarete(gerant) {
@@ -286,9 +309,9 @@ export function agir(gerant, compte = compteVide(), horsLigne = false) {
 }
 
 // Les salaires s'accumulent et se paient en pièces entières. S'il manque de l'or, les gérants ne sont pas payés
-// (ils travaillent à moitié) : la dette n'est pas gardée, rien d'autre n'est perdu.
-export function payerLesSalaires(secondes) {
-  const du = etat().embauches.reduce((total, g) => total + salaireParHeure(g), 0) * secondes / SECONDES_PAR_HEURE;
+// (ils travaillent à moitié) : la dette n'est pas gardée, rien d'autre n'est perdu. quiEstPaye : quels gérants comptent.
+export function payerLesSalaires(secondes, quiEstPaye = () => true) {
+  const du = etat().embauches.filter(quiEstPaye).reduce((total, g) => total + salaireParHeure(g), 0) * secondes / SECONDES_PAR_HEURE;
   etat().salaireDu += du;
   const aPayer = Math.floor(etat().salaireDu);
   if (aPayer <= 0) return 0;
@@ -299,11 +322,12 @@ export function payerLesSalaires(secondes) {
   return payes ? aPayer : 0;
 }
 
-// Un tic : les candidats se renouvellent, les salaires courent, chaque gérant agit à son rythme.
+// Un tic : les candidats se renouvellent à leur heure (une liste vidée par les embauches attend : D6), les salaires
+// courent, chaque gérant agit à son rythme.
 export function avancerLesGerants(secondes) {
   if (emplacementsDeGerant() > 0) {
     etat().prochainsCandidats -= secondes;
-    if (etat().prochainsCandidats <= 0 || etat().candidats.length === 0) renouvelerLesCandidats();
+    if (etat().prochainsCandidats <= 0) renouvelerLesCandidats();
   }
   payerLesSalaires(secondes);
   for (const gerant of etat().embauches) {
@@ -316,10 +340,11 @@ export function avancerLesGerants(secondes) {
 }
 
 // Le travail des gérants pendant une absence, en un coup, pour le rapport au retour.
-// Une action par période, plafonnée ; les salaires de l'absence sont payés d'abord.
+// Une action par période, plafonnée ; les salaires de l'absence sont payés d'abord, à ceux qui travaillent hors ligne
+// (capitaine et général n'y font rien : horsLigne faux dans leur type, D16).
 export function rattraperLAbsence(secondesAbsent) {
   const secondes = Math.min(secondesAbsent, reglages().heuresHorsLigneMax * SECONDES_PAR_HEURE);
-  const salaires = payerLesSalaires(secondes);
+  const salaires = payerLesSalaires(secondes, (g) => reglages().types[g.type].horsLigne !== false);
   const lignes = etat().embauches.map((gerant) => {
     const tours = Math.min(reglages().actionsHorsLigneMax, Math.floor(secondes / periode(gerant)));
     const compte = compteVide();
@@ -336,7 +361,15 @@ const gestes = {
   embaucher: gesteCommun('ville.embaucher', embaucherIci, { unique: true, raison: (id) => texte(ZONE, `gerant.refus.${raisonDeNePasEmbaucher(id) ?? 'inconnu'}`) }),
   renvoyer: gesteCommun('ville.renvoyerLeGerant', renvoyerIci, { unique: true, raison: () => texte(ZONE, 'gerant.refus.parti') }),
   consigne: gesteCommun('ville.consigneDuCapitaine', changerConsigneIci),
+  relancer: gesteCommun('ville.relancerLesCandidats', relancerLesCandidatsIci),
 };
+
+// Nouveaux candidats contre une pub choisie (portails seulement, décision 17). Renvoie vrai si la pub a été vue.
+export async function relancerParUnePub() {
+  if (!pubPossible() || emplacementsDeGerant() <= 0) return false;
+  if (!await montrerUnePub('rewarded')) return false;
+  return Boolean(gestes.relancer());
+}
 
 // Embauche le candidat. Renvoie faux si c'est impossible (raisonDeNePasEmbaucher).
 export function embaucher(idCandidat) {

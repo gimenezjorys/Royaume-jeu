@@ -20,9 +20,9 @@ import { declarerLieuDuMonde, niveauDuBatiment, ouvrirSceneDeCombat } from '../s
 import { gagnerDeLaRenommee, rangDuJoueur } from '../socle/progression/progression.js';
 import { relationAvec } from './diplomatie.js';
 import { ZONE, donnees, partie } from './etat.js';
-import { garnisonPure, partDesEtoilesPure } from './simulation.js';
+import { forcePure, garnisonPure, partDesEtoilesPure } from './simulation.js';
 import { niveauDe, valeurDuNiveau } from './batiments.js';
-import { membre } from './heros.js';
+import { membre, statistiquesDuHeros } from './heros.js';
 import { forceDuMembre, lotConnu, membresLibres, texteDuLot } from './expeditions.js';
 import { combatEnCours, commencerCombatDeJoute, commencerCombatDeVoisin, declarerSuiteDuCombat } from './combat.js';
 import { DEFENSES } from './defenses.js';
@@ -51,9 +51,15 @@ function herosDeGarde() {
 // L'instantané compact que les autres joueurs attaquent (forme dans docs/contrats/guerre.md) : { manoir, defenses:
 // [{ id, niveau }], heros: [{ nom, niveau, force }], force, stock: { ressource: nombre exposé } }. Le rang et la renommée
 // sont ajoutés par le noyau à l'envoi (envoyerMaCopie).
+function forceDeGarde(uid) {
+  return forcePure(donnees(), statistiquesDuHeros(uid));
+}
+
 export function copieDeMonRoyaume() {
   const defenses = DEFENSES.filter((id) => niveauDe(id) > 0).map((id) => ({ id, niveau: niveauDe(id) }));
-  const heros = herosDeGarde().map((uid) => ({ uid, nom: membre(uid).nom, niveau: membre(uid).niveau ?? 1, force: forceDuMembre(uid) }));
+  // V3-JA4 : niveau et force d'un héros de garde sont ceux où il combat (la salle d'armes) ; le serveur fait le même
+  // calcul d'après la sauvegarde (statistiquesDuControle, serveur/cloudflare/attaques.js).
+  const heros = herosDeGarde().map((uid) => ({ uid, nom: membre(uid).nom, niveau: membre(uid).niveau ?? 1, force: forceDeGarde(uid) }));
   const force = defenses.reduce((total, { id, niveau }) => total + valeurDuNiveau(id, niveau), 0) + heros.reduce((total, h) => total + h.force, 0);
   return { manoir: niveauDuBatiment('manoir') || 0, defenses, heros, force: Math.round(force), stock: volPossible(1), armee: armeeDAttaque(), batiments: niveauxDesBatiments(), nom: nomDuRoyaume() || '' };
 }

@@ -41,15 +41,19 @@ import { cadreDansLeMonde, poseDeLImage } from './cadres.js';
 import { Dehors, EVENEMENTS_DU_DEHORS, lieuDemande, rectangleDuDehors } from './dehors.js';
 import { ouvrirLaLiberation } from './liberation.js';
 import { ouvrirLInterception } from './interception.js';
-import { FlammesDesRemparts } from './flammes.js';
+import { FlammesDesRemparts, TorchesDesRemparts } from './flammes.js';
+import { VieDesBatiments } from './vieDesBatiments.js';
 import { Etiquettes } from './etiquettes.js';
 import { Echafaudages, chargerLesEchafaudages } from './echafaudages.js';
 import { AmbianceDeLaVille } from './ambianceDeLaVille.js';
 import { poserToutRamasser } from './toutRamasser.js';
+import { Amenagement, emplacementsPlaces } from './amenagement.js';
 import { batimentOccupe, ennemisDe, estGarde, estRevele, rayonDeRevelation, zoneDuBatiment } from '../../guerre/guerre.js';
 import { CLE_VUE_VILLE, adresse, densite } from './jeu.js';
 import { cadre, ecran, selonLEcran } from './format.js';
 import { PALETTE } from './palette.js';
+import { styleDuTexte } from './textes.js';
+import { cadrerLeBatiment } from './cadrage.js';
 
 const ZONE = 'socle/rendu';
 const MANOIR = 'manoir';
@@ -118,6 +122,11 @@ function estMontre(emplacement) {
 // Les réglages de la ville pour le format en cours (en paysage : la disposition large de la clé ville.paysage).
 function reglages() {
   return selonLEcran(lireDonnees(ZONE).ville);
+}
+
+// Les emplacements, chacun à la place que le joueur lui a donnée (V3-PA8 : amenagement.js ; celle des données sinon).
+function emplacements() {
+  return emplacementsPlaces(reglages().emplacements);
 }
 
 function reglagesDeLaCamera() {
@@ -195,7 +204,7 @@ export class VueVille extends Phaser.Scene {
     chargerLeSol(this, reglages().sol?.image);
     this.charger({ cle: CLE_BULLE, chemin: CHEMIN_BULLE });
     for (const fiche of listeDesRessources()) this.charger({ cle: cleDeRessource(fiche.id), chemin: fiche.icone });
-    for (const emplacement of reglages().emplacements.filter(estMontre)) this.chargerLEmplacement(emplacement);
+    for (const emplacement of emplacements().filter(estMontre)) this.chargerLEmplacement(emplacement);
     chargerLesDefenses((visuel) => this.charger(visuel));
     chargerLeBrouillard(this, reglages().brouillard);
     chargerLeDeblayage(this, reglages(), reglagesDeLaCamera().zoomMax);
@@ -252,6 +261,12 @@ export class VueVille extends Phaser.Scene {
     this.numeroDeScene = 0; // change quand une autre partie est chargée : les scènes prévues n'ont plus lieu
     this.attaque = new AttaqueSurLaVille(this, { defenses: this.defenses, rectangleDuQuartier: (id) => this.rectangleDuQuartier(id), apresLaFuite: () => this.mettreAJourLesLimites() });
     this.flammes = new FlammesDesRemparts(this);
+    // V3-R7 : la montée de niveau, ce qui bouge sur les bâtiments (vieDesBatiments.js) et les torches de la nuit (flammes.js).
+    this.vieDesBatiments = new VieDesBatiments(this, {
+      images: () => this.images, habiller: (image, visuel) => this.habiller(image, visuel), afficher: (id) => this.afficherBatiment(id),
+      estDegage: (x, y) => this.brouillard.estDegage(x, y), positionALEcran: (id) => this.positionALEcran(id),
+    });
+    this.torches = new TorchesDesRemparts(this, { points: () => this.defenses.pointsDesTorches(), auDessus: PROFONDEUR_DU_FILTRE });
     // Phase 8 (mission Romain 5) : les échafaudages des chantiers, et le bouton « Tout ramasser ».
     this.echafaudages = new Echafaudages(this, {
       reglages: () => reglages().echafaudage, profondeur: (y) => y * PAS_DE_PROFONDEUR,
@@ -260,8 +275,12 @@ export class VueVille extends Phaser.Scene {
     this.etiquettes = new Etiquettes(this, {
       reglages: () => reglages().etiquettes, nomDe: nomDuBatiment, zoom: () => this.camera.zoom(), maintenant: () => this.time.now,
       cadreDe: (id) => (estUnBatiment(this.emplacement(id)) && this.images.has(id) ? this.cadreDeLImage(this.emplacement(id)) : null),
+      bulles: () => new Map([...this.bulles].map(([id, bulle]) => [id, bulle.getData('place')])), versLEcran: (point) => this.pointALEcran(point),
+      rayonDesBulles: () => reglages().bulles.taillePx / 2 + reglages().bulles.balancementPx,
     });
     this.toutRamasser = poserToutRamasser();
+    // V3-PA8 : les bâtiments déplacés, les décorations et le mode « Aménager » (amenagement.js).
+    this.amenagement = new Amenagement(this, { reglages, nomDe: nomDuBatiment, profondeur: (y) => y * PAS_DE_PROFONDEUR, estDegage: (x, y) => this.brouillard.estDegage(x, y) });
     this.events.once('shutdown', () => this.toutRamasser.retirer());
     // Phase 9 (mission Romain 9-1) : les autres joueurs de la partie commune, et là où est mon personnage (le dernier
     // bâtiment touché, le manoir au départ), en cases.
@@ -276,7 +295,7 @@ export class VueVille extends Phaser.Scene {
       reglages: () => ({ ...reglages().histoire, casePx: reglages().casePx }), manoir: () => this.piedDuManoir(),
       profondeur: (y) => y * PAS_DE_PROFONDEUR, terrain: () => this.mettreAJourLeTerrain({ effet: true }),
     });
-    const nouveaux = montresAvant ? reglages().emplacements.filter(estMontre).filter((emplacement) => !montresAvant.has(emplacement.id)) : [];
+    const nouveaux = montresAvant ? emplacements().filter(estMontre).filter((emplacement) => !montresAvant.has(emplacement.id)) : [];
     for (const emplacement of nouveaux) this.enAttente.add(emplacement.id);
     for (const emplacement of this.montres()) this.poserEmplacement(emplacement);
     this.replacerLesBulles();
@@ -329,7 +348,7 @@ export class VueVille extends Phaser.Scene {
   }
 
   emplacement(id) {
-    return reglages().emplacements.find((emplacement) => emplacement.id === id) || null;
+    return emplacements().find((emplacement) => emplacement.id === id) || null;
   }
 
   centre(emplacement) {
@@ -407,7 +426,7 @@ export class VueVille extends Phaser.Scene {
 
   // Les emplacements montrés : révélés par la guerre, sauf ceux qui attendent leur scène de révélation.
   montres() {
-    return reglages().emplacements.filter((emplacement) => estMontre(emplacement) && !this.enAttente.has(emplacement.id));
+    return emplacements().filter((emplacement) => estMontre(emplacement) && !this.enAttente.has(emplacement.id));
   }
 
   // La vue suit ce que la guerre révèle : les emplacements qui ne sont plus révélés s'en vont (une autre partie chargée),
@@ -432,7 +451,7 @@ export class VueVille extends Phaser.Scene {
 
   // Les emplacements que la guerre vient de révéler (ni posés, ni en scène, ni en chargement) ont leur scène.
   revelerLesNouveaux() {
-    const nouveaux = reglages().emplacements.filter((emplacement) => estMontre(emplacement) && !this.images.has(emplacement.id)
+    const nouveaux = emplacements().filter((emplacement) => estMontre(emplacement) && !this.images.has(emplacement.id)
       && !this.enAttente.has(emplacement.id) && !this.enChargement.has(emplacement.id));
     if (nouveaux.length) this.annoncer(nouveaux);
   }
@@ -486,7 +505,7 @@ export class VueVille extends Phaser.Scene {
       aretes,
       routes: this.dehors.routes,
       cadres: this.cadresAEviter(montres),
-      objets: Object.keys(reglages().deblayage.places).map((id) => this.deblayage.placeDe(id)),
+      objets: [...Object.keys(reglages().deblayage.places).map((id) => this.deblayage.placeDe(id)), ...this.amenagement.placesAEviter()],
       defenses: [...idsDesDefenses().flatMap((id) => placesDe(id)), placeDeLaPorte()],
       accompagnes: this.batimentsPeints(montres),
     };
@@ -621,7 +640,7 @@ export class VueVille extends Phaser.Scene {
     // Un emplacement caché n'a pas d'image : rien à cacher, donc pas de tache qui reste en point de brume (zone.taches).
     if (brouillard.zone?.taches === false) return [];
     const ids = new Set(montres.map((emplacement) => emplacement.id));
-    return reglages().emplacements
+    return emplacements()
       .filter((emplacement) => emplacement.id && !ids.has(emplacement.id))
       .map((emplacement) => ({ cle: emplacement.id, ...this.centre(emplacement), rayon: brouillard.rayonDesTachesCases * casePx }))
       .filter((tache) => this.brouillard.densiteEn(tache.x, tache.y, { finale: true, sansTaches: true }) < brouillard.opacite * brouillard.seuilDesTaches);
@@ -753,9 +772,7 @@ export class VueVille extends Phaser.Scene {
   afficherLeNom(emplacement) {
     const { nom } = reglages().revelation;
     const { x, y } = this.centre(emplacement);
-    const etiquette = this.add.text(x, y - nom.hauteurCases * reglages().casePx, nomDuBatiment(emplacement.id), {
-      fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: `${nom.taillePx}px`, color: nom.couleur, stroke: nom.contour, strokeThickness: nom.contourPx,
-    }).setOrigin(MILIEU, 1).setResolution(densite()).setDepth(reglages().brouillard.profondeur + PROFONDEUR_DES_NOMS).setAlpha(0);
+    const etiquette = this.add.text(x, y - nom.hauteurCases * reglages().casePx, nomDuBatiment(emplacement.id), styleDuTexte('nom', nom.taillePx)).setOrigin(MILIEU, 1).setDepth(reglages().brouillard.profondeur + PROFONDEUR_DES_NOMS).setAlpha(0);
     this.tweens.add({ targets: etiquette, alpha: 1, y: etiquette.y - nom.monteePx, duration: nom.fonduMs, ease: 'Sine.easeOut' });
     this.tweens.add({ targets: etiquette, alpha: 0, delay: nom.fonduMs + nom.tenueMs, duration: nom.fonduMs, onComplete: () => etiquette.destroy() });
   }
@@ -966,7 +983,8 @@ export class VueVille extends Phaser.Scene {
     if (emplacement && estMontre(emplacement) && !this.images.has(id)) this.revelerLesNouveaux();
     const point = emplacement ? this.centre(emplacement) : this.pointDuQuartier(id);
     if (!point) return false;
-    this.camera.glisserVers(point.x, point.y, duree);
+    const vise = emplacement && this.images.has(id) ? cadrerLeBatiment(this.cadreDeLImage(emplacement), this.camera.zoom()) : null;
+    if (vise) this.camera.voyager(vise, duree); else this.camera.glisserVers(point.x, point.y, duree);
     return true;
   }
 
@@ -1056,6 +1074,8 @@ export class VueVille extends Phaser.Scene {
     this.nuitAffichee = nuit;
     this.tweens.killTweensOf(this.filtre);
     this.tweens.add({ targets: this.filtre, alpha: nuit ? opacite : 0, duration: fonduMs });
+    this.ambiance.reglerLaNuit(nuit);
+    this.torches.reglerLaNuit(nuit);
   }
 
   // ----- Les taps -----
@@ -1069,7 +1089,7 @@ export class VueVille extends Phaser.Scene {
   // doigt, celle de devant si deux se recouvrent (le toit d'un bâtiment dépasse sur la case de celui du dessus : avant,
   // toucher ce toit ouvrait le voisin du dessus, retour de Paulin du 29 nov. 2026) ; sinon la case elle-même.
   emplacementTouche(x, y) {
-    const dessines = reglages().emplacements.filter((emplacement) => this.images.has(emplacement.id));
+    const dessines = emplacements().filter((emplacement) => this.images.has(emplacement.id));
     const dansSaCase = dessines.filter((emplacement) => {
       const centre = this.centre(emplacement);
       const demi = this.demiZone(emplacement);
@@ -1110,6 +1130,7 @@ export class VueVille extends Phaser.Scene {
   // l'écran.
   taper(x, y, point) {
     this.dernierTap = { x, y };
+    if (this.amenagement.taper(x, y)) return undefined;
     if (this.vie.toucher(x, y)) return undefined;
     const groupe = this.attaque.groupeTouche(x, y);
     if (groupe) { emettre('groupe_touche', { id: groupe }); return ouvrirLInterception(groupe); }
@@ -1165,8 +1186,8 @@ export class VueVille extends Phaser.Scene {
     const cerne = this.add.graphics();
     if (contour) cerne.lineStyle(contour.epaisseurPx, Phaser.Display.Color.HexStringToColor(contour.couleur).color, 1).strokeCircle(0, -taillePx / 16, taillePx / 2 - contour.retraitPx);
     const pastille = this.add.text(taillePx * 0.36, taillePx * 0.2, '', {
-      fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: `${nombre.taillePx}px`, color: nombre.couleur, backgroundColor: nombre.fond, padding: { x: 4, y: 1 },
-    }).setOrigin(0.5).setResolution(densite());
+      ...styleDuTexte('chiffre', nombre.taillePx, { fond: 'clair' }), backgroundColor: nombre.fond, padding: { x: 4, y: 0 },
+    }).setOrigin(0.5);
     const bulle = this.add.container(place.x, place.y, [
       this.add.image(0, 0, CLE_BULLE).setDisplaySize(taillePx, taillePx),
       cerne,
@@ -1292,8 +1313,7 @@ export class VueVille extends Phaser.Scene {
       apresSynchro(() => this.apresLaSynchro()),
       ecouter('batiment_touche', ({ id }) => this.envoyerMaPosition(id)),
       ecouter('batiment_ameliore', ({ id }) => {
-        this.afficherBatiment(id);
-        this.rebondir(id);
+        this.vieDesBatiments.monterDeNiveau(id);
         if (this.defenses.afficher(id)) this.defenses.rebondir(id, reglages().rebond.amplitude, reglages().rebond.dureeMs);
         this.mettreAJourLeTerrain();
       }),
@@ -1319,6 +1339,8 @@ export class VueVille extends Phaser.Scene {
     this.dehors.mettreAJour(temps, this.camera.zoom());
     this.vie.mettreAJour(temps, delta);
     this.ambiance.mettreAJour(delta);
+    this.vieDesBatiments.mettreAJour(temps, delta);
+    this.torches.mettreAJour(temps, delta);
     if (temps - (this.dernierCompte || 0) > reglages().deblayage.rafraichissementMs) {
       this.dernierCompte = temps;
       this.deblayage.mettreAJour();

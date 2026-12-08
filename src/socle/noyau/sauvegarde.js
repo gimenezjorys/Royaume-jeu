@@ -10,15 +10,15 @@
 
 import { maintenant } from './calendrier.js';
 import { aLaMain } from './fenetreUnique.js';
-import { deballer, emballer, nomsDe, ranger, retrouver } from './coffre.js';
+import { deballer, dejaDansLeCoffre, emballer, garderACote, nomsDe, ranger, retrouver } from './coffre.js';
 import { ecouter, emettre } from './diffusion.js';
 import { lireDonnees, ZONES } from './donnees.js';
-import { baseDe, emplacementEnCours, noterLeResume, oublierLaMarqueCommune, oublierLeResume, resumeDe } from './emplacements.js';
+import { baseDe, emplacementEnCours, nombreDEmplacements, noterLeResume, oublierLaMarqueCommune, oublierLeResume, resumeDe } from './emplacements.js';
 import { etat, nouvellePartie, partieDe, partieNeuveDe, poserPartie } from './etat.js';
 import { noter } from './journal.js';
 import { communeSynchronisee, jeMene, modeDeLaPartie } from './meneur.js';
 import { completer } from './reparation.js';
-import { ecrireStockage, effacerStockage, lireStockage } from './stockage.js';
+import { ecrireAuSecondRangement, ecrireStockage, effacerStockage, lireLeSecondRangement, lireStockage, secondRangementBranche } from './stockage.js';
 
 export const VERSION = 2;
 
@@ -303,4 +303,91 @@ export function recommencer() {
   for (const nom of nomsDe(base())) effacerStockage(nom);
   oublierLeResume(emplacementEnCours());
   window.location.reload();
+}
+
+// ----- La partie gardée aussi par le portail (V3-PA1, audit F1) -----
+// Sur un portail qui a un module de données (portail.js le branche comme second rangement du stockage), la partie de
+// chaque emplacement, l'index des emplacements et les autres clés nommées par les données (portail.clesGardees) sont
+// écrits aux deux endroits. Au lancement, avant de charger : pour chaque emplacement, la partie écrite le plus tard
+// (son heure réelle, vueLe) est gardée aux deux endroits ; l'autre est mise de côté dans le navigateur
+// (<sauvegarde de l'emplacement>.autre-appareil), jamais supprimée.
+
+const A_PART_DE_L_AUTRE_APPAREIL = 'autre-appareil';
+const gelees = new Set(); // les sauvegardes du portail écrites par une version plus récente du jeu : on n'y écrit pas
+
+// Les noms que le portail garde : la sauvegarde de chaque emplacement (pas ses copies de secours, ni ses mises de côté :
+// le portail compte la place) et les clés nommées par les données. Une sauvegarde gelée n'est jamais remplacée.
+export function nomGardeParLePortail(nom) {
+  if (gelees.has(nom)) return false;
+  if (lireDonnees(ZONE).portail.clesGardees.includes(nom)) return true;
+  return Array.from({ length: nombreDEmplacements() }, (_, i) => baseDe(i + 1)).includes(nom);
+}
+
+function ecriteLe(partie) {
+  const date = partie?.etat?.socle?.noyau?.vueLe;
+  return Number.isFinite(date) ? date : 0;
+}
+
+function prendreCelleDuPortail(n, partie) {
+  ranger(partie, baseDe(n));
+  noterLeResume(n, resumeDe(partie.etat));
+  return true;
+}
+
+// Accorde un emplacement ; rend vrai si la partie du navigateur a été remplacée par celle du portail. gardeeIci : la
+// partie de cet emplacement est en train d'être jouée, elle ne change pas sous les pieds du joueur (le SDK du portail
+// est arrivé après le lancement).
+function accorderLEmplacement(n, gardeeIci) {
+  const base = baseDe(n);
+  const texteDuPortail = lireLeSecondRangement(base);
+  const duPortail = deballer(texteDuPortail);
+  if (duPortail && !versionLisible(duPortail)) {
+    noter('sauvegarde du portail d\'une version inconnue, laissée en place', duPortail.version);
+    gelees.add(base);
+    return false;
+  }
+  const ici = retrouver(base)?.partie ?? null;
+  const texteDIci = ici ? emballer(ici) : null;
+  if (!duPortail) {
+    if (texteDIci !== null) ecrireAuSecondRangement(base, texteDIci);
+    return false;
+  }
+  if (!ici) return prendreCelleDuPortail(n, duPortail);
+  if (texteDIci === texteDuPortail) return false;
+  if (ecriteLe(duPortail) > ecriteLe(ici) && !gardeeIci) {
+    garderACote(base, A_PART_DE_L_AUTRE_APPAREIL, texteDIci);
+    noter('partie du portail plus récente, reprise', base);
+    return prendreCelleDuPortail(n, duPortail);
+  }
+  // Celle du portail est plus ancienne : la nôtre d'il y a un instant (elle est encore dans nos copies), ou celle d'un
+  // autre appareil, qu'on garde de côté.
+  if (!dejaDansLeCoffre(base, texteDuPortail)) garderACote(base, A_PART_DE_L_AUTRE_APPAREIL, texteDuPortail);
+  ecrireAuSecondRangement(base, texteDIci);
+  return false;
+}
+
+// Une clé gardée qui n'est pas une partie (index des emplacements, héritage d'une dynastie) : absente du navigateur,
+// elle revient du portail ; sinon c'est celle du navigateur qui vaut.
+function accorderLaCle(nom) {
+  const ici = lireStockage(nom);
+  const auPortail = lireLeSecondRangement(nom);
+  if (ici === null && auPortail !== null) ecrireStockage(nom, auPortail);
+  else if (ici !== null && ici !== auPortail) ecrireAuSecondRangement(nom, ici);
+  return ici === null && auPortail !== null;
+}
+
+// À appeler au lancement, avant la migration des emplacements et le chargement ; ou plus tard si le SDK du portail n'a
+// répondu qu'après (enJeu : une partie est déjà ouverte, celle de l'emplacement en cours ne change pas). Rend vrai si
+// le navigateur a reçu quelque chose du portail (une partie, l'index) : ce qui a été lu avant est alors à relire.
+// Sans second rangement : rien. Ne lance jamais d'erreur.
+export function accorderAvecLePortail({ enJeu = false } = {}) {
+  if (!secondRangementBranche()) return false;
+  let recu = false;
+  try {
+    for (const nom of lireDonnees(ZONE).portail.clesGardees) recu = accorderLaCle(nom) || recu;
+    for (let n = 1; n <= nombreDEmplacements(); n += 1) recu = accorderLEmplacement(n, enJeu && enSolo() && n === emplacementEnCours()) || recu;
+  } catch (erreur) {
+    noter('accord avec le portail en erreur', erreur.message);
+  }
+  return recu;
 }

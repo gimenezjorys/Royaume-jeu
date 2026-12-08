@@ -14,7 +14,7 @@ function texte(cle, variables = {}) {
 }
 
 function styleTexte(taille) {
-  return { fontFamily: 'sans-serif', fontSize: `${taille}px`, color: '#F2F6EE', stroke: '#2B1A33', strokeThickness: 4 };
+  return { fontFamily: 'Cinzel, Georgia, serif', fontStyle: '700', fontSize: `${taille}px`, color: '#F4E7C5', stroke: '#3A2414', strokeThickness: 4 };
 }
 
 // Vue ville : les emplacements sur une grille, le manoir au milieu, les ruines en gris. Un tap ouvre l'intérieur.

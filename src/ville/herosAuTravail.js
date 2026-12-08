@@ -2,12 +2,14 @@
 // de sa fiche) ; posté dans un bâtiment de ce métier (data/ville, clé herosAuTravail), il ajoute du travail au bâtiment,
 // compté comme celui des villageois, plus fort avec ses étoiles. Un héros posté est occupé pour la guerre : il ne part
 // pas au combat ; un héros déjà parti ne peut pas être posté.
+// Le manoir fixe combien de héros travaillent en tout (placesParManoir : plus au manoir 6, V3-PA4).
+// Poster ou retirer un héros est un geste de la partie commune (joué chez le meneur, D14) ; la guerre est jointe par
+// son domaine, jamais importée (piège 43).
 // L'état est etat.ville.herosAuTravail : { idBatiment: uid } (une place de héros par bâtiment).
 
-import { emettre, lireDonnees, partieDe } from '../socle/noyau/noyau.js';
+import { emettre, gesteCommun, lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
 import { niveauDe } from './batiments.js';
 import { domaine } from './domaines.js';
-import { declarerMembresOccupes } from '../guerre/guerre.js';
 
 const ZONE = 'ville';
 
@@ -86,16 +88,33 @@ export function herosPostables(idBatiment) {
     .sort((a, b) => travailDuHeros(b) - travailDuHeros(a));
 }
 
-// Poste un héros dans ce bâtiment (le meilleur libre si uid manque). Renvoie faux si c'est impossible.
-export function posterUnHeros(idBatiment, uid = herosPostables(idBatiment)[0]) {
-  if (herosPosteA(idBatiment) || !uid || !herosPostables(idBatiment).includes(uid)) return false;
+// Combien de héros peuvent travailler en ville, selon le niveau du manoir.
+export function placesDeHeros() {
+  const manoir = niveauDe('manoir');
+  return Object.entries(reglages().placesParManoir)
+    .filter(([niveau]) => manoir >= Number(niveau))
+    .reduce((places, [, n]) => Math.max(places, n), 0);
+}
+
+export function nombreDeHerosAuTravail() {
+  return herosPostes().length;
+}
+
+// Pourquoi on ne peut pas poster de héros ici, en clair, ou null : toutes les places de la ville sont prises.
+export function raisonDeNePasPoster(idBatiment) {
+  if (herosPosteA(idBatiment) || nombreDeHerosAuTravail() < placesDeHeros()) return null;
+  return texte(ZONE, 'heros_au_travail.complet', { n: nombreDeHerosAuTravail(), max: placesDeHeros() });
+}
+
+function posterIci(idBatiment, choisi = null) {
+  const uid = choisi ?? herosPostables(idBatiment)[0];
+  if (herosPosteA(idBatiment) || !uid || raisonDeNePasPoster(idBatiment) || !herosPostables(idBatiment).includes(uid)) return false;
   postes()[idBatiment] = uid;
   emettre('heros_poste', { id: idBatiment, uid });
   return true;
 }
 
-// Retire le héros de ce bâtiment : il redevient libre pour se battre. Renvoie faux s'il n'y en a pas.
-export function retirerLeHeros(idBatiment) {
+function retirerIci(idBatiment) {
   const uid = herosPosteA(idBatiment);
   delete postes()[idBatiment];
   if (!uid) return false;
@@ -103,7 +122,22 @@ export function retirerLeHeros(idBatiment) {
   return true;
 }
 
-// Branché quand la guerre est déclarée : les héros postés sont occupés pour elle.
+const gestes = {
+  poster: gesteCommun('ville.posterUnHeros', posterIci, { unique: true, raison: (idBatiment) => raisonDeNePasPoster(idBatiment) }),
+  retirer: gesteCommun('ville.retirerLeHeros', retirerIci, { unique: true }),
+};
+
+// Poste un héros dans ce bâtiment (le meilleur libre si uid manque). Renvoie faux si c'est impossible.
+export function posterUnHeros(idBatiment, uid = herosPostables(idBatiment)[0]) {
+  return gestes.poster(idBatiment, uid);
+}
+
+// Retire le héros de ce bâtiment : il redevient libre pour se battre. Renvoie faux s'il n'y en a pas.
+export function retirerLeHeros(idBatiment) {
+  return gestes.retirer(idBatiment);
+}
+
+// Branché quand la guerre est déclarée (par son domaine) : les héros postés sont occupés pour elle.
 export function brancherLesHerosAuTravail() {
-  declarerMembresOccupes(herosPostes);
+  guerre()?.declarerMembresOccupes?.(herosPostes);
 }

@@ -11,6 +11,7 @@ import { imageDe } from '../effets/effets.js';
 import { attaquerLaCopie, blocDeDiplomatie } from '../../guerre/guerre.js';
 import { ficheDuBatiment, visuelAuNiveau } from './batiments.js';
 import { CLE_VISITE, CLE_VUE_VILLE, chargerUneImage, densite } from './jeu.js';
+import { styleDuTexte } from './textes.js';
 import { ecran } from './format.js';
 import { chargerLeBiome, dessinerLeSol, listeDesBiomes } from './biomes.js';
 import { chargerLeStyleDesScenes } from './sceneHtml.js';
@@ -96,9 +97,8 @@ export class SceneDeVisite extends Phaser.Scene {
   }
 
   etiquette(x, y, contenu) {
-    const { etiquettePx, couleurDuTexte, couleurDuContour } = reglages();
-    const { casePx } = reglages();
-    return this.add.text(x, y, contenu, { fontFamily: 'system-ui, sans-serif', fontStyle: 'bold', fontSize: `${etiquettePx}px`, color: couleurDuTexte, stroke: couleurDuContour, strokeThickness: 3, resolution: densite(), align: 'center', wordWrap: { width: casePx - 6 } }).setOrigin(0.5, 0);
+    const { etiquettePx, casePx } = reglages();
+    return this.add.text(x, y, contenu, { ...styleDuTexte('nom', etiquettePx), align: 'center', wordWrap: { width: casePx - 6 } }).setOrigin(0.5, 0);
   }
 
   dessinerLesBatiments() {

@@ -83,6 +83,11 @@
 
 /* ----- Onglet Jour : la série, le calendrier en 7 cases, les quêtes en cartes. ----- */
 .jour-titre { margin: calc(4 * var(--u)) 0; font-size: calc(18 * var(--ut)); font-weight: 900; }
+.jour-coffre { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FFF3C4; }
+.jour-coffre > .progres { flex: 1; min-width: calc(80 * var(--u)); }
+.jour-coffre-nom { font-size: calc(15 * var(--ut)); font-weight: 900; white-space: nowrap; }
+.jour-coffre-pret { background: #FFE08A; }
+.jour-coffre-ouvert { opacity: 0.75; }
 .jour-serie { padding: calc(8 * var(--u)) calc(12 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FFF3C4; }
 .jour-serie p { margin: 0; }
 .jour-serie-titre { font-size: calc(18 * var(--ut)); font-weight: 900; }
@@ -220,3 +225,26 @@
 .couronnement-regne { display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
 .couronnement-medaille { flex: none; width: calc(28 * var(--u)); height: calc(28 * var(--u)); object-fit: contain; }
 .lot-nom { font-size: calc(11 * var(--ut)); }
+
+/* La saison (V3, JB3 ; ongletSaison.js, fenetreDeSaison.js) : la couleur de sa faction (--saison-couleur), sa bannière
+   dessinée en code (un fanion à queue d'aronde bordé d'or), le prochain palier, les sources de points, les annonces. */
+#interface .quetes-onglet[data-onglet="saison"] { position: relative; }
+#interface .quetes-onglet[data-onglet="saison"]::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: calc(3 * var(--u)); height: calc(4 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--saison-couleur, transparent); }
+.saison-tete { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); border-left: calc(5 * var(--u)) solid var(--saison-couleur, #b5832a); border-radius: calc(8 * var(--u)); background: rgba(255, 248, 230, 0.45); }
+.saison-tete p { margin: 0; }
+.saison-prochain { font-size: calc(13 * var(--ut)); }
+.saison-banniere { display: grid; flex: none; justify-self: center; width: calc(34 * var(--u)); height: calc(46 * var(--u)); padding: calc(2 * var(--u)); background: linear-gradient(#f1d27a, #b5832a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.saison-banniere-tissu { display: grid; place-items: start center; padding-top: 16%; background: linear-gradient(rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.18)), var(--saison-couleur, #b5832a); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); color: #fff8e6; font-size: calc(16 * var(--ut)); font-weight: 900; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.saison-sources { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.saison-sources li { display: flex; gap: calc(4 * var(--u)); padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); background: rgba(255, 248, 230, 0.6); border: 1px solid var(--saison-couleur, #b5832a); font-size: calc(12 * var(--ut)); }
+.saison-annonce { display: grid; gap: calc(6 * var(--u)); text-align: center; justify-items: center; border-top: calc(5 * var(--u)) solid var(--saison-couleur, #b5832a); padding-top: calc(6 * var(--u)); }
+.saison-annonce p, .saison-annonce h2 { margin: 0; }
+.saison-annonce .saison-banniere { width: calc(48 * var(--u)); height: calc(64 * var(--u)); }
+.saison-annonce .saison-banniere-tissu { font-size: calc(22 * var(--ut)); }
+.saison-bannieres { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
+.saison-bannieres-liste { display: flex; gap: calc(4 * var(--u)); }
+
+/* La flamme de la série sur le bouton « Quêtes » (V3-JB2, F7) : en haut à gauche, la pastille étant à droite. */
+.serie-flamme { position: absolute; top: calc(-9 * var(--u)); left: calc(-6 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(11 * var(--u)); background: var(--clair); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900; line-height: 1; pointer-events: none; }
+.serie-flamme[hidden] { display: none; }
+.serie-flamme-feu { width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin: calc(3 * var(--u)) calc(2 * var(--u)) 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 60% 40%, #FFE08A 0 30%, var(--or) 45%, #D9534F 100%); }

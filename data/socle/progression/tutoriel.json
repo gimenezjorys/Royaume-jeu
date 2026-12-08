@@ -1,62 +1,50 @@
 {
-  "_note": "chapitres (phase 8, mission Jorys 9) : le tutoriel est montré en petits chapitres dans le carnet du mentor (nom du chapitre, chapitre n sur m, avancée dans le chapitre) ; chacun commence à l'étape debut, son nom est dialogues.fr.json, chapitre.<id>. Le tutoriel (phase 7, mission Jorys 1 ; document §3.9) : une étape à la fois, dans l'ordre. Les phrases sont dans dialogues.fr.json (clé de l'étape : dialogue). mentor : le héros qui guide (D1, recommandation A : le héros compagnon ; son nom est son texte de data/guerre, heros.<id>.nom) et son portrait. arrivee : les phrases de la scène d'ouverture. phraseDeReprise : ce que dit la première étape quand on rejoue. verificationSecondes : tous les combien de secondes de jeu l'étape en cours est relue (conditions, variantes). margeDuHaloPx : de combien le halo grandit quand il bat (px de la maquette) ; la boîte du mentor s'écarte s'il la toucherait à sa plus grande taille. fenetresSansMentor : les fenêtres que le tutoriel ne guide jamais (village partagé, messages, classement, compte, quêtes) : tant que l'une est ouverte, la boîte du mentor et le halo se retirent, et reviennent à sa fermeture. donsSiPasse : les étapes dont le don est fait aussi quand le joueur passe le tutoriel (s'il ne l'est pas déjà ; D8 : 10 gemmes dès le départ). Une étape : id ; dialogue ; cibles (ce que le halo et la flèche montrent : la première qu'on peut montrer maintenant ; une étape en plusieurs taps liste d'abord le dernier bouton à toucher, puis celui d'avant, enfin le bâtiment : le halo passe de l'un à l'autre ; bouton = sélecteur d'un élément de l'interface, offre = le bouton d'un groupe de l'écran des gemmes, batiment = emplacement de la carte, bulle = la bulle « prêt » d'un emplacement, quartier, poste = id ou type d'un poste de la pièce, groupe = un groupe d'ennemis en marche) ; valide (les événements qui la terminent, avec un filtre facultatif sur leurs données) ; suite (étape de parole : le bouton Suite la termine) ; attente (le joueur continue à jouer : la boîte se ferme, le bandeau de l'objectif revient) ; dejaFait (déjà fait dans cette partie : l'étape est passée, sauf quand on rejoue) ; sansObjet (rien à faire maintenant : toujours passée) ; enAvance (son événement compte même s'il arrive avant elle ; une liste de règles : seules celles-là comptent d'avance, comme la prise sur l'étagère, faite d'elle-même juste après « Mettre en rayon » quand la réserve touche une étagère) ; donne (ce que le mentor donne en arrivant à l'étape, une seule fois, jamais quand on rejoue : ressources, heros = un héros qui rejoint l'équipe, revele = un emplacement que l'histoire révèle avant le manoir) ; ferme (les panneaux à refermer en arrivant : noms de panneaux de l'interface, comme amelioration et infos, les fenêtres d'un bâtiment, ou tableau pour le tableau des commandes ; les boutons d'un bâtiment, sous lui sur la ville, s'en vont d'eux-mêmes à chaque étape) ; variantes (une autre phrase tant qu'une condition est vraie) ; quand (une autre phrase et d'autres cibles après un événement) ; fermeToujours (vrai : ferme vaut aussi en mode objectif ; l'étape qui révèle l'entrepôt referme la fenêtre du manoir pour que sa scène se voie) ; eteint (les flammes des remparts s'éteignent) ; nuit (les attaques de nuit sont permises à partir d'ici) ; ombre (faux : pas d'assombrissement) ; fleche (la flèche du halo : par défaut, oui pour une étape qui attend un geste, non pour une étape de parole) ; bandeau (vrai : le bandeau de l'objectif reste visible pendant l'étape). Phase 8 (mission Jorys 1) : toute étape qui a une cible a un valide ; une règle de valide peut être { touche: sélecteur } (un toucher sur cet élément de l'interface). modeObjectif.aPartirDe : la première étape du mode objectif (après le manoir 2) : la boîte se ferme par « D'accord », ou d'elle-même après lectureMs de lecture (sauf une étape de parole ; le halo reste ; le portrait du mentor la rappelle), le bandeau de l'objectif revient, pas d'ombre, pas de fenêtre refermée d'office (ferme ignoré). formeDesEtapes : la forme actuelle des étapes ; une partie sauvegardée avant (forme plus petite) et arrêtée sur une étape de etapesChangees reprend à l'étape suivante, sans rien redonner. donne.accelerateurs : { minutes: nombre } (Romain 3, provisoire). premieresFois : les bulles des premières rencontres (src/socle/progression/premieresFois.js) : ecartSecondes de jeu entre deux bulles, verificationSecondes (relecture des conditions), sourceDeLaVille (la source de recolte_faite d'une récolte ramassée depuis la ville) ; une bulle : id (phrase premiere.<id> de dialogues.fr.json ; parRessource : une par ressource de la barre, phrase premiere.ressource.<idRessource>, {id} dans la cible), quand (événements qui la déclenchent, filtre, hausse : variation positive), si (conditions relues : bulle, groupe, fenetre, jourMin, nuit, debloque, niveauMax, affiche = sélecteur d'un élément affiché), cible (comme une étape), valide (ce qui la ferme, en plus du toucher d'une cible bouton), montrer (un bouton « Montre-moi »), etapes (étapes du tutoriel qui disent déjà la même chose : la bulle compte comme dite). Conditions : niveau { batiment, min }, interieur (id d'un bâtiment, vrai ou faux), zoneLiberee (id), combat (vrai ou faux), attaque (annoncee : annoncée ou en cours ; enCours ; aucune), sansFenetre (nom d'une fenêtre qui n'est pas celle du dessus). D16 (décidée le 21 novembre 2026) : les gemmes sont proposées, jamais imposées : chaque étape qui finit un chantier passe aussi quand il finit tout seul ; D8 (recommandation B, P7) : 10 gemmes dès l'accueil du mentor, 20 à l'étape gemmes, qui dit pourquoi ; D4 : un combat perdu se recommence sans rien perdre. Phase 8, mission Jorys 5 (le début de l'histoire) : les premières étapes jouent des plans sur la ville ; scene : { joueur (l'arrêt de la route où se tient le personnage), aubin ('bord' ou 'suit'), bandes (celles encore sur la route), degage (part de la route sortie du brouillard), marcher (l'arrêt où il va : l'étape se termine à l'arrivée) }, barres cachées pendant les étapes à scène ; combat : une bande d'apprentissage (data/guerre, clé apprentissage), lancée à l'étape et relancée après une défaite ; nommer : la carte du nom du royaume (royaume : propositions, le nombre de noms proposés royaume.proposition.<n> ; longueurMax du nom) ; une étape sans dialogue n'ouvre pas la boîte (la marche) ; une réaction (quand) peut mettre le combat en pause (pause), se fermer par « D'accord » (daccord) et ne venir qu'une fois par étape (uneFois) ; la réaction est effacée quand le combat d'apprentissage est relancé ; conditions libre (bâtiment pas ou plus occupé) et royaumeNomme ; donne.revele peut être une liste. V1, mission B2 (la prise en main) : verrou (vrai : tant que l'étape guide, rien d'autre ne répond au doigt que ses cibles, la boîte du mentor et ce qu'elles ouvrent ; sur la carte, seul le bâtiment visé répond, dans un rayon de devoilement.verrouRayonPx) ; ouvre (l'id d'un bâtiment : ses boutons restent ouverts sous lui en arrivant à l'étape, touchés à l'étape d'avant) ; l'étape voir_double montre la pastille « Toi : × n » (.toi-double) ; ce que l'interface montre se dévoile à son étape (equilibrage.json, devoilement).",
+  "_note": "chapitres (phase 8, mission Jorys 9) : le tutoriel est montré en petits chapitres dans le carnet du mentor (nom du chapitre, chapitre n sur m, avancée dans le chapitre) ; chacun commence à l'étape debut, son nom est dialogues.fr.json, chapitre.<id>. Le tutoriel (phase 7, mission Jorys 1 ; document §3.9) : une étape à la fois, dans l'ordre. Les phrases sont dans dialogues.fr.json (clé de l'étape : dialogue). mentor : le héros qui guide (D1, recommandation A : le héros compagnon ; son nom est son texte de data/guerre, heros.<id>.nom) et son portrait. arrivee : la scène d'ouverture (V3-JB7 : lignes, une seule phrase ; image, foyers, dureeMs, toucherApresMs : voir src/socle/interface/arrivee.js). etapesRemplacees (V3-JB7) : une étape de l'ancienne route qui n'existe plus → l'étape où une partie arrêtée là reprend (src/socle/progression/debut.js). fin (V3-JB7) : carteMs, le temps réel où l'étape monde montre la carte du monde ; jourDuCalendrier, le jour du calendrier dont l'étape fin annonce la récompense ({demain}). phraseDeReprise : ce que dit la première étape quand on rejoue. verificationSecondes : tous les combien de secondes de jeu l'étape en cours est relue (conditions, variantes). margeDuHaloPx : de combien le halo grandit quand il bat (px de la maquette) ; la boîte du mentor s'écarte s'il la toucherait à sa plus grande taille. fenetresGuidees (V3, mission JB1) : les seules fenêtres devant lesquelles le mentor reste, quand l'étape en cours y montre quelque chose (un bouton, une offre de l'écran des gemmes) ; devant toute autre fenêtre, la boîte du mentor et le halo se retirent, et reviennent à sa fermeture. donsSiPasse : les étapes dont le don est fait aussi quand le joueur passe le tutoriel (s'il ne l'est pas déjà ; D8 : 10 gemmes dès le départ). Une étape : id ; dialogue ; cibles (ce que le halo et la flèche montrent : la première qu'on peut montrer maintenant ; une étape en plusieurs taps liste d'abord le dernier bouton à toucher, puis celui d'avant, enfin le bâtiment : le halo passe de l'un à l'autre ; bouton = sélecteur d'un élément de l'interface, offre = le bouton d'un groupe de l'écran des gemmes, batiment = emplacement de la carte, bulle = la bulle « prêt » d'un emplacement, quartier, poste = id ou type d'un poste de la pièce, groupe = un groupe d'ennemis en marche) ; valide (les événements qui la terminent, avec un filtre facultatif sur leurs données) ; suite (étape de parole : le bouton Suite la termine) ; attente (le joueur continue à jouer : la boîte se ferme, le bandeau de l'objectif revient) ; dejaFait (déjà fait dans cette partie : l'étape est passée, sauf quand on rejoue) ; sansObjet (rien à faire maintenant : toujours passée) ; enAvance (son événement compte même s'il arrive avant elle ; une liste de règles : seules celles-là comptent d'avance, comme la prise sur l'étagère, faite d'elle-même juste après « Mettre en rayon » quand la réserve touche une étagère) ; donne (ce que le mentor donne en arrivant à l'étape, une seule fois, jamais quand on rejoue : ressources, heros = un héros qui rejoint l'équipe, revele = un emplacement que l'histoire révèle avant le manoir) ; ferme (les panneaux à refermer en arrivant : noms de panneaux de l'interface, comme amelioration et infos, les fenêtres d'un bâtiment, ou tableau pour le tableau des commandes ; les boutons d'un bâtiment, sous lui sur la ville, s'en vont d'eux-mêmes à chaque étape) ; variantes (une autre phrase tant qu'une condition est vraie) ; quand (une autre phrase et d'autres cibles après un événement) ; fermeToujours (vrai : ferme vaut aussi en mode objectif ; l'étape qui révèle l'entrepôt referme la fenêtre du manoir pour que sa scène se voie) ; eteint (les flammes des remparts s'éteignent) ; nuit (les attaques de nuit sont permises à partir d'ici) ; ombre (faux : pas d'assombrissement) ; fleche (la flèche du halo : par défaut, oui pour une étape qui attend un geste, non pour une étape de parole) ; bandeau (vrai : le bandeau de l'objectif reste visible pendant l'étape). Phase 8 (mission Jorys 1) : toute étape qui a une cible a un valide ; une règle de valide peut être { touche: sélecteur } (un toucher sur cet élément de l'interface). modeObjectif.aPartirDe : la première étape du mode objectif (après le manoir 2) : la boîte se ferme par « D'accord », ou d'elle-même après lectureMs de lecture (sauf une étape de parole ; le halo reste ; le portrait du mentor la rappelle), le bandeau de l'objectif revient, pas d'ombre, pas de fenêtre refermée d'office (ferme ignoré). formeDesEtapes : la forme actuelle des étapes ; une partie sauvegardée avant la forme formeDesEtapesChangees et arrêtée sur une étape de etapesChangees reprend à l'étape suivante, sans rien redonner. reprises (V3, JB1) : une partie d'avant arrêtée sur une étape retirée ou déplacée reprend à l'étape donnée. premiereNuit (V3, JB1 ; nuitDuTutoriel.js) : à l'étape amenerLaNuit, les attaquants (faction) sont choisis d'avance ; après apresSecondes de ville libre, le mentor annonce la nuit (variante nuitAnnoncee) et le temps passe à la vitesse donnée jusqu'au lancement de l'attaque (provisoire). donne.accelerateurs : { minutes: nombre } (Romain 3, provisoire). premieresFois : les bulles des premières rencontres (src/socle/progression/premieresFois.js) : ecartSecondes (temps réel, V3 JB1 : une par minute au plus) entre deux bulles, verificationSecondes (relecture des conditions), sourceDeLaVille (la source de recolte_faite d'une récolte ramassée depuis la ville) ; une bulle : id (phrase premiere.<id> de dialogues.fr.json ; parRessource : une par ressource de la barre, phrase premiere.ressource.<idRessource>, {id} dans la cible), quand (événements qui la déclenchent, filtre, hausse : variation positive), si (conditions relues : bulle, groupe, fenetre, jourMin, nuit, debloque, niveauMax, affiche = sélecteur d'un élément affiché), cible (comme une étape), valide (ce qui la ferme, en plus du toucher d'une cible bouton), montrer (un bouton « Montre-moi »), etapes (étapes du tutoriel qui disent déjà la même chose : la bulle compte comme dite), enAttaque (elle parle pendant une attaque ; les autres attendent qu'elle soit finie), surLaCarte (elle parle sur la carte du monde ; les autres attendent le retour en ville). Conditions : niveau { batiment, min }, interieur (id d'un bâtiment, vrai ou faux), zoneLiberee (id), combat (vrai ou faux), attaque (annoncee : annoncée ou en cours ; enCours ; aucune), sansFenetre (nom d'une fenêtre qui n'est pas celle du dessus). D16 (décidée le 21 novembre 2026) : les gemmes sont proposées, jamais imposées : chaque étape qui finit un chantier passe aussi quand il finit tout seul ; D8 (recommandation B, P7) : 10 gemmes dès l'accueil du mentor, 20 à l'étape gemmes, qui dit pourquoi ; D4 : un combat perdu se recommence sans rien perdre. Phase 8, mission Jorys 5 (le début de l'histoire) : les premières étapes jouent des plans sur la ville ; scene : { joueur (l'arrêt de la route où se tient le personnage), aubin ('bord' ou 'suit'), bandes (celles encore sur la route), degage (part de la route sortie du brouillard), marcher (l'arrêt où il va : l'étape se termine à l'arrivée) }, barres cachées pendant les étapes à scène ; combat : une bande d'apprentissage (data/guerre, clé apprentissage), lancée à l'étape et relancée après une défaite (V3-JB7 : une seule bande, que le joueur mène, son ultime prêt au premier coup) ; nommer : la carte du nom du royaume, proposée une fois le manoir libéré (V3-JB7, étape chez_toi) (royaume : propositions, le nombre de noms proposés royaume.proposition.<n> ; longueurMax du nom) ; une étape sans dialogue n'ouvre pas la boîte (la marche) ; une réaction (quand) peut mettre le combat en pause (pause), se fermer par « D'accord » (daccord) et ne venir qu'une fois par étape (uneFois) ; la réaction est effacée quand le combat d'apprentissage est relancé ; conditions libre (bâtiment pas ou plus occupé) et royaumeNomme ; donne.revele peut être une liste. V1, mission B2 (la prise en main) : verrou (vrai : tant que l'étape guide, rien d'autre ne répond au doigt que ses cibles, la boîte du mentor et ce qu'elles ouvrent ; sur la carte, seul le bâtiment visé répond, dans un rayon de devoilement.verrouRayonPx) ; ouvre (l'id d'un bâtiment : ses boutons restent ouverts sous lui en arrivant à l'étape, touchés à l'étape d'avant) ; l'étape voir_double montre la pastille « Toi : × n » (.toi-double) ; ce que l'interface montre se dévoile à son étape (equilibrage.json, devoilement).",
   "mentor": { "heros": "compagnon", "portrait": "assets/guerre/personnages/heros-compagnon-portrait.webp" },
-  "arrivee": { "lignes": ["arrivee.1", "arrivee.2", "arrivee.3"] },
+  "arrivee": { "lignes": ["arrivee.1"], "image": true, "dureeMs": 5000, "toucherApresMs": 500, "foyers": [[0.17, 0.83, 0.1], [0.3, 0.38, 0.07], [0.52, 0.3, 0.09], [0.83, 0.8, 0.11], [0.7, 0.5, 0.06]] },
   "phraseDeReprise": "tutoriel.rejoue",
-  "formeDesEtapes": 3,
+  "formeDesEtapes": 4,
+  "reprises": { "finir_ferme": "entrer_ferme", "nuit_compteur": "nuit_groupes", "carnet": "commande", "gemmes": "commande" },
+  "formeDesEtapesChangees": 3,
   "etapesChangees": ["bienvenue", "carnet", "entrepot_revele", "fin", "entrer_ferme", "gemmes", "ameliorer_ferme", "finir_ferme"],
+  "premiereNuit": { "apresSecondes": 15, "faction": "pillards", "vitesse": 30 },
   "modeObjectif": { "aPartirDe": "entrepot_revele", "lectureMs": 9000 },
   "verificationSecondes": 0.3,
   "margeDuHaloPx": 10,
   "royaume": { "propositions": 5, "longueurMax": 24 },
-  "fenetresSansMentor": ["village", "messages_village", "classement", "compte", "choix_de_partie", "parametres", "nouvelle_partie", "quetes", "absence", "trophees", "chantiers", "colporteur"],
+  "fenetresGuidees": ["amelioration", "gemmes", "tableau", "quetes", "liberer_zone", "intercepter_groupe", "rapport_de_combat"],
+  "etapesRemplacees": { "royaume": "route_bande1", "rudiments": "route_bande1", "bande1": "demo", "route_bande2": "route_manoir", "bande2": "route_manoir", "combat2": "route_manoir", "apres_combat2": "route_manoir", "nettoyer_manoir": "chez_toi" },
+  "fin": { "carteMs": 5000, "jourDuCalendrier": 2 },
   "donsSiPasse": ["bienvenue"],
-  "chapitres": [{"id": "route", "debut": "route_arrivee"}, {"id": "manoir", "debut": "route_manoir"}, {"id": "ferme", "debut": "toucher_ferme"}, {"id": "magasin", "debut": "entrer_magasin"}, {"id": "ameliorer", "debut": "gemmes"}, {"id": "defendre", "debut": "entrepot_revele"}],
+  "chapitres": [{"id": "route", "debut": "route_arrivee"}, {"id": "manoir", "debut": "route_manoir"}, {"id": "ferme", "debut": "toucher_ferme"}, {"id": "magasin", "debut": "entrer_magasin"}, {"id": "ameliorer", "debut": "commande"}, {"id": "defendre", "debut": "entrepot_revele"}],
   "etapes": [
-    { "id": "route_arrivee", "scene": { "joueur": "depart", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45, "marcher": "aubin" } },
-    { "id": "aubin", "dialogue": "histoire.aubin", "suite": true, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
-    { "id": "royaume", "nommer": true, "sansObjet": { "royaumeNomme": true }, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
-    { "id": "rudiments", "dialogue": "histoire.rudiments", "suite": true, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
-    { "id": "route_bande1", "scene": { "joueur": "aubin", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45, "marcher": "bande1" } },
-    { "id": "bande1", "dialogue": "histoire.bande1", "suite": true, "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45 } },
+    { "id": "route_arrivee", "scene": { "joueur": "depart", "aubin": "bord", "bandes": ["bande1"], "degage": 0.6, "marcher": "aubin" } },
+    { "id": "aubin", "dialogue": "histoire.aubin", "suite": true, "scene": { "joueur": "aubin", "aubin": "bord", "bandes": ["bande1"], "degage": 0.6 } },
+    { "id": "route_bande1", "scene": { "joueur": "aubin", "aubin": "suit", "bandes": ["bande1"], "degage": 0.6, "marcher": "bande1" } },
     {
-      "id": "demo", "combat": "bande1", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande1", "bande2"], "degage": 0.45 },
-      "valide": [{ "evenement": "combat_termine", "filtre": { "issue": "victoire" } }],
+      "id": "demo", "combat": "bande1", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande1"], "degage": 0.6 },
+      "valide": [{ "evenement": "combat_termine", "filtre": { "sorte": "apprentissage", "issue": "victoire" } }],
       "quand": [
-        { "evenement": "combat_commence", "uneFois": true, "dialogue": "histoire.demo.vie", "cibles": [{ "bouton": ".combat-carte .combat-vie" }], "pause": true, "daccord": true },
-        { "evenement": "capacite_lancee", "uneFois": true, "dialogue": "histoire.demo.competence", "cibles": [{ "bouton": ".combat-carte .combat-competence" }], "pause": true, "daccord": true },
-        { "evenement": "ultime_lance", "uneFois": true, "dialogue": "histoire.demo.ultime", "cibles": [{ "bouton": ".combat-carte .combat-ultime" }], "pause": true, "daccord": true },
-        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] },
-        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] }
+        { "evenement": "ultime_pret", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.demo.ultime", "cibles": [{ "bouton": ".combat-carte[data-uid=\"personnage\"] .combat-ultime" }], "pause": true },
+        { "evenement": "ultime_lance", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.demo.bravo" },
+        { "evenement": "combat_termine", "filtre": { "sorte": "apprentissage", "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] },
+        { "evenement": "combat_termine", "filtre": { "sorte": "apprentissage", "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] }
       ]
     },
-    { "id": "apres_demo", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande2"], "degage": 0.45 } },
-    { "id": "route_bande2", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75, "marcher": "bande2" } },
-    { "id": "bande2", "dialogue": "histoire.bande2", "suite": true, "scene": { "joueur": "bande2", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75 } },
-    {
-      "id": "combat2", "combat": "bande2", "scene": { "joueur": "bande2", "aubin": "suit", "bandes": ["bande2"], "degage": 0.75 },
-      "valide": [{ "evenement": "combat_termine", "filtre": { "issue": "victoire" } }],
-      "quand": [
-        { "evenement": "ultime_pret", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.combat2.ultime", "cibles": [{ "bouton": ".combat-carte[data-uid=\"personnage\"] .combat-ultime" }], "pause": true },
-        { "evenement": "ultime_lance", "uneFois": true, "filtre": { "uid": "personnage" }, "dialogue": "histoire.combat2.bravo", "daccord": true },
-        { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] },
-        { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }] }
-      ]
-    },
-    { "id": "apres_combat2", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "bande2", "aubin": "suit", "bandes": [], "degage": 0.75 } },
-    { "id": "route_manoir", "scene": { "joueur": "bande2", "aubin": "suit", "bandes": [], "degage": 1, "marcher": "manoir" } },
+    { "id": "apres_demo", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "bande1", "aubin": "suit", "bandes": [], "degage": 0.6 } },
+    { "id": "route_manoir", "scene": { "joueur": "bande1", "aubin": "suit", "bandes": [], "degage": 1, "marcher": "manoir" } },
     {
       "id": "manoir_occupe", "dialogue": "histoire.manoir", "sansObjet": { "libre": "manoir" }, "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 },
       "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }],
       "valide": [{ "evenement": "batiment_libere", "filtre": { "id": "manoir" } }],
       "quand": [
-        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }] },
+        { "evenement": "combat_commence", "dialogue": "histoire.manoir.combat", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".liberation-combattre" }, { "batiment": "manoir" }] }
       ]
     },
     { "id": "apres_manoir", "sansObjet": { "combat": false }, "cibles": [{ "bouton": ".combat-continuer" }], "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 } },
-    { "id": "nettoyer_manoir", "dialogue": "histoire.nettoyer", "suite": true, "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 } },
+    { "id": "chez_toi", "nommer": true, "sansObjet": { "royaumeNomme": true }, "scene": { "joueur": "manoir", "aubin": "suit", "bandes": [], "degage": 1 } },
     { "id": "bienvenue", "dialogue": "tutoriel.bienvenue", "suite": true, "donne": { "gemme": 10, "or": 25, "revele": ["ferme", "magasin"] } },
     {
       "id": "toucher_ferme", "dialogue": "tutoriel.toucher_ferme", "eteint": true, "verrou": true,
@@ -68,12 +56,6 @@
       "dejaFait": { "niveau": { "batiment": "ferme", "min": 2 } },
       "cibles": [{ "bouton": ".amelioration[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "batiment": "ferme" }],
       "valide": [{ "evenement": "chantier_lance", "filtre": { "id": "ferme" } }]
-    },
-    {
-      "id": "finir_ferme", "dialogue": "tutoriel.finir_ferme", "verrou": true,
-      "dejaFait": { "niveau": { "batiment": "ferme", "min": 2 } },
-      "cibles": [{ "offre": "chantiers" }, { "bouton": ".amelioration[data-batiment=\"ferme\"] [data-action=\"finir\"]" }, { "bouton": ".actions[data-batiment=\"ferme\"] [data-action=\"ameliorer\"]" }, { "batiment": "ferme" }],
-      "valide": [{ "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "ferme" } }]
     },
     {
       "id": "entrer_ferme", "dialogue": "tutoriel.entrer_ferme", "ferme": ["gemmes", "amelioration", "infos"],
@@ -138,12 +120,6 @@
       "valide": [{ "evenement": "interieur_ferme", "filtre": { "id": "magasin" } }]
     },
     {
-      "id": "carnet", "dialogue": "tutoriel.carnet", "bandeau": true, "ombre": false,
-      "cibles": [{ "bouton": "#interface > .carnet" }],
-      "valide": [{ "touche": "#interface > .carnet" }, { "touche": ".barre-bas [data-bouton=\"quetes\"]" }, { "evenement": "fenetre_fermee", "filtre": { "nom": "quetes" } }]
-    },
-    { "id": "gemmes", "dialogue": "tutoriel.gemmes", "suite": true, "donne": { "gemme": 20, "accelerateurs": { "1": 2 } } },
-    {
       "id": "commande", "dialogue": "tutoriel.commande", "enAvance": true, "ferme": ["gemmes", "amelioration", "infos"], "donne": { "ble": 20, "pierre": 30, "bois": 30, "revele": "tableau_des_commandes" },
       "cibles": [{ "bouton": ".tableau-livrer" }, { "batiment": "tableau_des_commandes" }],
       "valide": [{ "evenement": "commande_remplie" }]
@@ -155,10 +131,18 @@
       "valide": [{ "evenement": "chantier_lance", "filtre": { "id": "magasin" } }]
     },
     {
-      "id": "finir_magasin", "dialogue": "tutoriel.finir_magasin",
+      "id": "carnet", "dialogue": "tutoriel.carnet", "bandeau": true, "ombre": false,
+      "variantes": [{ "si": { "fenetre": "quetes" }, "dialogue": "tutoriel.carnet_fermer" }],
+      "cibles": [{ "bouton": ".fenetre[data-panneau=\"quetes\"] .fenetre-croix" }, { "bouton": "#interface > .carnet" }],
+      "valide": [{ "touche": "#interface > .carnet :is(.carnet-corps, .carnet-pastille)" }, { "evenement": "fenetre_fermee", "filtre": { "nom": "quetes" } }]
+    },
+    { "id": "gemmes", "dialogue": "tutoriel.gemmes", "suite": true, "donne": { "gemme": 20, "accelerateurs": { "1": 2 } } },
+    { "id": "gemmes_regle", "dialogue": "tutoriel.gemmes_regle", "suite": true },
+    {
+      "id": "finir_magasin", "dialogue": "tutoriel.finir_magasin", "ombre": false,
       "dejaFait": { "niveau": { "batiment": "magasin", "min": 2 } },
-      "cibles": [{ "offre": "chantiers" }, { "bouton": ".amelioration[data-batiment=\"magasin\"] [data-action=\"finir\"]" }, { "bouton": ".actions[data-batiment=\"magasin\"] [data-action=\"ameliorer\"]" }, { "batiment": "magasin" }],
-      "valide": [{ "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "magasin" } }]
+      "cibles": [{ "batiment": "magasin" }],
+      "valide": [{ "evenement": "batiment_ameliore", "filtre": { "id": "magasin" } }, { "evenement": "gemmes_depensees", "filtre": { "groupe": "chantiers" } }]
     },
     {
       "id": "ameliorer_manoir", "dialogue": "tutoriel.ameliorer_manoir", "enAvance": true, "ferme": ["gemmes", "amelioration", "infos"], "donne": { "or": 60 },
@@ -177,7 +161,7 @@
       "cibles": [{ "bouton": ".liberation-accueillir" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }],
       "valide": [{ "evenement": "batiment_libere", "filtre": { "id": "entrepot" } }, { "evenement": "actions_ouvertes", "filtre": { "id": "entrepot" } }, { "evenement": "renovation_etape", "filtre": { "id": "entrepot" } }, { "evenement": "batiment_ameliore", "filtre": { "id": "entrepot" } }],
       "quand": [
-        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_commence", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "entrepot" }] }
       ]
@@ -188,7 +172,7 @@
       "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }],
       "valide": [{ "evenement": "zone_liberee", "filtre": { "zone": "vie" } }],
       "quand": [
-        { "evenement": "combat_commence", "dialogue": "tutoriel.combat.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_commence", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.combat.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "batiment": "logements" }, { "quartier": "vie" }] }
       ]
@@ -199,22 +183,17 @@
       "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }]
     },
     {
-      "id": "nuit_attente", "dialogue": "tutoriel.nuit_attente", "attente": true, "nuit": true,
-      "sansObjet": { "attaque": "annoncee" },
-      "valide": [{ "evenement": "attaque_annoncee" }, { "evenement": "attaque_lancee" }]
-    },
-    {
-      "id": "nuit_compteur", "dialogue": "tutoriel.nuit_compteur", "nuit": true, "ombre": false,
+      "id": "nuit_attente", "dialogue": "tutoriel.nuit_attente", "attente": true, "nuit": true, "amenerLaNuit": true,
+      "variantes": [{ "si": { "nuitAnnoncee": true }, "dialogue": "tutoriel.nuit_annonce" }],
       "sansObjet": { "attaque": "enCours" },
-      "cibles": [{ "bouton": "#interface > .alerte" }],
-      "valide": [{ "evenement": "attaque_lancee" }, { "evenement": "attaque_terminee" }]
+      "valide": [{ "evenement": "attaque_lancee" }]
     },
     {
       "id": "nuit_groupes", "dialogue": "tutoriel.nuit_groupes", "nuit": true, "ombre": false,
       "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }],
       "valide": [{ "evenement": "groupe_arrete" }, { "evenement": "attaque_terminee" }],
       "quand": [
-        { "evenement": "combat_commence", "dialogue": "tutoriel.nuit.capacites", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
+        { "evenement": "combat_commence", "cibles": [{ "bouton": ".combat-combattre" }, { "bouton": ".combat-competence" }, { "bouton": ".scene-boutons .scene-bouton" }] },
         { "evenement": "combat_termine", "filtre": { "issue": "defaite" }, "dialogue": "tutoriel.nuit.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }] },
         { "evenement": "combat_termine", "filtre": { "issue": "fuite" }, "dialogue": "tutoriel.nuit.perdu", "cibles": [{ "bouton": ".combat-continuer" }, { "bouton": ".scene-resultat .scene-bouton" }, { "bouton": ".liberation-combattre" }, { "groupe": true }] }
       ]
@@ -237,13 +216,17 @@
       "valide": [{ "evenement": "fenetre_fermee", "filtre": { "nom": "rapport_de_combat" } }]
     },
     {
+      "id": "monde", "dialogue": "tutoriel.monde", "nuit": true, "ombre": false, "fleche": false,
+      "valide": [{ "evenement": "monde_montre" }]
+    },
+    {
       "id": "fin", "dialogue": "tutoriel.fin", "suite": true, "fleche": true, "nuit": true,
       "cibles": [{ "bouton": ".aide-bouton" }],
       "valide": [{ "touche": ".aide-bouton" }, { "touche": "#interface > .dialogue .dialogue-portrait" }]
     }
   ],
   "premieresFois": {
-    "ecartSecondes": 6,
+    "ecartSecondes": 60,
     "verificationSecondes": 0.5,
     "sourceDeLaVille": "reserve",
     "bulles": [
@@ -254,16 +237,16 @@
       { "id": "habitants", "quand": [{ "evenement": "villageois_arrive" }], "cible": { "bouton": ".compteur-habitants" } },
       { "id": "tout_ramasser", "si": { "affiche": ".ville-tout-ramasser" }, "cible": { "bouton": ".ville-tout-ramasser" } },
       { "id": "heros", "si": { "fenetre": "liberer_zone" }, "cible": { "bouton": ".liberation-equipe" }, "valide": [{ "touche": ".liberation-combattre" }, { "touche": ".liberation-plus-tard" }, { "touche": ".liberation-accueillir" }, { "touche": ".liberation-membre" }] },
-      { "id": "pillage", "quand": [{ "evenement": "attaque_annoncee" }], "cible": { "bouton": "#interface > .alerte" }, "valide": [{ "evenement": "attaque_lancee" }] },
+      { "id": "pillage", "enAttaque": true, "quand": [{ "evenement": "attaque_annoncee" }], "cible": { "bouton": "#interface > .alerte" }, "valide": [{ "evenement": "attaque_lancee" }], "etapes": ["nuit_attente"] },
       { "id": "competence", "enCombat": true, "quand": [{ "evenement": "competence_prete" }], "cible": { "bouton": ".combat-carte .combat-competence:not(:disabled)" }, "valide": [{ "evenement": "capacite_lancee" }, { "evenement": "combat_termine" }] },
       { "id": "ultime", "enCombat": true, "quand": [{ "evenement": "ultime_pret" }], "cible": { "bouton": ".combat-carte .combat-ultime.combat-pleine" }, "valide": [{ "evenement": "ultime_lance" }, { "evenement": "combat_termine" }] },
-      { "id": "groupe", "si": { "groupe": true }, "cible": { "groupe": true }, "valide": [{ "evenement": "groupe_touche" }, { "evenement": "attaque_terminee" }], "etapes": ["nuit_groupes", "fin_de_nuit"] },
+      { "id": "groupe", "enAttaque": true, "si": { "groupe": true }, "cible": { "groupe": true }, "valide": [{ "evenement": "groupe_touche" }, { "evenement": "attaque_terminee" }], "etapes": ["nuit_attente", "nuit_groupes", "fin_de_nuit"] },
       { "id": "armee", "quand": [{ "evenement": "combat_termine", "filtre": { "issue": "defaite" } }, { "evenement": "batiment_renove", "filtre": { "id": "taverne" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"heros\"]" } },
       { "id": "jour_nuit", "quand": [{ "evenement": "jour_commence" }] },
       { "id": "devoile.heros", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "heros" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"heros\"]" } },
       { "id": "devoile.habitants", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "habitants" } }], "cible": { "bouton": ".barre-haut .compteur-habitants" } },
       { "id": "devoile.carte", "quand": [{ "evenement": "systeme_devoile", "filtre": { "id": "carte" } }], "cible": { "bouton": ".barre-bas [data-bouton=\"carte\"]" } },
-      { "id": "monde", "quand": [{ "evenement": "carte_du_monde_ouverte" }] },
+      { "id": "monde", "surLaCarte": true, "quand": [{ "evenement": "carte_du_monde_ouverte" }], "etapes": ["monde"] },
       { "id": "lieu", "si": { "fenetre": "lieu" } },
       { "id": "chantiers", "si": { "affiche": ".chantiers-bouton" }, "cible": { "bouton": ".chantiers-bouton" } },
       { "id": "gerants", "si": { "fenetre": "gerants" } },

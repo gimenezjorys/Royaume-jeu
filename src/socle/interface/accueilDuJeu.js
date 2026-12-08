@@ -1,6 +1,6 @@
 // La page d'accueil du jeu (phase 8, mission Paulin 1, faite à la demande de Jorys ; retours T1, T6). À chaque ouverture,
 // après la fenêtre de connexion (joueur sans compte), une page plein écran sur le sol peint, avec le manoir :
-// - Continuer (ou Commencer, s'il n'y a pas encore de partie) ; Nouvelle partie ; Charger une partie ;
+// - Continuer (ou Jouer, s'il n'y a pas encore de partie) ; Nouvelle partie ; Charger une partie ;
 // - Solo ou Multijoueur : Multijoueur lance la partie et ouvre le village partagé (qui propose de se connecter) ;
 // - le compte : connecté (pseudo, Se déconnecter, Changer de compte) ou non (Se connecter, Créer un compte) ;
 // - Paramètres (parametres.js).
@@ -14,8 +14,11 @@
 // Phase 9 (mission Paulin 9-1) : Multijoueur ouvre son panneau (multijoueur.js) : Créer une partie commune, Rejoindre une
 // partie, ou Village des joueurs (l'ancien choix : le village partagé après la partie). Un emplacement qui tient une
 // partie commune porte son code ; l'avis d'une partie commune qui n'a pas pu s'ouvrir s'affiche sous le titre.
+// V3-PA3 (décision 2 : un seul « Jouer ») : un seul gros bouton, Jouer (sans partie) ou Continuer ; Solo et
+// Multijoueur, Nouvelle partie, Charger et le compte passent derrière « Autres choix », replié. Sur un portail, à la
+// première visite (aucune partie), il n'y a pas d'accueil du tout : demarrage.js lance le jeu (accueilAPasser).
 
-import { ecouter, effacerLEmplacement, emplacementEnCours, lireDonnees, noterLeDernierJoue, partiesEnLigne, pseudoConnecte, resumeDeLaPartie, resumesDesEmplacements, serveurConnu, texte } from '../noyau/noyau.js';
+import { ecouter, effacerLEmplacement, emplacementEnCours, lireDonnees, noterLeDernierJoue, partiesEnLigne, pseudoConnecte, resumeDeLaPartie, resumesDesEmplacements, serveurConnu, surUnPortail, texte } from '../noyau/noyau.js';
 import { changerDeCompte, connecterDepuisLAccueil, seDeconnecterDuJeu } from './compte.js';
 import { creer } from './elements.js';
 import { creerLaSceneDAccueil } from './sceneDAccueil.js';
@@ -199,9 +202,9 @@ function choixDuMode() {
   return { solo, multi, element: creer('div.accueil-mode', {}, [solo, multi]) };
 }
 
-// Le gros bouton : Continuer (avec le nom du royaume et le jour de la partie en cours), ou Commencer.
+// Le gros bouton : Continuer (avec le nom du royaume et le jour de la partie en cours), ou Jouer.
 function boutonPrincipal(partieExiste) {
-  const principal = bouton('accueil-principal', texte(ZONE, partieExiste ? 'accueil.continuer' : 'accueil.commencer'), null);
+  const principal = bouton('accueil-principal', texte(ZONE, partieExiste ? 'accueil.continuer' : 'accueil.jouer'), null);
   if (!partieExiste) return principal;
   const resume = resumeDeLaPartie();
   principal.append(creer('span.accueil-resume', { texte: texte(ZONE, 'accueil.resume', { royaume: nomDuRoyaume(resume), jour: resume.jour }) }));
@@ -214,29 +217,50 @@ function sousTitre(avis) {
   return creer('p.accueil-avis', { role: 'status', texte: texteDuRefus(avis.raison, { createur: avis.createur ?? '' }) });
 }
 
+// « Autres choix » : un petit bouton qui déplie le reste (mode, Nouvelle partie s'il y a déjà une partie, Charger, compte).
+function autresChoix(partieExiste, mode) {
+  const nouvelle = partieExiste ? bouton('secondaire.accueil-secondaire.accueil-nouvelle', texte(ZONE, 'accueil.nouvelle'), null) : null;
+  const charger = bouton('secondaire.accueil-secondaire.accueil-charger', texte(ZONE, 'accueil.charger'), null);
+  const compte = creer('div.accueil-compte');
+  remplirLeCompte(compte);
+  const bloc = creer('div.accueil-autres', {}, [mode.element, creer('div.accueil-ligne', {}, [nouvelle, charger]), compte]);
+  const deplier = creer('button.accueil-autres-bouton', { type: 'button', 'aria-expanded': 'false', texte: texte(ZONE, 'accueil.autres') });
+  const montrer = (ouvert) => {
+    bloc.hidden = !ouvert;
+    deplier.setAttribute('aria-expanded', String(ouvert));
+    deplier.textContent = texte(ZONE, ouvert ? 'accueil.moins' : 'accueil.autres');
+  };
+  surTap(deplier, () => montrer(bloc.hidden));
+  montrer(false);
+  return { deplier, bloc, nouvelle, charger, montrer };
+}
+
 function fabriquerLaPage(partieExiste, avis) {
   const { fond } = lireDonnees(ZONE).accueilDuJeu;
   const principal = boutonPrincipal(partieExiste);
-  const nouvelle = bouton('secondaire.accueil-secondaire.accueil-nouvelle', texte(ZONE, 'accueil.nouvelle'), null);
-  const charger = bouton('secondaire.accueil-secondaire.accueil-charger', texte(ZONE, 'accueil.charger'), null);
   const parametres = creer('button.accueil-parametres', { type: 'button', 'aria-label': texte(ZONE, 'accueil.parametres'), texte: texte(ZONE, 'parametres.icone') });
   surTap(parametres, () => ouvrirPanneau(PANNEAU_DES_PARAMETRES, { enPartie: false }));
   const mode = choixDuMode();
-  const compte = creer('div.accueil-compte');
-  remplirLeCompte(compte);
+  const autres = autresChoix(partieExiste, mode);
+  // L'avis d'une partie commune refusée : les autres choix sont dépliés (le joueur réessaie ou fait autre chose).
+  if (avis?.raison) autres.montrer(true);
   const page = creer('div.accueil-jeu', { style: `--accueil-fond: url("${adresse(fond)}")` }, [
     creerLaSceneDAccueil(partieExiste ? resumeDeLaPartie()?.manoir ?? null : null),
     creer('div.accueil-colonne', {}, [
       creer('h1.accueil-titre', { texte: texte(ZONE, 'accueil.titre') }),
       sousTitre(avis),
-      mode.element,
       principal,
-      creer('div.accueil-ligne', {}, [nouvelle, charger]),
-      compte,
+      autres.deplier,
+      autres.bloc,
     ]),
     parametres,
   ]);
-  return { page, principal, nouvelle, charger, mode };
+  return { page, principal, nouvelle: autres.nouvelle, charger: autres.charger, mode, autres };
+}
+
+// Vrai quand le jeu démarre sans page d'accueil : sur un portail de jeux, à la première visite (aucune partie ici).
+export function accueilAPasser(partieExiste) {
+  return surUnPortail() && !partieExiste;
 }
 
 // Nouvelle partie : le premier emplacement libre ; s'il n'y en a pas, le joueur choisit celle à remplacer (ou rien).
@@ -251,11 +275,11 @@ async function choisirLaPlaceDeLaNouvelle() {
 // ou 'nouvelle' (une partie neuve dans cet emplacement, l'ancienne, s'il y en avait une, confirmée) ; pour une partie
 // commune (multijoueur.js), 'commune_creer' ({ emplacement, code }) ou 'commune_rejoindre' ({ emplacement, code,
 // tutoriel }). multijoueur : Village des joueurs choisi (le village partagé s'ouvre avec la partie). partieExiste :
-// l'emplacement en cours a une partie (sinon, le gros bouton dit Commencer). avis : pourquoi une partie commune n'a pas
+// l'emplacement en cours a une partie (sinon, le gros bouton dit Jouer). avis : pourquoi une partie commune n'a pas
 // pu s'ouvrir ({ raison, createur }), ou null.
 export function afficherLAccueilDuJeu({ partieExiste, avis = null }) {
   return new Promise((resoudre) => {
-    const { page, principal, nouvelle, charger, mode } = fabriquerLaPage(partieExiste, avis);
+    const { page, principal, nouvelle, charger, mode, autres } = fabriquerLaPage(partieExiste, avis);
     let multijoueur = false;
     const choisirLeMode = (multi) => {
       multijoueur = multi;
@@ -281,10 +305,13 @@ export function afficherLAccueilDuJeu({ partieExiste, avis = null }) {
     surTap(mode.solo, () => choisirLeMode(false));
     surTap(mode.multi, ouvrirMultijoueur);
     surTap(principal, () => partir({ action: 'continuer' }));
-    surTap(nouvelle, async () => partir(await choisirLaPlaceDeLaNouvelle()));
+    if (nouvelle) surTap(nouvelle, async () => partir(await choisirLaPlaceDeLaNouvelle()));
     surTap(charger, async () => partir(await demander(PANNEAU_DES_PARTIES)));
     document.getElementById('interface').append(page);
-    if (multijoueurARouvrir()) ouvrirMultijoueur();
+    if (multijoueurARouvrir()) {
+      autres.montrer(true);
+      ouvrirMultijoueur();
+    }
   });
 }
 

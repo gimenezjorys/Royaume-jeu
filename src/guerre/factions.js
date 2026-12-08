@@ -2,6 +2,8 @@
 // au boss. Une faction de la phase 5 n'attaque la nuit qu'à partir de sa puissance d'apparition (champ apparition).
 // Le rang des ennemis suit la puissance globale ; le rang du boss ne vient que les nuits de boss.
 // Données : data/guerre/equilibrage.json, clés factions, rangs, ennemis (champ faction et rang).
+// V3 (mission JA3) : la capacité de chaque faction joue en combat (capacitesEnnemies.js, par simulation.js) ; quand elle
+// joue (capacite_ennemie), la scène du combat (socle/rendu) écrit son mot en haut du champ.
 // Événements émis : rang_des_ennemis_change, faction_apparue.
 
 import { emettre, ecouter, texte } from '../socle/noyau/noyau.js';

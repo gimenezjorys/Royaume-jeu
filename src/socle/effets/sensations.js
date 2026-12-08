@@ -22,6 +22,7 @@ let couche = null;
 let dernierToucher = null;
 let envolsEnCours = 0;
 let retirerLeHalo = null;
+let retenus = null; // les gains retenus pendant une scène (le coffre en grand) : [[id, nombre]]
 const valeursAffichees = new WeakMap();
 
 function reglages() {
@@ -151,6 +152,7 @@ function monterLeTexte(nombre, depart) {
 // sans lui, le gain part du dernier toucher du joueur.
 export function envolerGain(idRessource, nombre, depuis = dernierToucher) {
   const { uniteParIcone, iconesMax, envolsMax, cibleParDefaut } = reglages().envol;
+  if (retenus && nombre > 0) { retenus.push([idRessource, nombre]); return; }
   if (nombre <= 0 || mouvementReduit()) return;
   const compteur = compteurDe(idRessource);
   const arrivee = compteur ? milieu(compteur) : depuisLaMaquette(cibleParDefaut);
@@ -159,6 +161,18 @@ export function envolerGain(idRessource, nombre, depuis = dernierToucher) {
   if (!depuis) return;
   const icones = Math.min(iconesMax, Math.ceil(nombre / uniteParIcone), envolsMax - envolsEnCours);
   for (let rang = 0; rang < icones; rang++) lancerIcone(adresse(ficheRessource(idRessource).icone), depart, arrivee, rang, () => rebondir(compteur));
+}
+
+// Retient les gains qui entrent à partir de maintenant (V3-JB4 : pendant la scène d'un coffre, le butin ne part pas du
+// bouton touché). Renvoie la fonction qui les lâche : ils s'envolent alors de depuis (un point de la page) vers leur
+// compteur, une seule fois.
+export function retenirLesEnvols() {
+  const miens = [];
+  retenus = miens;
+  return (depuis) => {
+    if (retenus === miens) retenus = null;
+    for (const [id, nombre] of miens.splice(0)) envolerGain(id, nombre, depuis);
+  };
 }
 
 // Fait partir d'un point de la page les gains que l'action fait entrer (la récompense d'un objectif part du bandeau du
@@ -326,6 +340,22 @@ export function ecouterSiDeclare(nom, fonction) {
   }
 }
 
+// Le retour au toucher sans vibration (V3-JB4, vaut pour l'iPhone) : tout bouton de l'interface s'écrase sous le doigt,
+// puis rebondit quand le doigt se lève. La propriété scale s'ajoute au transform que le kit pose déjà (.presse).
+function enfoncer(e) {
+  const bouton = e.target?.closest?.('#interface button, #interface [role="button"]');
+  if (!bouton || bouton.disabled || mouvementReduit()) return;
+  const { echelle, enfonceMs, rebond, rebondMs } = reglages().toucher;
+  const enfonce = bouton.animate([{ scale: '1' }, { scale: String(echelle) }], { duration: enfonceMs, easing: 'ease-out', fill: 'forwards' });
+  const fin = new AbortController();
+  const relacher = () => {
+    fin.abort();
+    enfonce.cancel();
+    if (bouton.isConnected) bouton.animate([{ scale: String(echelle) }, { scale: String(rebond), offset: 0.55 }, { scale: '1' }], { duration: rebondMs, easing: 'ease-out' });
+  };
+  for (const nom of ['pointerup', 'pointercancel']) window.addEventListener(nom, relacher, { capture: true, passive: true, signal: fin.signal });
+}
+
 function suivreLeToucher(e) {
   dernierToucher = { x: e.clientX, y: e.clientY };
 }
@@ -334,6 +364,7 @@ function suivreLeToucher(e) {
 export function brancherSensations(fenetre) {
   fenetre.addEventListener('pointerdown', suivreLeToucher, { capture: true, passive: true });
   fenetre.addEventListener('pointerup', suivreLeToucher, { capture: true, passive: true });
+  fenetre.addEventListener('pointerdown', enfoncer, { capture: true, passive: true });
   surEffet('ressource_changee', ({ id, variation }) => envolerGain(id, variation), ecouterSiDeclare);
   for (const [evenement, type] of Object.entries(reglages().evenements)) {
     surEffet(evenement, (donnees) => celebrer(typeDeCelebration(evenement, type, donnees), donnees?.id ? positionALEcran(donnees.id) : null), ecouterSiDeclare);

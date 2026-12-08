@@ -1,0 +1,15 @@
+/* « Les autres royaumes » (V3-PA7), chargée par royaumes.js : la pastille d'un royaume de la machine et le classement.
+   Couleurs de la palette (docs/refonte-graphique/STYLE-UNIQUE.md). */
+.royaumes-machine {
+  flex: none;
+  padding: calc(1 * var(--u)) calc(5 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: #af977a;
+  color: #4b2f13;
+  border: calc(1 * var(--u)) solid #4b2f13;
+  font-size: calc(10 * var(--ut));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.royaumes-ligne .royaumes-machine { margin-right: calc(6 * var(--u)); }
+.royaumes-place { flex: none; min-width: calc(22 * var(--u)); font-weight: 700; color: #a77748; }

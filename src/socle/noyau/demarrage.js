@@ -9,8 +9,8 @@
 // mise de côté, une neuve commence) ou Multijoueur (la partie, puis le village partagé).
 // Phase 8 (mission Paulin 2) : plusieurs parties, une par emplacement (emplacements.js). La partie unique d'avant devient
 // l'emplacement 1 ; le dernier emplacement joué est chargé derrière la page d'accueil, qui peut en charger un autre ou
-// mettre une nouvelle partie dans un emplacement. Une partie neuve passe d'abord par la création du personnage, puis
-// l'arrivée (Jorys 5).
+// mettre une nouvelle partie dans un emplacement. Une partie neuve passe par l'arrivée (Jorys 5) ; depuis V3-PA3, le
+// personnage s'y choisit plus tard (creation.js), sauf dans une partie commune.
 // Phase 9 (mission Paulin 9-1) : un emplacement peut tenir une partie commune (commune.js) : créée ou rejointe depuis
 // l'accueil, reprise par Continuer ou Jouer ; celui qui la rejoint avec le tutoriel complet passe d'abord par la partie
 // d'entraînement (entrainement.js). Une partie commune qui ne peut pas s'ouvrir ramène à l'accueil, qui dit pourquoi.
@@ -18,15 +18,15 @@
 import { agir, brancherLeNuage, emettre, lireDonnees, noter, partieRangee, preparerLaPartieEnLigne, revenirAuVillage, texte, vitesseDuTemps } from './noyau.js';
 import { demarrerHorloge, figerLHorlogePourEssai } from './horloge.js';
 import { brancherLaBoiteNoire } from './boiteNoire.js';
-import { charger, declarerMigration, lancerLaSauvegardeAutomatique, recommencer, signalerLeRetour, simulerUneAbsence } from './sauvegarde.js';
+import { accorderAvecLePortail, charger, declarerMigration, lancerLaSauvegardeAutomatique, nomGardeParLePortail, recommencer, signalerLeRetour, simulerUneAbsence } from './sauvegarde.js';
 import { choisirLEmplacement, codeDeLEmplacement, emplacementEnCours, marquerLEmplacementCommun, migrerLesEmplacements, noterLeDernierJoue } from './emplacements.js';
 import { aSonPersonnage, migrerLeNoyau } from './joueur.js';
 import { effacerLEmplacement } from './nuage.js';
 import { montrerOuverteAilleurs, ouverteAilleurs, prendreLaMain } from './fenetreUnique.js';
-import { jeMene, modeDeLaPartie, moiDansLaCommune } from './meneur.js';
+import { modeDeLaPartie, moiDansLaCommune } from './meneur.js';
 import { avisDuDemarrage, brancherLaCommune, ouvertureDemandee, ouvrirLaCommune, retournerALAccueil } from './commune.js';
 import { commencerLEntrainement, entrainementDe, oublierLEntrainement, ouvrirLEntrainement } from './entrainement.js';
-import { creerLePersonnage } from '../interface/creation.js';
+import { creerLePersonnage, proposerLePersonnagePlusTard } from '../interface/creation.js';
 import * as economie from '../economie/economie.js';
 import * as progression from '../progression/progression.js';
 import * as tycoon from '../../tycoon/tycoon.js';
@@ -37,7 +37,7 @@ import { mesurerLEcran, ouvrirVueVille } from '../rendu/rendu.js';
 import { brancherLAbsence } from '../interface/absence.js';
 import { brancherLAlerte } from '../interface/alerte.js';
 import { afficherAccueil, poserLeMessageDeRotation } from '../interface/accueil.js';
-import { afficherLaConnexionALaCommune, afficherLAccueilDuJeu } from '../interface/accueilDuJeu.js';
+import { accueilAPasser, afficherLaConnexionALaCommune, afficherLAccueilDuJeu } from '../interface/accueilDuJeu.js';
 import { brancherLesAnnoncesDeLaCommune } from '../interface/multijoueur.js';
 import { appliquerLesPreferences } from '../interface/parametres.js';
 import { PANNEAU_DU_VILLAGE } from '../interface/noms.js';
@@ -51,9 +51,10 @@ import { afficherTriches, declarerTriche } from '../interface/triches.js';
 import { brancherLeHorsReseau } from './horsReseau.js';
 import { brancherLesRappels } from './rappels.js';
 import { brancherLeLivre } from './livre.js';
+import { brancherLEntonnoir } from './entonnoir.js';
 import { brancherLesGuildes } from './guildes.js';
 import { brancherLesNotifications } from '../interface/notifications.js';
-import { brancherLePortail, surUnPortail } from './portail.js';
+import { attendreLesDonneesDuPortail, brancherLePortail, surUnPortail } from './portail.js';
 import { brancherLesAnnoncesDuCompte, choisirLaPartie, compteADemander, demanderLeCompte } from '../interface/compte.js';
 
 const ZONE = 'socle/noyau';
@@ -116,7 +117,6 @@ function demarrer({ recuperee, nouvelle, reparee, arrivee = null }) {
   if (reparee) afficherMessage(ZONE, 'sauvegarde.reparee');
   lancerLaSauvegardeAutomatique();
   signalerLeRetour();
-  brancherLeHorsReseau();
   brancherLesRappels();
   brancherLeNuage(choisirLaPartie);
   brancherLesAnnoncesDuCompte({ recuperee });
@@ -225,6 +225,17 @@ function suivreLaTailleDeLEcran() {
   remesurerBientot();
 }
 
+// Le SDK du portail n'a répondu qu'après l'attente du lancement (V3-PA1). Encore à l'accueil : si le portail tenait une
+// partie que ce navigateur n'avait pas (ou une plus récente), la page recharge pour la lire ; sans cela, « Commencer »
+// ouvrirait une partie neuve par-dessus celle du joueur. Une partie déjà ouverte reste celle qu'on joue : celle du
+// portail, si elle diffère, est mise de côté.
+let partieOuverte = false;
+
+function accorderEnRetard() {
+  if (partieOuverte) accorderAvecLePortail({ enJeu: true });
+  else if (accorderAvecLePortail()) window.location.reload();
+}
+
 async function lancer() {
   brancherLaBoiteNoire();
   brancherLePortail();
@@ -232,8 +243,14 @@ async function lancer() {
   suivreLaTailleDeLEcran();
   poserLeMessageDeRotation();
   appliquerLesPreferences();
+  // Dès le lancement, avant l'accueil : une version publiée en attente prend la main ici (V3-PA7, horsReseau.js).
+  brancherLeHorsReseau();
+  brancherLEntonnoir();
   if (ouverteAilleurs()) return montrerOuverteAilleurs();
   prendreLaMain();
+  // Sur un portail qui garde les parties (CrazyGames) : la partie la plus récente, du navigateur ou du portail, est
+  // posée avant toute lecture (V3-PA1). Ailleurs, ou si le SDK tarde : rien n'attend.
+  if (await attendreLesDonneesDuPortail(nomGardeParLePortail, accorderEnRetard)) accorderAvecLePortail();
   migrerLesEmplacements();
   declarerLesMigrations();
   const recuperee = await preparerLeCompte();
@@ -243,14 +260,20 @@ async function lancer() {
   // après un échec, l'accueil dit pourquoi (avis).
   const directe = ouvertureDemandee();
   const avis = avisDuDemarrage();
-  const choix = directe ? { action: 'charger', ...directe } : await afficherLAccueilDuJeu({ partieExiste, avis });
+  // V3-PA3 : sur un portail, à la première visite, pas d'accueil : le jeu démarre.
+  let choix = directe ? { action: 'charger', ...directe } : null;
+  if (!choix) choix = accueilAPasser(partieExiste) ? { action: 'continuer' } : await afficherLAccueilDuJeu({ partieExiste, avis });
   const partie = await ouvrirLaPartie(choix, enPlace);
   if (!partie) return;
+  partieOuverte = true;
   noterLeDernierJoue();
   const commune = modeDeLaPartie() === 'commune';
-  if ((partie.nouvelle && jeMene()) || (commune && !aSonPersonnage(moiDansLaCommune()) && !partie.apporte)) await creerLePersonnage();
+  // V3-PA3 : une partie solo neuve part avec un personnage tiré au hasard (joueur.js) ; la fiche est proposée quand le
+  // manoir est libéré (creation.js). Dans une partie commune, chacun fait le sien en entrant, comme avant.
+  if (commune && !aSonPersonnage(moiDansLaCommune()) && !partie.apporte) await creerLePersonnage();
   demarrer(partie);
   if (commune) brancherLaCommune();
+  else proposerLePersonnagePlusTard();
   if (choix.multijoueur && modeDeLaPartie() === 'solo') ouvrirPanneau(PANNEAU_DU_VILLAGE);
 }
 

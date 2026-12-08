@@ -26,7 +26,7 @@ export function creer(description, attributs = {}, enfants = []) {
   return element;
 }
 
-// ----- « On cache, on ne retire pas » (docs/pieges.md, point 21) -----
+// ----- « On cache, on ne retire pas » (docs/pieges.md, point 22) -----
 // Un élément retiré de la page pendant qu'un doigt appuie dessus ne reçoit jamais le lever du doigt, ni window où Phaser
 // l'attend : le pointeur reste enfoncé et la carte zoome au lieu de glisser. Tant qu'un doigt touche l'écran, un élément à
 // retirer est donc seulement caché ; il quitte la page quand le dernier doigt se lève.

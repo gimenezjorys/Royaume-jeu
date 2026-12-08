@@ -57,6 +57,7 @@ export async function lireMaGuilde() {
 export async function gesteDeGuilde(geste, corps = {}) {
   const reponse = await appelerLeServeur(cheminDeLaPartie(geste === 'creer' ? '/guildes' : `/guildes/${geste}`), { avecJeton: true, corps });
   if (reponse.ok && reponse.guilde !== undefined) noterLEtat(reponse.guilde);
+  if (reponse.ok && geste === 'aider') emettre('guilde_aidee', {});
   return reponse;
 }
 
@@ -72,7 +73,8 @@ export async function ficheDeLaGuilde(id) {
   return reponse.ok ? reponse.guilde : null;
 }
 
-// Le classement des guildes de la saison : { liste: [{ id, nom, blason, points }], saison: { numero, fin }, mienne } ou null.
+// Le classement des guildes de la saison : { liste: [{ id, nom, blason, points }], saison: { numero, fin }, mienne,
+// maPlace: { points, place } (place nulle sans point) } ou null.
 export async function classementDesGuildes() {
   const reponse = await appelerLeServeur('/guildes/classement', { methode: 'GET', avecJeton: true });
   return reponse.ok ? reponse : null;

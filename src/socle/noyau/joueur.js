@@ -1,7 +1,8 @@
 // Le personnage du joueur et le nom du royaume (phase 8, mission Paulin 2 ; document §3.8), rangés dans la partie du
 // noyau : etat.socle.noyau.joueur = { cree, genre, visage, couleurs: { peau, cheveux, tenue }, nom, royaume }.
 // cree est faux tant que le joueur n'a pas passé l'écran de création (une ancienne partie reçoit le personnage par
-// défaut : les couleurs du dessin actuel ; il pourra le changer depuis le profil, Paulin 3). Les statistiques du
+// défaut : les couleurs du dessin actuel ; il pourra le changer depuis le profil, Paulin 3 ; V3-PA3 : une partie neuve
+// reçoit un personnage tiré au hasard, et la fiche lui est proposée quand le manoir est libéré). Les statistiques du
 // personnage restent dans src/guerre. Choix possibles : data/socle/noyau/equilibrage.json, clé joueur.
 // Phase 9 (mission Paulin 9-1) : dans une partie commune, chacun a son personnage, etat.socle.noyau.joueurs =
 // { <pseudo>: { cree, genre, visage, couleurs, nom } } ; joueur.royaume reste le nom du royaume, commun. Une partie solo
@@ -21,8 +22,8 @@ function choix() {
   return lireDonnees(ZONE).joueur;
 }
 
-// Le personnage par défaut : le premier de chaque choix, sans nom.
-export function joueurNeuf() {
+// Le personnage par défaut : le premier de chaque choix, sans nom (une ancienne partie, un joueur d'une partie commune).
+function joueurParDefaut() {
   const { genres, visages, couleurs } = choix();
   return {
     cree: false,
@@ -34,9 +35,27 @@ export function joueurNeuf() {
   };
 }
 
+function auHasard(liste) {
+  return liste[Math.floor(Math.random() * liste.length)];
+}
+
+// V3-PA3 : une partie neuve part avec un personnage tiré parmi les choix de la création (le visage qui va au genre tiré,
+// des couleurs au hasard), sans nom ; cree reste faux : la fiche lui sera proposée quand le manoir est libéré.
+export function joueurNeuf() {
+  const { genres, visages, visageDuGenre, couleurs } = choix();
+  const genre = auHasard(genres);
+  const propose = visageDuGenre?.[genre];
+  return {
+    ...joueurParDefaut(),
+    genre,
+    visage: visages.includes(propose) ? propose : auHasard(visages),
+    couleurs: Object.fromEntries(Object.entries(couleurs).map(([partie, teintes]) => [partie, auHasard(teintes)])),
+  };
+}
+
 // Le personnage d'un joueur d'une partie commune, par défaut (sans le nom du royaume, qui est commun).
 function personnageNeuf() {
-  const { royaume, ...personnage } = joueurNeuf();
+  const { royaume, ...personnage } = joueurParDefaut();
   return personnage;
 }
 
@@ -174,7 +193,7 @@ function migrerLesPersonnages(joueurs) {
 // Phase 9 : les personnages d'une partie commune (joueurs) sont vérifiés ; une partie sans joueurs n'en reçoit pas.
 export function migrerLeNoyau(partieAncienne = {}, version, ancien = {}) {
   const partie = partieAncienne ?? {};
-  if (!partie.joueur) partie.joueur = joueurNeuf();
+  if (!partie.joueur) partie.joueur = joueurParDefaut();
   if (!partie.joueur.royaume) partie.joueur.royaume = ancien.socle?.progression?.royaume?.nom || '';
   if (partie.joueurs !== undefined) {
     if (partie.joueurs && typeof partie.joueurs === 'object' && !Array.isArray(partie.joueurs)) partie.joueurs = migrerLesPersonnages(partie.joueurs);

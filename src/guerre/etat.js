@@ -1,10 +1,11 @@
 // La partie guerre de l'état : { personnage, batiments: { id: { niveau, chantier } }, heros: [], betes: [], offerts: [], prochainNumero,
 // carte: { franchies }, coffre: { secondes } (voir expeditions.js ; le vuLe des anciennes parties ne sert plus),
-// routes: { tenus, reprises, nuit, secondes, dus } (V1, mission A7 : elles remplacent les expéditions à minuteur ; voir routes.js),
+// routes: { tenus, reprises, nuit, secondes, lot, dus } (V1, mission A7 : elles remplacent les expéditions à minuteur ; voir routes.js),
 // nuits: { annoncee, enCours, derniere, prochaineImposee, repoussees, vues et compteIncomplet s'il y en a } (voir nuits.js), camps: { numero: croissance } (voir camps.js),
 // villes: { id: { murs, siege: { uids, engins } | null, prise, occupation: { reste } | null, gardee, garnisonDuJoueur } } (voir villes.js et conquete.js), armee: { troupes: { type: nombre }, engins: { id: nombre } } (voir troupes.js),
 // potions: { uid: idPotion } (voir potions.js), zones: { liberees, nettoyees, liberes } (voir zones.js), revelation: { reveles } (voir revelation.js),
 // combat: { auto, formation: { uid: { ligne, couloir } }, sortesVues } (voir formation.js),
+// descente : la descente de donjon en cours, ou null (V3, mission JA1 ; voir donjons.js),
 // lieux: { id: { etoiles, gemmes, appris } } (V1, mission A4 : la meilleure note de chaque lieu attaqué ; voir lieux.js),
 // monde: { villages: { id: true }, dus: [ids] } (V1, mission A5 : les villages libérés, et ceux qu'une ancienne partie attend ; voir monde.js),
 // monstres: { liste: [{ id, sorte, x, y, rang }], prochain } (V1, mission A6 : les monstres autour du royaume et le temps avant le prochain ; voir monstres.js),
@@ -17,7 +18,7 @@
 // histoire : vrai pour une partie qui commence par l'histoire (phase 8, mission Jorys 5 : manoir occupé, ferme et magasin
 // sous le brouillard jusqu'à sa libération ; voir zones.js et revelation.js).
 // heros : { uid, id, niveau, experience, points: { force, vitalite, agilite, esprit }, etoiles, equipement: { arme, plastron, casque } }
-// (experience : les points gagnés depuis son dernier niveau, phase 7 ; points placés et étoiles : V1, mission A3) ; betes : { uid, id } (leur niveau est celui de la ménagerie).
+// (experience : les points gagnés depuis son dernier niveau, phase 7 ; points placés et étoiles : V1, mission A3) ; betes : { uid, id, niveau, experience, objet } (V3-JA4 : niveau au plus celui de la ménagerie ; objet : un équipement ou null).
 // offerts : les héros fixes déjà donnés par l'histoire. Seule la guerre la modifie ; les autres zones la lisent.
 
 import { declarerPartieNeuve, lireDonnees, partieDe } from '../socle/noyau/noyau.js';
@@ -65,13 +66,14 @@ export function pointsVides() {
   return Object.fromEntries(Object.keys(donnees().progression.points).map((stat) => [stat, 0]));
 }
 
-const NUITS_VIDES = { annoncee: null, enCours: null, derniere: null, prochaineImposee: null };
+// depuis : les secondes de jeu écoulées depuis la tombée de la nuit (V3-JA2, E18).
+const NUITS_VIDES = { annoncee: null, enCours: null, derniere: null, prochaineImposee: null, depuis: 0 };
 
 export function partieNeuve() {
   const batiments = {};
   for (const fiche of fichesDesBatiments()) batiments[fiche.id] = { niveau: fiche.niveauDeDepart, chantier: null };
   return { personnage: personnageNeuf(), batiments, heros: [], betes: [], offerts: [], prochainNumero: 0, carte: { franchies: 0 }, coffre: { secondes: 0 }, routes: routesNeuves(),
-    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, blessures: {}, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0, enLigne: {}, migreEnLigne: false }, histoire: true };
+    nuits: { ...NUITS_VIDES, repoussees: 0 }, camps: {}, villes: {}, armee: { troupes: {}, engins: {} }, potions: {}, zones: { liberees: {}, nettoyees: {}, liberes: {} }, revelation: { reveles: {} }, combat: combatNeuf(), lieux: {}, descente: null, monde: { villages: {}, dus: [] }, monstres: { liste: [], prochain: 0 }, bouclier: { reste: 0 }, blessures: {}, voisins: { essais: {}, dernierRapport: 0 }, diplomatie: { relations: {}, pret: 0, enLigne: {}, migreEnLigne: false }, histoire: true, tour: tourNeuve() };
 }
 
 // Phase 8 (mission Jorys 3) : les bâtiments libérés un par un (liberes). Une partie d'avant n'en a pas : elle est marquée
@@ -119,14 +121,14 @@ function migrerLeMonde(ancienne = {}) {
 }
 
 function routesNeuves() {
-  return { tenus: {}, reprises: {}, nuit: null, secondes: 0, dus: null };
+  return { tenus: {}, reprises: {}, nuit: null, secondes: 0, lot: {}, dus: null };
 }
 
 // V1 (mission A7) : les étapes déjà franchies deviennent des niveaux tenus de la première route (au plus 10) ; une
 // expédition encore en cours est rendue avec son butin (noté dus, et encaissé au chargement par routes.js), comme si
 // elle était revenue ; une expédition revenue et pas encore récupérée aussi.
 function migrerLesRoutes(ancienne = {}) {
-  if (ancienne.routes) return { ...routesNeuves(), ...ancienne.routes };
+  if (ancienne.routes) return ancienne.routes.lot ? { ...routesNeuves(), ...ancienne.routes } : avecLeLotCumule({ ...routesNeuves(), ...ancienne.routes });
   const routes = routesNeuves();
   const [premiere] = donnees().routes.liste;
   const franchies = Math.min(premiere.niveaux.length, ancienne.carte?.franchies || 0);
@@ -142,12 +144,39 @@ function migrerLesRoutes(ancienne = {}) {
   return routes;
 }
 
+// V3 (mission JA1) : une partie d'avant le lot cumulé garde ses jours cumulés, payés au revenu des routes qu'elle tient ;
+// sans route tenue, le cumul repart de zéro.
+function avecLeLotCumule(routes) {
+  const { liste, secondesParJour } = donnees().routes;
+  const jours = (routes.secondes || 0) / secondesParJour;
+  routes.lot = {};
+  for (const { id, niveaux } of liste) {
+    const niveau = (routes.tenus[id] || 0) - (routes.reprises[id] ? 1 : 0);
+    for (const [cle, n] of Object.entries(niveaux[niveau - 1]?.revenu || {})) routes.lot[cle] = (routes.lot[cle] || 0) + n * jours;
+  }
+  if (!Object.keys(routes.lot).length) routes.secondes = 0;
+  return routes;
+}
+
 // V1 (mission A6) : les monstres autour du royaume. Une ancienne partie n'en a pas : elle part de zéro (le premier arrive dès
 // que le dehors est ouvert). Un monstre dont la fiche n'existe plus est retiré ; repasser ne change rien.
 function migrerLesMonstres(ancienne = {}) {
   const fiches = donnees().monstres.fiches;
   const liste = (ancienne.monstres?.liste || []).filter((monstre) => fiches[monstre.sorte]);
   return { liste, prochain: Math.max(0, Number(ancienne.monstres?.prochain) || 0) };
+}
+
+// V3 (mission JA5) : la tour sans fin. Une ancienne partie n'y est jamais montée ; une course gardée reprend telle quelle
+// si elle a sa forme, sinon elle est oubliée (le record, lui, reste).
+function tourNeuve() {
+  return { record: 0, course: null, dernierJour: null, paliers: 0 };
+}
+
+function migrerLaTour(ancienne = {}) {
+  const record = Math.max(0, Math.floor(Number(ancienne.record) || 0));
+  const course = ancienne.course && Number.isFinite(ancienne.course.graine) && Array.isArray(ancienne.course.uids) ? ancienne.course : null;
+  const paliers = Math.min(record, Math.max(0, Math.floor(Number(ancienne.paliers) || 0)));
+  return { ...tourNeuve(), record, course, dernierJour: Number.isFinite(ancienne.dernierJour) ? ancienne.dernierJour : null, paliers };
 }
 
 // Une ancienne partie n'a aucun blessé ; une heure de guérison est un nombre.
@@ -196,6 +225,8 @@ export function migrer(ancienneAvecSesExpeditions = {}) {
     // V1 (mission A3) : aucun point placé (il a donc un point à placer par niveau gagné), aucune étoile, et son
     // équipement passe aux trois emplacements sans rien perdre.
     heros: (partieAncienne.heros || []).map((heros) => ({ experience: 0, points: pointsVides(), etoiles: 0, ...heros, equipement: migrerLEquipement(heros.equipement) })),
+    // V3-JA4 : une bête d'avant n'avait pas de niveau à elle : elle garde celui qu'elle avait, celui de la ménagerie.
+    betes: (partieAncienne.betes || []).map((bete) => ({ niveau: Math.max(1, partieAncienne.batiments?.menagerie?.niveau || 1), experience: 0, objet: null, ...bete })),
     carte: { ...neuve.carte, ...partieAncienne.carte },
     coffre: { ...neuve.coffre, ...partieAncienne.coffre },
     nuits: migrerLesNuits(partieAncienne.nuits),
@@ -213,6 +244,7 @@ export function migrer(ancienneAvecSesExpeditions = {}) {
     // V2 (mission S) : les blessures des héros.
     blessures: migrerLesBlessures(partieAncienne),
     voisins: migrerLesVoisins(partieAncienne),
+    tour: migrerLaTour(partieAncienne.tour),
     // V1 (mission B6) : toutes les relations en guerre.
     diplomatie: migrerLaDiplomatie(partieAncienne),
     // Phase 8 (mission Jorys 4) : Auto éteint, formation par défaut (les plus résistants devant), aucune sorte de combat vue.

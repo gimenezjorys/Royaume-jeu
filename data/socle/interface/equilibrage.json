@@ -4,6 +4,10 @@
     "maximum": 3,
     "dureeSecondes": 2.2
   },
+  "nombres": {
+    "_note": "V3-PA2 (nombres.js, listeDeRessources et texteDeRessources) : au-delà de liste.maximum ressources, seules les liste.montrees plus grosses se montrent, puis « et N autres ».",
+    "liste": { "maximum": 6, "montrees": 3 }
+  },
   "chantiers": { "_note": "« À améliorer » (src/socle/interface/chantiers.js) : le bouton et la fenêtre se relisent toutes les rafraichissementMs.", "rafraichissementMs": 2000 },
   "barres": {
     "rafraichissementMs": 250,
@@ -334,7 +338,7 @@
     },
     "attenteEnvoiMs": 8000,
     "crans": 10,
-    "version": "phase 8"
+    "version": "V3 · décembre 2026"
   },
   "profil": {
     "_note": "Phase 8, mission Paulin 3 (profil.js) : la fenêtre ouverte par le blason ; ses onglets, dans l'ordre (le premier s'ouvre par défaut).",

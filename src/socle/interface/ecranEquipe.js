@@ -7,6 +7,8 @@
 //   le stock propose pour cet emplacement), et une potion à lui donner ou à reprendre ;
 // - V1 (mission A3, zone prêtée à Jorys A) : ses étoiles, ses points de niveau à placer (un bouton + par stat,
 //   « Répartir pour moi », « Tout replacer ») et ses trois emplacements (arme, plastron, casque).
+// - V3 (mission JA3, zone prêtée à Jorys A) : la famille de chaque membre (une pastille) et, sous les places, les bonus
+//   des familles réunies dans l'équipe, écrits en clair ; ils changent dès qu'on ajoute ou retire un membre.
 // Les héros, bêtes et équipements viennent de la guerre (docs/contrats.md) ; les potions sont les ressources
 // de type potion de l'économie. L'écran de l'équipe s'ouvre par le bouton « Héros » du bas.
 
@@ -16,7 +18,7 @@ import {
   campDEntrainementOuvert, ceQuiManqueAuxHeros, coutDEntrainement, desequiper, donnerPotion, entrainer, equipementsConnus, equiper, herosDe,
   listeDesMembres, membre, membresOccupes, niveauMaxDesHeros, potionDe, raisonDeNePasEntrainer, raisonDeNePasEquiper, reprendrePotion,
   etoilesMax, placerUnPoint, repartirPourMoi, statsAPlacer, toutReplacer,
-  blessureDe,
+  blessureDe, bonusDesFamillesDe, familleDuMembre, pastilleDeFamille, texteDesFamilles,
 } from '../../guerre/guerre.js';
 import { imageDe } from '../effets/effets.js';
 import { metierDuHeros, posteDuHeros } from '../../ville/ville.js';
@@ -61,15 +63,17 @@ function texteDuCout(cout) {
   return Object.entries(cout).map(([id, n]) => `${n} ${nomDeRessource(id).toLowerCase()}`).join(', ');
 }
 
-// « Héros · Rare · niveau 2 », ou « Bête · Commun · niveau 1 ».
+// « Héros · Rare · niveau 2 », ou « Bête · Commun · niveau 1 » ; « (salle d'armes) » quand elle le porte plus haut que
+// son niveau propre (V3-JA4).
 function sousTitre(m) {
-  return texte(ZONE, m.genre === 'heros' ? 'equipe.heros' : 'equipe.bete', { rarete: texte(GUERRE, `rarete.${m.rarete}`), n: m.niveau });
+  const titre = texte(ZONE, m.genre === 'heros' ? 'equipe.heros' : 'equipe.bete', { rarete: texte(GUERRE, `rarete.${m.rarete}`), n: m.niveau });
+  return m.porte ? `${titre} ${texte(ZONE, 'equipe.salle_d_armes')}` : titre;
 }
 
 // La barre d'expérience d'un héros : ce qu'il a gagné depuis son dernier niveau, sur ce qu'il faut pour le suivant.
-// Une bête n'en a pas (son niveau est celui de la ménagerie).
+// Une bête a la sienne aussi (V3-JA4 : elle grandit par l'expérience, jusqu'au niveau de la ménagerie).
 function barreDExperience(m) {
-  if (m.genre !== 'heros') return null;
+  if (m.experience === undefined) return null;
   const auMax = !m.experienceRequise;
   const part = auMax ? 1 : Math.min(1, m.experience / m.experienceRequise);
   return creer('div.equipe-experience', {}, [
@@ -86,6 +90,7 @@ function placeDeLEquipe(uid, signal, rafraichir) {
   return creer('li.equipe-place', { 'data-uid': uid }, [
     creer('img.equipe-place-image', { src: adresse(m.image), alt: '' }),
     creer('span.equipe-place-nom', { texte: m.nom }),
+    pastilleDeFamille(familleDuMembre(uid)),
     bouton('equipe-retirer', texte(ZONE, 'equipe.retirer'), signal, () => { retirerDeLEquipe(uid); rafraichir(); }),
   ]);
 }
@@ -103,7 +108,7 @@ function carteDuMembre(m, occupes, signal, rafraichir) {
     creer('img.equipe-image', { src: adresse(m.image), alt: '' }),
     creer('div.equipe-infos', {}, [
       creer('p.equipe-nom', { texte: m.nom }),
-      creer('p.equipe-sous-titre', { texte: sousTitre(m) }),
+      creer('p.equipe-sous-titre', { texte: sousTitre(m) }, [pastilleDeFamille(familleDuMembre(m.uid))]),
       barreDExperience(m),
       creer('p.equipe-stats', { texte: texteDesStatistiques(m.statistiques) }),
       occupes.has(m.uid) ? creer('p.equipe-occupe', { texte: texteDeLOccupation(m.uid) }) : null,
@@ -133,6 +138,7 @@ function remplirLEquipe(corps, signal) {
   corps.replaceChildren(...[
     creer('p.equipe-compte', { texte: texte(ZONE, 'equipe.compte', { n: choisis.length, max: tailleMaxDeLEquipe() }) }),
     creer('ul.equipe-places', {}, places.map((uid) => placeDeLEquipe(uid, signal, rafraichir))),
+    creer('p.equipe-familles', { texte: texteDesFamilles(bonusDesFamillesDe(choisis)) }),
     creer('p.equipe-explication', { texte: texte(ZONE, 'equipe.explication') }),
     membres.length ? creer('ul.equipe-liste', {}, membres.map((m) => carteDuMembre(m, occupes, signal, rafraichir))) : null,
     ...blocDeCeQuiManque(membres.length > 0),
@@ -280,7 +286,11 @@ function emplacementDuHeros(uid, emplacement, signal, rafraichir) {
 }
 
 function blocDeLEquipement(uid, signal, rafraichir) {
-  if (!herosDe(uid)) return [creer('p.membre-note', { texte: texte(ZONE, 'equipe.bete_sans_equipement') })];
+  // Une bête porte un seul objet, donné à la ménagerie (V3-JA4).
+  if (!herosDe(uid)) {
+    const objet = membre(uid)?.objet;
+    return [creer('p.membre-note', { texte: objet ? texte(ZONE, 'equipe.bete_objet', { nom: texte(GUERRE, `equipement.${objet}.nom`) }) : texte(ZONE, 'equipe.bete_sans_equipement') })];
+  }
   const emplacements = lireDonnees(GUERRE).personnage.emplacements;
   return [
     creer('p.membre-sous-titre', { texte: texte(ZONE, 'equipe.equipement_porte') }),

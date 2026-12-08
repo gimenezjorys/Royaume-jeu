@@ -48,6 +48,7 @@ export { rangDuJoueur, rangSuivant, contreesLiberees } from './rang.js';
 export { renommee, gagnerDeLaRenommee } from './renommee.js';
 export { estCouronne } from './couronnement.js';
 export { defiDuRoi, reclamerLeDefi } from './defisDeRoi.js';
+export { bannieresDuJoueur } from './fenetreDeSaison.js';
 export { listeDesPages, pagesTrouvees, bonusDesPages } from './pages.js';
 export { listeDesActes, acteEnCours, jouerLaReplique } from './actes.js';
 export { ouvrirLHistoire } from './ongletHistoire.js';

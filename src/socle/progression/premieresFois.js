@@ -16,14 +16,17 @@
 // élément), et, pour une cible bouton, le toucher de ce bouton. montrer : un bouton « Montre-moi » (montrer.js).
 // enCombat (phase 8, mission Jorys 4) : une bulle qui parle pendant un combat (première compétence prête, premier
 // ultime prêt) ; le combat attend qu'elle se ferme.
+// V3 (mission JB1 : A6, A23, A26) : les bulles font la queue. Une par minute au plus (ecartSecondes, en temps réel),
+// jamais pendant une attaque (annoncée ou en cours ; sauf enAttaque : la bulle parle de l'attaque, ou enCombat), jamais
+// sur la carte du monde (sauf surLaCarte : la bulle parle de la carte), jamais quand une fenêtre est ouverte.
 
-import { ecouter, estNuit, jeMene, jourDeJeu, partieDe, surChaqueTic, tempsDeJeu } from '../noyau/noyau.js';
+import { ecouter, estNuit, jeMene, jourDeJeu, partieDe, surChaqueTic } from '../noyau/noyau.js';
 import { estDUnAutre } from '../effets/effets.js';
 import { ressourcesVues } from '../economie/economie.js';
 import { entourer } from '../effets/effets.js';
 import { afficherDialogue, dialogueOuvert, fermerDialogue, panneauOuvert } from '../interface/interface.js';
-import { niveauDuBatiment, positionDeLaBulle, positionDuGroupe, revelationEnCours } from '../rendu/rendu.js';
-import { combatEnCours, mettreEnPause } from '../../guerre/guerre.js';
+import { carteDesVillesOuverte, carteDuMondeOuverte, mondeOuvert, niveauDuBatiment, positionDeLaBulle, positionDuGroupe, revelationEnCours } from '../rendu/rendu.js';
+import { attaqueAnnoncee, attaqueEnCours, combatEnCours, mettreEnPause } from '../../guerre/guerre.js';
 import { estDebloque } from '../../ville/ville.js';
 import { pointDesCibles } from './cibles.js';
 import { donneesDuTutoriel, repliqueExiste, replique } from './donneesDuTutoriel.js';
@@ -92,7 +95,7 @@ function cibleDe(bulle, idRessource) {
 
 let enCours = null; // { bulle, cle, cible, element, retirer, touchee (le doigt s'est posé sur ce qu'elle montre) }
 let attente = []; // [{ bulle, idRessource }] : déclenchées quand une autre bulle ou une boîte parlait
-let derniere = -Infinity; // temps de jeu à la fermeture de la dernière bulle
+let derniere = -Infinity; // heure de la page (ms) à la fermeture de la dernière bulle : une par minute au plus
 
 // Une bulle ordinaire ne parle jamais pendant un combat ; une bulle du combat (enCombat, phase 8, mission Jorys 4) ne
 // parle que pendant la bataille (pas dans Préparer ni sur le résultat), et le combat l'attend.
@@ -102,14 +105,29 @@ function momentDuCombat(bulle) {
   return Boolean(combat && !combat.issue && !combat.enPreparation);
 }
 
+// Vrai quand le joueur regarde la carte du monde (le dehors, la vue d'ensemble ou la carte des villes).
+function surLaCarteDuMonde() {
+  return mondeOuvert() || carteDuMondeOuverte() || carteDesVillesOuverte();
+}
+
+function boutonALEcran(bulle) {
+  if (!bulle.cible?.bouton || bulle.parRessource) return true;
+  const cadre = document.querySelector(bulle.cible.bouton)?.getBoundingClientRect();
+  return Boolean(cadre && cadre.width && cadre.right > 0 && cadre.bottom > 0 && cadre.left < window.innerWidth && cadre.top < window.innerHeight);
+}
+
 function libre(bulle) {
   if (enCours || !momentDuCombat(bulle)) return false;
+  if (!bulle.enAttaque && !bulle.enCombat && (attaqueAnnoncee() || attaqueEnCours())) return false;
+  if (!bulle.surLaCarte && surLaCarteDuMonde()) return false;
   // Une scène de révélation se joue sur la ville (l'entrepôt sort du brouillard) : la bulle attend qu'elle finisse.
   if (revelationEnCours()) return false;
-  if (tempsDeJeu() - derniere < reglages().ecartSecondes) return false;
+  if (performance.now() - derniere < reglages().ecartSecondes * 1000) return false;
   if (panneauOuvert() && panneauOuvert() !== bulle.si?.fenetre) return false;
   // Une fenêtre à voile qui n'est pas un panneau de l'interface (libérer, intercepter : socle/rendu) : la bulle attend.
   if (!bulle.si?.fenetre && document.querySelector('.voile')) return false;
+  // Le bouton qu'elle montre doit être à l'écran : sinon son halo serait dehors et la bulle attend (V3, JB1).
+  if (!boutonALEcran(bulle)) return false;
   // Une boîte ouverte hors du tutoriel (l'aide) n'est jamais remplacée ; celle d'une étape du mode objectif, si.
   return tutorielEnCours() || !dialogueOuvert();
 }
@@ -161,7 +179,7 @@ function fermer() {
   enCours = null;
   retirer?.();
   if (element.isConnected) fermerDialogue();
-  derniere = tempsDeJeu();
+  derniere = performance.now();
   reprendreLaParole();
 }
 
@@ -219,7 +237,8 @@ function verifier(secondes) {
   depuisLaVerification = 0;
   // Une autre boîte a pris la place (l'aide, une étape qui recommence) : la bulle est finie. Une boîte cachée en attendant
   // qu'un doigt se lève (retirerApresLeDoigt) l'est aussi : sinon, doigt jamais relevé, le tutoriel restait muet (T3, bug 3).
-  if (enCours && (!enCours.element.isConnected || enCours.element.hidden)) fermer();
+  // Une boîte que l'écran ne montre plus (cachée par une règle de l'interface) aussi (V3, JB1).
+  if (enCours && (!enCours.element.isConnected || enCours.element.hidden || !enCours.element.getClientRects().length)) fermer();
   if (enCours) return;
   parlerSiPossible();
   if (enCours) return;

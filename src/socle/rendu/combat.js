@@ -12,6 +12,11 @@
 // Le HTML (cartes des combattants, Auto, ×2, Passer, Fuir, Préparer, résultat) est à la guerre (monterLesCartesDuCombat).
 // Les barres du bas sont cachées pendant la scène (masquerLesBarres). Les règles du combat sont à la guerre (Jorys) ;
 // ici, seulement l'image. Réglages : data/socle/rendu, clé combat.
+// V3-R5, « le combat plein » : les combattants font 90 px et occupent toute la hauteur libre (combat/places.js : les
+// places, les piles d'unités en trop, le cadre de la caméra resserré sur la mêlée) ; on voit qui frappe qui
+// (combat/coups.js : l'élan en courbe, le trait des tireurs, l'impact, la chute du vaincu, l'ultime) ; un seul nom, sur
+// la cible marquée ; les barres de vie ont un bord brun et gardent un instant, en clair, la vie qui vient de partir.
+// Chaque image, la scène pose chaque combattant à sa place plus son élan et son recul : rien ne se téléporte.
 
 import { ecouter, lireDonnees, texte } from '../noyau/noyau.js';
 import {
@@ -19,16 +24,13 @@ import {
 } from '../../guerre/guerre.js';
 import { CLE_COMBAT, CLE_VUE_VILLE, adresse, densite } from './jeu.js';
 import { ecran, selonLEcran } from './format.js';
-import { PALETTE } from './palette.js';
 import { imageDe } from '../effets/effets.js';
 import { bouger, nouvelleAllure, redresser } from './mouvement.js';
+import { bandeDuChamp, cadreDeLaMelee, placesDuChamp } from './combat/places.js';
+import { COUCHES, monterLesCoups } from './combat/coups.js';
 
 const ZONE = 'socle/rendu';
-const BLANC = '#FFF7EA';
-const ENCRE = '#2B1A33';
 const RAISON = 'combat';
-// L'ordre des couches au-dessus des combattants : le cercle d'un ultime, les chiffres, le nom de l'ultime.
-const COUCHES = { cercle: 9, chiffre: 10, nom: 11 };
 
 function reglages() {
   return selonLEcran(lireDonnees(ZONE).combat);
@@ -68,12 +70,11 @@ const DECORS = {
 // La scène de combat ouverte, pour placesDuCombat().
 let sceneOuverte = null;
 
-// Où la scène pose chaque unité du combat en cours, en px de la maquette : [{ cle, x, y, taille }] ; vide hors combat.
-// La guerre y pose ses zones à toucher (la marque de la cible).
+// Où l'on voit chaque unité du combat en cours, en px de la maquette (la caméra resserrée est comptée) :
+// [{ cle, x, y, taille }] ; vide hors combat. La guerre y pose ses zones à toucher (la marque de la cible).
 export function placesDuCombat() {
   if (!sceneOuverte || !combatEnCours()) return [];
-  const { taillePx } = reglages();
-  return [...sceneOuverte.places()].map(([cle, { x, y }]) => ({ cle, x, y, taille: taillePx }));
+  return sceneOuverte.placesALEcran();
 }
 
 export class SceneDeCombat extends Phaser.Scene {
@@ -108,21 +109,32 @@ export class SceneDeCombat extends Phaser.Scene {
     this.cameras.main.setZoom(densite()).centerOn(this.largeur / 2, this.hauteur / 2);
     this.lieu = lieuDuCombat();
     this.dessinerLeTerrain();
-    this.unites = new Map(); // cle → { image, ombre, remplie, fond, nom, x, y, cote, vie }
+    this.unites = new Map(); // cle → le dessin d'une unité (poserLUnite)
+    this.piles = new Map(); // cle de la case → le texte « +n » de sa pile
+    this.cadre = null;
+    this.coups = monterLesCoups(this, reglages, () => combatEnCours()?.acceleration ?? 1);
     for (const unite of [...combatEnCours().equipe, ...combatEnCours().ennemis]) this.poserLUnite(unite);
+    this.nom = this.texteDuKit(reglages().tailleDuNomPx).setOrigin(0.5, 0).setDepth(COUCHES.nom).setVisible(false);
     this.placerLesUnites(true);
     masquerLesBarres(RAISON);
-    this.cartes = monterLesCartesDuCombat({ revenir: () => this.revenir() });
+    this.cartes = monterLesCartesDuCombat({ revenir: () => this.revenir(), delaiDuResultatMs: reglages().resultat.delaiMs });
     const arrets = [
       ecouter('coup_porte', (coup) => this.montrerLeCoup(coup)),
+      ecouter('coup_esquive', ({ source, cible }) => this.coups.esquiver(this.unites.get(source), this.unites.get(cible), texte(ZONE, 'combat.esquive'))),
       ecouter('capacite_lancee', ({ uid }) => this.montrerLaCapacite(uid)),
       ecouter('ultime_lance', (ultime) => this.montrerLUltime(ultime)),
+      ecouter('capacite_ennemie', (pouvoir) => this.montrerLaCapaciteEnnemie(pouvoir)),
     ];
     sceneOuverte = this;
     this.events.once('shutdown', () => {
       if (sceneOuverte === this) sceneOuverte = null;
       arrets.forEach((arreter) => arreter());
       this.cartes?.retirer();
+      // Rien ne reste après la scène : ses objets partent avec elle, ses listes sont vidées.
+      this.unites.clear();
+      this.piles.clear();
+      this.coups = null;
+      this.nom = null;
       mettreEnPause(false);
       montrerLesBarres(RAISON);
     });
@@ -302,162 +314,214 @@ export class SceneDeCombat extends Phaser.Scene {
 
   // ----- Les unités -----
 
-  // La bande où se tiennent les unités : sous la barre du haut, au-dessus des cartes.
+  // La bande où se tiennent les unités : du haut de l'écran aux cartes (combat/places.js).
   bandeDuChamp() {
-    const { hautDuChampPx, hauteurDesCartesPx, taillePx } = reglages();
-    return { haut: hautDuChampPx + taillePx / 2, bas: this.hauteur - hauteurDesCartesPx - taillePx / 2 };
+    return bandeDuChamp(reglages(), this.largeur, this.hauteur);
+  }
+
+  // Un texte au style du kit : la police des titres, clair, contour brun.
+  texteDuKit(taillePx, teinte = reglages().texte.clair) {
+    const { texte: t, unite: u } = reglages();
+    return this.add.text(0, 0, '', { fontFamily: t.police, fontSize: `${taillePx}px`, fontStyle: 'bold', color: teinte, stroke: t.contour, strokeThickness: u.nomContourPx }).setResolution(densite());
+  }
+
+  // Le trait de l'unité (fleche, orbe) si elle tire au lieu de frapper : par sa capacité, son id ou son type (trait.sortes).
+  traitDe(unite) {
+    const { sortes } = reglages().trait;
+    return sortes[unite.capacite] || sortes[unite.id] || sortes[unite.type] || null;
   }
 
   poserLUnite(unite) {
     const { taillePx, barre, unite: u } = reglages();
-    const ombre = this.add.ellipse(0, 0, taillePx * u.ombreLargeur, taillePx * u.ombreHauteur, couleur(u.ombre), u.ombreOpacite);
+    const ombre = this.add.ellipse(0, 0, taillePx * u.ombreLargeur, taillePx * u.ombreHauteur, couleur(u.ombre), u.ombreOpacite).setDepth(COUCHES.ombre);
     const image = this.add.image(0, 0, unite.image).setDisplaySize(taillePx, taillePx);
     if (unite.cote === 'ennemi') image.setFlipX(true);
-    const fond = this.add.rectangle(0, 0, barre.largeurPx, barre.hauteurPx, PALETTE.encre).setStrokeStyle(barre.bordPx, PALETTE.encre);
-    const remplie = this.add.rectangle(0, 0, barre.largeurPx, barre.hauteurPx - barre.bordPx, couleur(unite.cote === 'equipe' ? barre.couleurEquipe : barre.couleurEnnemi)).setOrigin(0, 0.5);
-    const nom = unite.cote === 'ennemi' ? this.add.text(0, 0, unite.nom, {
-      fontFamily: 'sans-serif', fontSize: `${reglages().tailleDuNomPx}px`, fontStyle: 'bold', color: BLANC, stroke: ENCRE, strokeThickness: u.nomContourPx,
-    }).setOrigin(0.5, 0).setResolution(densite()) : null;
-    // phase : chacun respire à son rythme ; penche : de -1 (recule) à 1 (se penche pour frapper).
+    // La barre de vie : un bord brun, un fond sombre, la vie qui vient de partir (claire), la vie qui reste.
+    const bord = this.add.rectangle(0, 0, barre.largeurPx + barre.bordPx * 2, barre.hauteurPx + barre.bordPx * 2, couleur(barre.bord));
+    const fond = this.add.rectangle(0, 0, barre.largeurPx, barre.hauteurPx, couleur(barre.fond));
+    const retard = this.add.rectangle(0, 0, barre.largeurPx, barre.hauteurPx, couleur(barre.retard)).setOrigin(0, 0.5);
+    const remplie = this.add.rectangle(0, 0, barre.largeurPx, barre.hauteurPx, couleur(unite.cote === 'equipe' ? barre.couleurEquipe : barre.couleurEnnemi)).setOrigin(0, 0.5);
+    const barres = [bord, fond, retard, remplie];
+    barres.forEach((morceau) => morceau.setDepth(COUCHES.barre));
+    // phase : chacun respire à son rythme.
     const allure = nouvelleAllure({ phase: this.unites.size * reglages().mouvement.decalageDePhase });
-    this.unites.set(unite.cle, { image, ombre, fond, remplie, nom, x: 0, y: 0, cote: unite.cote, vie: unite.vie, allure, penche: 0 });
+    this.unites.set(unite.cle, {
+      image, ombre, barres, nom: unite.nom, cote: unite.cote, trait: this.traitDe(unite), allure, x: 0, y: 0, pile: 0, vie: unite.vie, part: unite.vie / unite.vieMax,
+      elan: { dx: 0, dy: 0, saut: 0 }, corps: { penche: 0 }, recul: { dx: 0 }, taille: { echelle: 1 }, chute: { part: 0 }, attendus: 0, sursisMs: 0, tombe: false, devant: false, teinte: false,
+    });
   }
 
-  // Les places (V1, mission A1, zone prêtée : positions seulement) : chaque couloir (haut, milieu, bas : unite.couloir)
-  // a sa hauteur, du haut au bas du champ. Notre ligne avant près du centre, l'arrière derrière elle ; les ennemis face
-  // à nous, leur avant près du centre. Plusieurs dans une case : en colonnes de pas, une sur deux décalée de decalagePx.
-  places() {
-    const combat = combatEnCours();
-    const { colonnes } = reglages();
-    const { haut, bas } = this.bandeDuChamp();
-    const resultat = new Map();
-    const hauteurDu = (couloir) => haut + ((bas - haut) * Math.max(0, COULOIRS.indexOf(couloir))) / (COULOIRS.length - 1);
-    const poser = (unites, xDeDepart, sens) => {
-      const parCase = (u) => unites.filter((v) => v.ligne === u.ligne && v.couloir === u.couloir);
-      const devant = unites.filter((u) => u.ligne !== 'arriere');
-      const profondeur = Math.max(1, ...devant.map((u) => parCase(u).length));
-      for (const unite of unites) {
-        const rang = parCase(unite).indexOf(unite);
-        const depart = unite.ligne === 'arriere' ? xDeDepart + sens * (profondeur * colonnes.pas + (colonnes.ecartDesLignes || 0)) : xDeDepart;
-        const x = (depart + sens * rang * colonnes.pas) * this.largeur;
-        resultat.set(unite.cle, { x, y: hauteurDu(unite.couloir) + (rang % 2 ? colonnes.decalagePx : 0) });
-      }
-    };
-    poser(combat.equipe, colonnes.avant, -1);
-    poser(combat.ennemis, colonnes.ennemis, 1);
-    return resultat;
-  }
-
-  // Chaque unité va à sa place (tout de suite au début ; en glissant après un échange dans Préparer).
+  // Chaque unité debout va à sa place (tout de suite au début ; en glissant après un échange dans Préparer ou quand un
+  // combattant tombe : les suivants avancent). Les piles et le cadre de la caméra suivent.
   placerLesUnites(toutDeSuite = false) {
-    const { taillePx, barre, unite } = reglages();
-    for (const [cle, { x, y }] of this.places()) {
+    const { places, piles } = placesDuChamp(combatEnCours(), reglages(), this.largeur, this.hauteur, COULOIRS);
+    for (const [cle, { x, y, pile }] of places) {
       const dessin = this.unites.get(cle);
-      if (!dessin || (dessin.x === x && dessin.y === y)) continue;
-      dessin.x = x;
-      dessin.y = y;
-      const morceaux = [
-        [dessin.image, x, y], [dessin.ombre, x, y + taillePx * unite.ombreDescente], [dessin.fond, x, y - taillePx / 2 - barre.ecartPx],
-        [dessin.remplie, x - barre.largeurPx / 2, y - taillePx / 2 - barre.ecartPx], [dessin.nom, x, y + taillePx / 2 + unite.nomEcartPx],
-      ].filter(([objet]) => objet);
-      for (const [objet, ox, oy] of morceaux) {
-        if (toutDeSuite) objet.setPosition(ox, oy);
-        else this.tweens.add({ targets: objet, x: ox, y: oy, duration: reglages().glissementMs, ease: 'Quad.easeInOut' });
-      }
+      if (!dessin) continue;
+      dessin.pile = pile;
+      if (dessin.vers?.x === x && dessin.vers?.y === y) continue;
+      dessin.vers = { x, y };
+      this.tweens.killTweensOf(dessin);
+      if (toutDeSuite) Object.assign(dessin, { x, y });
+      else this.tweens.add({ targets: dessin, x, y, duration: reglages().glissementMs, ease: 'Quad.easeInOut' });
     }
+    this.montrerLesPiles(piles);
+    this.cadrer(cadreDeLaMelee(places, reglages(), this.largeur, this.hauteur), toutDeSuite);
+  }
+
+  // Le nombre d'unités rangées derrière la dernière d'une case : « +n » au-dessus de la pile.
+  montrerLesPiles(piles) {
+    const { pile } = reglages().colonnes;
+    for (const texteDeLaPile of this.piles.values()) texteDeLaPile.setVisible(false);
+    for (const { cle, x, y, nombre } of piles) {
+      if (!this.piles.has(cle)) this.piles.set(cle, this.texteDuKit(pile.taillePx).setOrigin(0.5, 1).setDepth(COUCHES.pile));
+      this.piles.get(cle).setText(texte(ZONE, 'combat.pile', { n: nombre })).setPosition(x, y).setVisible(true);
+    }
+  }
+
+  // La caméra va à son cadre (combat/places.js), en douceur après le début.
+  cadrer(cadre, toutDeSuite) {
+    if (toutDeSuite || !this.cadre) { this.cadre = cadre; return; }
+    this.tweens.killTweensOf(this.cadre);
+    this.tweens.add({ targets: this.cadre, ...cadre, duration: reglages().camera.dureeMs, ease: 'Sine.easeInOut' });
+  }
+
+  // Un point du champ, là où on le voit à l'écran (px de la maquette).
+  versLEcran(x, y) {
+    const { zoom } = this.cadre;
+    return { x: (x - this.cadre.x) * zoom + this.largeur / 2, y: (y - this.cadre.y) * zoom + this.hauteur / 2 };
+  }
+
+  // Un point de l'écran (px de la maquette), dans le champ.
+  versLeChamp(x, y) {
+    const { zoom } = this.cadre;
+    return { x: (x - this.largeur / 2) / zoom + this.cadre.x, y: (y - this.hauteur / 2) / zoom + this.cadre.y };
+  }
+
+  placesALEcran() {
+    const taille = reglages().taillePx * this.cadre.zoom;
+    return [...this.unites].map(([cle, dessin]) => ({ cle, ...this.versLEcran(dessin.x, dessin.y), taille }));
   }
 
   // ----- Les effets -----
 
-  chiffre(x, y, valeur, teinte, taille = reglages().coup.tailleDuChiffrePx) {
-    const { coup } = reglages();
-    const objet = this.add.text(x, y, valeur, {
-      fontFamily: 'sans-serif', fontSize: `${taille}px`, fontStyle: 'bold', color: teinte, stroke: ENCRE, strokeThickness: coup.chiffreContourPx,
-    }).setOrigin(0.5).setResolution(densite()).setDepth(COUCHES.chiffre);
-    this.tweens.add({ targets: objet, y: y - coup.monteePx, alpha: 0, duration: coup.dureeDuChiffreMs, ease: 'Cubic.easeOut', onComplete: () => objet.destroy() });
-  }
-
-  montrerLeCoup({ source, cible, cote, degats }) {
-    const touchee = this.unites.get(cible);
+  montrerLeCoup({ source, cible, cote, degats, critique }) {
     const attaquant = this.unites.get(source);
-    const { coup, taillePx } = reglages();
-    if (attaquant) {
-      const sens = attaquant.cote === 'equipe' ? 1 : -1;
-      this.tweens.add({ targets: attaquant.image, x: attaquant.x + sens * coup.elanPx, duration: coup.dureeMs, yoyo: true, ease: 'Quad.easeOut' });
-      this.pencher(attaquant, 1);
-    }
-    if (!touchee) return;
-    this.pencher(touchee, -1);
-    touchee.image.setTintFill(0xffffff);
-    this.time.delayedCall(coup.dureeMs, () => touchee.image.active && touchee.image.clearTint());
-    const decalage = (Math.random() - 0.5) * taillePx * coup.chiffreEtalement;
-    this.chiffre(touchee.x + decalage, touchee.y - taillePx * coup.chiffreHauteur, `-${degats}`, cote === 'equipe' ? coup.couleurRecu : coup.couleurDonne);
-  }
-
-  // Le penchement d'un coup : il monte puis redescend en douceur (yoyo), sur la durée d'un coup.
-  pencher(dessin, vers) {
-    this.tweens.killTweensOf(dessin);
-    this.tweens.add({ targets: dessin, penche: vers, duration: reglages().coup.dureeMs, yoyo: true, ease: 'Sine.easeInOut' });
-  }
-
-  // Le mouvement doux d'un combattant, à chaque image (mouvement.js) : il respire au repos, plus le penchement d'un coup,
-  // tourné vers l'adversaire. Le rebond passe par l'origine de l'image : sa place (x, y) reste celle des glissements.
-  bouger(dessin, tombe, deltaMs) {
-    const { taillePx, mouvement } = reglages();
-    if (tombe) { redresser(dessin.image, dessin.allure, taillePx); return; }
-    const sens = dessin.cote === 'equipe' ? 1 : -1;
-    const penche = dessin.penche >= 0 ? dessin.penche * mouvement.penchementDegres : dessin.penche * mouvement.reculDegres;
-    bouger(dessin.image, dessin.allure, { taille: taillePx, deltaMs, angleEnPlus: sens * penche, repos: mouvement });
+    this.coups.frapper(attaquant, this.unites.get(cible), { degats, cote, critique }, attaquant?.trait);
   }
 
   montrerLaCapacite(uid) {
     const unite = this.unites.get(uid);
     if (!unite) return;
     const { capacite, taillePx } = reglages();
-    const cercle = this.add.circle(unite.x, unite.y, taillePx / 2, couleur(capacite.couleur), capacite.opacite).setStrokeStyle(capacite.contourPx, couleur(capacite.couleur));
+    const cercle = this.add.circle(unite.x, unite.y, taillePx / 2, couleur(capacite.couleur), capacite.opacite).setStrokeStyle(capacite.contourPx, couleur(capacite.couleur)).setDepth(COUCHES.cercle);
     this.tweens.add({ targets: cercle, scale: capacite.grossissement, alpha: 0, duration: capacite.dureeMs, onComplete: () => cercle.destroy() });
   }
 
-  // L'ultime : un éclair sur tout l'écran, une légère secousse, un grand cercle et son nom au centre du champ.
+  // L'ultime (combat/coups.js) : son nom s'écrit en haut de la partie libre de l'écran, entre les deux camps.
   montrerLUltime({ uid, capacite: id }) {
-    const unite = this.unites.get(uid);
-    const { ultime, taillePx } = reglages();
-    const camera = this.cameras.main;
-    camera.flash(ultime.flashMs, ...ultime.eclair);
-    camera.shake(ultime.secousseMs, ultime.secousseForce);
-    if (unite) {
-      const cercle = this.add.circle(unite.x, unite.y, taillePx / 2, couleur(ultime.couleur), ultime.opacite).setStrokeStyle(ultime.contourPx, couleur(ultime.couleur)).setDepth(COUCHES.cercle);
-      this.tweens.add({ targets: cercle, scale: ultime.grossissement, alpha: 0, duration: ultime.dureeMs, onComplete: () => cercle.destroy() });
+    this.coups.ultime(this.unites.get(uid), texte('guerre', `capacite.${id}`), this.vueDuTitre());
+  }
+
+  // Là où s'écrit un titre : en haut de la partie libre de l'écran, entre les deux camps.
+  vueDuTitre() {
+    const r = reglages();
+    const libre = { largeur: this.largeur - r.margeDroitePx, hauteur: this.hauteur - r.hauteurDesCartesPx };
+    const milieu = this.versLeChamp(libre.largeur / 2, libre.hauteur / 2);
+    const haut = this.versLeChamp(libre.largeur / 2, r.hautDuChampPx + r.ultime.tailleDuNomPx * 1.6).y;
+    return { ...milieu, haut, largeur: libre.largeur, hauteur: this.hauteur, zoom: this.cadre.zoom };
+  }
+
+  // La capacité d'une faction vient de jouer (V3-JA3) : son mot, à la couleur de la faction.
+  montrerLaCapaciteEnnemie({ cle, capacite }) {
+    const unite = this.unites.get(cle);
+    if (!unite) return;
+    this.coups.mot(texte('guerre', `faction.effet.${capacite}`, { ennemi: unite.nom }), this.vueDuTitre(), reglages().motEnnemi.couleur);
+  }
+
+  // Un combattant, à chaque image : sa place, plus son élan et son recul ; il respire (mouvement.js), se penche pour
+  // frapper, bascule et s'efface quand il tombe (après le dernier coup parti vers lui). Sa barre le suit sans sauter.
+  dessiner(dessin, unite, deltaMs, r) {
+    const { taillePx, barre, mouvement, chute, coup, colonnes } = r;
+    const { image, ombre, barres, elan } = dessin;
+    if (unite.vie > dessin.vie) this.coups.chiffre(dessin.x, dessin.y - taillePx * coup.chiffreHauteur, `+${Math.round(unite.vie - dessin.vie)}`, r.soin.couleur);
+    dessin.vie = unite.vie;
+    if (unite.vie > 0 && dessin.tombe) {
+      this.tweens.killTweensOf(dessin.chute);
+      Object.assign(dessin, { tombe: false, sursisMs: 0 });
+      dessin.chute.part = 0;
+    } else if (unite.vie <= 0 && !dessin.tombe) {
+      dessin.sursisMs += deltaMs;
+      if (dessin.attendus <= 0 || dessin.sursisMs > coup.elanMs + r.trait.dureeMs) { dessin.tombe = true; this.coups.tomber(dessin); }
     }
-    const { haut } = this.bandeDuChamp();
-    const nom = this.add.text(this.largeur / 2, haut, texte('guerre', `capacite.${id}`), {
-      fontFamily: 'Cinzel, Georgia, serif', fontSize: `${ultime.tailleDuNomPx}px`, fontStyle: 'bold', color: ultime.couleurDuNom, stroke: ultime.contourDuNom, strokeThickness: ultime.contourDuNomPx,
-    }).setOrigin(0.5).setResolution(densite()).setDepth(COUCHES.nom).setScale(ultime.nomDepart);
-    this.tweens.add({ targets: nom, scale: 1, duration: ultime.nomApparitionMs, ease: 'Back.easeOut' });
-    const reste = ultime.dureeMs * ultime.nomResteAvant;
-    this.tweens.add({ targets: nom, alpha: 0, y: haut - ultime.nomMonteePx, delay: reste, duration: ultime.dureeMs - reste, onComplete: () => nom.destroy() });
+    const sens = dessin.cote === 'equipe' ? 1 : -1;
+    const x = dessin.x + elan.dx + dessin.recul.dx;
+    const y = dessin.y + elan.dy - elan.saut * coup.sautPx;
+    const taille = taillePx * dessin.taille.echelle;
+    const enPile = dessin.pile > 0;
+    const cache = dessin.pile > colonnes.pile.visibles || (dessin.tombe && dessin.chute.part >= 1);
+    if (dessin.tombe) {
+      const part = dessin.chute.part;
+      redresser(image, dessin.allure, taille);
+      image.setAngle(-sens * chute.angleDegres * part).setPosition(x - sens * taillePx * 0.12 * part, y + taillePx * chute.descentePart * part)
+        .setAlpha(part < chute.effaceApres ? 1 : 1 - (part - chute.effaceApres) / (1 - chute.effaceApres));
+    } else {
+      const penche = dessin.corps.penche >= 0 ? dessin.corps.penche * mouvement.penchementDegres : dessin.corps.penche * mouvement.reculDegres;
+      bouger(image, dessin.allure, { taille, deltaMs, angleEnPlus: sens * penche, repos: mouvement });
+      image.setPosition(x, y).setAlpha(1);
+    }
+    // Une unité rangée en pile est assombrie ; le blanc d'un impact la rend à sa teinte (dessin.teinte remis à null).
+    if (dessin.teinte !== enPile) {
+      if (enPile) image.setTint(couleur(colonnes.pile.teinte)); else image.clearTint();
+      dessin.teinte = enPile;
+    }
+    image.setVisible(!cache).setDepth(dessin.devant ? COUCHES.devant : COUCHES.corps + dessin.y - dessin.pile);
+    ombre.setVisible(!cache && !dessin.tombe).setPosition(x, dessin.y + elan.dy + taillePx * r.unite.ombreDescente);
+    // La barre : la vie qui vient de partir reste claire un instant, puis rejoint la vie qui reste.
+    const part = Math.max(0, unite.vie / unite.vieMax);
+    dessin.part = part >= dessin.part ? part : dessin.part - (dessin.part - part) * Math.min(1, deltaMs / barre.retardMs);
+    const montree = !dessin.tombe && !enPile && unite.vie > 0;
+    const yDeLaBarre = dessin.y + elan.dy - taillePx / 2 - barre.ecartPx - barre.hauteurPx / 2;
+    const [bord, fond, retard, remplie] = barres;
+    for (const morceau of barres) morceau.setVisible(montree);
+    if (!montree) return;
+    bord.setPosition(x, yDeLaBarre);
+    fond.setPosition(x, yDeLaBarre);
+    retard.setPosition(x - barre.largeurPx / 2, yDeLaBarre).setScale(Math.max(0.001, dessin.part), 1);
+    remplie.setPosition(x - barre.largeurPx / 2, yDeLaBarre).setScale(Math.max(0.001, part), 1);
+  }
+
+  // Le nom de la cible marquée, et d'elle seule : sous elle, ou au-dessus de sa barre quand les cartes le cacheraient.
+  nommerLaCible(r) {
+    const cle = this.cartes.cibleMarquee();
+    const visee = cle ? this.unites.get(cle) : null;
+    this.nom.setVisible(Boolean(visee && !visee.tombe));
+    if (!this.nom.visible) return;
+    if (this.nom.text !== visee.nom) this.nom.setText(visee.nom);
+    const dessous = visee.y + r.taillePx / 2 + r.unite.nomEcartPx;
+    const cacheParLesCartes = this.versLEcran(visee.x, dessous + this.nom.height).y > this.hauteur - r.hauteurDesCartesPx;
+    const x = visee.x + visee.elan.dx + visee.recul.dx;
+    if (cacheParLesCartes) this.nom.setOrigin(0.5, 1).setPosition(x, visee.y - r.taillePx / 2 - r.barre.ecartPx - r.barre.hauteurPx - r.barre.bordPx);
+    else this.nom.setOrigin(0.5, 0).setPosition(x, dessous);
   }
 
   update(temps, delta) {
     const combat = combatEnCours();
-    if (!combat) return;
-    if (combat.enPreparation || this.preparation !== combat.enPreparation) this.placerLesUnites();
+    if (!combat || !this.coups) return;
+    const r = reglages();
+    const unites = [...combat.equipe, ...combat.ennemis];
+    const debout = unites.reduce((n, unite) => n + (unite.vie > 0 ? 1 : 0), 0);
+    this.coups.nouvelleImage();
+    if (combat.enPreparation || this.preparation !== combat.enPreparation || this.debout !== debout) this.placerLesUnites();
     this.preparation = combat.enPreparation;
-    const { largeurPx } = reglages().barre;
-    for (const unite of [...combat.equipe, ...combat.ennemis]) {
+    this.debout = debout;
+    this.cameras.main.setZoom(densite() * this.cadre.zoom).centerOn(this.cadre.x, this.cadre.y);
+    for (const unite of unites) {
       const dessin = this.unites.get(unite.cle);
-      if (!dessin) continue;
-      if (unite.vie > dessin.vie) this.chiffre(dessin.x, dessin.y - reglages().taillePx * reglages().coup.chiffreHauteur, `+${Math.round(unite.vie - dessin.vie)}`, reglages().soin.couleur);
-      dessin.vie = unite.vie;
-      dessin.remplie.width = Math.max(0, (largeurPx * unite.vie) / unite.vieMax);
-      const tombe = unite.vie <= 0;
-      dessin.image.setAlpha(tombe ? reglages().opaciteTombe : 1);
-      this.bouger(dessin, tombe, delta);
-      dessin.ombre.setVisible(!tombe);
-      dessin.fond.setVisible(!tombe);
-      dessin.remplie.setVisible(!tombe);
+      if (dessin) this.dessiner(dessin, unite, delta, r);
     }
     this.cartes.mettreAJour();
+    this.nommerLaCible(r);
   }
 
   // Continuer : le combat est oublié, on revient à la scène d'avant, puis ce qui doit suivre.

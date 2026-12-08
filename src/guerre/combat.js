@@ -15,7 +15,7 @@
 // Réglages : data/guerre/equilibrage.json, clés combat, ennemis, capacites ; les camps sont des étapes de la carte (clé carte).
 // Le combat vit en mémoire (il ne se sauvegarde pas : s'il est interrompu, rien n'est perdu ni gagné) ; la formation,
 // Auto et les sortes déjà jouées sont gardés dans etat.guerre.combat (formation.js).
-// Événements émis : combat_commence, coup_porte, capacite_lancee, competence_lancee, combat_joue, competence_prete, ultime_pret, ultime_lance,
+// Événements émis : combat_commence, coup_porte, capacite_ennemie (simulation.js), capacite_lancee, competence_lancee, combat_joue, competence_prete, ultime_pret, ultime_lance,
 // combat_termine, combat_gagne, combat_oublie, combat_prepare.
 // Phase 9 (mission Jorys 9-1, partie commune ; commun.js) : le combat se joue sur le téléphone qui le lance. Son issue
 // devient un résultat (resultatDuCombat) que la partie joue là où elle avance : tout de suite en solo et chez le meneur,
@@ -30,6 +30,7 @@ import { avecLAuteur } from '../socle/effets/auteurs.js';
 import { ZONE, donnees, partie } from './etat.js';
 import { creerSimulation, delaiDuPremierCoup as delaiPur, dureeMaxDeJoute, pasDeJoute, poserLesPlaces, preparerLaJoute } from './simulation.js';
 import { facteurDeGuerre } from './bonus.js';
+import { familleDeLaFiche } from './familles.js';
 import { donnerDeLExperience, experienceDesEnnemis, membre } from './heros.js';
 import { blesserLesTombes } from './blessures.js';
 import { etapeNumero, franchir, lotConnu, membresOccupes } from './expeditions.js';
@@ -89,6 +90,7 @@ function uniteDeLEquipe(uid, modificateurs = {}, vies = {}) {
     cote: 'equipe', cle: uid, uid, nom: m.nom, image: m.image, portrait: m.portrait, vieMax, vie: Math.max(1, Math.round(vieMax * (vies[uid] ?? 1))),
     attaque: s.attaque * (modificateurs.attaque ?? 1), defense: s.defense * (modificateurs.defense ?? 1), vitesse,
     capacite: m.capacite, rechargeDeFiche: m.recharge, esprit: s.esprit || 0, ultime: m.ultime, attente: delaiDuPremierCoup(vitesse),
+    famille: familleDeLaFiche(donnees(), m.genre, m.id),
   };
 }
 
@@ -206,8 +208,9 @@ function resultatDuCombat(issue) {
   const pertes = combat.equipe.filter((u) => u.vie <= 0).length;
   return {
     cle: combat.cle, sorte: combat.sorte, etape: combat.etape, issue, meneParLeJoueur: mene,
-    attaque, lieu: attaque && !options.voisin ? combat.lieu : null, // un voisin ne garde ni étoiles ni couloir appris (voisins.js) charge: attaque ? couloirLePlusCharge() : null,
-    etoiles: attaque && issue === 'victoire' ? etoilesDeLaVictoire(combat.temps, pertes) : 0,
+    attaque, lieu: attaque && !options.voisin ? combat.lieu : null, // un voisin ne garde ni étoiles ni couloir appris (voisins.js)
+    charge: attaque ? couloirLePlusCharge() : null,
+    etoiles: attaque && issue === 'victoire' ? etoilesDeLaVictoire(combat.temps, pertes, longueurDe(combat.sorte, options), mene) : 0,
     chute: attaque && issue === 'defaite' ? couloirDeLaChute() : null,
     uids: combat.equipe.filter((u) => u.uid && !u.troupe).map((u) => u.uid),
     // Les héros tombés (V2, mission M) : le meneur d'une partie commune les blesse quand le combat s'est joué ailleurs.

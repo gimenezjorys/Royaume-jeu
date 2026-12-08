@@ -2,7 +2,7 @@
 // Événements émis : chantier_lance, batiment_ameliore.
 
 import { emettre, lireDonnees, texte } from '../socle/noyau/noyau.js';
-import { avancerChantier, chantierAAccelerer, coutDuNiveau, ficheRessource, dureeDuNiveau, fixerPlafond, lancerChantier, nomDeRessource, productionParMinute, raisonDuRefus } from '../socle/economie/economie.js';
+import { avancerChantier, chantierAAccelerer, coutDuNiveau, ficheRessource, dureeDuNiveau, fixerPlafond, lancerChantier, multiplicateurDePalier, nomDeRessource, partEnRegime, productionParMinute, raisonDuRefus } from '../socle/economie/economie.js';
 import { ZONE, batiment, ficheActive, ficheDe, fiches } from './etat.js';
 import { facteurDeBonheur, travailDesVillageois } from '../ville/ville.js';
 import { ouvrirLAlbum } from '../socle/economie/albumVue.js';
@@ -34,7 +34,13 @@ export function fois(lot = {}, facteur) {
 // data/socle/economie pour un villageois moyen, plus ou moins selon son aptitude (travailDesVillageois de la ville),
 // et le bonheur des habitants (facteurDeBonheur, de −20 % à +20 %, B2).
 export function productionDuNiveau(idBatiment, niveau) {
-  return productionParMinute(ficheActive(idBatiment), niveau, travailDesVillageois(idBatiment), facteurDeBonheur());
+  return fois(productionParMinute(ficheActive(idBatiment), niveau, travailDesVillageois(idBatiment), facteurDeBonheur()), facteurDesPostes(idBatiment));
+}
+
+// Chaque poste acheté sur sa dalle (un champ de la ferme) ajoute sa part de production (fiche : bonusParPosteAchete, V3-R1).
+function facteurDesPostes(idBatiment) {
+  const bonus = ficheDe(idBatiment).bonusParPosteAchete || 0;
+  return 1 + bonus * Object.keys(batiment(idBatiment).achetes || {}).length;
 }
 
 // Ce qu'il prend dans son rayon par minute à ce niveau. Les villageois le font travailler plus vite :
@@ -42,15 +48,23 @@ export function productionDuNiveau(idBatiment, niveau) {
 export function consommationDuNiveau(idBatiment, niveau) {
   const fiche = ficheActive(idBatiment);
   if (!fiche.consommationDeBase) return {};
-  return productionParMinute({ ...fiche, productionDeBase: fiche.consommationDeBase }, niveau, travailDesVillageois(idBatiment), facteurDeBonheur());
+  const consomme = productionParMinute({ ...fiche, productionDeBase: fiche.consommationDeBase }, niveau, travailDesVillageois(idBatiment), facteurDeBonheur());
+  return fois(consomme, facteurDesPostes(idBatiment));
+}
+
+// La réserve et le rayon suivent le niveau et, pour une fiche à paliers, le même × 2 que la production (V3-R6) : un
+// bâtiment se remplit au même rythme qu'avant son palier, au lieu de deux fois plus vite pour rien.
+function tailleDuNiveau(idBatiment) {
+  const { niveau } = batiment(idBatiment);
+  return niveau * (ficheDe(idBatiment).paliers ? multiplicateurDePalier(niveau) : 1);
 }
 
 export function reserveMax(idBatiment) {
-  return fois(ficheActive(idBatiment).reserveDeBase, batiment(idBatiment).niveau);
+  return fois(ficheActive(idBatiment).reserveDeBase, tailleDuNiveau(idBatiment));
 }
 
 export function rayonMax(idBatiment) {
-  return fois(ficheActive(idBatiment).rayonDeBase, batiment(idBatiment).niveau);
+  return fois(ficheActive(idBatiment).rayonDeBase, tailleDuNiveau(idBatiment));
 }
 
 // Plafond du stock donné par l'entrepôt à ce niveau ; null pour un bâtiment qui ne stocke pas ou en ruine.
@@ -126,11 +140,14 @@ export function effetDuNiveau(idBatiment, niveau, facteur = 1) {
   if (fiche.stockage) return texte(ZONE, 'effet.stockage', { n: stockageDuNiveau(idBatiment, niveau) });
   if (fiche.coffre) return texte(ZONE, 'effet.coffre', { n: coffreDuNiveau(fiche, niveau, null), or: coffreDuNiveau(fiche, niveau, 'or') });
   if (fiche.marche) return texte(ZONE, 'effet.marche', { n: capaciteDeLaCaravane(niveau), p: bonusDePrixEnPourCent(niveau) });
-  const produit = fois(productionDuNiveau(idBatiment, niveau), facteur);
-  if (!fiche.consommationDeBase) return texteDuLot('effet.production', produit);
-  const consomme = fois(consommationDuNiveau(idBatiment, niveau), facteur);
-  if ('or' in produit) return texteDuLot('effet.vente', consomme);
-  return texte(ZONE, 'effet.transformation', { sortie: listeDuLot(produit), entree: listeDuLot(consomme) });
+  if (!fiche.consommationDeBase) return texteDuLot('effet.production', fois(productionDuNiveau(idBatiment, niveau), facteur));
+  // Ce qu'il reçoit vraiment, pas ce qu'il pourrait prendre : la part que les autres lui laissent des matières (C-D4).
+  const consommePossible = fois(consommationDuNiveau(idBatiment, niveau), facteur);
+  const { part, manque } = partEnRegime(idBatiment, consommePossible);
+  const produit = fois(productionDuNiveau(idBatiment, niveau), facteur * part);
+  const consomme = fois(consommePossible, part);
+  const effet = 'or' in produit ? texteDuLot('effet.vente', consomme) : texte(ZONE, 'effet.transformation', { sortie: listeDuLot(produit), entree: listeDuLot(consomme) });
+  return manque ? `${effet} ${texte(ZONE, 'effet.manque', { ressource: nomDeRessource(manque).toLowerCase() })}` : effet;
 }
 
 // Un bâtiment où le joueur travaille de ses mains (une pièce à lui) a deux effets : avec lui, et sans lui.

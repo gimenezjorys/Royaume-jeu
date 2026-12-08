@@ -28,9 +28,14 @@ export function couloirAppris(id) {
   return ficheDuLieu(id)?.appris ?? null;
 }
 
-// Les étoiles d'une victoire : 1, plus 1 si elle est rapide, plus 1 si l'équipe a perdu peu de combattants.
-export function etoilesDeLaVictoire(temps, pertes) {
-  return etoilesPures(donnees(), temps, pertes);
+// Les étoiles d'une victoire (V3, mission JA1) : 1, plus 1 si elle dure au plus tempsMax secondes plus une part de sa durée
+// visée (dureeMax × longueur du lieu), plus 1 si l'équipe n'a perdu personne et que le joueur a mené le combat lui-même
+// (sans Auto du début à la fin). Le calcul pur (etoilesPures, simulation.js) reçoit le temps rapporté au fixe.
+export function etoilesDeLaVictoire(temps, pertes, longueur = 1, mene = false) {
+  const { etoiles, dureeMax } = reglages();
+  const permis = etoiles.tempsMax + etoiles.partDeLaDuree * dureeMax * longueur;
+  const note = etoilesPures(donnees(), temps * (etoiles.tempsMax / permis), pertes);
+  return mene ? note : Math.min(note, 2);
 }
 
 // Joue ce qu'une attaque laisse au lieu (là où la partie avance) : le couloir retenu par l'ennemi, la note si elle

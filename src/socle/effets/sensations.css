@@ -62,3 +62,52 @@
   background: radial-gradient(circle at var(--x) var(--y), transparent var(--rayon), rgba(20, 12, 5, var(--opacite-ombre)) calc(var(--rayon) + var(--fondu-ombre) * var(--u)));
 }
 @media (prefers-reduced-motion: reduce) { .sensation-halo-anneau, .sensation-halo-fleche { animation: none; } }
+
+/* Le coffre en grand (V3-JB4, revelerEnGrand de moments.js) : un voile brun chaud devant les fenêtres (40) et les
+   messages courts (45), sous les éclats des sensations (50). Tailles en px de la maquette, posées par moments.js. */
+.coffre-scene {
+  position: absolute; inset: 0; z-index: 48; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 50%, rgb(150 92 40 / 30%), transparent 55%), var(--voile-coffre);
+}
+.coffre-scene-rayon {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--taille-rayon) * var(--u)); height: calc(var(--taille-rayon) * var(--u)); margin: calc(var(--taille-rayon) * var(--u) / -2);
+  border-radius: 50%; opacity: 0; transition: opacity 0.25s ease-out;
+  background: repeating-conic-gradient(from 0deg, var(--couleur-rayon) 0deg 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 68%); mask: radial-gradient(circle, #000 12%, transparent 68%);
+  animation: coffre-rayon-tourne var(--tour-rayon) linear infinite;
+}
+@keyframes coffre-rayon-tourne { to { transform: rotate(360deg); } }
+.coffre-scene.resultat .coffre-scene-rayon { opacity: 0.85; }
+.coffre-scene-coffre {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--taille-coffre) * var(--u)); height: calc(var(--taille-coffre) * var(--u)); margin: calc(var(--taille-coffre) * var(--u) / -2);
+  object-fit: contain; filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgb(20 10 4 / 60%));
+}
+/* Sans image du registre : un coffre dessiné, teinté de sa rareté. */
+.coffre-scene-forme {
+  box-sizing: border-box; height: calc(var(--taille-coffre) * var(--u) * 0.72); border: calc(5 * var(--u)) solid var(--encre, #3A2414);
+  border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u));
+  background: linear-gradient(#0000 38%, var(--encre, #3A2414) 38% 44%, #0000 44%), var(--couleur-rayon);
+}
+.coffre-scene.resultat .coffre-scene-coffre { visibility: hidden; }
+.coffre-scene-carte {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u));
+  box-sizing: border-box; width: max-content; max-width: calc(300 * var(--u)); padding: calc(12 * var(--u)) calc(18 * var(--u));
+  background: #FBF1D6; color: var(--encre, #3A2414); text-align: center;
+  border: calc(4 * var(--u)) solid var(--couleur-carte); border-radius: calc(16 * var(--u));
+  box-shadow: 0 0 calc(24 * var(--u)) var(--couleur-carte), 0 calc(4 * var(--u)) 0 var(--encre, #3A2414);
+}
+.coffre-scene.resultat .coffre-scene-carte { visibility: visible; }
+.coffre-scene-image { width: calc(var(--taille-image) * var(--u)); height: calc(var(--taille-image) * var(--u)); object-fit: contain; }
+.coffre-scene-titre { font-weight: 800; font-size: calc(17 * var(--ut, var(--u))); line-height: 1.2; }
+.coffre-scene-detail { font-weight: 800; font-size: calc(13 * var(--ut, var(--u))); color: var(--couleur-carte); -webkit-text-stroke: calc(0.4 * var(--u)) var(--encre, #3A2414); }
+.coffre-scene-aide {
+  position: absolute; left: 0; right: 0; bottom: calc(12 * var(--u)); text-align: center; opacity: 0; transition: opacity 0.3s;
+  color: #FDF3D3; font-weight: 700; font-size: calc(13 * var(--ut, var(--u)));
+}
+.coffre-scene.resultat .coffre-scene-aide { opacity: 0.9; }
+.coffre-scene-passer { position: absolute; top: calc(12 * var(--u)); right: max(calc(12 * var(--u)), env(safe-area-inset-right)); }
+.coffre-scene-passer[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .coffre-scene-rayon { animation: none; } }

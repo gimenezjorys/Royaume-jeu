@@ -9,28 +9,36 @@ export function serieVide() {
 }
 
 // À appeler une fois par jour joué. numeroDuJour = nombre de jours depuis une date fixe.
+// V3-JB2 (F7) : renvoie ce qui a changé, pour le dire au joueur : { monte, repart, boucliersUtilises, bouclierGagne }.
 export function marquerJourJoue(serie, numeroDuJour) {
-  if (serie.dernierJour >= numeroDuJour) return serie;
+  const changements = { monte: false, repart: false, boucliersUtilises: 0, bouclierGagne: false };
+  if (serie.dernierJour >= numeroDuJour) return changements;
   const reglages = lireDonnees('socle/progression').serie;
-  consommerBoucliers(serie, numeroDuJour);
+  const avant = serie.jours;
+  changements.boucliersUtilises = consommerBoucliers(serie, numeroDuJour);
   serie.jours = serie.dernierJour === numeroDuJour - 1 ? serie.jours + 1 : 1;
   serie.dernierJour = numeroDuJour;
   serie.record = Math.max(serie.record, serie.jours);
+  const boucliers = serie.boucliers;
   if (serie.jours % reglages.bouclierTousLesJours === 0 && serie.boucliers < reglages.bouclierMax) serie.boucliers++;
-  return serie;
+  changements.bouclierGagne = serie.boucliers > boucliers;
+  changements.monte = serie.jours > 1 && serie.jours > avant;
+  changements.repart = avant > 0 && serie.jours === 1;
+  return changements;
 }
 
-// Les jours ratés sont couverts par les boucliers ; sinon la série repart de zéro.
+// Les jours ratés sont couverts par les boucliers ; sinon la série repart de zéro. Renvoie le nombre de boucliers utilisés.
 function consommerBoucliers(serie, numeroDuJour) {
   const joursRates = numeroDuJour - serie.dernierJour - 1;
-  if (serie.jours <= 0 || serie.dernierJour < 0 || joursRates <= 0) return;
+  if (serie.jours <= 0 || serie.dernierJour < 0 || joursRates <= 0) return 0;
   if (serie.boucliers >= joursRates) {
     serie.boucliers -= joursRates;
     serie.dernierJour = numeroDuJour - 1;
-  } else {
-    serie.jours = 0;
-    serie.boucliers = 0;
+    return joursRates;
   }
+  serie.jours = 0;
+  serie.boucliers = 0;
+  return 0;
 }
 
 // Bonus de pièces donné par la série, entre 0 et bonusMax.

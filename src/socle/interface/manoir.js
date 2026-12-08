@@ -6,7 +6,7 @@
 import { ecouter, exporterLaPartie, importerLaPartie, lireDonnees, modeDeLaPartie, texte } from '../noyau/noyau.js';
 import { afficherMessage } from './messages.js';
 import { nomDeRessource } from '../economie/economie.js';
-import { ameliorer, besoinsDuManoir, mesRoles, proposerLeManoir } from '../../ville/ville.js';
+import { ameliorer, besoinsDuManoir, infosDuBatiment, mesRoles, proposerLeManoir, titreAuNiveau } from '../../ville/ville.js';
 import { PANNEAU_DU_MANOIR, PANNEAU_DU_VILLAGE } from './noms.js';
 import { creer } from './elements.js';
 import { declarerPanneau, fermerPanneau, ouvrirPanneau } from './panneaux.js';
@@ -99,6 +99,12 @@ function boutonDuVillage(signal) {
   return bouton('manoir-village', texte(ZONE, 'manoir.village'), signal, () => ouvrirPanneau(PANNEAU_DU_VILLAGE));
 }
 
+// Le titre gagné par le manoir (V3-PA4, manoir 9), ou null.
+function ligneDuTitre() {
+  const titre = titreAuNiveau(lireDonnees('ville').manoir.grille, infosDuBatiment('manoir').niveau);
+  return titre ? creer('p.manoir-debloque', { texte: texte('ville', 'manoir.ton_titre', { titre: texte('ville', `titre.${titre}`) }) }) : null;
+}
+
 function remplir(corps, pied, signal) {
   const besoins = besoinsDuManoir();
   // Le reste des travaux change à chaque tic : il est arrondi à la seconde pour ne pas tout redessiner.
@@ -106,11 +112,12 @@ function remplir(corps, pied, signal) {
   if (corps.dataset.signature === signature) return;
   corps.dataset.signature = signature;
   if (!besoins) {
-    corps.replaceChildren(creer('p.manoir-fin', { texte: texte(ZONE, 'manoir.fin') }));
+    corps.replaceChildren(...[ligneDuTitre(), creer('p.manoir-fin', { texte: texte(ZONE, 'manoir.fin') })].filter(Boolean));
     pied.replaceChildren(boutonDuVillage(signal), boutonsDeLaSauvegarde(signal));
     return;
   }
   corps.replaceChildren(...[
+    ligneDuTitre(),
     creer('h2.manoir-titre', { texte: texte(ZONE, 'manoir.titre', { n: besoins.niveauVise }) }),
     creer('p.manoir-debloque', { texte: besoins.debloque }),
     besoins.conditions.length ? creer('p.manoir-sous-titre', { texte: texte(ZONE, 'manoir.batiments') }) : null,

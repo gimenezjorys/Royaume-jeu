@@ -82,6 +82,14 @@ export function visuelActuel(idBatiment, variante = null) {
   return visuel(ficheDuBatiment(idBatiment), atteints.length ? atteints[atteints.length - 1] : 'ruine', variante);
 }
 
+// Le nom du visuel du niveau actuel : 'ruine', ou le dernier palier atteint ('1', '4', '7', '10') ; les places en parts
+// de l'image (fenêtres, ailes du moulin : V3-R7) se donnent par visuel.
+export function nomDuVisuel(idBatiment) {
+  const niveau = niveauDuBatiment(idBatiment);
+  const atteints = lireDonnees(ZONE).ville.niveauxDesVisuels.filter((palier) => niveau >= palier);
+  return atteints.length ? String(atteints[atteints.length - 1]) : 'ruine';
+}
+
 // L'image d'un bâtiment à un niveau donné (V2, mission M : le village d'un autre joueur, visite.js) : la ruine à 0, sinon
 // le dernier visuel atteint.
 export function visuelAuNiveau(idBatiment, niveau) {

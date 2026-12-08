@@ -7,6 +7,12 @@ import { noter } from './journal.js';
 
 const memoire = new Map();
 const navigateur = ouvrirNavigateur();
+// Le second rangement (V3-PA1, audit F1) : sur un portail, le module de données de son SDK, qui suit le joueur d'un
+// appareil à l'autre. Le navigateur reste le rangement qu'on lit ; le second reçoit en plus, sous les mêmes clés, les
+// noms que garder(nom) accepte. La sauvegarde les accorde au lancement (sauvegarde.js, accorderAvecLePortail).
+let second = null;
+let garder = () => false;
+const refusNotes = new Set();
 
 function cleComplete(nom) {
   return lireDonnees('socle/noyau').stockage.prefixe + nom;
@@ -51,6 +57,7 @@ export function ecrireStockage(nom, texte) {
     if (navigateur) noter('écriture refusée, gardée en mémoire', erreur.name);
     memoire.set(cle, texte);
   }
+  ecrireAuSecondRangement(nom, texte);
 }
 
 export function effacerStockage(nom) {
@@ -61,4 +68,53 @@ export function effacerStockage(nom) {
   } catch {
     // Rien à faire : la clé n'a pas pu être écrite non plus.
   }
+  auSecond(nom, (cle) => second.effacer(cle));
+}
+
+// ----- Le second rangement -----
+
+// rangement : { lire(cle), ecrire(cle, texte), effacer(cle) }, chacun pouvant échouer ; aGarder(nom) : vrai pour un nom
+// qu'il reçoit (les copies de secours et ce qui ne regarde que cet appareil restent dans le navigateur).
+export function brancherLeSecondRangement(rangement, aGarder) {
+  second = rangement;
+  garder = aGarder;
+}
+
+export function debrancherLeSecondRangement() {
+  second = null;
+}
+
+export function secondRangementBranche() {
+  return second !== null;
+}
+
+// Un refus du second rangement ne casse jamais le jeu : il est noté une fois par raison, et la partie reste dans le
+// navigateur comme avant. Un module de données coupé par le portail ne sera plus appelé.
+function refusDuSecond(erreur) {
+  const raison = String(erreur?.code ?? erreur?.name ?? erreur);
+  if (!refusNotes.has(raison)) noter('second rangement : refus', raison);
+  refusNotes.add(raison);
+  if (raison === 'dataModuleDisabled') second = null;
+}
+
+function auSecond(nom, geste) {
+  if (!second || !garder(nom)) return undefined;
+  try {
+    const rendu = geste(cleComplete(nom));
+    if (typeof rendu?.catch === 'function') rendu.catch(refusDuSecond);
+    return rendu;
+  } catch (erreur) {
+    refusDuSecond(erreur);
+    return undefined;
+  }
+}
+
+// Le texte que le second rangement tient sous ce nom, ou null (pas de second rangement, rien, ou un refus).
+export function lireLeSecondRangement(nom) {
+  const texte = auSecond(nom, (cle) => second.lire(cle));
+  return typeof texte === 'string' ? texte : null;
+}
+
+export function ecrireAuSecondRangement(nom, texte) {
+  auSecond(nom, (cle) => second.ecrire(cle, texte));
 }

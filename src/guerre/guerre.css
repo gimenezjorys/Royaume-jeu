@@ -43,6 +43,25 @@
 /* Combat auto */
 .expe-attaquer { min-height: calc(48 * var(--u)); font-size: calc(16 * var(--ut)); background: #E63946; color: var(--clair); }
 
+/* La tour sans fin (V3, mission JA5) : record, cartes de bonus (bordure selon la rareté), nouvelle de la course. */
+.tour-record { gap: calc(4 * var(--u)); }
+.tour-chiffre { margin: 0; font-size: calc(20 * var(--ut)); font-weight: 900; }
+.tour-reclamer { justify-self: start; min-height: calc(40 * var(--u)); background: var(--or); }
+.tour-boutons { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.tour-boutons .expe-attaquer { flex: 1 1 auto; }
+.tour-finir { min-height: calc(48 * var(--u)); }
+.tour-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
+.tour-carte {
+  display: grid; align-content: start; gap: calc(3 * var(--u)); min-height: calc(96 * var(--u)); padding: calc(8 * var(--u));
+  border: calc(3 * var(--u)) solid #C9C2B8; border-radius: calc(10 * var(--u)); background: var(--clair); color: inherit; text-align: left; cursor: pointer;
+}
+.tour-carte.tour-rare { border-color: #5FA8D3; }
+.tour-carte.tour-epique { border-color: #7B2CBF; }
+.tour-carte-rarete { font-size: calc(11 * var(--ut)); text-transform: uppercase; opacity: 0.75; }
+.tour-carte-nom { font-size: calc(15 * var(--ut)); font-weight: 900; }
+.tour-carte-texte { font-size: calc(13 * var(--ut)); }
+.tour-nouvelle { margin: 0; padding: calc(6 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(43, 26, 51, 0.1); font-size: calc(14 * var(--ut)); font-weight: 700; }
+
 .expe-bloc p { margin: 0; }
 .defense-raison { color: #D9534F; }
 .defense-offres { display: flex; gap: calc(8 * var(--u)); }
@@ -72,29 +91,54 @@
 .combat-html [hidden] { display: none !important; }
 .combat-html .bouton { pointer-events: auto; min-height: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: calc(15 * var(--ut)); }
 
-/* Auto, ×2, Passer, Fuir : en haut à droite. */
+/* Auto, ×2, Passer, Fuir : en colonne sur le bord droit pendant le combat (V3-R5 : le champ prend toute la hauteur, la
+   scène leur garde combat.margeDroitePx), en ligne en haut à droite pendant Préparer. */
 .combat-commandes {
   position: absolute; top: calc(8 * var(--u) + var(--encoche-haut)); right: calc(8 * var(--u) + var(--encoche-droite));
-  display: flex; gap: calc(6 * var(--u)); z-index: 2;
+  display: flex; flex-direction: column; gap: calc(6 * var(--u)); z-index: 2;
 }
+.combat-html:has(> .prep:not([hidden])) .combat-commandes { flex-direction: row; }
+/* Pendant le combat, la barre de la ville et les gains qui s'envolent vers elle sont cachés (pas retirés : les
+   compteurs gardent leur place pour l'envol du butin) ; ils reviennent avec le résultat (classe combat-fini). */
+#interface:has(> .combat-html:not(.combat-fini)) > :is(.barre-haut, .blason) { opacity: 0; pointer-events: none; }
+#interface:has(> .combat-html:not(.combat-fini)) > .sensations :is(.sensation-gain, .sensation-texte) { visibility: hidden; }
+#interface > :is(.barre-haut, .blason) { transition: opacity 0.25s; }
+/* Un message qui arrive pendant le résultat (« Blessé au combat… ») se pose à gauche du cadre, sous la hauteur de son
+   titre, jamais dessus ; les cartes des combattants laissent la place au cadre. */
+#interface:has(> .combat-html.combat-fini) > .messages { top: calc(120 * var(--u)); left: calc(8 * var(--u) + var(--encoche-gauche)); right: auto; width: calc(204 * var(--u)); }
+.combat-html.combat-fini .combat-cartes { display: none; }
 .combat-commandes .bouton { min-width: calc(64 * var(--u)); }
 #interface .combat-commandes .combat-auto { background: linear-gradient(#FFF7E1, #E9D7AC); }
 #interface .combat-commandes .combat-auto.combat-actif { background: linear-gradient(#9BE36D, #4C9A2A); color: #12300A; }
 #interface .combat-commandes .combat-fuir { background: linear-gradient(#F07A72, #D9443B 45%, #B32D26); color: #FFF7EA; }
 
 /* Le résultat : au milieu du champ. */
+/* Le résultat (V3-R5) : le cadre parchemin du kit sur le champ assombri, sous la barre de la ville revenue ; le
+   titre, les étoiles, les portraits de l'équipe (grisés s'ils sont tombés), le butin qui s'envole, puis les boutons. */
+.combat-html.combat-fini::before { content: ''; position: absolute; inset: 0; background: rgba(20, 10, 4, 0.4); animation: combat-voile 0.3s both; }
 .combat-resultat {
-  position: absolute; left: 50%; top: calc(44 * var(--u)); transform: translateX(-50%); width: calc(340 * var(--u));
-  display: grid; gap: calc(3 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u));
-  border: calc(3 * var(--u)) solid var(--encre); border-radius: calc(18 * var(--u));
-  background: var(--clair); color: var(--encre); text-align: center; pointer-events: auto;
-  box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(20, 10, 4, 0.4);
+  position: absolute; left: 50%; top: calc(56 * var(--u) + var(--encoche-haut)); transform: translateX(-50%); width: calc(390 * var(--u));
+  display: grid; gap: calc(4 * var(--u)); padding: calc(4 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u));
+  border-style: solid; border-width: calc(10 * var(--u)); border-color: transparent;
+  border-image: var(--kit-parchemin) 64 fill / calc(26 * var(--u)) stretch;
+  background: none; color: var(--encre); text-align: center; pointer-events: auto;
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(12 * var(--u)) rgba(20, 10, 4, 0.5));
+  animation: combat-resultat 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
+@keyframes combat-voile { from { opacity: 0; } }
+@keyframes combat-resultat { from { opacity: 0; transform: translateX(-50%) scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { .combat-resultat, .combat-html.combat-fini::before { animation: none; } }
 .combat-resultat p { margin: 0; }
-.combat-issue { font-family: var(--titre); font-weight: 700; font-size: calc(22 * var(--ut)); }
-.combat-victoire .combat-issue { color: #2F7D32; }
+.combat-issue { font-family: var(--titre); font-weight: 700; font-size: calc(24 * var(--ut)); line-height: 1.15; }
+.combat-victoire .combat-issue { color: #2F7D32; font-size: calc(30 * var(--ut)); }
 .combat-defaite .combat-issue { color: #B32D26; }
 .combat-detail { font-size: calc(15 * var(--ut)); font-weight: 700; }
+.combat-equipe { display: flex; justify-content: center; gap: calc(6 * var(--u)); }
+.combat-membre {
+  flex: 0 1 calc(40 * var(--u)); min-width: 0; aspect-ratio: 1; border: calc(2 * var(--u)) solid #8A5A2B; border-radius: 50%;
+  background: #E8D3A2; object-fit: cover; box-shadow: 0 0 0 calc(1.5 * var(--u)) #E7B74E, 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(40, 20, 5, 0.4);
+}
+.combat-membre-tombe { filter: grayscale(1) brightness(0.72); }
 
 .combat-mene-gagne { color: #8A5A00; }
 
@@ -106,11 +150,11 @@
 .combat-conseil { font-size: calc(13 * var(--ut)); font-weight: 700; font-style: italic; }
 .combat-suite { display: flex; justify-content: center; gap: calc(10 * var(--u)); }
 
-/* « Mené par toi » : à gauche, sous la barre du haut, tant que le butin doublé est en jeu (V1, mission A2). */
+/* « Mené par toi » : en haut, entre les deux camps, tant que le butin doublé est en jeu (V1, mission A2 ; V3-R5). */
 .combat-mene {
-  position: absolute; top: calc(56 * var(--u) + var(--encoche-haut)); left: calc(8 * var(--u) + var(--encoche-gauche)); margin: 0;
-  padding: calc(4 * var(--u)) calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900;
+  position: absolute; top: calc(4 * var(--u) + var(--encoche-haut)); left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap;
+  padding: calc(1 * var(--u)) calc(8 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
+  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: calc(11 * var(--ut)); font-weight: 900; z-index: 2;
 }
 
 /* Une zone à toucher par ennemi, centrée sur lui ; la marque : un viseur rouge qui bat. */
@@ -172,7 +216,7 @@
 .combat-vie i { display: block; height: 100%; background: linear-gradient(#7BD25A, #3E8E41); transition: width 0.2s; }
 /* L'ultime : un petit bouton au-dessus du rond ; sa jauge violette se remplit ; pleine, il brille. */
 #interface .combat-carte .combat-ultime {
-  --part: 0; min-height: calc(30 * var(--u)); width: 100%; padding: calc(2 * var(--u)) calc(3 * var(--u)); font-size: calc(10 * var(--ut)); line-height: 1.05;
+  --part: 0; min-height: calc(30 * var(--u)); width: 100%; padding: calc(2 * var(--u)) calc(1 * var(--u)); font-size: calc(9 * var(--ut)); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere;
   border-radius: calc(9 * var(--u)); opacity: 1; color: #FFF7EA; border-color: #2B1440;
   background: linear-gradient(to right, #9B5DE5 calc(var(--part) * 100%), #4A3A5C calc(var(--part) * 100%));
 }
@@ -206,6 +250,10 @@
 }
 .prep-notre { grid-area: notre; }
 .prep-leur { grid-area: leur; grid-template-rows: auto auto 1fr; }
+.prep-annonces { display: grid; gap: calc(3 * var(--u)); }
+.prep-pronostic { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: #B7791F; color: #FFF7EA; font-size: calc(12 * var(--ut)); font-weight: 800; text-align: center; }
+.prep-pronostic[data-pronostic="sur"] { background: #3E8E41; }
+.prep-pronostic[data-pronostic="perdu"] { background: #8E2F23; }
 .prep-avis { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: #C8553D; color: #FFF7EA; font-size: calc(11 * var(--ut)); font-weight: 800; }
 .prep-grille { display: grid; gap: calc(4 * var(--u)); grid-template-rows: auto repeat(3, 1fr); min-height: 0; }
 .prep-equipe { grid-template-columns: auto 1fr 1fr; }

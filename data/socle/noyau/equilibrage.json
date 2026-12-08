@@ -66,10 +66,12 @@
     ]
   },
   "notifications": {
-    "_note": "Notifications sur le téléphone, jeu fermé (phase 7, Paulin 4). Lues par le jeu (src/socle/noyau/rappels.js, src/socle/interface/notifications.js) et par le serveur du village (serveur/notifications.js), qui les applique. parJour : au plus ce nombre de notifications par jour (les moments dus au même instant partent ensemble, en une seule) ; parType : au plus ce nombre par jour pour un type (une attaque se prépare chaque nuit de jeu, soit toutes les 5 minutes). heuresCalmes : de debut à fin (heures du téléphone), rien n'est envoyé ; ce qui tombe pendant attend la fin. types : les moments envoyés (retirer un type le coupe pour tous). momentsMax : au plus ce nombre de moments envoyés en quittant le jeu ; horizonHeures : pas plus loin dans le temps. texteMax : longueur d'un texte de notification, en caractères. La question posée au joueur et les textes : data/socle/interface (clé notifications).",
+    "_note": "Notifications sur le téléphone, jeu fermé (phase 7, Paulin 4). Lues par le jeu (src/socle/noyau/rappels.js, src/socle/interface/notifications.js) et par le serveur du village (serveur/notifications.js), qui les applique. parJour : au plus ce nombre de notifications par jour (les moments dus au même instant partent ensemble, en une seule) ; parType : au plus ce nombre par jour pour un type (une attaque se prépare chaque nuit de jeu, soit toutes les 5 minutes). heuresCalmes : de debut à fin (heures du téléphone), rien n'est envoyé ; ce qui tombe pendant attend la fin. types : les moments envoyés (retirer un type le coupe pour tous). colporteurHeures : le colporteur est annoncé ce nombre d'heures après le départ du joueur (il s'arrête au premier matin de la partie rouverte ; V3-PA7). momentsMax : au plus ce nombre de moments envoyés en quittant le jeu ; horizonHeures : pas plus loin dans le temps. texteMax : longueur d'un texte de notification, en caractères. La question posée au joueur et les textes : data/socle/interface (clé notifications).",
     "parJour": 4,
     "parType": {
-      "attaque": 1
+      "attaque": 1,
+      "quetes": 1,
+      "colporteur": 1
     },
     "heuresCalmes": {
       "debut": 22,
@@ -78,9 +80,12 @@
     "types": [
       "chantier",
       "expedition",
+      "quetes",
+      "colporteur",
       "entrepot",
       "attaque"
     ],
+    "colporteurHeures": 6,
     "momentsMax": 20,
     "horizonHeures": 72,
     "texteMax": 160
@@ -94,6 +99,23 @@
     "sondeMs": 800,
     "rechargementMs": 2500
   },
+  "entonnoir": {
+    "_note": "L'entonnoir du début (V3-PA3, décision 5 ; src/socle/noyau/entonnoir.js, serveur/cloudflare/entonnoir.js, page admin « Où partent les joueurs »). Le jeu note chaque étape du tutoriel atteinte (et etapes : debut, la partie lancée ; termine ou passe, la fin du tutoriel) avec les secondes depuis l'ouverture de la page, sous la clé cle.<emplacement> (préfixe du stockage), avec un numéro de partie de numeroOctets octets tiré au hasard. Il envoie la file par paquet de paquet étapes, sinon envoiSecondes après la première en attente ; il en garde au plus fileMax. Le serveur (serveur) : au plus parMinute paquets par minute et par adresse (rafale d'un coup) ; etapesParPaquet étapes au plus par paquet ; une durée au-delà de secondesMax est refusée ; chaque étape tombe dans le premier seau (secondes) qui la contient, et le temps médian se lit dans ces seaux ; le serveur ignore une étape déjà reçue pour ce numéro de partie tant qu'il s'en souvient (memoire numéros, en mémoire seulement).",
+    "cle": "entonnoir",
+    "numeroOctets": 8,
+    "paquet": 5,
+    "envoiSecondes": 20,
+    "fileMax": 80,
+    "etapes": { "debut": "debut", "termine": "termine", "passe": "passe" },
+    "serveur": {
+      "parMinute": 6,
+      "rafale": 4,
+      "etapesParPaquet": 20,
+      "secondesMax": 2592000,
+      "memoire": 2000,
+      "seaux": [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 2700, 3600, 5400, 7200, 10800, 21600, 43200, 86400, 172800, 604800, 2592000]
+    }
+  },
   "parties": {
     "_note": "Plusieurs parties (phase 8, Paulin 2 ; src/socle/noyau/emplacements.js) : emplacements, le nombre de parties gardées sur ce téléphone (et en ligne, un compte : serveur/configuration.json, sauvegardes.emplacementsMax, ne doit pas être plus petit). Chaque emplacement a sa partie et ses deux copies de secours (sauvegarde.<n>, .copie1, .copie2), et l'index des emplacements (clé parties) garde le résumé de chacun et le dernier joué.",
     "emplacements": 3
@@ -104,6 +126,11 @@
       "homme",
       "femme",
       "non_binaire"
+    ],
+    "_noteProposerLaFiche": "V3-PA3 (décision 2) : une partie solo neuve part avec un personnage tiré au hasard ; la fiche « Ton personnage » s'ouvre d'elle-même au premier de ces moments (evenement, et les valeurs que ses données doivent avoir ; horsTutoriel : seulement si le tutoriel ne tourne pas), si le joueur ne l'a pas encore faite (src/socle/interface/creation.js). royaume_nomme (V3-JB7) : le joueur vient de nommer son royaume, le manoir libéré (« c'est chez toi ») ; batiment_libere du manoir : une partie où le tutoriel ne tourne pas.",
+    "proposerLaFiche": [
+      { "evenement": "royaume_nomme" },
+      { "evenement": "batiment_libere", "filtre": { "id": "manoir" }, "horsTutoriel": true }
     ],
     "_noteVisageDuGenre": "Le visage proposé quand on choisit un genre à la création (retour de Paulin, 29 nov. 2026) ; le joueur peut ensuite en prendre un autre.",
     "visageDuGenre": {
@@ -189,7 +216,7 @@
     "depensesParEnvoi": 50
   },
   "guildes": {
-    "_note": "Les guildes (V2, mission M ; décision du propriétaire du compte, docs/conception/13-multijoueur.md ; serveur/cloudflare/guildes.js ; lues aussi par le jeu). Nom : nomMin à nomMax lettres, chiffres ou _, vérifié comme un pseudo (pas de sosie d'un autre nom) et sans mot de motsInterdits (comparés sous leur forme sans chiffres sosies). blasons : les images existantes du registre qu'une guilde peut prendre. membresMax ; demandesMax : demandes et invitations en attente par guilde. chefInactifJours : un chef sans nouvelles depuis ce temps passe la main à l'officier vu le plus récemment. tresor : les dons (ressources vendables, en valeur d'or, donMaxParJour par membre et par jour) remplissent le trésor ; chaque palier atteint remplace le bonus (production : part ajoutée à la production du royaume de chaque membre ; bouclier : part ajoutée à la durée du bouclier après une défense perdue ; butin : part ajoutée au butin d'une attaque). entraide : une demande d'aide par chantier, demandesParJour par membre ; chaque aide retire secondes au chantier, aidesParDemande au plus par demande, aidesParJour par membre et par jour, pendant dureeHeures. guerre : une saison dure saisonJours jours réels ; entre deux guildes en guerre (guerresMax à la fois), chaque étoile d'une attaque donne pointsParEtoile points ; à la fin, les membres des premières guildes reçoivent recompenses (un lot par place) par le grand livre ; classementTaille guildes au classement. salon : messagesGardes messages gardés par guilde (messages prédéfinis et émotes de data/socle/interface, clé discussion). Tout est un point de départ, à régler au test.",
+    "_note": "Les guildes (V2, mission M ; décision du propriétaire du compte, docs/conception/13-multijoueur.md ; serveur/cloudflare/guildes.js ; lues aussi par le jeu). Nom : nomMin à nomMax lettres, chiffres ou _, vérifié comme un pseudo (pas de sosie d'un autre nom) et sans mot de motsInterdits (comparés sous leur forme sans chiffres sosies). blasons : les images existantes du registre qu'une guilde peut prendre. membresMax ; demandesMax : demandes et invitations en attente par guilde. chefInactifJours : un chef sans nouvelles depuis ce temps passe la main à l'officier vu le plus récemment. actifJours : un membre vu depuis ce temps compte comme actif ; sans nom cherché, la liste propose les guildes qui ont de la place, les plus actives d'abord (V3-PA7). tresor : les dons (ressources vendables, en valeur d'or, donMaxParJour par membre et par jour) remplissent le trésor ; chaque palier atteint remplace le bonus (production : part ajoutée à la production du royaume de chaque membre ; bouclier : part ajoutée à la durée du bouclier après une défense perdue ; butin : part ajoutée au butin d'une attaque). entraide : une demande d'aide par chantier, demandesParJour par membre ; chaque aide retire secondes au chantier, aidesParDemande au plus par demande, aidesParJour par membre et par jour, pendant dureeHeures. guerre : une saison dure saisonJours jours réels ; entre deux guildes en guerre (guerresMax à la fois), chaque étoile d'une attaque donne pointsParEtoile points ; à la fin, les membres des premières guildes reçoivent recompenses (un lot par place) par le grand livre ; classementTaille guildes au classement. salon : messagesGardes messages gardés par guilde (messages prédéfinis et émotes de data/socle/interface, clé discussion). Tout est un point de départ, à régler au test.",
     "nomMin": 3,
     "nomMax": 18,
     "motsInterdits": [
@@ -235,6 +262,7 @@
     "membresMax": 20,
     "demandesMax": 20,
     "chefInactifJours": 14,
+    "actifJours": 7,
     "tresor": {
       "donMaxParJour": 20000,
       "paliers": [
@@ -305,6 +333,9 @@
   },
   "portail": {
     "_note": "Pubs des portails de jeux (src/socle/noyau/portail.js) : au plus une pub de pause toutes ces minutes.",
-    "minutesEntrePubs": 4
+    "minutesEntrePubs": 4,
+    "_noteDonnees": "V3-PA1 : sur CrazyGames, la partie est aussi gardée par le module de données du SDK. attenteDuSdkSecondes : au lancement, le jeu attend le SDK au plus ce temps avant de lire la partie. clesGardees : les clés du stockage gardées par le portail en plus de la sauvegarde de chaque emplacement (parties : l'index des emplacements ; heritage : la clé de la dynastie, data/socle/progression).",
+    "attenteDuSdkSecondes": 4,
+    "clesGardees": ["parties", "heritage"]
   }
 }

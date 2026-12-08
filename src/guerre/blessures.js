@@ -4,7 +4,7 @@
 // combat d'apprentissage. Réglages : data/guerre/equilibrage.json, clé blessure.
 // État : etat.guerre.blessures = { uid: heure de jeu de la guérison } (tempsDeJeu du noyau).
 
-import { tempsDeJeu, texte } from '../socle/noyau/noyau.js';
+import { ecouter, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
 import { niveauDuBatiment } from '../socle/rendu/rendu.js';
 import { afficherMessage } from '../socle/interface/interface.js';
 import { facteurDeSoin } from '../ville/ville.js';
@@ -30,6 +30,14 @@ export function herosBlesses() {
   return Object.keys(blessures);
 }
 
+// Soigner ce héros tout de suite (V3-PA6 : le geste de l'hôpital, src/ville/hopital.js) : il repart au combat. Faux s'il
+// n'était pas blessé.
+export function soignerLeHeros(uid) {
+  if (blessureDe(uid) <= 0) return false;
+  delete partie().blessures[uid];
+  return true;
+}
+
 // Le repos d'une blessure, raccourci par l'hôpital, en secondes de jeu.
 export function dureeDeLaBlessure() {
   return Math.ceil(reglages().secondes / Math.max(1, facteurDeSoin()));
@@ -37,16 +45,28 @@ export function dureeDeLaBlessure() {
 
 // À la fin d'un combat, là où la partie avance : les héros de l'équipe tombés sont blessés.
 export function blesserLesTombes(combat) {
-  if (combat.options?.apprentissage || niveauDuBatiment(MANOIR) < reglages().aPartirDuManoir) return;
+  // La tour sans fin (V3, mission JA5) : une défaite n'y coûte rien (options.sansBlessure).
+  if (combat.options?.apprentissage || combat.options?.sansBlessure || niveauDuBatiment(MANOIR) < reglages().aPartirDuManoir) return;
   const tombes = combat.equipe.filter((unite) => unite.vie <= 0 && herosDe(unite.uid));
   if (!tombes.length) return;
   partie().blessures ??= {};
   const duree = dureeDeLaBlessure();
   for (const unite of tombes) partie().blessures[unite.uid] = tempsDeJeu() + duree;
-  afficherMessage(ZONE, 'blessure.message', { noms: tombes.map((unite) => unite.nom).join(texte(ZONE, 'blessure.et')), s: duree });
+  const message = { noms: tombes.map((unite) => unite.nom).join(texte(ZONE, 'blessure.et')), s: duree };
+  // Le résultat d'un combat montré occupe le haut de l'écran (E13) : le message attend qu'il se ferme.
+  if (combat.aLEcran) enAttente = message;
+  else afficherMessage(ZONE, 'blessure.message', message);
 }
 
-// À appeler une fois, quand la guerre se branche (pas au chargement du module : cycle d'imports, piège 38).
+let enAttente = null;
+function direLesBlessures() {
+  if (enAttente) afficherMessage(ZONE, 'blessure.message', enAttente);
+  enAttente = null;
+}
+
+// À appeler une fois, quand la guerre se branche (pas au chargement du module : cycle d'imports, piège 43).
 export function brancherLesBlessures() {
   declarerMembresOccupes(herosBlesses);
+  ecouter('combat_oublie', direLesBlessures);
+  ecouter('combat_prepare', direLesBlessures);
 }

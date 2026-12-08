@@ -8,7 +8,8 @@
 import { partieDe } from '../noyau/noyau.js';
 import { imageDe } from '../effets/effets.js';
 import { ficheDuBatiment } from './batiments.js';
-import { adresse, densite } from './jeu.js';
+import { adresse } from './jeu.js';
+import { styleDuTexte } from './textes.js';
 
 const CLE_DE_L_IMAGE = 'echafaudage-peint';
 const SECONDES_PAR_MINUTE = 60;
@@ -80,9 +81,7 @@ export class Echafaudages {
     const { barre } = r;
     const fond = this.scene.add.rectangle(0, barre.ecartPx, barre.largeurPx, barre.hauteurPx, couleur(barre.couleurFond)).setStrokeStyle(2, couleur(barre.couleurBord));
     const plein = this.scene.add.rectangle(-barre.largeurPx / 2 + 1, barre.ecartPx, barre.largeurPx - 2, barre.hauteurPx - 2, couleur(barre.couleurPlein)).setOrigin(0, 0.5);
-    const texte = this.scene.add.text(0, barre.ecartPx + barre.hauteurPx / 2 + 2, '', {
-      fontFamily: 'sans-serif', fontStyle: 'bold', fontSize: `${barre.taillePx}px`, color: '#F2F6EE', stroke: '#2B1A33', strokeThickness: 4,
-    }).setOrigin(0.5, 0).setResolution(densite());
+    const texte = this.scene.add.text(0, barre.ecartPx + barre.hauteurPx / 2 + 2, '', styleDuTexte('chiffre', barre.taillePx)).setOrigin(0.5, 0);
     const conteneur = this.scene.add.container(x, bas, [...objets, fond, plein, texte]).setDepth(this.profondeur(bas) + r.devantPx);
     const poussiere = this.scene.time.addEvent({ delay: r.poussiere.toutesLesMs, loop: true, callback: () => this.souffler(conteneur, largeur, hauteur) });
     this.poses.set(id, { conteneur, plein, texte, cadre, poussiere, largeurBarre: barre.largeurPx - 2 });

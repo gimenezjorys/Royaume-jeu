@@ -17,6 +17,7 @@ import { directionsDuPersonnage } from './personnage.js';
 import { bouger, directionsChargees, nouvelleAllure, orienter, imagesDesDirections } from './mouvement.js';
 import { ecran, selonLEcran } from './format.js';
 import { PALETTE } from './palette.js';
+import { styleDuTexte } from './textes.js';
 import { chargerLeStyleDesScenes } from './sceneHtml.js';
 
 const ZONE = 'socle/rendu';
@@ -116,9 +117,7 @@ export class SceneDuDonjon extends Phaser.Scene {
       g.fillStyle(PALETTE.mur, 1).fillRect(gauche, haut, largeur - 2 * margeCotePx, hauteurSallePx);
       g.fillStyle(PALETTE.centre, 1).fillRect(gauche + murPx, haut + murPx, largeur - 2 * (margeCotePx + murPx), hauteurSallePx - 2 * murPx);
       g.fillStyle(PALETTE.encre, 1).fillRect(-largeurPortePx / 2, haut - murPx, largeurPortePx, murPx * 3);
-      this.salles.add(this.add.text(gauche + murPx + 6, haut + murPx + 4, texte(ZONE, 'donjon.etage', { n: etage + 1 }), {
-        fontFamily: 'sans-serif', fontSize: '14px', fontStyle: 'bold', color: '#2B1A33',
-      }).setResolution(densite()));
+      this.salles.add(this.add.text(gauche + murPx + 6, haut + murPx + 4, texte(ZONE, 'donjon.etage', { n: etage + 1 }), styleDuTexte('nom', 14, { fond: 'clair' })));
     }
   }
 

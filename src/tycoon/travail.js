@@ -1,9 +1,10 @@
 // Travail à la main (document §3.2) : chaque action faite par le personnage dans un bâtiment ajoute quelques secondes
-// de bonus sur la production de ce bâtiment. C'est un coup de pouce, jamais une obligation.
+// de bonus sur la production de tout son quartier (V3-R1, C-P5 : un geste dans un bâtiment, 2 minutes partout).
+// C'est un coup de pouce, jamais une obligation.
 // Chiffres : data/tycoon/equilibrage.json, clé travailALaMain.
 
 import { lireDonnees, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
-import { ZONE, batiment } from './etat.js';
+import { ZONE, batiment, ficheDe, fiches } from './etat.js';
 import { declarerGeste, faire } from '../socle/economie/gestes.js';
 
 function reglages() {
@@ -30,10 +31,13 @@ export function partDuBonus(idBatiment) {
   return Math.min(1, bonusDeTravail(idBatiment) / reglages().secondesMax);
 }
 
-// Une action à la main : le bonus s'allonge, sans dépasser le maximum.
+// Une action à la main : le bonus de chaque bâtiment du même quartier s'allonge, sans dépasser le maximum.
 function jouerCompterUnTravail(idBatiment) {
   const { secondesParAction, secondesMax } = reglages();
-  batiment(idBatiment).bonusJusqua = tempsDeJeu() + Math.min(secondesMax, bonusDeTravail(idBatiment) + secondesParAction);
+  const quartier = ficheDe(idBatiment).quartier;
+  for (const { id } of fiches().filter((fiche) => fiche.quartier === quartier)) {
+    batiment(id).bonusJusqua = tempsDeJeu() + Math.min(secondesMax, bonusDeTravail(id) + secondesParAction);
+  }
 }
 
 // Le texte du bonus en cours pour l'habillage de l'intérieur, ou null s'il n'y en a pas.

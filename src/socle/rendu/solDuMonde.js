@@ -3,7 +3,7 @@
 // tuiles du sol de son biome, teintées du milieu au bord, dont l'opacité tombe à zéro vers l'herbe (un coin de tuile =
 // une opacité et une teinte : aucune texture de plus), et des décors semés toujours aux mêmes places. Le jour où la
 // peinture arrive, elle remplace tout cela, découpée en morceaux dont le bord s'efface : aucune ligne de code à changer.
-// Mémoire (piège 46) : aucune texture de la taille du monde ; les sols sont réduits à texturePx et partagés ; une
+// Mémoire (piège 31) : aucune texture de la taille du monde ; les sols sont réduits à texturePx et partagés ; une
 // contrée hors de la vue rend ses tuiles, ses décors et sa texture.
 // Réglages : data/socle/rendu, clé monde.peint.
 
@@ -60,6 +60,7 @@ export class SolDuMonde {
     this.scene = scene;
     this.obstacles = obstacles;
     this.tour = ++tours;
+    balayerLesAnciensTours(scene.textures, this.tour);
     this.contrees = reglages().contrees.map((fiche, rang) => ({ fiche, rang, objets: null }));
     this.usages = new Map(); // clé de texture → { compte, enCours }
     if (!scene.textures.exists(BLANC)) {
@@ -266,6 +267,22 @@ export class SolDuMonde {
     this.fini = true;
     this.horloge.remove();
     for (const contree of this.contrees) if (contree.objets) this.cacher(contree);
-    for (const cle of this.usages.keys()) if (this.scene.textures.exists(cle)) this.scene.textures.remove(cle);
+    const textures = this.scene.textures;
+    for (const [cle, usage] of this.usages) {
+      for (const nom of [cle, `${cle}:brute`]) if (textures.exists(nom)) textures.remove(nom);
+      // Une image encore en chargement arrive après la fermeture : le chargeur de la scène n'écoute plus (Phaser retire
+      // ses écouteurs), et elle restait pour toujours (24 Mo par visite : V3-PA1). Le gestionnaire de textures, lui, vit
+      // avec le jeu : il la rend dès qu'elle arrive.
+      if (usage.enCours) for (const nom of [cle, `${cle}:brute`]) textures.once(`addtexture-${nom}`, () => setTimeout(() => { if (textures.exists(nom)) textures.remove(nom); }, 0));
+    }
+  }
+}
+
+// Filet de sécurité : à l'ouverture de la carte, un sol ou une peinture d'une ouverture passée (monde:<tour>:sol|peint:…)
+// est rendu. Les autres textures « monde: » (objets de la carte, brouillard) ne sont pas à ce fichier : on n'y touche pas.
+function balayerLesAnciensTours(textures, tour) {
+  for (const cle of textures.getTextureKeys()) {
+    const trouve = /^monde:(\d+):(sol|peint):/.exec(cle);
+    if (trouve && Number(trouve[1]) !== tour) textures.remove(cle);
   }
 }

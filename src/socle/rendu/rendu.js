@@ -179,6 +179,15 @@ export function cadreALEcran(id) {
   return { x: pied.x, y: pied.y - hauteur / 2, largeur: taille.largeur * echelle, hauteur, visible: formeVisible(scene, id, echelle) };
 }
 
+// Les parties peintes des autres bâtiments dessinés sur la ville, à l'écran (px de la maquette) : la rangée de boutons
+// d'un bâtiment ne se pose pas dessus (V3-R2 : B9, A13). [] hors de la vue ville.
+export function formesDesAutresBatiments(id) {
+  if (!vueVilleOuverte()) return [];
+  const scene = jeu().scene.getScene(CLE_VUE_VILLE);
+  const echelle = scene.pointALEcran({ x: 1, y: 0 }).x - scene.pointALEcran({ x: 0, y: 0 }).x;
+  return [...scene.images.keys()].filter((autre) => autre !== id).map((autre) => formeVisible(scene, autre, echelle)).filter(Boolean);
+}
+
 // La partie peinte (opaque) de l'image d'un bâtiment à l'écran, en px de la maquette : { x, y (son milieu), largeur,
 // hauteur } ; null pour ce qui n'a pas d'image posée. Le repère du bâtiment touché l'entoure (retour de Paulin, 29 nov.).
 function formeVisible(scene, id, echelle) {

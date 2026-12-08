@@ -15,7 +15,7 @@
 // Réglages : data/socle/interface, clé actions. Événement émis : actions_ouvertes.
 
 import { ecouter, emettre, lireDonnees, texte } from '../noyau/noyau.js';
-import { aUnInterieur, cadre, cadreALEcran, formatDeLEcran, ouvrirInterieur } from '../rendu/rendu.js';
+import { aUnInterieur, cadre, cadreALEcran, formatDeLEcran, formesDesAutresBatiments, ouvrirInterieur } from '../rendu/rendu.js';
 import { creer, retirerApresLeDoigt } from './elements.js';
 import { fermerPanneau, panneauOuvert } from './panneaux.js';
 import { surTap } from './tap.js';
@@ -268,9 +268,30 @@ function estALEcran(boite, { largeur, hauteur }) {
 }
 
 // Les boutons sous l'image (au-dessus s'il n'y a pas la place dessous), tenus dans la place libre.
-function placeDeLaRangee(boite, place, nombre) {
+// Deux rectangles (coin haut gauche x, y ; largeur l, hauteur h) se croisent.
+function seCroisent(a, b) {
+  return a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+// La rangée se pose sous la partie peinte du bâtiment, sinon au-dessus, sinon à côté : la première place qui tient dans
+// l'écran sans croiser la partie peinte d'un autre bâtiment (elle prenait son toucher : V3-R2, B9 et A13). Si aucune ne
+// convient, la place d'avant : dessous, ou dessus quand le bas de l'écran manque.
+function placeDeLaRangee(boite, place, nombre, id) {
   const { largeurPx, hauteurPx, ecartPx, decalagePx } = reglages();
   const largeur = nombre * largeurPx + (nombre - 1) * ecartPx;
+  const forme = boite.visible ?? boite;
+  const milieuX = borner(forme.x - largeur / 2, place.gauche, place.droite - largeur);
+  const milieuY = forme.y - hauteurPx / 2;
+  const essais = [
+    { x: milieuX, y: forme.y + forme.hauteur / 2 + decalagePx },
+    { x: milieuX, y: forme.y - forme.hauteur / 2 - decalagePx - hauteurPx },
+    { x: forme.x + forme.largeur / 2 + decalagePx, y: milieuY },
+    { x: forme.x - forme.largeur / 2 - decalagePx - largeur, y: milieuY },
+  ];
+  const autres = formesDesAutresBatiments(id).map((f) => ({ x: f.x - f.largeur / 2, y: f.y - f.hauteur / 2, l: f.largeur, h: f.hauteur }));
+  const tient = ({ x, y }) => x >= place.gauche && x + largeur <= place.droite && y >= place.haut && y + hauteurPx <= place.bas;
+  const libre = essais.find((essai) => tient(essai) && !autres.some((autre) => seCroisent({ ...essai, l: largeur, h: hauteurPx }, autre)));
+  if (libre) return libre;
   const dessous = boite.y + boite.hauteur / 2 + decalagePx;
   const dessus = boite.y - boite.hauteur / 2 - decalagePx - hauteurPx;
   let y = borner(dessous, place.haut, place.bas - hauteurPx);
@@ -304,7 +325,7 @@ function placer() {
   halo.style.setProperty('--y', forme.y + forme.hauteur * (0.5 - (boite.visible ? aplatissement / 2 : piedPart)));
   halo.style.setProperty('--l', largeur);
   halo.style.setProperty('--h', largeur * aplatissement);
-  const { x, y } = placeDeLaRangee(boite, place, rangee.children.length);
+  const { x, y } = placeDeLaRangee(boite, place, rangee.children.length, ouvert.id);
   rangee.style.setProperty('--x', x);
   rangee.style.setProperty('--y', y);
 }

@@ -292,7 +292,7 @@ export class Interieur extends Phaser.Scene {
     this.nomDeLAttente = null;
     if (!attente) return;
     const nom = texteDeLaPiece(this.idBatiment, `interieur.${this.idBatiment}.attente`, 'interieur.attente');
-    this.nomDeLAttente = dessinerLAttente(this, this.centreDeCase(attente.colonne, attente.ligne), reglages().casePx, nom, reglages().reperes.etiquettes);
+    this.nomDeLAttente = dessinerLAttente(this, this.centreDeCase(attente.colonne, attente.ligne), reglages().casePx, nom);
   }
 
   // Vrai si un visiteur se tient sur la case d'attente.
@@ -310,7 +310,7 @@ export class Interieur extends Phaser.Scene {
     const taillePostePx = reglages().taillePostePx * echelle;
     const image = this.add.image(x, y, comportement.image(this.contexte(poste))).setDisplaySize(taillePostePx, taillePostePx).setDepth(y);
     const nom = texteDeLaPiece(this.idBatiment, `poste.${poste.type}.nom`);
-    if (nom) poserEtiquette(this, x, y + taillePostePx / 2, nom, reperes.etiquettes);
+    if (nom) poserEtiquette(this, x, y + taillePostePx / 2, nom);
     const signe = poserSigne(this, x, y - taillePostePx / 2 - reperes.signe.ecartPx, reperes.signe);
     const pose = { ...poste, comportement, image, signe, nom, centre: { x, y }, echelle, point: this.poserLePoint(x, y, taillePostePx) };
     this.habillerLePoste(pose, this.contexte(pose));

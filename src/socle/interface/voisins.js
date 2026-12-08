@@ -7,11 +7,11 @@
 // Les pseudos venus des autres joueurs sont posés en texte, jamais en HTML.
 
 import { attaquerLaCopie, blocDeDiplomatie, essaisRestants, relationAvec, voisinsDuMonde } from '../../guerre/guerre.js';
-import { nomDeRessource } from '../economie/economie.js';
 import { classementDeRenommee, ecouter, joueur, lireDonnees, partieCommune, pseudoConnecte, texte } from '../noyau/noyau.js';
 import { renommee } from '../progression/progression.js';
 import { ajouterALAbsence } from './absence.js';
 import { creer } from './elements.js';
+import { texteDeRessources } from './nombres.js';
 import { declarerBlocDeLieu } from './lieu.js';
 import { PANNEAU_DU_JOUEUR, PANNEAU_DU_LIEU } from './noms.js';
 import { ouvrirPanneau } from './panneaux.js';
@@ -65,6 +65,13 @@ export function ficheDuVoisin(pseudo) {
   // La diplomatie (B6) : l'alliance se propose, se rompt et se confirme ici ; un allié ne s'attaque pas.
   const diplomatie = blocDeDiplomatie(pseudo, () => ouvrirPanneau(PANNEAU_DU_LIEU, { sorte: SORTE, id: pseudo }));
   const allie = relationAvec(pseudo) === 'alliance';
+  // V3-PA7 : un royaume de la machine (serveur) est marqué ; pas d'alliance avec lui, mais sa fiche et sa visite.
+  if (voisin.machine) {
+    return {
+      nom: voisin.pseudo, image: allure(copie?.manoir), etat: `${texte(ZONE, 'voisin.etat')} · ${texte(ZONE, 'royaumes.machine')}`, lignes,
+      actions: [action(voisin, essais), copie ? { texte: texte(ZONE, 'voisin.fiche'), faire: () => ouvrirPanneau(PANNEAU_DU_JOUEUR, { pseudo }) } : null].filter(Boolean),
+    };
+  }
   return {
     nom: voisin.pseudo, image: allure(copie?.manoir), etat: `${texte(ZONE, 'voisin.etat')} · ${diplomatie.etat}`, lignes: [...lignes, ...diplomatie.lignes],
     // V2, mission M : un vrai joueur a sa fiche (visiter son village, sa guilde) ; un bot n'en a pas.
@@ -76,8 +83,8 @@ export function ficheDuVoisin(pseudo) {
 
 function texteDeLaPerte(perte = []) {
   if (!perte.length) return texte(ZONE, 'attaque.sans_perte');
-  const morceaux = perte.map(({ ressource, quantite }) => `${quantite} ${nomDeRessource(ressource)}`);
-  return texte(ZONE, 'attaque.perte', { liste: morceaux.join(', ') });
+  // Les trois plus grosses, puis « et N autres » (texteDeRessources, demande de V3-PA2, B14).
+  return texte(ZONE, 'attaque.perte', { liste: texteDeRessources(Object.fromEntries(perte.map(({ ressource, quantite }) => [ressource, quantite]))) });
 }
 
 // attaque_subie (A8) : { par, perte } ; émis après la lecture des rapports, donc souvent quand la fenêtre « Pendant ton

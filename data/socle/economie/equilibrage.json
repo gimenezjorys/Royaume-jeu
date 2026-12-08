@@ -68,12 +68,20 @@
     "secondesParJour": 86400
   },
   "horsLigne": {
-    "_note": "Gains hors ligne (A6) : rien avant minutesAvantGains (ni nuit hors ligne), puis un rendement par tranche, plafond en heures. Pendant l'absence, un bâtiment qui transforme (le magasin) prend ses matières au stock (phase 7, mission Paulin 3). cibleDeLEntrepot : où conduit « améliore-le » quand l'entrepôt plein a fait perdre des gains (fenêtre « Pendant ton absence »).",
+    "_note": "Gains hors ligne (A6) : rien avant minutesAvantGains (ni nuit hors ligne), puis un rendement par tranche, plafond en heures. Pendant l'absence, un bâtiment qui transforme (le magasin) prend ses matières au stock (phase 7, mission Paulin 3). Un atelier ne prend ses matières que pour ce qui tient dans le stock ; ce que les autres produisent au-delà se vend seul à tropPlein.facteurDePrix × valeur (V3-R1). cibleDeLEntrepot : où conduit « améliore-le » quand l'entrepôt était plein (fenêtre « Pendant ton absence »).",
+    "tropPlein": {
+      "facteurDePrix": 0.5
+    },
     "cibleDeLEntrepot": {
       "batiment": "entrepot"
     },
     "minutesAvantGains": 15,
     "plafondHeures": 12,
+    "premiersJours": {
+      "_note": "Tant que le manoir est sous niveauDuManoir, les gains hors ligne s'arrêtent à plafondHeures (V3-R1, A28) : assez pour les chantiers en vue, pas de quoi tout acheter d'un coup le deuxième jour.",
+      "niveauDuManoir": 4,
+      "plafondHeures": 2
+    },
     "tranches": [
       {
         "jusquaHeures": 1,
@@ -300,7 +308,7 @@
       "type": "transforme",
       "phase": 2,
       "produitPar": "moulin",
-      "valeur": 5,
+      "valeur": 7,
       "plafonne": true,
       "icone": "assets/socle/economie/farine.svg"
     },
@@ -310,7 +318,7 @@
       "type": "transforme",
       "phase": 2,
       "produitPar": "boulangerie",
-      "valeur": 9,
+      "valeur": 16,
       "plafonne": true,
       "icone": "assets/socle/economie/pain.svg"
     },
@@ -320,7 +328,7 @@
       "type": "transforme",
       "phase": 2,
       "produitPar": "forgeron",
-      "valeur": 14,
+      "valeur": 45,
       "plafonne": true,
       "icone": "assets/socle/economie/outils.svg"
     },
@@ -363,7 +371,7 @@
       "type": "equipement",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 40,
+      "valeur": 150,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/epee.svg"
@@ -374,7 +382,7 @@
       "type": "equipement",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 36,
+      "valeur": 80,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/arc.svg"
@@ -385,7 +393,7 @@
       "type": "equipement",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 34,
+      "valeur": 130,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/bouclier.svg"
@@ -407,7 +415,7 @@
       "type": "equipement",
       "phase": 3,
       "produitPar": "butin",
-      "valeur": 120,
+      "valeur": 280,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/amulette.svg"
@@ -418,7 +426,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 40,
+      "valeur": 175,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -429,7 +437,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 60,
+      "valeur": 262,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -440,7 +448,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 80,
+      "valeur": 350,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -451,7 +459,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 100,
+      "valeur": 438,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -462,7 +470,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 120,
+      "valeur": 525,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -473,7 +481,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 140,
+      "valeur": 612,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-fer.webp"
@@ -484,7 +492,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 55,
+      "valeur": 260,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -495,7 +503,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 83,
+      "valeur": 390,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -506,7 +514,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 110,
+      "valeur": 520,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -517,7 +525,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 138,
+      "valeur": 650,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -528,7 +536,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 165,
+      "valeur": 780,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -539,7 +547,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 193,
+      "valeur": 910,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-fer.webp"
@@ -550,7 +558,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 45,
+      "valeur": 175,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -561,7 +569,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 68,
+      "valeur": 262,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -572,7 +580,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 90,
+      "valeur": 350,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -583,7 +591,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 113,
+      "valeur": 438,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -594,7 +602,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 135,
+      "valeur": 525,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -605,7 +613,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 158,
+      "valeur": 612,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-fer.webp"
@@ -616,7 +624,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 100,
+      "valeur": 655,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -627,7 +635,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 150,
+      "valeur": 982,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -638,7 +646,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 200,
+      "valeur": 1310,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -649,7 +657,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 250,
+      "valeur": 1638,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -660,7 +668,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 300,
+      "valeur": 1965,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -671,7 +679,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 350,
+      "valeur": 2292,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-acier.webp"
@@ -682,7 +690,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 138,
+      "valeur": 980,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -693,7 +701,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 206,
+      "valeur": 1470,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -704,7 +712,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 275,
+      "valeur": 1960,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -715,7 +723,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 344,
+      "valeur": 2450,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -726,7 +734,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 413,
+      "valeur": 2940,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -737,7 +745,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 481,
+      "valeur": 3430,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-acier.webp"
@@ -748,7 +756,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 113,
+      "valeur": 655,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -759,7 +767,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 169,
+      "valeur": 982,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -770,7 +778,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 225,
+      "valeur": 1310,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -781,7 +789,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 281,
+      "valeur": 1638,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -792,7 +800,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 338,
+      "valeur": 1965,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -803,7 +811,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 394,
+      "valeur": 2292,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-acier.webp"
@@ -814,7 +822,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 240,
+      "valeur": 1800,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -825,7 +833,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 360,
+      "valeur": 2700,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -836,7 +844,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 480,
+      "valeur": 3600,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -847,7 +855,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 600,
+      "valeur": 4500,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -858,7 +866,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 720,
+      "valeur": 5400,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -869,7 +877,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 840,
+      "valeur": 6300,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-arme-royal.webp"
@@ -880,7 +888,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 330,
+      "valeur": 2700,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -891,7 +899,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 495,
+      "valeur": 4050,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -902,7 +910,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 660,
+      "valeur": 5400,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -913,7 +921,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 825,
+      "valeur": 6750,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -924,7 +932,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 990,
+      "valeur": 8100,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -935,7 +943,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 1155,
+      "valeur": 9450,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-plastron-royal.webp"
@@ -946,7 +954,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 270,
+      "valeur": 1800,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -957,7 +965,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 405,
+      "valeur": 2700,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -968,7 +976,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 540,
+      "valeur": 3600,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -979,7 +987,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 675,
+      "valeur": 4500,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -990,7 +998,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 810,
+      "valeur": 5400,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -1001,7 +1009,7 @@
       "type": "piece",
       "phase": 3,
       "produitPar": "forgeron",
-      "valeur": 945,
+      "valeur": 6300,
       "plafonne": false,
       "barre": false,
       "icone": "assets/tycoon/forge/piece-casque-royal.webp"
@@ -1012,7 +1020,7 @@
       "type": "alchimie",
       "phase": 3,
       "produitPar": "alchimiste",
-      "valeur": 15,
+      "valeur": 40,
       "plafonne": true,
       "barre": false,
       "icone": "assets/socle/economie/engrais.svg"
@@ -1023,7 +1031,7 @@
       "type": "potion",
       "phase": 3,
       "produitPar": "alchimiste",
-      "valeur": 45,
+      "valeur": 90,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/potion_de_soin.svg"
@@ -1034,7 +1042,7 @@
       "type": "potion",
       "phase": 3,
       "produitPar": "alchimiste",
-      "valeur": 55,
+      "valeur": 100,
       "plafonne": false,
       "barre": false,
       "icone": "assets/socle/economie/potion_de_force.svg"

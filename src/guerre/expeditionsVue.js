@@ -22,10 +22,11 @@ import { imageDuPosteDeRoute } from './images.js';
 import { ouvrirLeCombat } from './combatVue.js';
 import { croissanceDuCamp, ennemisDuCamp } from './camps.js';
 import { raisonDeNePasEntrer } from './donjons.js';
-import { ouvrirLeDonjon } from './donjonVue.js';
+import { descenteAReprendre, ouvrirLeDonjon, porteDeLaTour } from './donjonVue.js';
 import { listeDesVilles, villeOuverte } from './villes.js';
 import { ouvrirLesVilles } from './villesVue.js';
 import { suivreLEtatRecu, texteDeLOccupation } from './commun.js';
+import { blessureDe, herosBlesses } from './blessures.js';
 
 export const PANNEAU_DES_EXPEDITIONS = 'expeditions';
 const FEUILLE_DE_STYLE = new URL('./guerre.css', import.meta.url).href;
@@ -128,14 +129,26 @@ function choixDEtape(rafraichir, signal) {
   }));
 }
 
+// Pourquoi les boutons sont grisés tant que l'équipe est vide (E19, E20) : la choisir, attendre un héros blessé, ou que
+// les membres occupés (donjon, siège, combat) reviennent.
+function raisonDeLEquipeVide(libres) {
+  if (choix.uids.length) return null;
+  const repos = herosBlesses().map(blessureDe).filter((s) => s > 0);
+  if (!libres.size && repos.length) return texte(ZONE, 'expe.grise.blesses', { s: Math.min(...repos) });
+  if (libres.size) return texte(ZONE, 'expe.grise.equipe');
+  return membresOccupes().size ? texte(ZONE, 'expe.grise.occupes') : null;
+}
+
 function choixDEquipe(rafraichir, signal) {
   const occupes = membresOccupes();
   const libres = new Set(membresLibres());
   choix.uids = choix.uids.filter((uid) => libres.has(uid));
   const max = donnees().expeditions.membresMax;
   const tous = [...occupes, ...libres];
+  const raison = raisonDeLEquipeVide(libres);
   return creer('div.expe-bloc', {}, [
     creer('p.guerre-detail', { texte: texte(ZONE, 'expe.equipe', { n: choix.uids.length, max }) }),
+    raison ? creer('p.guerre-detail.expe-raison', { texte: raison }) : null,
     creer('div.expe-choix', {}, tous.map((uid) => {
       const m = membre(uid);
       const pris = choix.uids.includes(uid);
@@ -150,7 +163,7 @@ function choixDEquipe(rafraichir, signal) {
       }, signal);
       return element;
     })),
-  ]);
+  ].filter(Boolean));
 }
 
 // Pour un camp : ce qui l'occupe, et le bouton pour l'attaquer avec l'équipe choisie (un camp se franchit en l'attaquant).
@@ -167,8 +180,10 @@ function blocDuCamp() {
 function boutonDuDonjon(signal) {
   const donjon = etapeNumero(choix.etape ?? 1);
   if (!donjon?.etages) return null;
-  const raison = raisonDeNePasEntrer(choix.etape, choix.uids);
-  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: raison === 'manoir' ? texte(ZONE, 'donjon.manoir', { n: niveauQuiDebloque('donjons') }) : texte(ZONE, 'donjon.entrer'), disabled: Boolean(raison) });
+  const reprendre = descenteAReprendre(choix.etape);
+  const raison = reprendre ? null : raisonDeNePasEntrer(choix.etape, choix.uids);
+  const libelle = reprendre ? texte(ZONE, 'donjon.reprendre') : raison === 'manoir' ? texte(ZONE, 'donjon.manoir', { n: niveauQuiDebloque('donjons') }) : texte(ZONE, 'donjon.entrer');
+  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: libelle, disabled: Boolean(raison) });
   surTap(element, () => { const uids = [...choix.uids]; choix.uids = []; ouvrirLeDonjon(choix.etape, uids); }, signal);
   return element;
 }
@@ -211,6 +226,7 @@ function remplir(contenu, rafraichir, signal) {
     blocDesRoutes(rafraichir, signal),
     blocDuCoffre(rafraichir, signal),
     blocDeLEtape(rafraichir, signal),
+    porteDeLaTour(signal),
   ].filter(Boolean));
 }
 

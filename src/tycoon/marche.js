@@ -1,12 +1,14 @@
-// Le marché (document §3.1) : des prix qui changent chaque jour de jeu, une commande spéciale par jour,
-// et une caravane qui emporte un lot et revient plus tard avec plus d'or qu'une vente directe.
+// Le marché (document §3.1) : des prix qui changent chaque heure réelle et suivent une tendance de quelques heures
+// (V3-R1, C-D9), une commande spéciale par heure, et une caravane qui emporte un lot et revient plus tard avec plus d'or
+// qu'une vente directe.
 // Chiffres : data/tycoon/equilibrage.json, clé marche. État : etat.tycoon.marche = { speciale, caravane }.
 // Offres des voisins (V1.4) : état etat.tycoon.marche.voisins = { jour, pris } ; la caravane peut porter un lot à rapporter (recoit).
 // Événements émis : vente_au_marche, commande_speciale_remplie, caravane_partie, caravane_revenue.
 
-import { emettre, jourDeJeu, lireDonnees, texte } from '../socle/noyau/noyau.js';
+import { emettre, jourDeJeu, lireDonnees, maintenant, texte } from '../socle/noyau/noyau.js';
 import { ajouter, ficheRessource, payer, peutPayer, quantite, retirer, ressourcesVues } from '../socle/economie/economie.js';
-import { facteurDeTaille, produitsCommandables } from './commandes.js';
+import { produitsCommandables, quantiteDeLaSpeciale } from './commandes.js';
+import { ajouterDeLaReputation } from './rangs.js';
 import { ZONE, batiment, partie } from './etat.js';
 import { declarerGeste, faire } from '../socle/economie/gestes.js';
 import { listeDesContrees, nomDuSeigneur, relationAvec, voisinsDuMonde } from '../guerre/guerre.js';
@@ -14,6 +16,7 @@ import { listeDesContrees, nomDuSeigneur, relationAvec, voisinsDuMonde } from '.
 const MARCHE = 'marche';
 const GRAINE_DU_JOUR = 7919;
 const POUR_CENT = 100;
+const MS_PAR_SECONDE = 1000;
 
 function reglages() {
   return lireDonnees(ZONE).marche;
@@ -41,25 +44,51 @@ export function ressourcesDuMarche() {
   return ressourcesVues().filter((fiche) => fiche.id !== 'or' && fiche.vendable !== false);
 }
 
-// Le facteur du jour pour une ressource (entre facteurMin et facteurMax).
-function facteurDuJour(idRessource, jour = jourDeJeu()) {
+// La période des prix : une heure réelle (prix.secondesParPeriode), lue sur l'heure du noyau (maintenant), pas sur le
+// jour de jeu qui ne dure que 5 minutes (C-D9).
+export function periodeDuMarche() {
+  return Math.floor(maintenant() / (reglages().prix.secondesParPeriode * MS_PAR_SECONDE));
+}
+
+// Les secondes réelles avant les prix suivants (et la commande spéciale suivante).
+export function secondesAvantLesPrixSuivants() {
+  const duree = reglages().prix.secondesParPeriode * MS_PAR_SECONDE;
+  return Math.ceil((duree - (maintenant() % duree)) / MS_PAR_SECONDE);
+}
+
+// Un repère tiré pour une ressource, toutes les periodesParTendance périodes (entre facteurMin et facteurMax).
+function repere(rang, numero) {
   const { facteurMin, facteurMax } = reglages().prix;
+  return facteurMin + (facteurMax - facteurMin) * aleatoireFixe(numero * GRAINE_DU_JOUR + rang);
+}
+
+// Le facteur d'une période : le prix glisse d'un repère au suivant, il a donc une tendance qui dure quelques heures.
+function facteurDuJour(idRessource, periode = periodeDuMarche()) {
   const rang = Object.keys(lireDonnees('socle/economie').ressources).indexOf(idRessource);
-  return facteurMin + (facteurMax - facteurMin) * aleatoireFixe(jour * GRAINE_DU_JOUR + rang);
+  const longueur = reglages().prix.periodesParTendance;
+  const numero = Math.floor(periode / longueur);
+  const avance = (periode - numero * longueur) / longueur;
+  return repere(rang, numero) * (1 - avance) + repere(rang, numero + 1) * avance;
 }
 
 function bonusDuNiveau() {
   return 1 + reglages().prix.bonusDePrixParNiveau * Math.max(0, niveauDuMarche() - 1);
 }
 
-// Le prix d'une unité aujourd'hui, en or.
-export function prixDuJour(idRessource) {
-  return ficheRessource(idRessource).valeur * facteurDuJour(idRessource) * bonusDuNiveau();
+// Le prix d'une unité pendant cette période (ou une autre), en or.
+export function prixDuJour(idRessource, periode = periodeDuMarche()) {
+  return ficheRessource(idRessource).valeur * facteurDuJour(idRessource, periode) * bonusDuNiveau();
 }
 
-// Vrai si le prix d'aujourd'hui est au-dessus de la valeur habituelle.
+// Le prix de la période d'avant, que l'écran montre à côté.
+export function prixDAvant(idRessource) {
+  return prixDuJour(idRessource, periodeDuMarche() - 1);
+}
+
+// La tendance : vrai si le prix monte vers la période suivante (il continue tant que dure la tendance).
 export function prixEnHausse(idRessource) {
-  return facteurDuJour(idRessource) >= 1;
+  const periode = periodeDuMarche();
+  return facteurDuJour(idRessource, periode + 1) >= facteurDuJour(idRessource, periode);
 }
 
 export function bonusDePrixEnPourCent(niveau = niveauDuMarche()) {
@@ -76,19 +105,20 @@ function jouerVendre(idRessource, nombre = reglages().prix.lot) {
   return or;
 }
 
-// La commande spéciale du jour : un gros lot d'un produit déjà connu, tirée une fois par jour.
-function fabriquerLaSpeciale(jour) {
+// La commande spéciale de la période : un gros lot d'un produit déjà connu, tirée une fois par heure réelle (C-D9).
+// Une ancienne commande (rangée au jour de jeu) a jour mais pas periode : elle est remplacée.
+function fabriquerLaSpeciale(periode) {
   const produits = produitsCommandables();
   if (!produits.length) return null;
-  const id = produits[Math.floor(aleatoireFixe(jour) * produits.length)];
+  const id = produits[Math.floor(aleatoireFixe(periode) * produits.length)];
   const { quantite: fois, primeDePrix, reputation } = reglages().commandeSpeciale;
-  const nombre = Math.round(lireDonnees(ZONE).commandes.produits[id].max * fois * facteurDeTaille());
-  return { jour, demande: { [id]: nombre }, or: Math.round(nombre * ficheRessource(id).valeur * primeDePrix), reputation, livree: false };
+  const nombre = quantiteDeLaSpeciale(id, fois);
+  return { periode, demande: { [id]: nombre }, or: Math.round(nombre * ficheRessource(id).valeur * primeDePrix), reputation, livree: false };
 }
 
 export function commandeSpeciale() {
-  const jour = jourDeJeu();
-  if (etat().speciale?.jour !== jour) etat().speciale = fabriquerLaSpeciale(jour);
+  const periode = periodeDuMarche();
+  if (etat().speciale?.periode !== periode) etat().speciale = fabriquerLaSpeciale(periode);
   return etat().speciale;
 }
 
@@ -102,7 +132,7 @@ function jouerLivrerLaSpeciale() {
   const speciale = commandeSpeciale();
   payer(speciale.demande);
   ajouter('or', speciale.or);
-  partie().reputation += speciale.reputation;
+  ajouterDeLaReputation(speciale.reputation);
   speciale.livree = true;
   emettre('commande_speciale_remplie', { or: speciale.or, reputation: speciale.reputation });
   return true;

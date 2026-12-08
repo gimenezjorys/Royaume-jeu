@@ -21,9 +21,14 @@
 // événements et leurs messages sont redits depuis l'état reçu (commun.js). Chaque joueur peut intercepter un groupe
 // (décision F4) : le groupe pris porte son pseudo (pris) tant que dure son combat, et l'attaque attend ; arrêté par lui,
 // il garde parQui. Ces deux champs n'existent que dans une partie commune.
+// V3-JA2 (décision 9) : la force d'une attaque vise une part de la défense réelle de la branche (clé attaques.fourchette,
+// 70 à 120 %), interception non comptée : c'est l'interception qui fait gagner. Hors ligne, l'attaque prend le bas de la
+// fourchette. Le vol ne prend ni équipement ni potion (typesJamaisVoles). Le temps écoulé depuis la tombée de la nuit
+// est dans l'état (nuits.depuis). Le résultat porte un rapport en trois lignes (lignes) ; une nuit repoussée en ligne
+// donne un petit coffre (coffreDeNuitRepoussee).
 
 import { emettre, ecouter, estNuit, jeMene, jourDeJeu, lireDonnees, secondesAvantChangement, texte } from '../socle/noyau/noyau.js';
-import { encaisser, nomDeRessource, piller, volPossible } from '../socle/economie/economie.js';
+import { encaisser, ficheRessource, nomDeRessource, retirer, volPossible } from '../socle/economie/economie.js';
 import { ficheDuBatiment, niveauDuBatiment } from '../socle/rendu/rendu.js';
 import { afficherMessage } from '../socle/interface/interface.js';
 import { ZONE, donnees, partie } from './etat.js';
@@ -32,7 +37,7 @@ import { bossDeLaFaction, ennemisDeLaFaction, factionsPresentes, nomDeLaFaction,
 import { composerNuit } from './vagues.js';
 import { forceDuMembre, membresLibres } from './expeditions.js';
 import { combatEnCours } from './combat.js';
-import { estDebloque, niveauQuiDebloque } from '../ville/ville.js';
+import { donnerUnCoffre, estDebloque, niveauQuiDebloque } from '../ville/ville.js';
 import { brancherLesMessagesDeLaNuit } from './commun.js';
 
 // Ce que d'autres missions ajoutent à la défense : les défenses générales (remparts, tours, pièges), les contres, le préavis.
@@ -199,12 +204,16 @@ function reglageDuDebut(liste, jour) {
 
 // La force d'une attaque. Les premières nuits (sauf une attaque imposée), sans tirage : forceDesPremieresNuits fois la
 // défense sans les défenses construites (base, niveaux, héros au repos), pour que la palissade ou une interception y
-// change tout. Ensuite : la base de la branche, un tirage, le type, le facteur imposé.
-function forceDeLAttaque(jour, branche, type, options, aleatoire) {
+// change tout. Ensuite (V3-JA2, E7) : une part de la défense réelle de la branche contre cette faction (défenses, héros
+// au repos, soutiens), tirée dans la fourchette ; le type de la nuit dit dans quelle part de la fourchette on tire
+// (une petite attaque en bas, une grosse vague ou un boss en haut) ; une attaque imposée prend le haut.
+function forceDeLAttaque(jour, branche, faction, type, options, aleatoire) {
   const debut = reglageDuDebut(reglages().forceDesPremieresNuits, jour);
   if (debut !== null && !options.type && !options.facteur) return (forceDeBase(branche) + partDesHeros()) * debut;
-  const { forceMin, forceMax, types } = reglages();
-  return forceDeBase(branche) * (forceMin + aleatoire() * (forceMax - forceMin)) * types[type].multiplicateur * (options.facteur ?? 1);
+  const { fourchette, types } = reglages();
+  const [bas, haut] = types[type].tirage;
+  const tirage = options.facteur ? 1 : bas + aleatoire() * (haut - bas);
+  return defenseDeLaBranche(branche, faction) * (fourchette.min + tirage * (fourchette.max - fourchette.min));
 }
 
 // Les premières nuits, les ennemis tiennent dans le plafond de groupes (desPremieresNuits) : ennemisParGroupe par groupe
@@ -234,7 +243,7 @@ export function preparerUneAttaque(jour, options = {}, aleatoire = Math.random) 
   const cible = cibleDeLaNuit(jour);
   const branche = cible ? quartierDe(cible) : brancheLaPlusFaible();
   const plafond = reglageDuDebut(reglages().groupes.desPremieresNuits, jour);
-  let force = forceDeLAttaque(jour, branche, type, options, aleatoire);
+  let force = forceDeLAttaque(jour, branche, faction, type, options, aleatoire);
   force = Math.round(contributions.forceDeLAttaque.reduce((f, fonction) => fonction(f, faction, jour), force));
   const ennemis = ennemisAuPlus(ennemisDansLePlafond(composition(jour, faction, type, rang), plafond), reglages().groupes.ennemisMax);
   return { jour, faction, type, rang, branche, cible, force, ennemis, groupes: groupesDuPlan(ennemis, force, plafond), origine: options.origine || null };
@@ -255,8 +264,17 @@ function butinDesEnnemis(ennemis) {
 }
 
 // Vole une part du stock exposé, au-delà de ce que la banque protège (socle/economie). Renvoie ce qui est vraiment parti.
+// V3-JA2 (décision 9) : jamais un équipement, une pièce forgée ni une potion (typesJamaisVoles).
+function lotVolable(part) {
+  const jamais = reglages().typesJamaisVoles;
+  return Object.fromEntries(Object.entries(volPossible(part)).filter(([id]) => !jamais.includes(ficheRessource(id).type)));
+}
+
 function voler(part) {
-  return piller(part, 'attaque');
+  const vol = {};
+  for (const [id, nombre] of Object.entries(lotVolable(part))) if (retirer(id, nombre)) vol[id] = nombre;
+  if (Object.keys(vol).length) emettre('stock_pille', { vol, cause: 'attaque' });
+  return vol;
 }
 
 // Les groupes d'un plan qui marchent encore (ni arrêtés par le joueur, ni déjà comptés).
@@ -287,7 +305,7 @@ export function pillageEnCasDeDefaite(idGroupe = null, plan = attaqueEnCours() |
   const groupe = idGroupe ? (plan.groupes || []).find((candidat) => candidat.id === idGroupe) : null;
   const force = groupe ? groupe.force : forceRestante(plan);
   const part = reglages().volEnLigne * (plan.force > 0 ? force / plan.force : 1);
-  return { cible: plan.cible ?? null, nom: nomDeLaCible(plan), branche: plan.branche, part, lot: volPossible(part) };
+  return { cible: plan.cible ?? null, nom: nomDeLaCible(plan), branche: plan.branche, part, lot: lotVolable(part) };
 }
 
 // La même chose en une phrase (textes pillage.* de la guerre) : pour l'alerte, le compteur, la fenêtre d'un groupe.
@@ -309,12 +327,26 @@ function conseilDe(resultat) {
   return { cle: 'conseil.defenses', variables: {} };
 }
 
+// Le rapport d'une nuit en trois lignes (A22) : groupes arrêtés, groupes passés, volé ou gagné.
+function lignesDuRapport(resultat) {
+  const total = resultat.groupes.length;
+  const arretes = resultat.groupes.filter((groupe) => groupe.etat === 'arrete').length;
+  const lot = resultat.issue === 'victoire' ? resultat.butin : resultat.vol;
+  const fin = resultat.issue === 'victoire' ? `gagne${resultat.coffre ? '.coffre' : ''}` : 'vole';
+  return [
+    texte(ZONE, 'nuit.rapport.arretes', { n: arretes, total }),
+    texte(ZONE, 'nuit.rapport.passes', { n: total - arretes, total }),
+    texte(ZONE, `nuit.rapport.${fin}${Object.keys(lot).length ? '' : '.rien'}`, { lot: texteDuLot(lot) }),
+  ];
+}
+
 // Résout une attaque : victoire si la défense de la branche atteint la force des groupes encore en marche (les défenses
 // les arrêtent). Sinon ils passent, et volent leur part du stock exposé : volEnLigne (ou volHorsLigne, B12) fois leur part
 // de la force de l'attaque. Le butin d'une victoire vient des groupes que les défenses ont arrêtés.
 export function resoudreUneAttaque(plan, horsLigne = false) {
   const defense = defenseDeLaBranche(plan.branche, plan.faction);
-  const force = forceRestante(plan);
+  // Hors ligne, l'attaque prend le bas de la fourchette : l'absence n'est pas punie.
+  const force = horsLigne ? Math.min(forceRestante(plan), Math.floor(defense * reglages().fourchette.min)) : forceRestante(plan);
   // Tant que les attaques doivent attendre (tutoriel), une nuit passée hors ligne ne coûte rien et ne compte pas.
   const epargnee = !attaquesPermises();
   const victoire = epargnee || defense >= force;
@@ -332,6 +364,9 @@ export function resoudreUneAttaque(plan, horsLigne = false) {
   const vol = victoire ? {} : voler((horsLigne ? reglages().volHorsLigne : reglages().volEnLigne) * part);
   const resultat = { ...plan, groupes: plan.groupes || [], forceTotale: plan.force, force, issue: victoire ? 'victoire' : 'defaite', defense, vol, butin, horsLigne };
   resultat.conseil = conseilDe(resultat);
+  // Une nuit repoussée en ligne donne un petit coffre (contrat de la ville : donnerUnCoffre).
+  if (victoire && !epargnee && !horsLigne && donnerUnCoffre(reglages().coffreDeNuitRepoussee)) resultat.coffre = reglages().coffreDeNuitRepoussee;
+  resultat.lignes = lignesDuRapport(resultat);
   nuits().derniere = resultat;
   emettre('attaque_terminee', resultat);
   return resultat;
@@ -452,10 +487,10 @@ function unTic(secondes) {
   if (estNuit() && n.derniere?.jour !== jour && dansLaNuit >= reglages().delaiDansLaNuitSecondes && !tropTard) lancer();
 }
 
-// Secondes écoulées depuis la tombée de la nuit (la nuit dure le reste de la journée).
-let nuitDepuis = 0;
+// Secondes écoulées depuis la tombée de la nuit (la nuit dure le reste de la journée). Gardées dans l'état (E18) : un
+// rechargement pendant la nuit ne repart pas de zéro.
 function secondesDepuisLaNuit() {
-  return nuitDepuis;
+  return nuits().depuis ?? 0;
 }
 
 // Une attaque imposée pour la prochaine nuit (contre-attaque d'un camp rasé, mission 4).
@@ -527,12 +562,12 @@ function reprendreLesAttaques() {
 // l'horloge, comme si la nuit avait commencé ici.
 function reprendreLaNuit({ passation }) {
   if (!passation || !jeMene()) return;
-  nuitDepuis = estNuit() ? Math.max(0, lireDonnees('socle/noyau').cycle.nuitSecondes - secondesAvantChangement()) : 0;
+  nuits().depuis = estNuit() ? Math.max(0, lireDonnees('socle/noyau').cycle.nuitSecondes - secondesAvantChangement()) : 0;
 }
 
 export function brancherLesNuits(surChaqueTic) {
   brancherLesMessagesDeLaNuit({ annonce: direLAnnonce, lancement: direLeLancement, fin: direLaFin });
   ecouter('meneur_change', reprendreLaNuit);
   ecouter('partie_chargee', reprendreLesAttaques);
-  surChaqueTic((secondes) => { nuitDepuis = estNuit() ? nuitDepuis + secondes : 0; unTic(secondes); });
+  surChaqueTic((secondes) => { nuits().depuis = estNuit() ? secondesDepuisLaNuit() + secondes : 0; unTic(secondes); });
 }

@@ -112,7 +112,7 @@ export function boutonCompleter(lotManquant, apres = () => {}, signal) {
 function blocDuCadeau(signal, rafraichir) {
   const pret = cadeauDuJourPret();
   if (!pret) return creer('p.gemmes-cadeau-pris', { texte: texte(ZONE, 'gemmes.cadeau.pris') });
-  const bouton = creer('button.bouton.gemmes-cadeau', { type: 'button', 'data-action': 'cadeau', texte: texte(ZONE, 'gemmes.cadeau.pret', { n: montantDuCadeau() }) });
+  const bouton = creer('button.bouton.gemmes-cadeau', { type: 'button', 'data-action': 'cadeau', texte: texte(ZONE, montantDuCadeau() === 1 ? 'gemmes.cadeau.pret.un' : 'gemmes.cadeau.pret', { n: montantDuCadeau() }) });
   surTap(bouton, () => {
     const recu = prendreLeCadeauDuJour();
     if (recu > 0) afficherMessage(ZONE, 'gemmes.cadeau.message', { n: recu });

@@ -4,6 +4,7 @@
 // (cle_commune, cle_rare, cle_epique) sont des ressources de socle/economie, comme les autres.
 // Un seul lot dans les données, une seule façon de le donner : objectifs et chapitres du carnet, quêtes du jour, route, saison.
 
+import { lireDonnees } from '../noyau/noyau.js';
 import { ajouterAccelerateur, encaisser } from '../economie/economie.js';
 import { donnerUnCoffre } from '../../ville/ville.js';
 
@@ -54,4 +55,20 @@ export function reunirLesLots(...lots) {
   const somme = {};
   for (const lot of lots) for (const [id, nombre] of Object.entries(lot || {})) somme[id] = (somme[id] || 0) + nombre;
   return somme;
+}
+
+// Un montant rond (V3-JB2, F13) : deux chiffres qui comptent (102 → 100, 5 355 → 5 400) ; sous 20, l'entier le plus proche.
+export function montantRond(n) {
+  if (n < 20) return Math.round(n);
+  const pas = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / pas) * pas;
+}
+
+// Un lot à l'échelle du royaume (V3-JB2, F4) : multiplié par 1 + parNiveau par niveau du manoir (niveau) au-dessus de 1, puis par
+// 1 + bonus (la série), et arrondi. Le niveau est donné par l'appelant (importer le rendu ici ferait un cycle d'imports). Les clés fixes (gemmes, coffres, clés, accélérateurs : clé echelleDesRecompenses) ne bougent pas.
+export function lotALEchelle(lot = {}, { parNiveau = 0, bonus = 0, niveau = 1 } = {}) {
+  const { fixes } = lireDonnees('socle/progression').echelleDesRecompenses;
+  const facteur = (1 + parNiveau * Math.max(0, niveau - 1)) * (1 + bonus);
+  const fixe = (id) => fixes.some((debut) => id.startsWith(debut));
+  return Object.fromEntries(Object.entries(lot).map(([id, n]) => [id, fixe(id) ? n : montantRond(n * facteur)]));
 }

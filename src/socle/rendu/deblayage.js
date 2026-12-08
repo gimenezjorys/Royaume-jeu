@@ -14,6 +14,7 @@ import { afficherMessage } from '../interface/interface.js';
 import { deblayer, etatDeLObjet, nomDeRessource, objetsADeblayer, raisonDeNePasDeblayer, resteDuDeblayage } from '../economie/economie.js';
 import { adresse, densite } from './jeu.js';
 import { PALETTE } from './palette.js';
+import { styleDuTexte } from './textes.js';
 import { chargerLesDecors, poserUnArbre } from './decors.js';
 import { hasardFixe } from './biomes.js';
 import { cadreDansLeMonde, poseDeLImage } from './cadres.js';
@@ -182,8 +183,8 @@ export class ObjetsADeblayer {
     const cadre = this.cadreDuDessin(dessin, objet, taille);
     const sommet = this.sommetDuDessin(dessin, objet, cadre);
     const haut = sommet.haut - (r.marque?.ecartPx ?? 0);
-    const compte = this.scene.add.text(sommet.x, haut, '', { fontFamily: 'sans-serif', fontSize: '14px', fontStyle: 'bold', color: '#F2F6EE', stroke: '#2B1A33', strokeThickness: 4 })
-      .setOrigin(0.5, 1).setResolution(densite()).setDepth(PROFONDEUR_DES_COMPTES);
+    const compte = this.scene.add.text(sommet.x, haut, '', styleDuTexte('chiffre', 14))
+      .setOrigin(0.5, 1).setDepth(PROFONDEUR_DES_COMPTES);
     const marque = objet.etat === 'present' ? this.poserLaMarque(sommet.x, haut) : null;
     if (fondu !== null) {
       for (const chose of [dessin, marque].filter(Boolean)) {

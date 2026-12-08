@@ -1,13 +1,13 @@
 // La fenêtre « Intercepter » (phase 7, mission Jorys 3 : nuits vivantes). Pendant une attaque de nuit, le joueur touche un
 // groupe d'ennemis en marche sur la ville : la fenêtre dit qui est dans le groupe, sa part de la force de l'attaque, ce
-// qu'il pillera s'il atteint sa cible (phase 8, retour P38), et qui part le combattre (le personnage et les héros au repos).
+// qu'il pillera s'il atteint sa cible (phase 8, retour P38 ; V3 JA1 : les 3 plus grosses ressources, puis « et N autres »), et qui part le combattre (le personnage et les héros au repos).
 // Phase 8 (mission Jorys 2) : Combattre fait partir le personnage à pied depuis le manoir (attaque.js) ; la scène de
 // combat s'ouvre à la rencontre. Pendant ce combat, l'attaque attend. Les règles sont à la guerre (interception.js).
 // Textes : data/socle/rendu/textes.fr.json.
 
 import { texte } from '../noyau/noyau.js';
 import { afficherMessage, creer, declarerPanneau, fermerPanneau, ouvrirPanneau, surTap } from '../interface/interface.js';
-import { attaqueEnCours, equipeDInterception, groupesDeLAttaque, intercepter, membre, raisonDeNePasIntercepter, texteDuPillage } from '../../guerre/guerre.js';
+import { attaqueEnCours, equipeDInterception, groupesDeLAttaque, intercepter, membre, raisonDeNePasIntercepter, texteCourtDuPillage } from '../../guerre/guerre.js';
 import { enRoute, partirIntercepter } from './attaque.js';
 import { chargerLeStyleDesScenes } from './sceneHtml.js';
 
@@ -52,7 +52,7 @@ function monter({ idGroupe }, signal) {
     creer('h2.absence-titre', { texte: texte(ZONE, 'interception.titre') }),
     creer('p', { texte: texte(ZONE, 'interception.ennemis', { liste: texteDesEnnemis(groupe) }) }),
     creer('p', { texte: texte(ZONE, 'interception.force', { n: groupe.force, total: attaqueEnCours().force }) }),
-    creer('p', { texte: texteDuPillage(idGroupe) }),
+    creer('p', { texte: texteCourtDuPillage(idGroupe) }),
     creer('p', { texte: texte(ZONE, 'interception.equipe', { liste: texteDeLEquipe() }) }),
     creer('p.interception-aide', { texte: `${texte(ZONE, 'interception.marche')} ${texte(ZONE, 'interception.aide')}` }),
     creer('div.liberation-boutons', {}, [bouton('interception.combattre', 'liberation-combattre', lancer), bouton('interception.plus_tard', 'liberation-plus-tard', fermerPanneau)]),

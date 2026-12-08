@@ -12,6 +12,8 @@
 // charge pas…), elle arrive d'elle-même : le joueur n'est jamais laissé sans rien à toucher.
 // Tout le monde bouge en douceur (mission Jorys 8, mouvement.js) : le personnage regarde où il va (de dos en montant la
 // route, s'il a cette image) et marche, Aubin aussi quand il le suit ; les bandes qui attendent respirent et piétinent.
+// V3 (mission JB7, zone prêtée) : Aubin est sur la route en pied (heros : l'id de sa fiche, son image de combattant du
+// registre), plus sous la forme de son portrait (imageDAubin reste l'image de secours) ; une seule bande barre la route.
 // Réglages : data/socle/rendu/equilibrage.json, clé ville.histoire. Aucune image nouvelle.
 
 import { lireDonnees } from '../noyau/noyau.js';
@@ -121,7 +123,7 @@ export class HistoireSurLaVille {
     if (!plan) return;
     const r = this.reglages();
     this.directions = directionsDuPersonnage(CLE_DU_PERSONNAGE, imagesDuPersonnage());
-    const images = { ...imagesDesDirections(this.directions), [CLE_D_AUBIN]: plan.imageDAubin };
+    const images = { ...imagesDesDirections(this.directions), [CLE_D_AUBIN]: (plan.heros && imageDuCombattant('heros', plan.heros)) || plan.imageDAubin };
     for (const id of plan.bandes || []) for (const { id: ennemi } of ennemisDeLaBande(id)) images[cleDeLEnnemi(ennemi)] = imageDuCombattant('ennemi', ennemi);
     const numero = (this.numero = (this.numero || 0) + 1);
     chargerPuis(this.scene, images, Math.ceil(r.taillePx * densite() * 2), () => {

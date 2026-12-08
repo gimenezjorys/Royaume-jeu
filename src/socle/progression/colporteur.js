@@ -92,7 +92,7 @@ function texteDuLot(lot) {
 }
 
 // Une ligne par offre, posée une fois : ensuite seuls son état et son bouton changent (on ne retire jamais un bouton
-// qui peut être sous le doigt, docs/pieges.md 21).
+// qui peut être sous le doigt, docs/pieges.md 22).
 function ligne(offre, signal) {
   const bouton = creer('button.bouton.colporteur-echanger', { type: 'button' });
   const element = creer('div.chantiers-ligne', {}, [

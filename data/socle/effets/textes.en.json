@@ -1,5 +1,7 @@
 {
   "gain.plus": "+{n}",
+  "coffre.continuer": "Tap to continue",
+  "coffre.toutPasser": "Skip all",
   "commune.fait.batiment_ameliore": "{qui} upgraded {batiment} (level {niveau})",
   "commune.fait.heros_recrute": "{qui} recruited {heros}",
   "commune.fait.quete_reclamee": "{qui} claimed a daily quest reward",

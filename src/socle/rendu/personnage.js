@@ -178,7 +178,7 @@ export function directionsDuPersonnage(cleDeLaScene, peintes) {
 }
 
 // Au chargement d'une partie, les images du
-// corps aux couleurs du joueur se préparent d'avance (import au moment voulu : pas de cycle avec la guerre, piège 38).
+// corps aux couleurs du joueur se préparent d'avance (import au moment voulu : pas de cycle avec la guerre, piège 43).
 async function preparerDAvance() {
   if (!reglages().enJeu) return;
   const { imagesDuPersonnage } = await import('../../guerre/guerre.js');

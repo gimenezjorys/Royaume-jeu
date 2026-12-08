@@ -791,6 +791,13 @@
       "echelle": 1.25,
       "dureeMs": 220
     },
+    "toucher": {
+      "_note": "Le retour au toucher sans vibration (V3-JB4, sensations.js) : tout bouton de l'interface s'écrase sous le doigt (echelle en enfonceMs) puis rebondit au relâchement (rebond, puis 1, en rebondMs). Rien avec « Effets réduits ».",
+      "echelle": 0.94,
+      "enfonceMs": 80,
+      "rebond": 1.04,
+      "rebondMs": 180
+    },
     "defilement": {
       "dureeMs": 500
     },
@@ -830,8 +837,12 @@
         "ou": "milieu"
       },
       "amelioration": {
-        "eclat": true,
+        "_note": "L'éclat d'une amélioration part à la fin de la transformation du bâtiment (V3-R7, vieDesBatiments.js) : ameliorationFinie.",
+        "eclat": false,
         "vibration": 40
+      },
+      "ameliorationFinie": {
+        "eclat": true
       },
       "commande": {
         "eclat": false,
@@ -954,7 +965,16 @@
       "sonsDeLaRarete": { "commun": "revele_commun", "rare": "revele_rare", "epique": "revele_epique", "legendaire": "revele_legendaire" },
       "vibrations": { "tremble": 30, "ouvre": 40, "apparition": 60 },
       "echelleEclat": { "commun": 1, "rare": 1.3, "epique": 1.6, "legendaire": 2 },
-      "anneau": { "taille": 120, "epaisseur": 6 }
+      "anneau": { "taille": 120, "epaisseur": 6 },
+      "grand": {
+        "_note": "Le coffre en grand (V3-JB4, revelerEnGrand de moments.js) : un voile brun chaud (voile, opacité), le coffre de tailleCoffre px au milieu, qui tremble et s'ouvre (les temps ci-dessus), un rayon de la couleur de sa rareté (rayon : taille en px, un tour en tourMs), puis la carte du gain (tailleImage px). fonduMs : entrée et sortie du voile. Total jusqu'au résultat : fonduMs + tremblementMs + ouvertureMs, sous 2,5 s. Un toucher passe au résultat ; un toucher sur le résultat passe au coffre suivant ; « Tout passer » dès le deuxième.",
+        "voile": "rgba(48, 27, 12, 0.9)",
+        "tailleCoffre": 160,
+        "tailleImage": 120,
+        "rayon": { "taille": 340, "tourMs": 9000 },
+        "fonduMs": 180,
+        "apparitionCarteMs": 320
+      }
     }
   },
   "commune": {"_note": "Partie commune (phase 9, mission Jorys 9-1 ; src/socle/effets/relais.js) : les effets d'un geste se jouent chez celui qui l'a fait, les autres ont un message court. Le meneur note les faits des joueurs dans l'état (les faitsMax derniers). Par événement : rejouer (ses sons, célébrations et vibrations se jouent chez l'auteur quand il ne mène pas), message (texte de socle/effets montré aux autres ; {qui} : le nom du personnage de l'auteur), variables (variable : [genre, champ des données] ; genres batiment, heros, ville, zone, etape, nombre), si (valeurs que les données doivent avoir pour le message).", "faitsMax": 24, "faits": {"ressource_changee": {"rejouer": true}, "chantier_lance": {"rejouer": true}, "batiment_ameliore": {"rejouer": true, "message": "commune.fait.batiment_ameliore", "variables": {"batiment": ["batiment", "id"], "niveau": ["nombre", "niveau"]}}, "recolte_faite": {"rejouer": true}, "mise_en_vente": {"rejouer": true}, "vente_au_marche": {"rejouer": true}, "commande_remplie": {"rejouer": true}, "commande_speciale_remplie": {"rejouer": true}, "demande_satisfaite": {"rejouer": true}, "villageois_affecte": {"rejouer": true}, "gerant_recrute": {"rejouer": true}, "heros_recrute": {"rejouer": true, "message": "commune.fait.heros_recrute", "variables": {"heros": ["heros", "id"]}}, "heros_equipe": {"rejouer": true}, "heros_entraine": {"rejouer": true}, "coffre_ouvert": {"rejouer": true}, "troupes_formees": {"rejouer": true}, "engin_fabrique": {"rejouer": true}, "quete_reclamee": {"rejouer": true, "message": "commune.fait.quete_reclamee"}, "calendrier_reclame": {"rejouer": true, "message": "commune.fait.calendrier_reclame"}, "route_palier_reclame": {"rejouer": true, "message": "commune.fait.route_palier_reclame"}, "saison_palier_reclame": {"rejouer": true, "message": "commune.fait.saison_palier_reclame"}, "etape_franchie": {"message": "commune.fait.etape_franchie", "variables": {"etape": ["etape", "numero"]}}, "zone_liberee": {"message": "commune.fait.zone_liberee", "variables": {"zone": ["zone", "zone"]}}, "batiment_libere": {"message": "commune.fait.batiment_libere", "variables": {"batiment": ["batiment", "id"]}}, "groupe_pris": {"message": "commune.fait.groupe_pris", "si": {"pris": true}}, "groupe_arrete": {"message": "commune.fait.groupe_arrete", "si": {"par": "joueur"}}, "ville_prise": {"message": "commune.fait.ville_prise", "variables": {"ville": ["ville", "ville"]}}}},
