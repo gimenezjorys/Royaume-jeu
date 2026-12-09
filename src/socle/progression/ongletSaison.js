@@ -61,7 +61,7 @@ function blocDuDefi(rafraichir, signal) {
 function enTete() {
   const prochain = paliersDeLaSaison().find((palier) => palier.etat !== 'recu');
   const suite = prochain ? texte(ZONE, 'saison.prochain', { n: prochain.points, reste: Math.max(0, prochain.points - pointsDeSaison()) }) : texte(ZONE, 'saison.prochain.fini');
-  return creer('div.saison-tete', {}, [
+  return creer('div.fenetre-carte.saison-tete', {}, [
     banniereDeLaFaction(factionDeLaSaison()),
     creer('div', {}, [
       creer('p.route-puissance', { texte: texte(ZONE, 'saison.points', { n: pointsDeSaison() }) }),
@@ -72,8 +72,8 @@ function enTete() {
 
 // Ce qui rapporte des points aujourd'hui : une pastille par source (data saisons.points), plus la renommée.
 function blocDesSources() {
-  const pastilles = sourcesDePoints().map(({ nom, n }) => creer('li', {}, [creer('span', { texte: texte(ZONE, `saison.gagne.${nom}`) }), creer('strong', { texte: `+${n}` })]));
-  pastilles.push(creer('li', {}, [creer('span', { texte: texte(ZONE, 'saison.gagne.renommee') }), creer('strong', { texte: '+1' })]));
+  const pastilles = sourcesDePoints().map(({ nom, n }) => creer('li.fenetre-pastille', {}, [creer('span', { texte: texte(ZONE, `saison.gagne.${nom}`) }), creer('strong', { texte: `+${n}` })]));
+  pastilles.push(creer('li.fenetre-pastille', {}, [creer('span', { texte: texte(ZONE, 'saison.gagne.renommee') }), creer('strong', { texte: '+1' })]));
   return [creer('h3.jour-titre', { texte: texte(ZONE, 'saison.gagner.titre') }), creer('ul.saison-sources', {}, pastilles)];
 }
 

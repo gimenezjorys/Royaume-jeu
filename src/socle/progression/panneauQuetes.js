@@ -36,7 +36,9 @@ function signatureDeLaProgression() {
 
 // Un bouton d'une carte : son action, puis le panneau se relit.
 export function boutonDeCarte(classe, contenu, action, signal, rafraichir) {
-  const bouton = creer(`button.bouton.carte-bouton.${classe}`, { type: 'button', texte: contenu });
+  // V4-J6 : un seul bouton doré, celui qui prend ce qui est prêt (Réclamer, Ouvrir) ; les autres en parchemin.
+  const sorte = classe === 'carte-reclamer' ? '' : '.secondaire';
+  const bouton = creer(`button.bouton${sorte}.fenetre-bouton.carte-bouton.${classe}`, { type: 'button', texte: contenu });
   surTap(bouton, () => { action(); rafraichir(); }, signal);
   return bouton;
 }
@@ -120,7 +122,7 @@ function monter(parametres, signal) {
   ongletOuvert = parametres.onglet || onglets[0].id;
   let aViser = parametres.carte || null;
   const contenu = creer('div.quetes-contenu');
-  const barre = creer('div.quetes-onglets');
+  const barre = creer('div.quetes-onglets.fenetre-onglets');
 
   const rafraichir = () => {
     for (const bouton of barre.children) bouton.classList.toggle('actif', bouton.dataset.onglet === ongletOuvert);
@@ -129,7 +131,7 @@ function monter(parametres, signal) {
     aViser = null;
   };
   for (const onglet of onglets) {
-    const bouton = creer('button.quetes-onglet', { type: 'button', 'data-onglet': onglet.id, texte: texte(ZONE, `quetes.onglet.${onglet.id}`) });
+    const bouton = creer('button.quetes-onglet.fenetre-onglet', { type: 'button', 'data-onglet': onglet.id, texte: texte(ZONE, `quetes.onglet.${onglet.id}`) });
     surTap(bouton, () => { ongletOuvert = onglet.id; rafraichir(); }, signal);
     barre.append(bouton);
   }
@@ -146,7 +148,7 @@ function monter(parametres, signal) {
     signature = nouvelle;
   }));
   rafraichir();
-  return creer('section.quetes', {}, [creer('h2.quetes-titre', { texte: texte(ZONE, 'quetes.titre') }), onglets.length > 1 ? barre : null, contenu]);
+  return creer('section.quetes', {}, [creer('h2.quetes-titre.fenetre-titre', { texte: texte(ZONE, 'quetes.titre') }), onglets.length > 1 ? barre : null, contenu]);
 }
 
 declarerPanneau(NOM_DU_PANNEAU, monter);

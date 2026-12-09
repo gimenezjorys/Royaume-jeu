@@ -2,7 +2,7 @@
 // Événements émis : chantier_lance, batiment_ameliore.
 
 import { emettre, lireDonnees, texte } from '../socle/noyau/noyau.js';
-import { avancerChantier, chantierAAccelerer, coutDuNiveau, ficheRessource, dureeDuNiveau, fixerPlafond, lancerChantier, multiplicateurDePalier, nomDeRessource, partEnRegime, productionParMinute, raisonDuRefus } from '../socle/economie/economie.js';
+import { avancerChantier, coutDuNiveau, ficheRessource, dureeDuNiveau, fixerPlafond, lancerChantier, multiplicateurDePalier, nomDeRessource, partEnRegime, productionParMinute, raisonDuRefus } from '../socle/economie/economie.js';
 import { ZONE, batiment, ficheActive, ficheDe, fiches } from './etat.js';
 import { facteurDeBonheur, travailDesVillageois } from '../ville/ville.js';
 import { ouvrirLAlbum } from '../socle/economie/albumVue.js';
@@ -18,12 +18,11 @@ import { finirOuAccelerer, ouvrirLAcceleration } from '../socle/economie/acceler
 import { facteurAvecToi } from './travail.js';
 import { bonusDePrixEnPourCent, capaciteDeLaCaravane } from './marche.js';
 import { coffreDuNiveau } from './banque.js';
-import { avecLaRenovation, estDebloque, etapeDeRenovation, niveauQuiDebloque, raisonDeLaRenovation, renoverUneEtape, texteDuVerrou } from '../ville/ville.js';
-import { aUnePiece, nettoyerALaMain } from '../socle/rendu/rendu.js';
+import { avecLaRenovation, estDebloque, etapeDeRenovation, raisonDeLaRenovation, renover, texteDuVerrou } from '../ville/ville.js';
 import { mettreAJourLesBulles, ressourceARecolter } from './carte.js';
 import { recoltePossible, recolter } from './production.js';
 import { raisonDeLaZone } from '../guerre/guerre.js';
-import { declarerGeste, faire, faireEtAttendre } from '../socle/economie/gestes.js';
+import { declarerGeste, faire } from '../socle/economie/gestes.js';
 
 // Multiplie chaque quantité d'un lot { idRessource: nombre }.
 export function fois(lot = {}, facteur) {
@@ -87,7 +86,7 @@ export function raisonDuBlocage(idBatiment) {
 // Renvoie faux si c'est impossible.
 function jouerAmeliorer(idBatiment) {
   if (raisonDuBlocage(idBatiment)) return false;
-  if (etapeDeRenovation(idBatiment)) return renoverUneEtape(idBatiment, batiment(idBatiment));
+  if (etapeDeRenovation(idBatiment)) return renover(idBatiment, batiment(idBatiment));
   lancerChantier(ficheDe(idBatiment), batiment(idBatiment));
   const { niveau, duree } = batiment(idBatiment).chantier;
   emettre('chantier_lance', { id: idBatiment, niveau, duree });
@@ -208,33 +207,6 @@ function finirEnGemmes(idBatiment) {
   return prix === null ? null : { cout: prix, auTap: () => finirOuAccelerer(idBatiment) };
 }
 
-// Nettoyer à la main (phase 8, mission Romain 2, E2 recommandation C) : sous une ruine libérée dont l'étape en cours est
-// « nettoyer » et qui a une pièce, à côté du bouton de l'étape. On entre dans la pièce sale ; quand tout est propre,
-// l'étape se fait par le chemin habituel (ameliorer : elle se paie) et finit tout de suite. null sinon.
-function actionDeNettoyage(idBatiment) {
-  const etape = etapeDeRenovation(idBatiment);
-  if (etape?.etape !== 'nettoyer' || batiment(idBatiment).chantier || !aUnePiece(idBatiment) || raisonDeLaZone(idBatiment)) return null;
-  const manque = raisonDeLaRenovation(idBatiment) === 'cout';
-  const raison = manque ? texte(ZONE, 'action.raison.nettoyer.cout', { cout: texteDuCout(etape.cout) }) : null;
-  const auTap = () => nettoyerALaMain(idBatiment, { rang: niveauQuiDebloque(idBatiment) ?? 1, finir: () => faireEtAttendre('tycoon.finirLeNettoyage', idBatiment) });
-  return { id: 'nettoyer', icone: lireDonnees(ZONE).actions.icones.nettoyer, texte: texte(ZONE, 'action.nettoyer'), possible: !manque, raison, auTap };
-}
-
-// Tout est propre : l'étape « nettoyer » est lancée comme par son bouton, puis son court chantier finit tout de suite
-// (le tic suivant émet les mêmes événements). Renvoie faux si elle n'a pas pu être lancée (il manque de quoi payer).
-function finirLeNettoyage(idBatiment) {
-  if (!ameliorer(idBatiment)) return false;
-  const chantier = chantierAAccelerer(idBatiment);
-  chantier?.accelerer(chantier.reste);
-  return true;
-}
-
-declarerGeste('tycoon.finirLeNettoyage', finirLeNettoyage, { unique: true, raison: (idBatiment) => texteDuBlocage(idBatiment, raisonDuBlocage(idBatiment)) });
-
-function texteDuCout(lot) {
-  return Object.entries(lot).filter(([, n]) => n > 0).map(([id, n]) => `${n} ${nomDeRessource(id).toLowerCase()}`).join(', ');
-}
-
 // Ramasser (phase 8, mission Romain 5, P18) : en tête des boutons d'un bâtiment qui a une récolte prête (la même que sa
 // bulle) ; null sinon.
 function actionRamasser(idBatiment) {
@@ -260,7 +232,7 @@ function action(id, auTap) {
 // la ferme ; le boost en gemmes de ce qui produit ; Accélérer en premier pendant un chantier (une ruine n'a que
 // celui-là).
 function actionsDuBatiment(idBatiment, niveau) {
-  if (niveau <= 0) return [actionAccelerer(idBatiment), actionDeNettoyage(idBatiment)].filter(Boolean);
+  if (niveau <= 0) return [actionAccelerer(idBatiment)].filter(Boolean);
   const fiche = ficheDe(idBatiment);
   return [
     actionRamasser(idBatiment),

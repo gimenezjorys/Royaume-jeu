@@ -37,7 +37,7 @@ function reglages() {
 
 function ongletPersonnage(signal) {
   const apparence = joueur();
-  const changer = creer('button.bouton.secondaire.profil-apparence', { type: 'button', texte: texte(ZONE, 'profil.apparence') });
+  const changer = creer('button.bouton.secondaire.fenetre-bouton.profil-apparence', { type: 'button', texte: texte(ZONE, 'profil.apparence') });
   // L'écran de création se pose par-dessus ; à sa fermeture, l'onglet se redessine (monterLeProfil, fenetre_fermee).
   surTap(changer, () => ouvrirPanneau(PANNEAU_DE_CREATION, { auBout: () => {} }), signal);
   const statistiques = statistiquesDuPersonnage().map(({ id, nom, valeur }) => creer('div.profil-ligne', { 'data-statistique': id }, [
@@ -128,7 +128,7 @@ function ongletParametres(signal) {
 }
 
 function ongletAccueil(signal) {
-  const bouton = creer('button.bouton.profil-retour', { type: 'button', texte: texte(ZONE, 'parametres.retour') });
+  const bouton = creer('button.bouton.fenetre-bouton.profil-retour', { type: 'button', texte: texte(ZONE, 'parametres.retour') });
   surTap(bouton, revenirALAccueil, signal);
   return creer('div.profil-accueil', {}, [creer('p', { texte: texte(ZONE, 'profil.accueil') }), bouton]);
 }
@@ -151,7 +151,7 @@ function monterLeProfil({ onglet } = {}, signal) {
   let ouvert = ids.includes(onglet) ? onglet : ids[0];
   const contenu = creer('div.profil-contenu');
   const boutons = ids.map((id) => {
-    const bouton = creer('button.profil-onglet', { type: 'button', 'data-onglet': id, texte: texte(ZONE, `profil.onglet.${id}`) });
+    const bouton = creer('button.fenetre-onglet.profil-onglet', { type: 'button', 'data-onglet': id, texte: texte(ZONE, `profil.onglet.${id}`) });
     surTap(bouton, () => { ouvert = id; remplir(); }, signal);
     return bouton;
   });
@@ -175,8 +175,8 @@ function monterLeProfil({ onglet } = {}, signal) {
   });
   signal?.addEventListener('abort', suivre);
   return creer('section.profil', {}, [
-    creer('h2', { texte: texte(ZONE, 'profil.titre') }),
-    creer('div.profil-onglets', { role: 'tablist' }, boutons),
+    creer('h2.fenetre-titre', { texte: texte(ZONE, 'profil.titre') }),
+    creer('div.fenetre-onglets.profil-onglets', { role: 'tablist' }, boutons),
     contenu,
   ]);
 }

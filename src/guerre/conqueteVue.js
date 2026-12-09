@@ -26,7 +26,7 @@ function texteDeLaGarnison(id) {
 function boutonsDeGarnison(id, rafraichir, signal) {
   const lot = donnees().conquete.lot;
   return creer('div.armee-actions', {}, typesDeTroupes().flatMap((t) => [[lot, 'conquete.envoyer', troupes()[t.id] || 0], [-lot, 'conquete.rappeler', garnisonDuJoueur(id)[t.id] || 0]].map(([n, cle, disponibles]) => {
-    const element = creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, { n: lot, nom: nomDeLaTroupe(t.id) }), disabled: disponibles <= 0 });
+    const element = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, { n: lot, nom: nomDeLaTroupe(t.id) }), disabled: disponibles <= 0 });
     surTap(element, () => { deplacerGarnison(id, t.id, n); rafraichir(); }, signal);
     return element;
   })));

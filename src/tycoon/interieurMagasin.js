@@ -1,10 +1,9 @@
 // La pièce du magasin (moule commun de socle/rendu) : la réserve, des étagères, le comptoir, et des clients.
-// On remplit le rayon à la réserve, on prend des articles sur une étagère, on sert le client qui attend au comptoir :
-// il paie mieux que la vente seule (son type, son pourboire) et le service donne le bonus de travail.
-// Prendre sur une étagère se fait tout seul en arrivant ; remplir le rayon et servir attendent le bouton du poste.
-// Les signes suivent la chaîne : la réserve bat quand le rayon est vide et que le stock a du blé, le comptoir quand un
-// client attend, une étagère quand il attend et qu'on n'a pas de quoi le servir. Ces gestes comptent pour les objectifs
-// (mise_en_vente, recolte_faite de l'or payé, source 'main'). Phase 8 (Romain 2, P13) : le client qui attend a une bulle
+// V4-J4 (décision V4-3) : les rayons se remplissent du stock tout seuls (rythme.js) ; le magasin vend seul et son or
+// s'empile au comptoir, où on le ramasse en passant ; se tenir au comptoir, c'est servir soi-même : le client qui attend
+// prend son panier dans le rayon et paie mieux que la vente seule (son type, son pourboire), et le service donne le bonus
+// de travail. Le comptoir bat quand un client attend. Servir compte pour les objectifs (recolte_faite de l'or payé,
+// source 'main'). Phase 8 (Romain 2, P13) : le client qui attend a une bulle
 // au-dessus de lui (l'article, combien, ce qu'il paie, son pourboire).
 // V3 (mission Romain R3) : un rayon par produit (rayons.js), une étagère par rayon ; le client demande un produit précis
 // (le riche, le plus cher), son panier et ce qu'il paie montent avec le niveau du magasin, et le rush (pourboire × 3)
@@ -17,9 +16,9 @@ import { declarerTypeDePoste, declarerVieDInterieur, ouvrirInterieur } from '../
 import { afficherMessage } from '../socle/interface/interface.js';
 import { facteurDePrixDuNiveau, montantPaye, panierDuNiveau, produitDemande, tirerClient } from './clients.js';
 import { partDesClientsRiches } from './rangs.js';
-import { enRayon, placeEnRayon, prixAuMagasin, produitsOuverts, raisonDeLaFermeture, rayonDuType, tousLesRayons } from './rayons.js';
+import { enRayon, placeEnRayon, prixAuMagasin, produitsOuverts, rayonDuType, tousLesRayons } from './rayons.js';
 import { ZONE, batiment } from './etat.js';
-import { bonusDeReputation, mettreEnVente, miseEnVentePossible } from './production.js';
+import { bonusDeReputation } from './production.js';
 import { compterUnTravail, texteDuBonus } from './travail.js';
 import { declarerGeste, faireEtAttendre } from '../socle/economie/gestes.js';
 import { imageDe } from '../socle/effets/effets.js';
@@ -58,73 +57,8 @@ function prixDeLArticle(idRessource) {
   return prixAuMagasin(idRessource) * bonusDeReputation(MAGASIN);
 }
 
-function actionDeLaReserve() {
-  const possible = Object.keys(miseEnVentePossible(MAGASIN)).length > 0;
-  return { texte: texte(ZONE, possible ? 'poste.reserve.remplir' : 'poste.reserve.rien'), possible, agir: () => mettreEnVente(MAGASIN, A_LA_MAIN) };
-}
-
-// La réserve bat quand un rayon vide peut être regarni.
-function reserveAttendue() {
-  return Object.keys(miseEnVentePossible(MAGASIN)).some((id) => enRayon(id) <= 0);
-}
-
 function clientQuiAttend() {
   return visite?.clients.find((client) => client.etat === 'attend') || null;
-}
-
-// Le produit qu'on prend à l'étagère d'un rayon : celui que le client attend s'il est de ce rayon, sinon le premier garni.
-function produitAPrendre(rayon) {
-  const produits = Object.keys(rayon.produits);
-  const demande = clientQuiAttend()?.produit;
-  if (produits.includes(demande)) return demande;
-  return produits.find((id) => enRayon(id) > 0) ?? produits[0];
-}
-
-// Ce qu'il manque dans les mains pour servir le client qui attend ce produit (0 s'il attend autre chose).
-function manquePourLeClient(pile, idRessource) {
-  const client = clientQuiAttend();
-  return client?.produit === idRessource ? Math.max(0, client.panier - pile.compter(idRessource)) : 0;
-}
-
-// Les mains pleines d'autre chose : ce qui n'est pas ce produit retourne dans son rayon.
-function reposerLeReste(pile, idRessource) {
-  const contenu = pile.vider();
-  pile.ajouter(idRessource, contenu[idRessource] || 0);
-  delete contenu[idRessource];
-  return faireEtAttendre('tycoon.reposerEnRayon', contenu);
-}
-
-function jouerReposerEnRayon(lot) {
-  const { rayon } = batiment(MAGASIN);
-  for (const [id, nombre] of Object.entries(lot)) rayon[id] = (rayon[id] || 0) + Math.max(0, nombre);
-  return true;
-}
-declarerGeste('tycoon.reposerEnRayon', jouerReposerEnRayon);
-
-// Prend sur l'étagère ce qu'il faut pour le client qui attend ce produit, sinon autant que les mains peuvent porter.
-// Partie commune : les rayons sont communs (une action), les mains sont à ce téléphone.
-async function prendreSurLEtagere(pile, idRessource) {
-  const manque = manquePourLeClient(pile, idRessource);
-  if (manque > pile.place()) await reposerLeReste(pile, idRessource);
-  const voulu = Math.min(manque || pile.place(), pile.place(), enRayon(idRessource));
-  const pris = await faireEtAttendre('tycoon.prendreSurLEtagere', idRessource, voulu);
-  if (pris > 0) pile.ajouter(idRessource, pris);
-}
-
-function jouerPrendreSurLEtagere(idRessource, voulu) {
-  const pris = Math.max(0, Math.min(voulu, enRayon(idRessource)));
-  if (pris > 0) batiment(MAGASIN).rayon[idRessource] -= pris;
-  return pris;
-}
-declarerGeste('tycoon.prendreSurLEtagere', jouerPrendreSurLEtagere);
-
-function actionDeLEtagere({ poste, pile }) {
-  const rayon = rayonDuType(poste.type);
-  if (raisonDeLaFermeture(rayon) === 'batiment') return { texte: texte(ZONE, 'poste.rayon.ferme', { batiment: texte(ZONE, `batiment.${rayon.batiment}.nom`) }), possible: false };
-  const idRessource = produitAPrendre(rayon);
-  if (enRayon(idRessource) <= 0) return { texte: texte(ZONE, 'poste.etagere.vide'), possible: false };
-  if (pile.place() <= 0 && manquePourLeClient(pile, idRessource) <= 0) return { texte: texte(ZONE, 'poste.mains_pleines'), possible: false };
-  return { texte: texte(ZONE, 'poste.etagere.prendre'), possible: true, auto: true, agir: () => prendreSurLEtagere(pile, idRessource) };
 }
 
 function etagereGarnie({ poste }) {
@@ -209,42 +143,40 @@ export function bulleDuRush(idBatiment) {
   return { idRessource: rush().ressourceDeLaBulle, auTap: () => ouvrirInterieur(MAGASIN) };
 }
 
-// Un client attend, on n'a pas de quoi le servir, et cette étagère a son produit.
-function etagereAttendue({ poste, pile }) {
-  const client = clientQuiAttend();
-  if (!client || !(client.produit in rayonDuType(poste.type).produits)) return false;
-  return enRayon(client.produit) > 0 && pile.compter(client.produit) < client.panier;
-}
-
 // Ce que paie le client servi à la main : son panier au prix du magasin, sa paie, son pourboire, la prime de service,
 // et ce que le niveau du magasin y ajoute.
 function montantDuClient(client) {
   return montantPaye(client.type, prixDeLArticle(client.produit), client.panier, pourboireFois(client)) * reglages().primeDeService * facteurDePrixDuNiveau(niveau());
 }
 
-// Servir est une vente faite à la main : l'or payé entre dans le stock, comme une récolte du magasin. Partie commune :
-// le client et les mains sont à ce téléphone, l'or au stock commun (une action, avec ce que le client paie).
-function servir(client, pile) {
-  faireEtAttendre('tycoon.servir', montantDuClient(client)).then((paye) => {
-    if (paye === null) return;
-    pile.retirer(client.produit, client.panier);
+// Servir est une vente faite à la main (V4-J4 : en se tenant au comptoir, sans rien porter) : le client prend son
+// panier dans le rayon, autant qu'il y en a, et paie d'autant ; l'or entre dans le stock, comme une récolte du magasin.
+// Partie commune : le client est à ce téléphone, le rayon et l'or sont communs (une action).
+function servir(client) {
+  client.etat = 'servi'; // pas servi deux fois pendant que le geste attend sa réponse
+  faireEtAttendre('tycoon.servir', client.produit, client.panier, montantDuClient(client)).then((paye) => {
+    if (paye === null) { client.etat = 'attend'; return; }
     faireSortir(client);
   });
 }
 
-function jouerServir(montant) {
-  const paye = ajouter(OR, montant);
+function jouerServir(idRessource, panier, montant) {
+  const pris = Math.min(panier, Math.floor(enRayon(idRessource)));
+  if (!(pris > 0)) return null;
+  batiment(MAGASIN).rayon[idRessource] -= pris;
+  const paye = ajouter(OR, (montant * pris) / panier);
   compterUnTravail(MAGASIN);
   if (paye > 0) emettre('recolte_faite', { id: MAGASIN, lot: { [OR]: paye }, source: A_LA_MAIN });
   return paye;
 }
 declarerGeste('tycoon.servir', jouerServir);
 
-function actionDuComptoir({ pile }) {
+// Au comptoir, le client qui attend est servi tout seul, l'un après l'autre tant qu'on y reste (repete).
+function actionDuComptoir() {
   const client = clientQuiAttend();
-  if (!client) return { texte: texte(ZONE, 'poste.comptoir.attente'), possible: false };
+  if (!client || enRayon(client.produit) < 1) return null;
   const libelle = texte(ZONE, 'poste.comptoir.servir', { n: client.panier, ressource: nomDeRessource(client.produit).toLowerCase() });
-  return { texte: libelle, possible: pile.compter(client.produit) >= client.panier, agir: () => servir(client, pile) };
+  return { texte: libelle, possible: true, auto: true, repete: true, agir: () => servir(client) };
 }
 
 // La bulle du client qui attend (P13) : son produit, combien, ce qu'il paie et son pourboire, servi à la main.
@@ -310,16 +242,18 @@ function ouvrirLaVisite(piece) {
   return () => { visite = null; };
 }
 
-declarerTypeDePoste('reserve', { images: [RESERVE], image: () => RESERVE, action: actionDeLaReserve, signe: reserveAttendue });
+// V4-J4 : la réserve et les étagères n'attendent plus de geste. Les rayons se remplissent du stock tout seuls tant qu'on
+// est dans la pièce (rythme.js, alimenter) ; une étagère montre son rayon garni ou vide.
+declarerTypeDePoste('reserve', { images: [RESERVE], image: () => RESERVE, action: () => null, signe: () => false });
 // Une étagère par rayon. etat : pour l'image peinte de l'étal (mission Jorys 8, socle/rendu postesPeints.js) :
-// poste-etal-pleine-… ou -vide-…. L'étagère du blé garde son type (« etagere », celui que le tutoriel montre) ; celles
-// des autres rayons prennent la même image peinte.
+// poste-etal-pleine-… ou -vide-…. L'étagère du blé garde son type (« etagere ») ; celles des autres rayons prennent la
+// même image peinte.
 for (const rayon of tousLesRayons()) {
   const ancienne = rayon.type === 'etagere';
   declarerTypeDePoste(rayon.type, {
     images: ancienne ? [ETAGERE, ETAGERE_VIDE] : [imageDeLEtagere(true), imageDeLEtagere(false)],
     image: (contexte) => (ancienne ? (etagereGarnie(contexte) ? ETAGERE : ETAGERE_VIDE) : imageDeLEtagere(etagereGarnie(contexte))),
-    action: actionDeLEtagere, signe: etagereAttendue,
+    action: () => null, signe: () => false,
     etat: (contexte) => (etagereGarnie(contexte) ? 'pleine' : 'vide'),
   });
 }

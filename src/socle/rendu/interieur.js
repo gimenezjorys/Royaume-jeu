@@ -6,6 +6,9 @@
 // d'un poste (récolter, prendre, poser) se fait toute seule quand on arrive près de lui. Chaque poste porte son nom, et
 // un signe bat quand il y a à y faire. Des visiteurs (clients, villageois) marchent dans la pièce, avec une bulle s'ils
 // demandent quelque chose. La pièce a son décor (decorInterieur.js) ; une pièce à nettoyer est sale (nettoyage.js).
+// V4-J4 (décision V4-3) : la pièce se joue en tycoon simple (boucle.js) : chaque poste produit seul et dit son rythme,
+// on ramasse les piles en passant, on achète sur les cases qui disent leur gain, on travaille en se tenant à un poste.
+// On ne porte plus rien : les mains (pile.js) n'ont plus de case.
 // Réglages : data/socle/rendu/equilibrage.json, clés interieur et visiteurs. La vitesse du personnage et ce qu'il porte
 // sont ses statistiques (src/guerre, Jorys).
 
@@ -28,6 +31,7 @@ import './production.js';
 import { creerPile } from './pile.js';
 import { creerMarque, dessinerLAttente, poserEtiquette, poserSigne, refuser } from './reperes.js';
 import { creerJoystick } from './joystick.js';
+import { creerBoucle, imagesDeLaBoucle } from './boucle.js';
 import { dessinerLaPieceDecoree, familleDeLaPiece, imageDeLaPiece } from './decorInterieur.js';
 import { marquerPropre, oublierLeNettoyage, pointsDeSalete, pointsPropres, reglagesDuNettoyage } from './nettoyage.js';
 import { AutresJoueurs } from './autresJoueurs.js';
@@ -37,6 +41,7 @@ import { creerTravailleurs, imagesDesTravailleurs } from './travailleurs.js';
 import { ressortirDe } from './transitions.js';
 import { imageDe } from '../effets/effets.js';
 import { creerProjection, ficheEnPerspective, reglagesDeLaPerspective, rectDeLImage } from './perspective.js';
+import { cadrerSurLeSol } from './cadrageDeLaPiece.js';
 
 const ZONE = 'socle/rendu';
 const CLE_DU_PERSONNAGE = 'personnage-de-l-interieur';
@@ -102,7 +107,7 @@ export class Interieur extends Phaser.Scene {
     const taille = Math.ceil(reglages().casePx * densite());
     this.directions = directionsDuPersonnage(CLE_DU_PERSONNAGE, imagesDuPersonnage());
     for (const [cle, chemin] of Object.entries(imagesDesDirections(this.directions))) chargerUneImage(this, cle, chemin, taille);
-    for (const chemin of [...imagesDeLaPiece(this.idBatiment), ...imagesPeintesDeLaPiece(this.idBatiment)]) chargerUneImage(this, chemin, chemin, taille);
+    for (const chemin of [...imagesDeLaPiece(this.idBatiment), ...imagesPeintesDeLaPiece(this.idBatiment), ...imagesDeLaBoucle(this.idBatiment)]) chargerUneImage(this, chemin, chemin, taille);
     if (imageDeLaDalle()) chargerUneImage(this, CLE_DE_LA_DALLE, imageDeLaDalle(), taille);
     if (this.vue) for (const chemin of [...imagesDuMobilier(this.piece), ...imagesDesTravailleurs(this.listeDesTravailleurs())]) chargerUneImage(this, chemin, chemin, taille);
     this.cheminDeLaPiece = this.vue ? this.vue.chemin : imageDeLaPiece(this.famille, Boolean(this.nettoyage));
@@ -125,11 +130,12 @@ export class Interieur extends Phaser.Scene {
     this.posteVise = null;
     this.dernierProche = null;
     this.dejaFaits = new Set();
-    this.pile = creerPile(statistique('portage'));
+    this.pile = creerPile(0); // V4-J4 : on ne porte plus rien, on ramasse en passant
     this.joueur = creerMarcheur(this, directionsChargees(this, this.directions), this.piece.entree, reglages().taillePersonnagePx, statistique('vitesse') * reglages().deplacement.facteurDeVitesse);
     if (this.projection) this.cadrerLaPiece(formatDeLEcran());
     this.marque = creerMarque(this, reglages().reperes.marque);
     this.dalles = creerDalles(this, this.idBatiment, (poste) => this.poserLAchat(poste));
+    this.boucle = creerBoucle(this);
     this.ouvrirLaVieEnPerspective();
     this.fleche = this.add.graphics().setDepth(Number.MAX_SAFE_INTEGER - 1);
     this.depuisLeRafraichissement = 0;
@@ -179,17 +185,9 @@ export class Interieur extends Phaser.Scene {
     this.cameras.main.setZoom(densite() * echelle).centerOn(centre.x - ecart.x, centre.y - ecart.y);
   }
 
-  // En perspective, l'image remplit l'écran (un peu plus : zoomEnPlus) et la caméra suit doucement le personnage, sans
-  // jamais sortir de l'image ; le personnage se tient au milieu de la place laissée par l'habillage.
+  // En perspective, le sol entier est cadré au milieu de la place libre (V4-J3, cadrageDeLaPiece.js).
   cadrerEnPerspective(ecran) {
-    const { zoomEnPlus, suiviLissage } = reglagesDeLaPerspective();
-    const { rect } = this.projection;
-    const echelle = Math.max(ecran.largeur / rect.largeur, ecran.hauteur / rect.hauteur) * zoomEnPlus;
-    const camera = this.cameras.main.setZoom(densite() * echelle).setBounds(rect.x, rect.y, rect.largeur, rect.hauteur);
-    const place = this.placeLibre(ecran);
-    const ecart = { x: (ecran.largeur / 2 - (place.x + place.largeur / 2)) / echelle, y: (ecran.hauteur / 2 - (place.y + place.hauteur / 2)) / echelle };
-    camera.centerOn(rect.x + rect.largeur / 2, rect.y + rect.hauteur / 2);
-    if (this.joueur) camera.startFollow(this.joueur.image, false, suiviLissage, suiviLissage, -ecart.x, -ecart.y);
+    cadrerSurLeSol(this, ecran, CLE_DE_LA_PIECE);
   }
 
   // L'écran a changé de taille : la pièce revient au milieu de la nouvelle place libre.
@@ -339,6 +337,7 @@ export class Interieur extends Phaser.Scene {
     if (this.postes.some((p) => p.id === poste.id)) return;
     const pose = this.poserPoste(poste);
     this.postes.push(pose);
+    this.boucle?.ajouter(pose);
     bloquer(this.grille, poste.colonne, poste.ligne);
     this.dejaFaits.add(pose);
     const { rebondMs } = reglages().dalles;
@@ -620,6 +619,11 @@ export class Interieur extends Phaser.Scene {
   // Les postes à portée de main (porteeCases), du plus proche au plus loin ; aucun pendant une marche vers ailleurs.
   postesAPortee() {
     if (this.joueur.chemin.length) return [];
+    return this.postesAutour();
+  }
+
+  // Les postes à portée de main, même en marchant (on ramasse les piles en passant, V4-J4).
+  postesAutour() {
     const { deplacement } = reglages();
     const distance = (poste) => this.ecartEnCases(this.joueur, poste);
     return this.postes.map((poste) => ({ poste, d: distance(poste) })).filter(({ d }) => d <= deplacement.porteeCases).sort((a, b) => a.d - b.d).map(({ poste }) => poste);
@@ -642,7 +646,7 @@ export class Interieur extends Phaser.Scene {
       if (this.dejaFaits.has(poste) || !this.aFaire(poste, this.contexte(poste), attend)) continue;
       const action = poste.comportement.action(this.contexte(poste));
       if (!action?.auto || !action.possible) continue;
-      this.dejaFaits.add(poste);
+      if (!action.repete) this.dejaFaits.add(poste); // repete : refait tant qu'on reste (servir le client suivant)
       this.agirAuPoste(poste, 'auto');
     }
   }
@@ -674,7 +678,8 @@ export class Interieur extends Phaser.Scene {
     const { colonne, ligne } = this.joueur?.position ?? this.piece.entree;
     const distance = (p) => Math.abs(p.colonne - colonne) + Math.abs(p.ligne - ligne);
     const duType = postes.filter((p) => p.type === idOuType).sort((a, b) => distance(a) - distance(b));
-    const poste = postes.find((p) => p.id === idOuType) || duType.find((p) => p.comportement.action(this.contexte(p))?.possible) || duType[0];
+    const aAcheter = (p) => p.id === idOuType || p.type === idOuType; // une dalle qui attend son achat (V4-J4)
+    const poste = postes.find((p) => p.id === idOuType) || duType.find((p) => p.comportement.action(this.contexte(p))?.possible) || duType[0] || this.dalles?.cases().find(aAcheter);
     if (!poste) return null;
     const centre = this.centreDeCase(poste.colonne, poste.ligne);
     return this.versLEcran(centre.x, centre.y);
@@ -720,13 +725,14 @@ export class Interieur extends Phaser.Scene {
     this.dalles?.rafraichir();
     const attend = this.quelquUnAttend();
     if (!this.nettoyage) this.gestesEnPassant(attend);
+    this.boucle?.rafraichir(this.postesAutour(), !this.joueur.chemin.length && !this.joystick?.direction());
     const proche = this.posteProche(attend);
     this.dernierProche = proche;
     for (const poste of this.postes) {
       const contexte = this.contexte(poste);
       this.habillerLePoste(poste, contexte);
       const aFaire = this.aFaire(poste, contexte, attend);
-      poste.signe.setVisible(poste !== proche && aFaire);
+      poste.signe.setVisible(poste !== proche && aFaire && !this.boucle?.etiquette(poste));
       poste.point.setVisible(aFaire);
     }
     this.nomDeLAttente?.setVisible(!attend);

@@ -42,6 +42,7 @@ import { brancherLesTrophees } from './trophees.js';
 import { brancherLesFenetres } from './fenetres.js';
 import { brancherLArrivee } from './arrivee.js';
 import { brancherLeDevoilement, devoilesNeufs, toutDevoile } from './devoilement.js';
+import { brancherLePlacementDuGuidage } from './placementDuGuidage.js';
 
 export { evenementsDuCarnet, declarerOrigineDeLaRecompense, chapitresDuCarnet } from './carnets.js';
 export { rangDuJoueur, rangSuivant, contreesLiberees } from './rang.js';
@@ -136,3 +137,4 @@ brancherLesActes();
 brancherLesFenetres();
 brancherLArrivee();
 brancherLeDevoilement();
+brancherLePlacementDuGuidage();

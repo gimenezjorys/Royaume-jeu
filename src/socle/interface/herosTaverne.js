@@ -41,9 +41,9 @@ function statistiquesDeDepart(fiche) {
 
 function carteDuCandidat(candidat, signal, rafraichir) {
   const fiche = lireDonnees(GUERRE).heros[candidat.fiche];
-  const recruter = creer('button.bouton.heros-recruter', { type: 'button', texte: texte(ZONE, 'heros.recruter') });
+  const recruter = creer('button.bouton.secondaire.fenetre-bouton.heros-recruter', { type: 'button', texte: texte(ZONE, 'heros.recruter') });
   surTap(recruter, () => { recruterALaTaverne(candidat.id); rafraichir(); }, signal);
-  return creer('li.heros-candidat', { 'data-candidat': candidat.id, 'data-rarete': fiche.rarete, style: `--rarete: ${lireDonnees(GUERRE).raretes[fiche.rarete].couleur}` }, [
+  return creer('li.fenetre-carte.fenetre-rarete.heros-candidat', { 'data-candidat': candidat.id, 'data-rarete': fiche.rarete, style: `--rarete: ${lireDonnees(GUERRE).raretes[fiche.rarete].couleur}` }, [
     creer('img.heros-image', { src: new URL(portraitDuCombattant('heros', fiche.id), RACINE_DU_DEPOT).href, alt: '' }),
     creer('div.heros-infos', {}, [
       creer('p.heros-nom', { texte: texte(GUERRE, `heros.${fiche.id}.nom`) }),
@@ -62,12 +62,12 @@ function remplir(corps, signal) {
   corps.dataset.signature = signature;
   const rafraichir = () => { corps.dataset.signature = ''; remplir(corps, signal); };
   if (!recrutementOuvert()) {
-    corps.replaceChildren(creer('p.heros-ferme', { texte: texte(ZONE, 'heros.ferme') }));
+    corps.replaceChildren(creer('p.fenetre-vide.heros-ferme', { texte: texte(ZONE, 'heros.ferme') }));
     return;
   }
   const liste = herosCandidats().length
     ? creer('ul.heros-liste', {}, herosCandidats().map((c) => carteDuCandidat(c, signal, rafraichir)))
-    : creer('p.heros-vide', { texte: texte(ZONE, 'heros.vide') });
+    : creer('p.fenetre-vide.heros-vide', { texte: texte(ZONE, 'heros.vide') });
   corps.replaceChildren(
     creer('p.heros-explication', { texte: texte(ZONE, 'heros.explication') }),
     liste,
@@ -119,8 +119,12 @@ function texteDeChance({ sorte, pourcent, lot, raretes }) {
   return `${ligne} (${detail.join(', ')})`;
 }
 
+// V4-J6 : doré pour ouvrir un coffre (le geste principal) ; parchemin pour le reste.
+const PRINCIPAUX = new Set(['coffre-ouvrir', 'coffre-cle']);
+
 function bouton(classe, libelle, auTap, signal, rafraichir, actif = true) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: libelle, ...(actif ? {} : { disabled: '' }) });
+  const sorte = PRINCIPAUX.has(classe) ? '' : '.secondaire';
+  const element = creer(`button.bouton${sorte}.fenetre-bouton.${classe}`, { type: 'button', texte: libelle, ...(actif ? {} : { disabled: '' }) });
   if (actif) surTap(element, () => { auTap(); rafraichir(); }, signal);
   return element;
 }
@@ -155,7 +159,7 @@ function carteDuCoffre(rarete, signal, rafraichir) {
     creer('div.coffre-boutons', {}, [...boutonsDuCoffre(rarete, signal, rafraichir), chances]),
   ];
   if (chancesVues === rarete) enfants.push(creer('ul.coffre-chances-liste', {}, chancesDuCoffre(rarete).map((c) => creer('li', { texte: texteDeChance(c) }))));
-  return creer('li.heros-candidat.coffre', { 'data-coffre': rarete, style: `--rarete: ${couleur}` }, [
+  return creer('li.fenetre-carte.fenetre-rarete.heros-candidat.coffre', { 'data-coffre': rarete, style: `--rarete: ${couleur}` }, [
     imageDuCoffre(`coffre-${rarete}`),
     creer('div.heros-infos', {}, enfants),
   ]);
@@ -168,7 +172,7 @@ function remplirLesCoffres(corps, signal) {
   corps.dataset.signature = signature;
   const rafraichir = () => { corps.dataset.signature = ''; remplirLesCoffres(corps, signal); };
   if (!coffresOuverts()) {
-    corps.replaceChildren(creer('p.heros-ferme', { texte: texte(ZONE, 'coffres.ferme') }));
+    corps.replaceChildren(creer('p.fenetre-vide.heros-ferme', { texte: texte(ZONE, 'coffres.ferme') }));
     return;
   }
   const gain = dernierGain ? creer('div.coffre-gain', {}, [imageDuCoffre(`coffre-${dernierGain.rarete}-ouvert`), creer('p', { texte: texteDuGain(dernierGain) })]) : null;
@@ -187,7 +191,7 @@ function monter({ onglet } = {}, signal) {
   dernierGain = null;
   chancesVues = null;
   const corps = creer('div.heros-corps');
-  const boutons = Object.keys(ONGLETS).map((id) => creer('button.profil-onglet', { type: 'button', 'data-onglet': id, texte: texte(ZONE, `heros.onglet.${id}`) }));
+  const boutons = Object.keys(ONGLETS).map((id) => creer('button.fenetre-onglet.profil-onglet', { type: 'button', 'data-onglet': id, texte: texte(ZONE, `heros.onglet.${id}`) }));
   const afficher = () => {
     for (const b of boutons) b.classList.toggle('actif', b.dataset.onglet === ouvert);
     corps.dataset.signature = '';
@@ -198,8 +202,8 @@ function monter({ onglet } = {}, signal) {
   const minuterie = setInterval(() => ONGLETS[ouvert](corps, signal), lireDonnees(ZONE).ecrans.rafraichissementMs * 4);
   signal.addEventListener('abort', () => clearInterval(minuterie));
   return creer('section.heros-taverne', {}, [
-    creer('h2.heros-titre', { texte: texte(ZONE, 'heros.titre') }),
-    creer('div.profil-onglets', { role: 'tablist' }, boutons),
+    creer('h2.heros-titre.fenetre-titre', { texte: texte(ZONE, 'heros.titre') }),
+    creer('div.fenetre-onglets.profil-onglets', { role: 'tablist' }, boutons),
     corps,
   ]);
 }

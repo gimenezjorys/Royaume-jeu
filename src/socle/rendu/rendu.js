@@ -35,8 +35,8 @@ export { ecran as formatDeLEcran, estEnPaysage, mesurerLEcran, selonLEcran, cadr
 export { poserBulle, retirerBulle, declarerObjetDeCarte, poserBulleDuMonde, retirerBulleDuMonde } from './bulles.js';
 export { declarerToutRamasser } from './toutRamasser.js';
 export { chantierDe } from './echafaudages.js';
-export { montrerLeDouble } from './habillage.js';
-export { aUnInterieur, declarerAchats, declarerAtelier, declarerTypeDePoste, declarerVieDInterieur } from './pieces.js';
+export { montrerLeDouble, zonesDeLHabillage } from './habillage.js';
+export { aUnInterieur, declarerAchats, declarerAtelier, declarerBoucle, declarerTypeDePoste, declarerVieDInterieur } from './pieces.js';
 export { jouerLePlanDeLHistoire, finirLePlanDeLHistoire } from './histoire.js';
 export { dessinDuPersonnage } from './personnage.js';
 export { declarerLieuDuMonde } from './monde.js';

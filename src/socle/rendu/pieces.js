@@ -54,6 +54,22 @@ export function atelierDe(idBatiment) {
   return atelier;
 }
 
+// La boucle tycoon d'une pièce (V4-J4, décision V4-3) : chaque poste produit seul, à un rythme écrit au-dessus de lui ;
+// ce qu'il produit s'empile, on le ramasse en passant ; se tenir à un poste, c'est y travailler (boost). Le domaine d'un
+// bâtiment la déclare : zone → { gainParMinute(id, idPoste?) → { ressource, parMinute, arret } | null,
+// boosts(id) → [{ source, part, actif, reste?, texte }], pile(id, idPoste) → { ressource, nombre } | null, ramasser(id, idPoste),
+// travailler(id, idPoste) → vrai si l'on travaille à ce poste, alimenter(id) (les matières viennent du stock),
+// partDuTravail(id) → de 0 à 1 }. Sans boucle, la pièce reste comme avant (boucle.js ne dessine rien).
+const boucles = new Map();
+
+export function declarerBoucle(zone, boucle) {
+  boucles.set(zone, boucle);
+}
+
+export function boucleDe(idBatiment) {
+  return boucles.get(ficheDuBatiment(idBatiment)?.zone) || null;
+}
+
 // Une pièce toute faite (data/socle/rendu, clé modeles), sans les postes que ce bâtiment n'a pas.
 // modele : son nom ; sans : les conditions (si) des postes qu'il n'a pas.
 function pieceDuModele(idBatiment, modele) {

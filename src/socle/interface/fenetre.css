@@ -1,0 +1,257 @@
+/* ===== L'habit commun des fenêtres (V4-J6, décision V4-4) =====
+   Toutes les fenêtres (quêtes, équipe, taverne, salle d'armes, tour, profil, paramètres…) portent le même habit, celui
+   du kit (docs/refonte-graphique/STYLE-UNIQUE.md, partie 2) : le cadre parchemin, le titre en Cinzel en haut à gauche, la
+   croix en haut à droite, les onglets juste dessous, des cartes de la même forme, un seul bouton doré (le geste principal).
+   Chargé par interface.css (@import, première ligne) ; les panneaux s'ouvrent dans panneaux.js.
+
+   Les classes : .fenetre (le cadre), .fenetre-titre (le titre), .fenetre-onglets et .fenetre-onglet (la rangée et un
+   onglet, .actif pour l'ouvert), .fenetre-carte (une carte ; .fenetre-rarete pour un filet de la couleur --rarete, .prete
+   pour « prêt à prendre », .choisie, .passee, .fermee), .fenetre-bouton (la taille d'un bouton de fenêtre : sa couleur
+   vient de .bouton, doré, ou .bouton.secondaire, parchemin), .fenetre-pastille (une étiquette ; .nouveau, .prete),
+   .fenetre-vide (« rien ici pour l'instant »).
+
+   Une seule mesure pour tout : les variables ci-dessous. Une seule couleur pour « nouveau » (le rouge des tuiles) et une
+   pour « prêt à prendre » (l'or). Aucune autre couleur écrite en dur : tout part des couleurs du kit. */
+
+#interface {
+  --fenetre-marge: calc(8 * var(--u));
+  --fenetre-coin: calc(12 * var(--u));
+  --fenetre-trait: calc(2 * var(--u));
+  --fenetre-toucher: calc(44 * var(--u));
+  --titre-fenetre: 50;
+  --tuile: #C7482E; /* tuile rouge de la palette (STYLE-UNIQUE, partie 1) */
+  --fenetre-carte-fond: color-mix(in srgb, var(--clair) 45%, white);
+  --fenetre-filet: color-mix(in srgb, var(--bois) 35%, transparent);
+  --fenetre-onglets-fond: color-mix(in srgb, var(--or) 25%, var(--clair));
+  --fenetre-nouveau: var(--tuile);
+  --fenetre-pret: var(--or);
+  --fenetre-pret-fond: color-mix(in srgb, var(--or) 30%, var(--clair));
+  --fenetre-ombre: color-mix(in srgb, var(--encre) 22%, transparent);
+}
+
+/* ----- Le voile et le cadre (phase 7, mission Paulin 1) -----
+   Chaque panneau s'ouvre dans une fenêtre au milieu de l'écran, posée sur un voile qui assombrit le jeu et prend ses
+   taps : toucher le voile à côté de la fenêtre la ferme. Le voile garde les marges des encoches et de la barre d'accueil ;
+   la fenêtre prend la part de cette place que disent les données (--fenetre-largeur, --fenetre-hauteur), sa hauteur
+   suit son contenu jusque-là, puis son corps défile. En haut : le titre et la croix, qui ne défilent pas. Voile et
+   fenêtres passent sous le halo du guidage (50) et la boîte du mentor (60) ; les messages courts devant (38). */
+#interface > .messages { z-index: 38; }
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(calc(8 * var(--u)), env(safe-area-inset-top)) max(calc(8 * var(--u)), env(safe-area-inset-right))
+    max(calc(8 * var(--u)), env(safe-area-inset-bottom)) max(calc(8 * var(--u)), env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--encre) 62%, transparent); /* brun chaud, jamais de noir ni de bleu froid */
+  animation: voile-vient 0.15s ease-out;
+}
+/* Une fenêtre posée sur une autre : la ville est déjà sombre, la fenêtre du dessous s'assombrit un peu. */
+.voile ~ .voile { background: color-mix(in srgb, var(--encre) 35%, transparent); }
+/* Le cadre de parchemin du kit (bord bruni, filet d'or, fleurons aux coins). */
+.fenetre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--fenetre-largeur, 0.72) * 100%);
+  max-width: 100%;
+  max-height: calc(var(--fenetre-hauteur, 1) * 100%);
+  padding-top: calc(var(--titre-fenetre) * var(--u));
+  border-style: solid;
+  border-width: calc(8 * var(--u));
+  border-color: transparent;
+  border-image: var(--kit-parchemin) 64 fill / calc(26 * var(--u)) stretch;
+  background: none;
+  box-shadow: none;
+  color: var(--encre);
+  animation: fenetre-vient 0.18s ease-out;
+}
+.fenetre-corps {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
+}
+/* Le panneau dans sa fenêtre : la fenêtre fait le cadre (place, fond, bord, ombre), le panneau garde sa mise en page,
+   avec un seul écart entre ses blocs. */
+.fenetre > .fenetre-corps > * {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  animation: none;
+}
+/* Le titre : en haut de la fenêtre, sur une ligne, à gauche de la croix. Placé par rapport à la fenêtre, il sort du
+   corps qui défile (aucun élément placé entre les deux). Un panneau qui n'a pas encore la classe garde son h2. */
+.fenetre-corps :is(h2, .fenetre-titre) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: calc((var(--titre-fenetre) + 4) * var(--u));
+  height: calc(var(--titre-fenetre) * var(--u));
+  margin: 0;
+  padding-left: calc(16 * var(--u));
+  font-family: var(--titre);
+  font-size: calc(20 * var(--ut));
+  line-height: calc(var(--titre-fenetre) * var(--u));
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Les intertitres d'une fenêtre : une seule taille. */
+#interface .fenetre-corps h3 { margin: calc(4 * var(--u)) 0 0; font-size: calc(16 * var(--ut)); line-height: 1.2; }
+/* La croix : 44 px, dans le coin haut droit, toujours visible ; dessinée en code (deux traits). */
+.fenetre-croix {
+  position: absolute;
+  top: calc(3 * var(--u));
+  right: calc(3 * var(--u));
+  width: var(--fenetre-toucher);
+  height: var(--fenetre-toucher);
+  padding: 0;
+  border: calc(2.5 * var(--u)) solid var(--bois);
+  border-radius: 50%;
+  background: linear-gradient(var(--fenetre-carte-fond), var(--clair));
+  box-shadow: inset 0 var(--fenetre-trait) 0 color-mix(in srgb, white 60%, transparent), 0 var(--fenetre-trait) 0 var(--fenetre-filet);
+  cursor: pointer;
+}
+.fenetre-croix::before, .fenetre-croix::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(20 * var(--u));
+  height: calc(3.5 * var(--u));
+  margin: calc(-1.75 * var(--u)) 0 0 calc(-10 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: var(--encre);
+  transform: rotate(45deg);
+}
+.fenetre-croix::after { transform: rotate(-45deg); }
+.fenetre-croix.presse { transform: translateY(calc(2 * var(--u))); }
+/* Le bouton de la réponse (« Récupérer », « Compris ») reste en bas, visible, même quand le corps défile. */
+.fenetre-corps [data-reponse] { position: sticky; bottom: 0; }
+@keyframes voile-vient { from { opacity: 0; } }
+@keyframes fenetre-vient { from { opacity: 0; transform: translateY(calc(10 * var(--u))) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .voile, .fenetre { animation: none; }
+}
+/* En portrait (ancien format, ?paysage=0) : la fenêtre prend toute la largeur. */
+@container (orientation: portrait) {
+  .fenetre { width: 100%; }
+}
+
+/* ----- Les onglets (V3-PA2, B7) : une seule rangée, un seul style -----
+   Collée sous le titre sur un fond plein, d'un bord à l'autre du corps : rien ne passe entre le titre et les onglets, ni
+   dessous. Trop d'onglets pour la largeur : la rangée défile sur elle-même, la fenêtre ne s'élargit pas. Le parchemin
+   bordé d'or pour l'onglet ouvert, le bois sombre pour les autres. Les fenêtres d'autres zones qui n'ont pas encore les
+   classes communes (gemmes, marché, royaumes) sont nommées ici. */
+#interface .fenetre-corps :is(.fenetre-onglets, .profil-onglets, .gemmes-onglets, .marche-onglets) {
+  position: sticky; top: calc(-2 * var(--u)); z-index: 3;
+  display: flex; flex-wrap: nowrap; gap: calc(6 * var(--u));
+  margin: calc(-2 * var(--u)) calc(-10 * var(--u)) calc(2 * var(--u));
+  padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x;
+  background: var(--fenetre-onglets-fond); box-shadow: 0 var(--fenetre-trait) 0 var(--fenetre-filet);
+}
+#interface .fenetre-corps :is(.fenetre-onglets, .profil-onglets, .gemmes-onglets, .marche-onglets)::-webkit-scrollbar { display: none; }
+#interface :is(.fenetre-onglet, .profil-onglet, .gemmes-onglet, .marche-onglet) {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: var(--fenetre-toucher);
+  padding: 0 calc(14 * var(--u));
+  white-space: nowrap;
+  font-size: calc(14 * var(--ut));
+  transform: none;
+  text-shadow: none;
+  border-style: solid;
+  border-width: calc(3 * var(--u));
+  border-color: transparent;
+  border-radius: 0;
+  border-image: var(--kit-onglet-inactif) 30 34 10 34 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)) stretch;
+  background: none;
+  color: var(--texte-sur-bois);
+  font-family: var(--titre);
+  font-weight: 700;
+  cursor: pointer;
+}
+#interface :is(.fenetre-onglet, .profil-onglet, .gemmes-onglet, .marche-onglet).presse { transform: scale(0.96); }
+#interface :is(.fenetre-onglet.actif, .profil-onglet.actif, .gemmes-onglet.gemmes-actif, .marche-onglet.marche-onglet-actif) {
+  border-image-source: var(--kit-onglet-actif);
+  background: none;
+  color: var(--encre);
+}
+/* Un onglet qui a du nouveau : un point rouge en haut à droite (la couleur de « nouveau »). */
+#interface .fenetre-onglet.nouveau::after {
+  content: ""; position: absolute; top: calc(4 * var(--u)); right: calc(6 * var(--u));
+  width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%;
+  background: var(--fenetre-nouveau); box-shadow: 0 0 0 calc(1.5 * var(--u)) var(--clair);
+}
+
+/* ----- Les cartes : une forme pour toutes (une quête, un héros, une bête, un coffre, une case de la tour…) ----- */
+.fenetre-carte {
+  padding: var(--fenetre-marge) calc(10 * var(--u));
+  border: var(--fenetre-trait) solid var(--bois);
+  border-radius: var(--fenetre-coin);
+  background: var(--fenetre-carte-fond);
+  box-shadow: 0 var(--fenetre-trait) 0 var(--fenetre-filet);
+  color: var(--encre);
+}
+/* La rareté (héros, bêtes, bonus de la tour) : un filet de sa couleur sur le bord gauche, la même partout. */
+.fenetre-carte.fenetre-rarete { border-left: calc(7 * var(--u)) solid var(--rarete, var(--bois)); }
+/* Prêt à prendre : le fond d'or pâle et le bord d'or. */
+.fenetre-carte.prete { background: var(--fenetre-pret-fond); border-color: var(--or-fonce); box-shadow: 0 0 0 var(--fenetre-trait) var(--fenetre-pret); }
+/* Choisie (dans l'équipe, sélectionnée) : le trait d'encre du bouton choisi. */
+.fenetre-carte.choisie { background: var(--fenetre-pret-fond); outline: calc(3 * var(--u)) solid var(--encre); outline-offset: calc(-1 * var(--u)); }
+/* Déjà prise, finie : effacée ; pas encore ouverte : en gris. */
+.fenetre-carte.passee { opacity: 0.55; }
+.fenetre-carte.fermee { opacity: 0.6; filter: grayscale(0.7); }
+/* Une carte qu'on touche pour choisir (un héros pour une expédition, un bonus de la tour) : un bouton qui a l'air d'une
+   carte, 44 px de haut au moins. */
+button.fenetre-carte { min-height: var(--fenetre-toucher); font: inherit; text-align: left; cursor: pointer; }
+button.fenetre-carte:active:not(:disabled) { transform: translateY(var(--fenetre-trait)); box-shadow: none; }
+button.fenetre-carte:disabled { opacity: 0.45; cursor: default; }
+
+/* ----- Les boutons d'une fenêtre : une seule taille. La couleur vient du kit : .bouton (doré) pour le geste principal,
+   .bouton.secondaire (parchemin) pour les autres, .bouton.danger (rouge) pour ce qu'on ne peut pas défaire. ----- */
+#interface .fenetre-bouton {
+  min-height: var(--fenetre-toucher);
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  font-size: calc(14 * var(--ut));
+}
+
+/* ----- Les pastilles : une étiquette courte (une famille, un état, une source de points). ----- */
+.fenetre-pastille {
+  display: inline-flex; align-items: center; gap: calc(4 * var(--u));
+  padding: calc(1 * var(--u)) calc(8 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--bois); border-radius: calc(11 * var(--u));
+  background: var(--fenetre-carte-fond); color: var(--encre);
+  font-size: calc(12 * var(--ut)); font-weight: 800; line-height: 1.4; white-space: nowrap;
+}
+.fenetre-pastille.nouveau { border-color: var(--fenetre-nouveau); background: var(--fenetre-nouveau); color: var(--clair); }
+.fenetre-pastille.prete { border-color: var(--or-fonce); background: var(--fenetre-pret); }
+
+/* ----- Rien ici pour l'instant : une phrase dans un cadre pointillé, au milieu. ----- */
+.fenetre-vide {
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(12 * var(--u));
+  border: var(--fenetre-trait) dashed var(--fenetre-filet);
+  border-radius: var(--fenetre-coin);
+  font-size: calc(14 * var(--ut));
+  font-style: italic;
+  text-align: center;
+  opacity: 0.85;
+}

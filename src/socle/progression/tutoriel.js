@@ -43,7 +43,7 @@ import { ajouterAccelerateur, encaisser } from '../economie/economie.js';
 import { entourer, pointDeLaPage } from '../effets/effets.js';
 import { actionsOuvertes, afficherDialogue, fermerDialogue, fermerLesActions, fermerPanneau, jouerLArrivee, ouvrirLesActions, panneauOuvert } from '../interface/interface.js';
 import {
-  allumerLesRemparts, centrerSur, eteindreLesRemparts, finirLePlanDeLHistoire, formatDeLEcran, interieurOuvert, jouerLePlanDeLHistoire, niveauDuBatiment,
+  allumerLesRemparts, centrerSur, eteindreLesRemparts, finirLePlanDeLHistoire, interieurOuvert, jouerLePlanDeLHistoire, niveauDuBatiment,
   ouvrirSceneDeCombat, positionALEcran, positionDuQuartier, revelationEnCours, scenePrete,
 } from '../rendu/rendu.js';
 import {
@@ -52,6 +52,7 @@ import {
 } from '../../guerre/guerre.js';
 import { facteurAvecToi, fermerTableauDesCommandes } from '../../tycoon/tycoon.js';
 import { pointDesCibles } from './cibles.js';
+import { guiderVers } from './placementDuGuidage.js';
 import { donneesDuTutoriel, replique } from './donneesDuTutoriel.js';
 import { brancherLeDebut, etapeDAujourdhui, variablesDuDebut } from './debut.js';
 import { demanderLeNomDuRoyaume, fermerLeNomDuRoyaume } from './nomDuRoyaume.js';
@@ -226,8 +227,6 @@ let finirLArrivee = null; // termine tout de suite la scène d'arrivée en cours
 let reaction = null; // { dialogue, cibles } : ce que dit le mentor après un événement de l'étape (quand)
 let phraseAffichee = null;
 let boiteFermee = false; // étape d'attente : le joueur a touché « D'accord »
-let place = 'bas'; // où est la boîte du mentor : 'bas', ou 'haut' quand elle couvrirait la cible
-let placeChangee = false; // la boîte a déjà changé de place pour ce que l'étape montre en ce moment
 let cacheParUneFenetre = false; // le joueur a ouvert une fenêtre sans rapport avec le tutoriel (village, compte…)
 let effaceeDevantLaFenetre = false; // la boîte couvrait un bouton d'une fenêtre guidée : elle attend sa fermeture
 let paroleCedee = false; // une bulle des premières rencontres parle : la boîte et le halo de l'étape attendent
@@ -253,6 +252,7 @@ function montreDans(fenetre, nom, etape) {
 }
 
 function nettoyerLEcran() {
+  guiderVers(null);
   retirerLeGuidage?.();
   retirerLeGuidage = null;
   fermerDialogue();
@@ -380,14 +380,14 @@ function montrerLEtape() {
   } else {
     if (phraseDe(etape) !== phraseAffichee) ouverteDepuis = performance.now();
     phraseAffichee = phraseDe(etape);
-    afficherDialogue({ ...mentor(), texte: dire(phraseAffichee, variablesDe(etape)), boutons: boutonsDe(etape), enRetrait: passerDe(etape), place, etape: chapitreDe(etape), reduite: placeChangee || devantUneFenetre });
+    afficherDialogue({ ...mentor(), texte: dire(phraseAffichee, variablesDe(etape)), boutons: boutonsDe(etape), enRetrait: passerDe(etape), etape: chapitreDe(etape), reduite: devantUneFenetre });
     if (devantUneFenetre) requestAnimationFrame(() => requestAnimationFrame(degagerLaFenetre));
   }
   retirerLeGuidage?.();
   const cibles = ciblesDe(etape);
   retirerLeGuidage = cibles.length ? entourer(() => pointDesCibles(cibles), { dureeMs: Infinity, fleche: avecFleche(etape), ombre: avecOmbre(etape) }) : null;
-  // Dès que le halo est posé (deux images), la boîte s'écarte s'il le faut, sans attendre la relecture de l'étape.
-  if (cibles.length && !boiteFermee) requestAnimationFrame(() => requestAnimationFrame(eviterLaCible));
+  // V4-J2 : la boîte se pose à côté de la cible (placementDuGuidage.js) ; une étape qui attend un toucher n'éclaire qu'elle.
+  guiderVers(avecFleche(etape) && avecOmbre(etape) ? cibles : null);
 }
 
 // ----- La parole aux bulles des premières rencontres -----
@@ -405,40 +405,8 @@ export function reprendreLaParole() {
   if (tutorielEnCours() && etat().arrivee) montrerLEtape();
 }
 
-// Le halo bat : on le compte à sa plus grande taille (marge des données), pour que la boîte change de place tout de
-// suite, et non au hasard d'un battement.
 function seTouchent(a, b, marge = 0) {
   return a.left < b.right + marge && b.left - marge < a.right && a.top < b.bottom + marge && b.top - marge < a.bottom;
-}
-
-function sousLePortrait(boite, halo) {
-  const portrait = boite.querySelector('.dialogue-portrait')?.getBoundingClientRect();
-  const cadre = halo.getBoundingClientRect();
-  const x = cadre.left + cadre.width / 2;
-  const y = cadre.top + cadre.height / 2;
-  return Boolean(portrait) && x >= portrait.left && x <= portrait.right && y >= portrait.top && y <= portrait.bottom;
-}
-
-// La boîte du mentor ne doit pas couvrir ce qu'elle montre : si elle touche le halo, elle monte en haut à droite (la
-// place du bandeau de l'objectif, caché pendant le tutoriel), une seule fois pour ce que l'étape montre (jamais
-// d'aller-retour). Dans une pièce, sa place est fixe (au-dessus de l'inventaire).
-function eviterLaCible() {
-  if (placeChangee || place !== 'bas' || interieurOuvert() || paroleCedee || boiteFermee) return;
-  const boite = document.querySelector('#interface > .dialogue');
-  const halo = document.querySelector('.sensation-halo:not([hidden]) .sensation-halo-anneau');
-  // Elle ne couvre pas non plus le titre d'une fenêtre ouverte (la fenêtre Libérer pendant l'histoire) : réduite aussi.
-  const titre = boite && [...document.querySelectorAll('#interface .fenetre h2')].find((h2) => h2.offsetParent && seTouchent(boite.getBoundingClientRect(), h2.getBoundingClientRect(), 0));
-  if (titre) { placeChangee = true; boite.classList.add('dialogue-reduite'); return; }
-  if (!boite || !halo) return;
-  // px de la maquette → px de la page : la maquette a la hauteur de l'écran du jeu.
-  const echelle = document.getElementById('ecran').clientHeight / formatDeLEcran().hauteur;
-  if (!seTouchent(boite.getBoundingClientRect(), halo.getBoundingClientRect(), donneesDuTutoriel().margeDuHaloPx * echelle)) return;
-  // La cible est sous le portrait du mentor (le bouton Aide, à la dernière étape) : réduite, la boîte la couvrirait
-  // encore ; elle reste ouverte, et toucher le portrait compte (valide de l'étape).
-  if (sousLePortrait(boite, halo)) return;
-  // Phase 8, mission Jorys 9 : la boîte reste en bas à gauche ; elle se réduit à une ligne pour laisser voir la cible.
-  placeChangee = true;
-  boite.classList.add('dialogue-reduite');
 }
 
 // Devant une fenêtre guidée, la boîte réduite ne couvre aucun de ses boutons (V3, JB1 : B1) : sinon elle s'efface (le
@@ -527,8 +495,6 @@ function commencer(etape) {
   reaction = null;
   reactionsJouees = new Set();
   boiteFermee = false;
-  place = 'bas';
-  placeChangee = false;
   donner(suivante);
   refermer(suivante);
   if (suivante.eteint) eteindreLesRemparts();
@@ -654,8 +620,6 @@ function surUnEvenement(nom, donnees) {
   reaction = { dialogue: suite.dialogue, cibles: suite.cibles, pause: Boolean(suite.pause), daccord: Boolean(suite.daccord) };
   if (reaction.pause) mettreLeCombatEnPause(true);
   boiteFermee = false;
-  place = 'bas';
-  placeChangee = false;
   montrerLEtape();
 }
 
@@ -704,7 +668,6 @@ function verifier(secondes) {
   if (fenetreSansMentor() !== cacheParUneFenetre && (phraseAffichee || retirerLeGuidage || cacheParUneFenetre)) return montrerLEtape();
   if (phraseAffichee && phraseDe(etape) !== phraseAffichee) montrerLEtape();
   else if (luAssezLongtemps(etape)) fermerLaBoite();
-  else if (phraseAffichee) eviterLaCible();
 }
 
 // ----- Le verrou (V1, mission B2 ; V3, mission JB1 : A1) -----

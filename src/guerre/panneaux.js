@@ -43,7 +43,7 @@ function textesDesStats(stats) {
 }
 
 function carte(m, lignes, action) {
-  return creer('li.guerre-carte', { style: `--rarete: ${couleurDeRarete(m.rarete)}` }, [
+  return creer('li.fenetre-carte.fenetre-rarete.guerre-carte', { style: `--rarete: ${couleurDeRarete(m.rarete)}` }, [
     creer('img.guerre-portrait', { src: adresse(m.genre === 'bete' ? m.image : m.portrait ?? m.image), alt: '' }),
     creer('div.guerre-lignes', {}, [
       creer('span.guerre-nom', { texte: m.nom }),
@@ -62,7 +62,7 @@ function panneauVivant(titre, remplir, signal) {
   for (const nom of EVENEMENTS) signal.addEventListener('abort', ecouter(nom, rafraichir));
   signal.addEventListener('abort', suivreLEtatRecu(rafraichir));
   rafraichir();
-  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre', { texte: titre }), contenu]);
+  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: titre }), contenu]);
 }
 
 // ----- Camp d'entraînement -----
@@ -83,7 +83,7 @@ function ligneDuHeros(heros, rafraichir, signal) {
     else if (m.porte) lignes.push(texte(ZONE, 'camp.sans_effet'));
   }
   const textes = { rarete: texte(ZONE, 'camp.max.rarete'), niveau_max: texte(ZONE, 'camp.max', { n: niveauMaxDesHeros() }) };
-  const bouton = creer('button.bouton.guerre-action', {
+  const bouton = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', {
     type: 'button',
     texte: textes[raison] ?? texte(ZONE, 'camp.entrainer', { cout: texteDuCout(coutDEntrainement(heros.uid)) }),
     disabled: Boolean(raison),
@@ -94,7 +94,7 @@ function ligneDuHeros(heros, rafraichir, signal) {
 
 function remplirLeCamp(contenu, rafraichir, signal) {
   const heros = listeDesHeros();
-  if (!heros.length) return contenu.replaceChildren(creer('p.guerre-vide', { texte: texte(ZONE, 'camp.vide') }));
+  if (!heros.length) return contenu.replaceChildren(creer('p.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'camp.vide') }));
   return contenu.replaceChildren(...enTeteDeLaSalleDArmes(), creer('ol.guerre-liste', {}, heros.map((h) => ligneDuHeros(h, rafraichir, signal))));
 }
 
@@ -102,10 +102,10 @@ function remplirLeCamp(contenu, rafraichir, signal) {
 function enTeteDeLaSalleDArmes() {
   const combien = donnees().salleDArmes.meneurs;
   const uids = meneurs();
-  if (!uids.length) return [creer('p.guerre-vide', { texte: texte(ZONE, 'salle.attente', { n: combien }) })];
+  if (!uids.length) return [creer('p.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'salle.attente', { n: combien }) })];
   return [
     creer('p.guerre-places', { texte: texte(ZONE, 'salle.titre', { n: niveauPartage() }) }),
-    creer('p.guerre-vide', { texte: texte(ZONE, 'salle.meneurs', { liste: uids.map((uid) => membre(uid).nom).join(', ') }) }),
+    creer('p.guerre-detail', { texte: texte(ZONE, 'salle.meneurs', { liste: uids.map((uid) => membre(uid).nom).join(', ') }) }),
   ];
 }
 
@@ -119,7 +119,7 @@ function ligneDAdoption(fiche, rafraichir, signal) {
   const raison = raisonDeNePasAdopter(fiche.id);
   const action = raison === 'menagerie'
     ? creer('span.guerre-detail', { texte: texte(ZONE, 'menagerie.verrou', { n: fiche.menagerieMin }) })
-    : creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, 'menagerie.adopter', { cout: texteDuCout(fiche.cout) }), disabled: Boolean(raison) });
+    : creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, 'menagerie.adopter', { cout: texteDuCout(fiche.cout) }), disabled: Boolean(raison) });
   if (!raison) surTap(action, () => { adopter(fiche.id); rafraichir(); }, signal);
   const capacite = texte(ZONE, `capacite.${fiche.capacite}`);
   return carte(apercuDeLaBete(fiche), [textesDesStats(fiche), capacite], action);
@@ -141,15 +141,15 @@ function ligneDeLaBete(bete, rafraichir, signal) {
     textesDesStats(m.statistiques),
     m.objet ? texte(ZONE, 'menagerie.objet', { nom: nomDeLEquipement(m.objet), bonus: fiche ? texteDuBonus(fiche.bonus) : '' }) : texte(ZONE, 'menagerie.objet.aucun'),
   ];
-  const bouton = creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, beteOuverte === bete.uid ? 'menagerie.objet.fermer' : 'menagerie.objet.choisir') });
+  const bouton = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, beteOuverte === bete.uid ? 'menagerie.objet.fermer' : 'menagerie.objet.choisir') });
   surTap(bouton, () => { beteOuverte = beteOuverte === bete.uid ? null : bete.uid; rafraichir(); }, signal);
   return [carte(m, lignes, bouton), ...(beteOuverte === bete.uid ? choixDeLObjet(m, rafraichir, signal) : [])];
 }
 
 function ligneDeChoix(image, nom, detail, libelle, bloque, auTap, signal) {
-  const bouton = creer('button.bouton.guerre-action', { type: 'button', texte: libelle, disabled: bloque });
+  const bouton = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: libelle, disabled: bloque });
   if (!bloque) surTap(bouton, auTap, signal);
-  return creer('li.guerre-carte', {}, [
+  return creer('li.fenetre-carte.guerre-carte', {}, [
     creer('img.guerre-portrait', { src: adresse(image), alt: '' }),
     creer('div.guerre-lignes', {}, [creer('span.guerre-nom', { texte: nom }), creer('span.guerre-detail', { texte: detail })]),
     bouton,
@@ -163,7 +163,7 @@ function choixDeLObjet(m, rafraichir, signal) {
     texte(ZONE, 'menagerie.objet.donner'), Boolean(raisonDeNePasEquiper(m.uid, fiche.id)), () => { equiper(m.uid, fiche.id); beteOuverte = null; rafraichir(); }, signal,
   ));
   if (m.objet) choix.push(ligneDeChoix(ficheRessource(m.objet).icone, nomDeLEquipement(m.objet), texte(ZONE, 'menagerie.objet.porte'), texte(ZONE, 'menagerie.objet.retirer'), false, () => { desequiper(m.uid); rafraichir(); }, signal));
-  return choix.length ? choix : [creer('li.guerre-carte', {}, [creer('span.guerre-detail', { texte: texte(ZONE, 'menagerie.objet.vide') })])];
+  return choix.length ? choix : [creer('li.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'menagerie.objet.vide') })];
 }
 
 function remplirLaMenagerie(contenu, rafraichir, signal) {
@@ -185,9 +185,9 @@ function ligneDeFabrication(fiche, rafraichir, signal) {
   const raison = raisonDeNePasFabriquerLEquipement(fiche.id);
   const action = raison === 'armurerie'
     ? creer('span.guerre-detail', { texte: texte(ZONE, 'armurerie.verrou', { n: fiche.fabrication.armurerie }) })
-    : creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, 'armurerie.fabriquer', { cout: texteDuCout(fiche.fabrication.cout) }), disabled: Boolean(raison) });
+    : creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, 'armurerie.fabriquer', { cout: texteDuCout(fiche.fabrication.cout) }), disabled: Boolean(raison) });
   if (!raison) surTap(action, () => { fabriquerLEquipement(fiche.id); rafraichir(); }, signal);
-  return creer('li.guerre-carte', {}, [
+  return creer('li.fenetre-carte.guerre-carte', {}, [
     creer('img.guerre-portrait', { src: adresse(ficheRessource(fiche.id).icone), alt: '' }),
     creer('div.guerre-lignes', {}, [
       creer('span.guerre-nom', { texte: texte(ZONE, `equipement.${fiche.id}.nom`) }),
@@ -205,7 +205,7 @@ function remplirLArmurerie(contenu, rafraichir, signal) {
     creer('p.guerre-places', { texte: texte(ZONE, 'armurerie.rang', { n: niveauDe('armurerie') }) }),
     fiches.length
       ? creer('ol.guerre-liste', {}, fiches.map((fiche) => ligneDeFabrication(fiche, rafraichir, signal)))
-      : creer('p.guerre-vide', { texte: texte(ZONE, 'armurerie.vide') }),
+      : creer('p.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'armurerie.vide') }),
   );
 }
 

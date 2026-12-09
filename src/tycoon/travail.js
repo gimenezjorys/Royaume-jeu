@@ -1,6 +1,7 @@
 // Travail à la main (document §3.2) : chaque action faite par le personnage dans un bâtiment ajoute quelques secondes
 // de bonus sur la production de tout son quartier (V3-R1, C-P5 : un geste dans un bâtiment, 2 minutes partout).
-// C'est un coup de pouce, jamais une obligation.
+// C'est un coup de pouce, jamais une obligation. V4-J4 : se tenir à un poste de la pièce, c'est y travailler ; le bonus
+// tient tant qu'on y reste, et retombe quelques secondes après (secondesAuPoste) : le rythme revient.
 // Chiffres : data/tycoon/equilibrage.json, clé travailALaMain.
 
 import { lireDonnees, tempsDeJeu, texte } from '../socle/noyau/noyau.js';
@@ -40,11 +41,24 @@ function jouerCompterUnTravail(idBatiment) {
   }
 }
 
-// Le texte du bonus en cours pour l'habillage de l'intérieur, ou null s'il n'y en a pas.
+// Le texte du bonus en cours pour l'habillage de l'intérieur (« Tu travailles : +100 % »), ou null s'il n'y en a pas.
 export function texteDuBonus(idBatiment) {
   const reste = bonusDeTravail(idBatiment);
   if (reste <= 0) return null;
-  return texte(ZONE, 'travail.bonus', { n: facteurAvecToi() });
+  return texte(ZONE, 'travail.bonus', { n: Math.round(reglages().bonus * 100) });
+}
+
+// Travailler à un poste de la pièce (V4-J4) : le bonus de ce bâtiment tient encore secondesAuPoste, sans rien retirer
+// d'un bonus plus long déjà gagné.
+function jouerTravaillerAuPoste(idBatiment) {
+  const etat = batiment(idBatiment);
+  etat.bonusJusqua = Math.max(etat.bonusJusqua || 0, tempsDeJeu() + reglages().secondesAuPoste);
+  return true;
+}
+declarerGeste('tycoon.travaillerAuPoste', jouerTravaillerAuPoste);
+
+export function travaillerAuPoste(idBatiment) {
+  return faire('tycoon.travaillerAuPoste', idBatiment);
 }
 
 // Partie commune (phase 9, mission Romain 9-1) : le bonus de travail est dans l'état commun, il passe par agir.

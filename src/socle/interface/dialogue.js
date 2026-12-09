@@ -12,6 +12,9 @@
 // V3 (mission JB1 : A2, A4) : réduite, la boîte montre la consigne (la dernière phrase, celle qui dit quoi toucher),
 // pas le début coupé. Les boutons « en retrait » (Passer le tutoriel) ne sont jamais à côté de « Suite » : ils
 // n'apparaissent que dans la boîte réduite, derrière « – ».
+// V4-J2 : place peut aussi être un coin de l'écran ('haut-gauche', 'haut-droite', 'bas-gauche', 'bas-droite') ;
+// socle/progression (placementDuGuidage.js) choisit le coin qui ne couvre ni ce que montre le halo, ni un bouton utile,
+// et l'y pose (poserLeDialogueAuCoin), décalé le long du bord s'il le faut, ou réduit (reduireLeDialogue).
 
 import { texte as texteDe } from '../noyau/noyau.js';
 import { creer, retirerApresLeDoigt } from './elements.js';
@@ -58,13 +61,38 @@ export function consigneDe(texte) {
   return phrases[phrases.length - 1] ?? texte;
 }
 
+const COINS = ['haut-gauche', 'haut-droite', 'bas-gauche', 'bas-droite'];
+
+// Pose la boîte ouverte dans un coin de l'écran (V4-J2), à x et y px de la maquette de ses deux bords (les encoches du
+// téléphone en plus). Le style posé ici passe devant les places écrites dans interface.css. Renvoie la boîte, ou null.
+export function poserLeDialogueAuCoin(coin, { x = 8, y = 8 } = {}) {
+  if (!boite || !COINS.includes(coin)) return null;
+  const [vertical, cote] = coin.split('-');
+  const style = boite.element.style;
+  const bord = (n, encoche) => `calc(${Math.round(n * 10) / 10} * var(--u) + var(--encoche-${encoche}, 0px))`;
+  style.top = vertical === 'haut' ? bord(y, 'haut') : 'auto';
+  style.bottom = vertical === 'bas' ? bord(y, 'bas') : 'auto';
+  style.left = cote === 'gauche' ? bord(x, 'gauche') : 'auto';
+  style.right = cote === 'droite' ? bord(x, 'droite') : 'auto';
+  boite.element.dataset.coin = coin;
+  return boite.element;
+}
+
+// Réduit (ou rouvre) la boîte ouverte pour qu'elle laisse voir ce qu'elle montre, sans que cela compte comme un choix
+// du joueur (V4-J2). Renvoie vrai si la boîte est réduite.
+export function reduireLeDialogue(oui) {
+  if (!boite) return false;
+  reduire(boite.element, oui || reduiteParLeJoueur);
+  return boite.element.classList.contains('dialogue-reduite');
+}
+
 function reduire(element, oui, parLeJoueur = false) {
   element.classList.toggle('dialogue-reduite', oui);
   if (parLeJoueur) reduiteParLeJoueur = oui;
 }
 
 // Affiche la boîte. portrait : chemin d'une image ; nom : qui parle ; texte : ce qu'il dit ;
-// boutons : [{ texte, action, secondaire }] (le premier est le bouton principal) ; place : 'bas' ou 'haut' ;
+// boutons : [{ texte, action, secondaire }] (le premier est le bouton principal) ; place : 'bas', 'haut' ou un coin ;
 // auTap : ce que fait un tap sur la phrase ou le portrait (le conseil suivant, par exemple) ;
 // etape : { chapitre, chapitres, nom, rang, total } pour le tutoriel (rang et total : dans le chapitre) ; reduite : la boîte s'ouvre réduite à une ligne ;
 // enRetrait : des boutons montrés seulement dans la boîte réduite (Passer le tutoriel).
@@ -77,7 +105,7 @@ export function afficherDialogue({ portrait, nom, texte, boutons = [], place = '
   const forme = boutons.length > 2 ? 'dialogue-large' : 'dialogue-compacte';
   const image = creer('img.dialogue-portrait', { src: new URL(portrait, RACINE_DU_DEPOT).href, alt: '' });
   const moins = creer('button.dialogue-reduire', { type: 'button', 'aria-label': texteDe(ZONE, 'dialogue.reduire'), texte: texteDe(ZONE, 'dialogue.moins') });
-  const element = creer(`div.dialogue.dialogue-${place}.${forme}`, { role: 'dialog', 'aria-label': nom }, [
+  const element = creer(`div.dialogue.dialogue-${COINS.includes(place) ? 'coin' : place}.${forme}`, { role: 'dialog', 'aria-label': nom }, [
     image,
     creer('div.dialogue-livre', {}, [
       pageDeGauche(nom, etape),
@@ -96,12 +124,16 @@ export function afficherDialogue({ portrait, nom, texte, boutons = [], place = '
   // Réduite, un toucher sur le portrait ou la ligne la rouvre ; ouverte, il fait ce que demande auTap.
   for (const zone of [ligne, consigne, image]) {
     surTap(zone, () => {
-      if (element.classList.contains('dialogue-reduite')) reduire(element, false, true);
+      if (element.classList.contains('dialogue-reduite')) {
+        reduire(element, false, true);
+        element.dataset.ouverteParLeJoueur = 'oui'; // le placement ne la réduit plus (V4-J2)
+      }
       else auTap?.();
     }, fermeture.signal);
   }
   document.getElementById('interface').append(element);
   boite = { element, texte: ligne, consigne, fermeture };
+  poserLeDialogueAuCoin(place);
   return element;
 }
 

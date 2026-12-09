@@ -1,8 +1,7 @@
 // La fenêtre Améliorer d'un bâtiment (phase 7, mission Paulin 2), au milieu de l'écran (modèle des fenêtres) : le niveau
 // actuel et le suivant, ce que ça change (« 12 blé par minute → 24 blé par minute ») et ce que ça débloque, le coût (ce
 // qui manque en rouge), la durée et le gros bouton Améliorer ; pendant un chantier, le temps qui reste et, quand le domaine
-// le propose, Finir tout de suite en gemmes. Une ruine montre l'étape de sa rénovation (Nettoyer, Retaper, Ajouter) ;
-// quand son domaine propose de la nettoyer à la main (action nettoyer : une ruine qui a une pièce), un bouton y mène.
+// le propose, Finir tout de suite en gemmes. Une ruine se retape en une fois (V4-J1) : « En ruine », son bouton Retaper.
 // Un bouton Améliorer impossible reste là, grisé : le toucher dit pourquoi. La fenêtre se relit tant qu'elle est ouverte
 // (les travaux avancent), sans jamais remplacer ses boutons (ils peuvent être sous le doigt du joueur).
 // Quand un gérant est embauché, une ligne rappelle qu'il ne lance jamais d'amélioration (V1, mission Paulin P2).
@@ -14,7 +13,7 @@ import { lotManquant } from '../economie/gemmes.js';
 import { boutonCompleter } from '../economie/gemmesVue.js';
 import { imageDuBatiment } from '../rendu/rendu.js';
 import { creer } from './elements.js';
-import { declarerPanneau, fermerPanneau, panneauOuvert } from './panneaux.js';
+import { declarerPanneau } from './panneaux.js';
 import { surTap } from './tap.js';
 import { nombre, texteDeDuree } from './nombres.js';
 import { afficherMessage } from './messages.js';
@@ -41,10 +40,10 @@ export function ouvrirLAmelioration(idBatiment) {
   return ouvrirLaFenetreDuBatiment(PANNEAU_D_AMELIORATION, idBatiment);
 }
 
-// « Niveau 1 → 2 », « Niveau 10 » au plus haut, ou pour une ruine l'étape de sa rénovation.
+// « Niveau 1 → 2 », « Niveau 10 » au plus haut, ou « En ruine » pour une ruine à retaper.
 function texteDuNiveau(infos) {
   const { renovation } = infos;
-  if (renovation) return texte(ZONE, 'amelioration.renovation', { ...renovation, etape: motDAmeliorer(infos) });
+  if (renovation) return texte(ZONE, 'amelioration.renovation');
   if (!infos.cout && !infos.chantier) return texte(ZONE, 'amelioration.au_max', { n: infos.niveau });
   return texte(ZONE, 'amelioration.niveau', { n: infos.niveau, suivant: infos.chantier?.niveau ?? infos.niveau + 1 });
 }
@@ -68,15 +67,9 @@ function articleDuCout(idRessource, cout) {
   ]);
 }
 
-// L'action nettoyer que propose le domaine (sous une ruine qui a une pièce), ou null.
-function actionDeNettoyage(infos) {
-  return (infos.actions || []).find((action) => action.id === 'nettoyer') ?? null;
-}
-
 // Ce que montre la fenêtre : on ne la relit que si cela change.
 function vue(infos) {
   const travaux = Boolean(infos.chantier);
-  const nettoyage = travaux ? null : actionDeNettoyage(infos);
   return {
     image: imageDuBatiment(infos.id),
     niveau: texteDuNiveau(infos),
@@ -94,8 +87,6 @@ function vue(infos) {
     manque: !travaux && infos.cout && infos.blocage === 'cout' ? lotManquant(infos.cout) : {},
     gemmes: Math.floor(quantite(GEMME)),
     finir: travaux && infos.finir ? texte(ZONE, 'amelioration.finir', { n: nombre(infos.finir.cout) }) : null,
-    nettoyer: nettoyage ? nettoyage.texte : null,
-    nettoyerImpossible: nettoyage?.possible === false,
   };
 }
 
@@ -131,13 +122,9 @@ function remplir(elements, idBatiment) {
   elements.lancer.setAttribute('aria-disabled', String(v.impossible));
   elements.finir.hidden = !v.finir;
   elements.finirTexte.textContent = v.finir || '';
-  elements.nettoyer.hidden = !v.nettoyer;
-  elements.nettoyer.textContent = v.nettoyer || '';
-  elements.nettoyer.classList.toggle('impossible', v.nettoyerImpossible);
-  elements.nettoyer.setAttribute('aria-disabled', String(v.nettoyerImpossible));
 }
 
-// Le gros bouton : lance l'amélioration (ou l'étape de rénovation), ou dit pourquoi c'est impossible.
+// Le gros bouton : lance l'amélioration (ou la rénovation d'une ruine), ou dit pourquoi c'est impossible.
 function lancer(idBatiment) {
   const domaine = domaineDuBatiment(idBatiment);
   const infos = domaine?.infosDuBatiment(idBatiment);
@@ -149,19 +136,6 @@ function lancer(idBatiment) {
 // Finir tout de suite : ce que le domaine propose pour ce chantier (le tycoon ouvre l'écran des gemmes), relu au tap.
 function finir(idBatiment) {
   domaineDuBatiment(idBatiment)?.infosDuBatiment(idBatiment).finir?.auTap();
-}
-
-// Nettoyer à la main : les fenêtres se ferment et l'on entre dans la pièce sale, comme par le bouton sous le bâtiment ;
-// impossible, un message dit pourquoi. L'action est relue au tap.
-function nettoyer(idBatiment) {
-  const action = actionDeNettoyage(domaineDuBatiment(idBatiment)?.infosDuBatiment(idBatiment) ?? {});
-  if (!action) return;
-  if (action.possible === false) {
-    afficherMessage(ZONE, 'actions.raison', { texte: action.raison || '' });
-    return;
-  }
-  while (panneauOuvert()) fermerPanneau();
-  action.auTap();
 }
 
 function monter({ idBatiment }, signal) {
@@ -181,7 +155,6 @@ function monter({ idBatiment }, signal) {
     lancer: creer('button.bouton.amelioration-lancer', { type: 'button', 'data-action': 'ameliorer' }),
     finirTexte: creer('span'),
     finir: creer('button.bouton.amelioration-finir', { type: 'button', 'data-action': 'finir' }),
-    nettoyer: creer('button.bouton.secondaire.amelioration-nettoyer', { type: 'button', 'data-action': 'nettoyer' }),
   };
   elements.finir.append(elements.finirTexte, creer('img.amelioration-gemme', { src: adresse(ficheRessource(GEMME).icone), alt: '' }));
   elements.prix = creer('div.amelioration-prix', {}, [creer('span.amelioration-titre-cout', { texte: texte(ZONE, 'amelioration.cout') }), elements.cout, elements.duree]);
@@ -190,11 +163,10 @@ function monter({ idBatiment }, signal) {
   elements.racine = creer('div.amelioration', { 'data-batiment': idBatiment }, [
     creer('h2', { texte: nomDuBatiment(idBatiment) }),
     creer('div.amelioration-entete', {}, [elements.image, titres]),
-    elements.prix, elements.chantier, elements.raison, elements.completer, elements.lancer, elements.nettoyer, elements.finir,
+    elements.prix, elements.chantier, elements.raison, elements.completer, elements.lancer, elements.finir,
   ]);
   surTap(elements.lancer, () => { lancer(idBatiment); remplir(elements, idBatiment); }, signal);
   surTap(elements.finir, () => finir(idBatiment), signal);
-  surTap(elements.nettoyer, () => nettoyer(idBatiment), signal);
   remplir(elements, idBatiment);
   const minuterie = setInterval(() => remplir(elements, idBatiment), lireDonnees(ZONE).ecrans.rafraichissementMs);
   signal.addEventListener('abort', () => clearInterval(minuterie));

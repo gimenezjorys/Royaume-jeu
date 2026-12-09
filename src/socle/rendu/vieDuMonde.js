@@ -1,9 +1,9 @@
 // La vie du monde (V2, G3+) : des bêtes qui suivent leur trajet (un chariot sur les routes, un cerf, des corbeaux), des
 // ombres de nuages, des vols d'oiseaux, une averse qui passe sur une contrée, de la fumée sur les camps et les
-// royaumes, une lueur à l'entrée des donjons, le brouillard sur ce qui n'est pas découvert, et la nuit avec ses lueurs.
+// royaumes, une lueur à l'entrée des donjons, le brouillard sur ce qui n'est pas découvert (un seul disque autour du royaume, V4-J8), et la nuit avec ses lueurs.
 // « Effets réduits » ou « Économie de batterie » (Paramètres) : ni bêtes, ni nuages, ni oiseaux, ni pluie, ni fumée,
 // ni vacillement ; le brouillard et la nuit restent (ils disent quelque chose du jeu).
-// Réglages : data/socle/rendu, clés monde.vie, monde.brouillardDuMonde, monde.nuitDuMonde.
+// Réglages : data/socle/rendu, clés monde.vie, monde.brouillardDuMonde, monde.decouverte, monde.nuitDuMonde.
 
 import { estNuit, lireDonnees } from '../noyau/noyau.js';
 import { imageDe } from '../effets/images.js';
@@ -74,11 +74,12 @@ function pointSur({ points, pas }, s) {
 
 export class VieDuMonde {
   // routes() : les tracés des routes ([[{ x, y }]]) ; lieux() : [{ cle, x, y, image, connu }] (image : l'id au registre,
-  // connu : le lieu n'est pas à l'état ferme), le royaume du joueur compris.
-  constructor(scene, { routes, lieux }) {
+  // connu : le lieu n'est pas à l'état ferme), le royaume du joueur compris ; decouvert() : le rayon du découvert, en px.
+  constructor(scene, { routes, lieux, decouvert }) {
     this.scene = scene;
     this.routes = routes;
     this.lieux = lieux;
+    this.decouvert = decouvert;
     this.betes = [];
     this.nuages = [];
     this.oiseaux = [];
@@ -279,7 +280,7 @@ export class VieDuMonde {
         .setDisplaySize(r.nuitDuMonde.rayonPx * 2 * (lieu.taille ? lieu.taille / r.tailleLieuPx : 1), r.nuitDuMonde.rayonPx * 2 * (lieu.taille ? lieu.taille / r.tailleLieuPx : 1))
         .setDepth(r.nuitDuMonde.profondeur + 1).setAlpha(this.nuitAffichee ? r.nuitDuMonde.opacite : 0),
     }));
-    this.peindreLeBrouillard(lieux, routes);
+    this.peindreLeBrouillard();
   }
 
   poserLeBrouillard() {
@@ -289,10 +290,12 @@ export class VieDuMonde {
     this.brouillard = this.scene.add.image(x, y, this.cleDuBrouillard).setOrigin(0, 0).setScale(b.pasPx).setAlpha(b.opacite).setDepth(b.profondeur);
   }
 
-  // Le calque plein, troué de clairières aux bords doux : le royaume, chaque lieu connu, les routes entre lieux connus.
-  peindreLeBrouillard(lieux, routes) {
+  // Le calque plein, troué d'un seul disque doux autour du royaume : le découvert (decouverteDuMonde.js), de rayon
+  // decouvert() ; il revient sur decouverte.bordPx au-delà. Plus de trou isolé autour d'un lieu ni le long d'une route.
+  peindreLeBrouillard() {
+    if (this.fini || !this.texture) return;
     const r = monde();
-    const b = r.brouillardDuMonde;
+    const { pasPx } = r.brouillardDuMonde;
     const contexte = this.texture.context;
     const { width, height } = this.texture.canvas;
     contexte.globalCompositeOperation = 'source-over';
@@ -300,30 +303,15 @@ export class VieDuMonde {
     contexte.fillStyle = lireDonnees(ZONE).ville.brouillard.couleur;
     contexte.fillRect(0, 0, width, height);
     contexte.globalCompositeOperation = 'destination-out';
-    const trouer = (px, py, rayon) => {
-      const cx = (px - this.etendue.x) / b.pasPx;
-      const cy = (py - this.etendue.y) / b.pasPx;
-      const rr = rayon / b.pasPx;
-      const degrade = contexte.createRadialGradient(cx, cy, rr * (1 - b.douceur), cx, cy, rr);
-      degrade.addColorStop(0, 'rgba(0,0,0,1)');
-      degrade.addColorStop(1, 'rgba(0,0,0,0)');
-      contexte.fillStyle = degrade;
-      contexte.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
-    };
-    trouer(r.centre[0] * r.largeurPx, r.centre[1] * r.hauteurPx, b.rayonDuRoyaumePx);
-    const connus = lieux.filter((lieu) => lieu.connu);
-    for (const lieu of connus) trouer(lieu.x, lieu.y, b.rayonPx);
-    const pres = (point) => connus.some((lieu) => Math.hypot(lieu.x - point.x, lieu.y - point.y) < 30) || Math.hypot(r.centre[0] * r.largeurPx - point.x, r.centre[1] * r.hauteurPx - point.y) < 30;
-    for (const route of routes) {
-      if (route.length < 2 || !pres(route[0]) || !pres(route[route.length - 1])) continue;
-      let depuis = 0;
-      for (let i = 1; i < route.length; i++) {
-        depuis += Math.hypot(route[i].x - route[i - 1].x, route[i].y - route[i - 1].y);
-        if (depuis < b.pasDesRoutesPx) continue;
-        depuis = 0;
-        trouer(route[i].x, route[i].y, b.rayonDesRoutesPx);
-      }
-    }
+    const cx = (r.centre[0] * r.largeurPx - this.etendue.x) / pasPx;
+    const cy = (r.centre[1] * r.hauteurPx - this.etendue.y) / pasPx;
+    const dedans = Math.max(0, this.decouvert()) / pasPx;
+    const dehors = dedans + r.decouverte.bordPx / pasPx;
+    const degrade = contexte.createRadialGradient(cx, cy, dedans, cx, cy, dehors);
+    degrade.addColorStop(0, 'rgba(0,0,0,1)');
+    degrade.addColorStop(1, 'rgba(0,0,0,0)');
+    contexte.fillStyle = degrade;
+    contexte.fillRect(cx - dehors, cy - dehors, dehors * 2, dehors * 2);
     contexte.globalCompositeOperation = 'source-over';
     this.texture.refresh();
   }

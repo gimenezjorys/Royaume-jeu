@@ -8,7 +8,7 @@
 // que si les autres bâtiments ont le niveau demandé. Les logements accueillent les villageois.
 
 import { declarerPartieNeuve, emettre, gesteCommun, lireDonnees, partieDe, surChaqueTic, texte } from '../socle/noyau/noyau.js';
-import { avancerChantier, coutDuNiveau, dureeDuNiveau, lancerChantier, nomDeRessource, payer, peutPayer, quantite, raisonDuRefus } from '../socle/economie/economie.js';
+import { avancerChantier, coutDuNiveau, dureeDuNiveau, lancerChantier, payer, peutPayer, quantite, raisonDuRefus } from '../socle/economie/economie.js';
 import { ficheDe, niveauDe, niveauxDesBatiments, nomDe, toutesLesFiches } from './batiments.js';
 import { batimentsDebloques, conditionsManquantes, niveauDuQuartier as niveauDuQuartierSelonLaGrille, toutesLesConditions } from './manoir.js';
 import { avancerLesVillageois, villageoisDeDepart, migrerLesVillageois, recevoirLesVillageois, logesDesLogements } from './villageois.js';
@@ -22,7 +22,7 @@ import { avancerLaTaverne } from './taverne.js';
 import { avancerLeRecrutement, declarerLeVerrouDesHeros, herosALaTaverneDeDepart, recrutementOuvert } from './herosALaTaverne.js';
 import { avancerLesCoffres, brancherLesCoffres, coffresDeDepart, coffresOuverts, migrerLesCoffres } from './coffres.js';
 import { PANNEAU_DES_HABITANTS, PANNEAU_DES_HEROS, PANNEAU_DU_MANOIR, declarerTriche, ouvrirPanneau } from '../socle/interface/interface.js';
-import { aUnePiece, nettoyerALaMain, poserBulle, retirerBulle } from '../socle/rendu/rendu.js';
+import { poserBulle, retirerBulle } from '../socle/rendu/rendu.js';
 import { benir, raisonDeNePasBenir } from './temple.js';
 import { raisonDeNePasSoigner, soigner } from './hopital.js';
 import { ecouter, pseudoConnecte } from '../socle/noyau/noyau.js';
@@ -30,7 +30,7 @@ import { manoirParVote } from './village.js';
 import { actionAccelerer, brancherLesGemmesDeLaVille, finirEnGemmes } from './gemmesDeLaVille.js';
 import { migrerLesPlaces } from './places.js';
 import { brancherLesDecorations, decorationsDeDepart, migrerLesDecorations } from './decorations.js';
-import { avecLaRenovation, brancherLaRenovation, etapeDeRenovation, migrerLaRenovation, raisonDeLaRenovation, renovationDeDepart, renoverUneEtape } from './renovation.js';
+import { avecLaRenovation, brancherLaRenovation, etapeDeRenovation, migrerLaRenovation, raisonDeLaRenovation, renovationDeDepart, renover } from './renovation.js';
 
 export { batimentsDebloques, conditionsManquantes, titreAuNiveau } from './manoir.js';
 export {
@@ -68,7 +68,7 @@ export {
   voterAuVillage, proposerLeManoir, brancherLeVillage,
 } from './village.js';
 export { PANNEAU_DES_GERANTS, PANNEAU_DU_MANOIR, PANNEAU_DES_HEROS } from '../socle/interface/interface.js';
-export { etapeDeRenovation, raisonDeLaRenovation, avecLaRenovation, renoverUneEtape } from './renovation.js';
+export { etapeDeRenovation, raisonDeLaRenovation, avecLaRenovation, renover } from './renovation.js';
 export { placeDe, occupantDe, quartierDe, peutBouger, placesDuQuartier, raisonDeNePasDeplacer, texteDeLaRaison, deplacer, remettreLesPlaces, copieDesPlaces, villeAmenagee } from './places.js';
 export { listeDesDecorations, decorationPosee, placeDeLaDecoration, poserUneDecoration, rangerLaDecoration, remettreLesDecorations, copieDesDecorations, bonheurDesDecorations } from './decorations.js';
 
@@ -152,10 +152,11 @@ export function niveauQuiDebloque(idBatiment) {
   return grille().find((ligne) => ligne.debloque.includes(idBatiment))?.niveau ?? null;
 }
 
-// Vrai si le niveau actuel du manoir débloque ce bâtiment (ou si la grille ne le cite pas).
+// Vrai si le niveau actuel du manoir débloque ce bâtiment (ou si la grille ne le cite pas). Un bâtiment qui a déjà un
+// niveau le reste (V4-J7 : la grille a changé, une ancienne partie ne se voit rien reprendre).
 export function estDebloque(idBatiment) {
   const niveau = niveauQuiDebloque(idBatiment);
-  return niveau === null || niveauDe(MANOIR) >= niveau;
+  return niveau === null || niveauDe(MANOIR) >= niveau || niveauDe(idBatiment) > 0;
 }
 
 // Le niveau d'un quartier (economie, vie, militaire) : moyenne, arrondie vers le bas, de ses bâtiments déjà débloqués.
@@ -203,7 +204,7 @@ function raisonSansLeVote(idBatiment) {
 // c'est impossible.
 function ameliorerIci(idBatiment = MANOIR) {
   if (raisonDuBlocage(idBatiment)) return false;
-  if (etapeDeRenovation(idBatiment)) return renoverUneEtape(idBatiment, etatDe(idBatiment));
+  if (etapeDeRenovation(idBatiment)) return renover(idBatiment, etatDe(idBatiment));
   return lancer(idBatiment);
 }
 
@@ -323,37 +324,11 @@ function action(id, panneau, donnees) {
   return { id, icone: lireDonnees(ZONE).actions.icones[id], texte: texte(ZONE, `action.${id}`), possible: true, raison: null, auTap: () => ouvrirPanneau(panneau, donnees) };
 }
 
-function texteDuCout(lot) {
-  return Object.entries(lot).filter(([, n]) => n > 0).map(([id, n]) => `${n} ${nomDeRessource(id).toLowerCase()}`).join(', ');
-}
-
-// Nettoyer à la main, comme au tycoon (E2, recommandation C) : sous une ruine de la ville qui a une pièce (la taverne) et
-// dont l'étape en cours est « nettoyer », quand rien d'autre que le coût ne la bloque. On entre dans la pièce sale ;
-// quand tout est propre, l'étape se fait par le chemin habituel (ameliorer : elle se paie) et finit tout de suite. null sinon.
-function actionDeNettoyage(idBatiment) {
-  const etape = etapeDeRenovation(idBatiment);
-  const raison = raisonDuBlocage(idBatiment);
-  if (etape?.etape !== 'nettoyer' || !aUnePiece(idBatiment) || (raison && raison !== 'cout')) return null;
-  const pourquoi = raison ? texte(ZONE, 'action.raison.nettoyer.cout', { cout: texteDuCout(etape.cout) }) : null;
-  const auTap = () => nettoyerALaMain(idBatiment, { rang: niveauQuiDebloque(idBatiment) ?? 1, finir: () => finirLeNettoyage.attendre(idBatiment) });
-  return { id: 'nettoyer', icone: lireDonnees(ZONE).actions.icones.nettoyer, texte: texte(ZONE, 'action.nettoyer'), possible: !raison, raison: pourquoi, auTap };
-}
-
-// Tout est propre : l'étape « nettoyer » est lancée comme par son bouton, et son court chantier finit au tic suivant
-// (mêmes événements). Renvoie faux si elle n'a pas pu être lancée (il manque de quoi payer).
-function finirLeNettoyageIci(idBatiment) {
-  if (!ameliorerIci(idBatiment)) return false;
-  etatDe(idBatiment).chantier.reste = 0;
-  return true;
-}
-
 // Les boutons propres au bâtiment, sous lui sur la ville (docs/contrats.md, socle/interface) : ce qui manque pour monter
-// le manoir, les héros à recruter à la taverne, les habitants aux logements ; Accélérer en premier pendant un chantier (phase 8) ;
-// Nettoyer à la main sous une ruine qui a une pièce.
+// le manoir, les héros à recruter à la taverne, les habitants aux logements ; Accélérer en premier pendant un chantier (phase 8).
 function actionsDuBatiment(idBatiment, plusHaut) {
   return [
     actionAccelerer(idBatiment),
-    actionDeNettoyage(idBatiment),
     idBatiment === MANOIR && !plusHaut && action('manque', PANNEAU_DU_MANOIR),
     // La salle des trophées (socle/progression, trophees.js), une fois le manoir rénové.
     idBatiment === MANOIR && etatDe(MANOIR).niveau > 0 && action('trophees', 'trophees'),
@@ -422,7 +397,6 @@ function texteDuRefus(idBatiment = MANOIR) {
 }
 
 const ameliorerLaVille = gesteCommun('ville.ameliorer', ameliorerIci, { unique: true, raison: texteDuRefus });
-const finirLeNettoyage = gesteCommun('ville.finirLeNettoyage', finirLeNettoyageIci, { unique: true, raison: texteDuRefus });
 
 // Lance l'amélioration d'un bâtiment de la ville, ou l'étape en cours de sa rénovation. Renvoie faux si c'est impossible
 // (vrai chez un suiveur : la demande est partie au meneur).

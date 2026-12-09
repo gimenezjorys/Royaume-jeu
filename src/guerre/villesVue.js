@@ -45,7 +45,7 @@ export function declarerBoutonDesVilles(cle, auTap) {
 }
 
 function bouton(cle, variables, action, signal, rafraichir, desactive = false) {
-  const element = creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
+  const element = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
   surTap(element, () => { action(); rafraichir(); }, signal);
   return element;
 }
@@ -62,7 +62,7 @@ function choixDEquipe(rafraichir, signal) {
   return creer('div.expe-choix', {}, libres.map((uid) => {
     const m = membre(uid);
     const pris = choix.uids.includes(uid);
-    const element = creer(`button.expe-membre${pris ? '.actif' : ''}`, { type: 'button' }, [
+    const element = creer(`button.fenetre-carte.expe-membre${pris ? '.actif.choisie' : ''}`, { type: 'button' }, [
       creer('img.expe-portrait', { src: new URL(m.portrait ?? m.image, RACINE_DU_DEPOT).href, alt: '' }),
       creer('span', { texte: m.nom }),
     ]);
@@ -178,7 +178,7 @@ function carteDeVille(ville, rafraichir, signal) {
   const couleur = donnees().factions[ville.faction]?.couleur;
   lignes.push(...villages);
   const image = creer('img.guerre-portrait', { src: new URL(imageDeLaVilleIci(ville, v), RACINE_DU_DEPOT).href, alt: '' });
-  return creer(`li.guerre-carte.ville-carte${ouverte || villages.length ? '' : '.ville-fermee'}`, { style: `--rarete: ${couleur}` }, [image, creer('div.guerre-lignes', {}, lignes)]);
+  return creer(`li.fenetre-carte.fenetre-rarete.guerre-carte.ville-carte${ouverte || villages.length ? '' : '.ville-fermee.fermee'}`, { style: `--rarete: ${couleur}` }, [image, creer('div.guerre-lignes', {}, lignes)]);
 }
 
 function monter(parametres, signal) {
@@ -186,7 +186,7 @@ function monter(parametres, signal) {
   const contenu = creer('div.guerre-contenu');
   const rafraichir = () => contenu.replaceChildren(
     ...boutonsDeTete.map(({ cle, auTap }) => {
-      const element = creer('button.bouton.expe-action', { type: 'button', texte: texte(ZONE, cle) });
+      const element = creer('button.bouton.secondaire.fenetre-bouton.expe-action', { type: 'button', texte: texte(ZONE, cle) });
       surTap(element, auTap, signal);
       return element;
     }),
@@ -201,7 +201,7 @@ function monter(parametres, signal) {
   }, RAFRAICHISSEMENT_MS);
   signal.addEventListener('abort', () => clearInterval(minuterie));
   rafraichir();
-  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre', { texte: texte(ZONE, 'ville.titre') }), contenu]);
+  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: texte(ZONE, 'ville.titre') }), contenu]);
 }
 
 export function ouvrirLesVilles() {

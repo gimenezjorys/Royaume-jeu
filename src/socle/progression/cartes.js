@@ -110,6 +110,9 @@ export function barreDeProgression(fait, cible, libelle = texte(ZONE, 'quete.ava
   ]);
 }
 
+// L'état d'une carte dans les classes communes des fenêtres (V4-J6, fenetre.css).
+const ETAT_COMMUN = { prete: '.prete', recue: '.passee', verrouillee: '.fermee' };
+
 // Une carte de quête.
 // icone : chemin d'une image, ou rang : un numéro dessiné dans une pastille (paliers) ; titre ; fait, cible et libelle
 // pour la barre (barre : faux, pas de barre) ; recompense : le lot ; etat : 'en_cours', 'prete', 'recue' ou 'verrouillee' ;
@@ -119,7 +122,7 @@ export function carteDeQuete({ balise = 'li', icone = null, rang = null, titre, 
   chargerLeStyleDesQuetes();
   const tete = icone ? creer('img.carte-icone', { src: adresse(icone), alt: '' }) : creer('span.carte-rang', { texte: rang === null ? '' : String(rang) });
   const attributs = id ? { 'data-carte': id } : {};
-  return creer(`${balise}.carte-quete.carte-${etat}${enColonne ? '.carte-colonne' : ''}`, attributs, [
+  return creer(`${balise}.fenetre-carte.carte-quete.carte-${etat}${ETAT_COMMUN[etat] ?? ''}${enColonne ? '.carte-colonne' : ''}`, attributs, [
     tete,
     creer('div.carte-corps', {}, [
       creer('span.carte-titre', { texte: titre }),

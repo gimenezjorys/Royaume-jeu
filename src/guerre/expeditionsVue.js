@@ -38,8 +38,12 @@ const ANCIENNE_IMAGE = 'assets/socle/rendu/carte/poteau-de-la-carte.webp';
 // Le choix en cours (gardé tant que le jeu est ouvert).
 const choix = { etape: null, uids: [] };
 
+const SECONDAIRES = new Set(['expe-action']);
+
 function bouton(classe, cle, variables, action, signal, rafraichir, desactive = false) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
+  // V4-J6 : doré pour le geste principal et pour ce qui est prêt à prendre ; parchemin pour le reste.
+  const sorte = SECONDAIRES.has(classe) ? '.secondaire' : '';
+  const element = creer(`button.bouton${sorte}.fenetre-bouton.${classe}`, { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
   surTap(element, () => { action(); rafraichir(); }, signal);
   return element;
 }
@@ -50,7 +54,7 @@ function blocDuCoffre(rafraichir, signal) {
   return creer('div.expe-bloc', {}, [
     creer('h3.expe-titre', { texte: texte(ZONE, 'expe.coffre') }),
     creer('p.guerre-detail', { texte: texteDuLot(lot) }),
-    bouton('expe-action', 'expe.coffre.ouvrir', {}, ouvrirLeCoffre, signal, rafraichir),
+    bouton('expe-prendre', 'expe.coffre.ouvrir', {}, ouvrirLeCoffre, signal, rafraichir),
   ]);
 }
 
@@ -68,7 +72,7 @@ function blocDuRevenu(rafraichir, signal) {
   return creer('div.expe-bloc', {}, [
     creer('p.guerre-detail', { 'data-revenu': '', texte: texteDuRevenu() }),
     vide ? null : creer('p.guerre-detail', { texte: texte(ZONE, 'route.a_toucher', { lot: texteDuLot(lot), jours: joursCumules().toFixed(1) }) }),
-    vide ? null : bouton('expe-action', 'route.toucher', {}, toucherLesRoutes, signal, rafraichir),
+    vide ? null : bouton('expe-prendre', 'route.toucher', {}, toucherLesRoutes, signal, rafraichir),
   ].filter(Boolean));
 }
 
@@ -107,7 +111,7 @@ function ligneDeRoute(route, rafraichir, signal) {
     actions.push(bouton('expe-action', 'route.passer', { n: route.niveau }, () => passer(route.id, route.niveau), signal, rafraichir, Boolean(raisonDeNePasJouer(route.id, route.niveau, choix.uids))));
   }
   const image = creer('img.route-image', { src: new URL(imageDuPosteDeRoute(route.reprise, ANCIENNE_IMAGE), RACINE_DU_DEPOT).href, alt: '' });
-  return creer('li.expe-ligne.route-ligne', {}, [image, creer('div.route-lignes', {}, [...lignes, ...actions])]);
+  return creer('li.fenetre-carte.expe-ligne.route-ligne', {}, [image, creer('div.route-lignes', {}, [...lignes, ...actions])]);
 }
 
 function blocDesRoutes(rafraichir, signal) {
@@ -123,7 +127,7 @@ function choixDEtape(rafraichir, signal) {
   const ouvertes = etapesDeLaCarte().filter((e) => e.etat !== 'fermee');
   if (!ouvertes.some((e) => e.numero === choix.etape)) choix.etape = ouvertes[ouvertes.length - 1].numero;
   return creer('div.expe-choix', {}, ouvertes.map((e) => {
-    const element = creer(`button.expe-pastille${e.numero === choix.etape ? '.actif' : ''}`, { type: 'button', texte: texte(ZONE, 'expe.etape', { n: e.numero, type: texte(ZONE, `type.${e.type}`), nom: e.nom }) });
+    const element = creer(`button.fenetre-carte.expe-pastille${e.numero === choix.etape ? '.actif.choisie' : ''}`, { type: 'button', texte: texte(ZONE, 'expe.etape', { n: e.numero, type: texte(ZONE, `type.${e.type}`), nom: e.nom }) });
     surTap(element, () => { choix.etape = e.numero; rafraichir(); }, signal);
     return element;
   }));
@@ -152,7 +156,7 @@ function choixDEquipe(rafraichir, signal) {
     creer('div.expe-choix', {}, tous.map((uid) => {
       const m = membre(uid);
       const pris = choix.uids.includes(uid);
-      const element = creer(`button.expe-membre${pris ? '.actif' : ''}`, { type: 'button', disabled: !libres.has(uid) }, [
+      const element = creer(`button.fenetre-carte.expe-membre${pris ? '.actif.choisie' : ''}`, { type: 'button', disabled: !libres.has(uid) }, [
         creer('img.expe-portrait', { src: new URL(m.portrait ?? m.image, RACINE_DU_DEPOT).href, alt: '' }),
         creer('span', { texte: m.nom }),
         creer('span.guerre-detail', { texte: libres.has(uid) ? texte(ZONE, 'expe.libre') : texteDeLOccupation(uid) }),
@@ -183,7 +187,7 @@ function boutonDuDonjon(signal) {
   const reprendre = descenteAReprendre(choix.etape);
   const raison = reprendre ? null : raisonDeNePasEntrer(choix.etape, choix.uids);
   const libelle = reprendre ? texte(ZONE, 'donjon.reprendre') : raison === 'manoir' ? texte(ZONE, 'donjon.manoir', { n: niveauQuiDebloque('donjons') }) : texte(ZONE, 'donjon.entrer');
-  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: libelle, disabled: Boolean(raison) });
+  const element = creer('button.bouton.fenetre-bouton.expe-attaquer', { type: 'button', texte: libelle, disabled: Boolean(raison) });
   surTap(element, () => { const uids = [...choix.uids]; choix.uids = []; ouvrirLeDonjon(choix.etape, uids); }, signal);
   return element;
 }
@@ -191,7 +195,7 @@ function boutonDuDonjon(signal) {
 function boutonDAttaque(signal) {
   if (!etapeNumero(choix.etape ?? 1)?.ennemis) return null;
   const raison = raisonDeNePasAttaquer(choix.etape, choix.uids);
-  const element = creer('button.bouton.expe-attaquer', { type: 'button', texte: texte(ZONE, 'combat.attaquer'), disabled: Boolean(raison) });
+  const element = creer('button.bouton.fenetre-bouton.expe-attaquer', { type: 'button', texte: texte(ZONE, 'combat.attaquer'), disabled: Boolean(raison) });
   surTap(element, () => { const uids = [...choix.uids]; choix.uids = []; ouvrirLeCombat(choix.etape, uids); }, signal);
   return element;
 }
@@ -218,7 +222,7 @@ function blocDeLEtape(rafraichir, signal) {
 
 function remplir(contenu, rafraichir, signal) {
   const villes = listeDesVilles().some((ville) => villeOuverte(ville.id)) ? bouton('expe-action', 'expe.villes', {}, ouvrirLesVilles, signal, () => {}) : null;
-  const equipe = membresLibres().length || membresOccupes().size ? choixDEquipe(rafraichir, signal) : creer('p.guerre-vide', { texte: texte(ZONE, 'expe.aucun') });
+  const equipe = membresLibres().length || membresOccupes().size ? choixDEquipe(rafraichir, signal) : creer('p.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'expe.aucun') });
   contenu.replaceChildren(...[
     villes,
     blocDuRevenu(rafraichir, signal),
@@ -246,7 +250,7 @@ function monter(parametres, signal) {
   }, RAFRAICHISSEMENT_MS);
   signal.addEventListener('abort', () => clearInterval(minuterie));
   rafraichir();
-  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre', { texte: texte(ZONE, 'expe.titre') }), contenu]);
+  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: texte(ZONE, 'expe.titre') }), contenu]);
 }
 
 export function brancherLaVueDesExpeditions() {

@@ -11,7 +11,8 @@
 // Un objet de la carte (tableau des commandes, poteau de la carte…) suit le bâtiment qui lui sert (clé revelation.objets).
 // Révélé ne veut pas dire libre : un emplacement révélé dans un quartier encore sous les ennemis est « gardé » (zones.js) ;
 // un combat libère le quartier. Ce fichier écrit seulement les règles ; le dessin du brouillard est dans socle/rendu.
-// État : etat.guerre.revelation = { reveles: { id: true } } (seulement ce que l'histoire a révélé : le reste se déduit).
+// État : etat.guerre.revelation = { reveles: { id: true }, grille } (ce que l'histoire a révélé, ou ce que l'ancienne grille
+// du manoir montrait : le reste se déduit ; grille : la forme de la grille du manoir que la partie a rattrapée).
 // Événement émis : emplacement_revele (id, cause : 'manoir' ou 'histoire').
 
 import { ecouter, emettre, lireDonnees, texte } from '../socle/noyau/noyau.js';
@@ -30,7 +31,18 @@ function reglages() {
 function etat() {
   const p = partie();
   if (!p.revelation) p.revelation = { reveles: {} };
+  if (p.revelation.grille !== reglages().grille) rattraperLaGrilleDAvant(p.revelation);
   return p.revelation;
+}
+
+// V4-J7 : la grille du manoir a changé de forme (data/ville). Une partie d'une autre forme garde révélé ce que l'ancienne
+// grille lui montrait déjà à son niveau du manoir (revelation.ouverturesDAvant) : rien ne se recache. Une partie neuve
+// (manoir au plus bas) prend la forme sans rien révéler.
+function rattraperLaGrilleDAvant(revelation) {
+  const { grille, ouverturesDAvant = {} } = reglages();
+  const niveau = niveauDuBatiment(MANOIR);
+  for (const [id, avant] of Object.entries(ouverturesDAvant)) if (niveau >= avant) revelation.reveles[id] = true;
+  revelation.grille = grille;
 }
 
 // Les ids des emplacements de la carte, dans les deux dispositions (portrait et paysage) : un id n'apparaît qu'une fois.
