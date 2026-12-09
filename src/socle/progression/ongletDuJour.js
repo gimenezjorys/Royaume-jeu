@@ -30,12 +30,15 @@ function partie() {
 function blocDeLaSerie() {
   const { serie } = partie();
   const { bouclierMax } = lireDonnees(ZONE).serie;
-  return creer('div.jour-serie', {}, [
+  return creer('div.fenetre-carte.jour-serie', {}, [
     creer('p.jour-serie-titre', { texte: texteAccorde('serie.titre', serie.jours) }),
     creer('p.jour-serie-detail', { texte: `${texte(ZONE, 'serie.boucliers', { n: serie.boucliers, max: bouclierMax })} · ${texte(ZONE, 'serie.bonus', { n: Math.round(bonusDuJour() * 100) })}` }),
     creer('p.quetes-explication', { texte: texte(ZONE, 'serie.explication') }),
   ]);
 }
+
+// L'état d'une case dans les classes communes des fenêtres (V4-J6).
+const ETAT_DU_JOUR = { pret: '.prete', recu: '.passee', ouvert: '.passee' };
 
 // Les 7 cases du calendrier. Le jour en cours est celui qu'on peut réclamer, ou sinon le prochain.
 export function casesDuCalendrier() {
@@ -43,7 +46,7 @@ export function casesDuCalendrier() {
   const pret = jours.find((jour) => jour.etat === 'pret');
   const suivant = jours.find((jour) => jour.etat === 'a_venir') || jours[0];
   const courant = pret || suivant;
-  const cases = jours.map((jour) => creer(`li.calendrier-case.calendrier-${jour.etat}${jour === courant ? '.calendrier-courant' : ''}`, { 'data-jour': jour.jour }, [
+  const cases = jours.map((jour) => creer(`li.fenetre-carte.calendrier-case.calendrier-${jour.etat}${ETAT_DU_JOUR[jour.etat] ?? ''}${jour === courant ? '.calendrier-courant' : ''}`, { 'data-jour': jour.jour }, [
     creer('span.calendrier-numero', { texte: texte(ZONE, 'calendrier.jour', { n: jour.jour }) }),
     lotEnIcones(jour.recompense),
     jour.etat === 'recu' ? creer('span.calendrier-marque', { texte: texte(ZONE, 'calendrier.recu') }) : null,
@@ -91,7 +94,7 @@ function blocDuCoffre(rafraichir, signal) {
   const action = coffre.etat === 'pret'
     ? boutonDeCarte('carte-reclamer', texte(ZONE, 'coffre_du_jour.ouvrir'), ouvrirCoffreDuJour, signal, rafraichir)
     : etatEcrit(texte(ZONE, coffre.etat === 'ouvert' ? 'coffre_du_jour.ouvert' : 'coffre_du_jour.encore', { n: coffre.cible - coffre.faites }));
-  return creer(`div.jour-coffre.jour-coffre-${coffre.etat}`, {}, [
+  return creer(`div.fenetre-carte.jour-coffre.jour-coffre-${coffre.etat}${ETAT_DU_JOUR[coffre.etat] ?? ''}`, {}, [
     creer('span.jour-coffre-nom', { texte: texte(ZONE, 'coffre_du_jour.titre') }),
     barreDeProgression(coffre.faites, coffre.cible),
     lotEnIcones(coffre.lot),

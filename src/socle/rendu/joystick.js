@@ -1,8 +1,12 @@
 // Le joystick des intérieurs (phase 8, mission Romain 2) : un pouce posé dans la zone de gauche de l'écran fait apparaître
 // un rond et son pouce, en HTML par-dessus la pièce ; glisser donne la direction de la marche, lâcher l'arrête. Un doigt
 // qui ne bouge pas reste un tap (le moule le traite comme avant). Sur ordinateur, les flèches et ZQSD (ou WASD).
-// Réglages : data/socle/rendu, clé interieur.joystick (zonePart : la part gauche de l'écran où il s'ouvre, rayonPx,
-// poucePx, seuilPx : au-delà, ce n'est plus un tap, mortPart : le centre où il ne fait rien).
+// V4-J4 : le joystick du genre. Le pouce se pose n'importe où sur la pièce (zonePart : 1 ; les boutons HTML sont
+// au-dessus et gardent leurs touchers), le rond apparaît là ; la vitesse monte en douceur depuis le bord du centre mort
+// (pas de saut) et, si le pouce va plus loin que le rond, le rond le suit : on change de direction sans lever le doigt.
+// Réglages : data/socle/rendu, clé interieur.joystick (zonePart : la part de l'écran où il s'ouvre, depuis la gauche,
+// rayonPx, poucePx, seuilPx : au-delà, ce n'est plus un tap, mortPart : le centre où il ne fait rien, suivre : le rond
+// suit le pouce).
 
 const TOUCHES = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
@@ -52,11 +56,18 @@ export function creerJoystick(scene, reglages, versLaMaquette, largeurDeLEcran) 
     if (!doigt.actif && distance < reglages.seuilPx) return;
     doigt.actif = true;
     base.hidden = false;
-    const borne = Math.min(distance, reglages.rayonPx);
     const ux = distance ? dx / distance : 0;
     const uy = distance ? dy / distance : 0;
+    // Le pouce va plus loin que le rond : le rond le suit (il reste au bout du pouce).
+    if (reglages.suivre && distance > reglages.rayonPx) {
+      doigt.depart = { x: point.x - ux * reglages.rayonPx, y: point.y - uy * reglages.rayonPx };
+      poser(base, doigt.depart.x, doigt.depart.y);
+    }
+    const borne = Math.min(distance, reglages.rayonPx);
     poser(pouce, ux * borne, uy * borne);
-    vecteur = borne / reglages.rayonPx <= reglages.mortPart ? null : { x: ux * (borne / reglages.rayonPx), y: uy * (borne / reglages.rayonPx) };
+    // Hors du centre mort, la vitesse part de 0 et monte jusqu'au bord du rond : aucun à-coup.
+    const part = (borne / reglages.rayonPx - reglages.mortPart) / (1 - reglages.mortPart);
+    vecteur = part <= 0 ? null : { x: ux * part, y: uy * part };
   };
   const surLacher = (pointeur) => {
     if (!doigt || pointeur.id !== doigt.id) return;

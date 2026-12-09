@@ -36,14 +36,13 @@ function manque(cout) {
   return Object.fromEntries(Object.entries(cout || {}).map(([id, n]) => [id, Math.ceil(n - quantite(id))]).filter(([, n]) => n > 0));
 }
 
-// Le niveau d'une défense, ou pour une ruine l'étape de sa rénovation (« Rénovation : 1 / 3 »).
+// Le niveau d'une défense, ou pour une ruine « En ruine : à retaper ».
 function texteDuNiveau(infos) {
   if (infos.niveau > 0) return texte(ZONE, 'defenses.niveau', { n: infos.niveau });
-  return infos.renovation ? texte(ZONE, 'defenses.renovation', infos.renovation) : texte(ZONE, 'defenses.ruine');
+  return infos.renovation ? texte(ZONE, 'defenses.renovation') : texte(ZONE, 'defenses.ruine');
 }
 
-// Le verbe du bouton : Améliorer, ou pour une ruine l'étape de rénovation en cours (Nettoyer, Retaper, Ajouter : textes de
-// la ville), comme la fenêtre Améliorer de l'interface.
+// Le verbe du bouton : Améliorer, ou pour une ruine Retaper (texte de la ville), comme la fenêtre Améliorer de l'interface.
 function texteDeLAction(infos) {
   if (infos.niveau > 0) return texte(ZONE, 'defenses.monter');
   return infos.renovation ? texte('ville', `renovation.${infos.renovation.etape}`) : texte(ZONE, 'defenses.renover');
@@ -60,7 +59,7 @@ function texteDeLaRaison(id, infos) {
 }
 
 function bouton(classe, libelle, auTap, signal) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: libelle });
+  const element = creer(`button.bouton.secondaire.fenetre-bouton.${classe}`, { type: 'button', texte: libelle });
   surTap(element, auTap, signal);
   return element;
 }
@@ -85,7 +84,7 @@ function ligne(id, rafraichir, signal) {
   // L'image peinte de son niveau quand le registre des bâtiments l'a (mission Jorys 8), sinon l'ancien SVG.
   const chemin = imagePeinteDuBatiment(id) ?? `assets/guerre/${id}-${infos.niveau > 0 ? 1 : 'ruine'}.svg`;
   const image = creer('img.guerre-portrait', { src: new URL(chemin, RACINE_DU_DEPOT).href, alt: '' });
-  return creer('li.guerre-carte', { style: '--rarete: #E63946' }, [image, creer('div.guerre-lignes', {}, lignes), actionDeLaLigne(id, infos, rafraichir, signal)].filter(Boolean));
+  return creer('li.fenetre-carte.guerre-carte', {}, [image, creer('div.guerre-lignes', {}, lignes), actionDeLaLigne(id, infos, rafraichir, signal)].filter(Boolean));
 }
 
 // D'abord ce qui se construit maintenant, puis les travaux en cours, enfin ce qui attend (dans l'ordre de la liste).
@@ -135,7 +134,7 @@ function monter(parametres, signal) {
   const minuterie = setInterval(rafraichir, 1000);
   signal.addEventListener('abort', () => clearInterval(minuterie));
   rafraichir();
-  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre', { texte: texte(ZONE, 'defenses.titre') }), contenu]);
+  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: texte(ZONE, 'defenses.titre') }), contenu]);
 }
 
 export function brancherLaVueDesDefenses() {

@@ -27,8 +27,12 @@ const POUR_CENT = 100;
 // L'équipe choisie avant d'entrer (gardée tant que le jeu est ouvert).
 const choix = { uids: [] };
 
+const SECONDAIRES = new Set(['tour-finir']);
+
 function bouton(classe, cle, variables, action, signal, rafraichir, desactive = false) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
+  // V4-J6 : doré pour le geste principal et pour ce qui est prêt à prendre ; parchemin pour le reste.
+  const sorte = SECONDAIRES.has(classe) ? '.secondaire' : '';
+  const element = creer(`button.bouton${sorte}.fenetre-bouton.${classe}`, { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
   surTap(element, () => { action(); rafraichir(); }, signal);
   return element;
 }
@@ -65,7 +69,7 @@ function choixDEquipe(rafraichir, signal) {
   return creer('div.expe-choix', {}, libres.map((uid) => {
     const m = membre(uid);
     const pris = choix.uids.includes(uid);
-    const element = creer(`button.expe-membre${pris ? '.actif' : ''}`, { type: 'button' }, [
+    const element = creer(`button.fenetre-carte.expe-membre${pris ? '.actif.choisie' : ''}`, { type: 'button' }, [
       creer('img.expe-portrait', { src: new URL(m.portrait ?? m.image, RACINE_DU_DEPOT).href, alt: '' }),
       creer('span', { texte: m.nom }),
       creer('span.guerre-detail', { texte: texte(ZONE, 'tour.niveau', { n: m.niveau }) }),
@@ -85,7 +89,7 @@ function blocDEntree(rafraichir, signal) {
   const explication = raison && raison !== 'equipe' ? detail(`tour.raison.${raison}`, { n: niveauQuiDebloque(donnees().tour.ouvreAvec), max }) : null;
   return creer('div.expe-bloc', {}, [
     detail('tour.equipe', { n: choix.uids.length, max }),
-    membresLibres().length ? choixDEquipe(rafraichir, signal) : creer('p.guerre-vide', { texte: texte(ZONE, 'expe.aucun') }),
+    membresLibres().length ? choixDEquipe(rafraichir, signal) : creer('p.fenetre-vide.guerre-vide', { texte: texte(ZONE, 'expe.aucun') }),
     explication,
     bouton('expe-attaquer', 'tour.entrer', {}, entrer, signal, rafraichir, Boolean(raison)),
   ].filter(Boolean));
@@ -132,7 +136,7 @@ function blocDeLaSalle(course, rafraichir, signal) {
 
 function carteDuBonus(id, rafraichir, signal) {
   const fiche = ficheDuBonusDeLaTour(id);
-  const carte = creer(`button.tour-carte.tour-${fiche.rarete}`, { type: 'button' }, [
+  const carte = creer(`button.fenetre-carte.fenetre-rarete.tour-carte.tour-${fiche.rarete}`, { type: 'button', style: `--rarete: ${donnees().raretes[fiche.rarete]?.couleur}` }, [
     creer('span.tour-carte-rarete', { texte: texte(ZONE, `tour.rarete.${fiche.rarete}`) }),
     creer('span.tour-carte-nom', { texte: texte(ZONE, `bonus.${id}.nom`) }),
     creer('span.tour-carte-texte', { texte: texteDuBonus(id) }),
@@ -152,7 +156,7 @@ function blocDuChoix(course, rafraichir, signal) {
 function blocDeLaNouvelle() {
   const fait = derniereNouvelle();
   if (!fait) return null;
-  return creer(`p.tour-nouvelle.tour-${fait.sorte}`, { texte: texte(ZONE, `tour.${fait.sorte}`, { n: fait.etage }) });
+  return creer(`p.fenetre-carte.tour-nouvelle.tour-${fait.sorte}`, { texte: texte(ZONE, `tour.${fait.sorte}`, { n: fait.etage }) });
 }
 
 function remplir(contenu, rafraichir, signal) {
@@ -173,14 +177,14 @@ function monter(parametres, signal) {
   // La nouvelle (fin de course, second souffle) se lit une fois : elle s'efface quand la fenêtre se ferme.
   signal.addEventListener('abort', oublierLaNouvelle);
   rafraichir();
-  return creer('section.guerre-panneau.tour-panneau', {}, [creer('h2.guerre-titre', { texte: texte(ZONE, 'tour.titre') }), contenu]);
+  return creer('section.guerre-panneau.tour-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: texte(ZONE, 'tour.titre') }), contenu]);
 }
 
 // La ligne de la porte, dans la fenêtre des expéditions : le record et le bouton qui ouvre la tour (rien tant qu'elle est
 // fermée).
 export function porteDeLaTour(signal) {
   if (!tourOuverte()) return null;
-  const element = creer('button.bouton.expe-action', { type: 'button', texte: texte(ZONE, 'tour.monter') });
+  const element = creer('button.bouton.fenetre-bouton.expe-action', { type: 'button', texte: texte(ZONE, 'tour.monter') });
   surTap(element, () => ouvrirPanneau(PANNEAU_DE_LA_TOUR), signal);
   return creer('div.expe-bloc.tour-porte', {}, [
     creer('h3.expe-titre', { texte: texte(ZONE, 'tour.titre') }),

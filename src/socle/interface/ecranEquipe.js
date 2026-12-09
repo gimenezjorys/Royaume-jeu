@@ -41,8 +41,12 @@ function adresse(chemin) {
   return new URL(chemin, RACINE_DU_DEPOT).href;
 }
 
+// V4-J6 : un seul bouton doré, le geste principal de la fiche (Entraîner) ; les autres en parchemin.
+const PRINCIPAUX = new Set(['membre-entrainer']);
+
 function bouton(classe, contenu, signal, auTap) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: contenu });
+  const sorte = PRINCIPAUX.has(classe) ? '' : '.secondaire';
+  const element = creer(`button.bouton${sorte}.fenetre-bouton.${classe}`, { type: 'button', texte: contenu });
   surTap(element, auTap, signal);
   return element;
 }
@@ -85,9 +89,9 @@ function barreDExperience(m) {
 // ----- Écran de l'équipe -----
 
 function placeDeLEquipe(uid, signal, rafraichir) {
-  if (!uid) return creer('li.equipe-place.vide', { texte: texte(ZONE, 'equipe.place_vide') });
+  if (!uid) return creer('li.fenetre-vide.equipe-place.vide', { texte: texte(ZONE, 'equipe.place_vide') });
   const m = membre(uid);
-  return creer('li.equipe-place', { 'data-uid': uid }, [
+  return creer('li.fenetre-carte.equipe-place', { 'data-uid': uid }, [
     creer('img.equipe-place-image', { src: adresse(m.image), alt: '' }),
     creer('span.equipe-place-nom', { texte: m.nom }),
     pastilleDeFamille(familleDuMembre(uid)),
@@ -104,7 +108,7 @@ function carteDuMembre(m, occupes, signal, rafraichir) {
   });
   choisir.disabled = !dedans && pleine;
   const potion = potionDe(m.uid);
-  return creer(`li.equipe-membre${dedans ? '.choisi' : ''}`, { 'data-uid': m.uid }, [
+  return creer(`li.fenetre-carte.equipe-membre${dedans ? '.choisi.choisie' : ''}`, { 'data-uid': m.uid }, [
     creer('img.equipe-image', { src: adresse(m.image), alt: '' }),
     creer('div.equipe-infos', {}, [
       creer('p.equipe-nom', { texte: m.nom }),
@@ -122,7 +126,7 @@ function carteDuMembre(m, occupes, signal, rafraichir) {
 // guerre. Sans aucun héros ni bête, ce bloc remplace la liste vide.
 function blocDeCeQuiManque(aDesMembres) {
   const lignes = ceQuiManqueAuxHeros();
-  if (!lignes.length) return aDesMembres ? [] : [creer('p.equipe-vide', { texte: texte(ZONE, 'equipe.vide') })];
+  if (!lignes.length) return aDesMembres ? [] : [creer('p.fenetre-vide.equipe-vide', { texte: texte(ZONE, 'equipe.vide') })];
   return [
     creer('p.equipe-manque-titre', { texte: texte(ZONE, aDesMembres ? 'equipe.manque.suite' : 'equipe.manque.debut') }),
     creer('ul.equipe-manque', {}, lignes.map((ligne) => creer('li', { 'data-batiment': ligne.id, texte: texte(GUERRE, ligne.cle, ligne.variables) }))),
@@ -151,7 +155,7 @@ function monterLEquipe(parametres, signal) {
   // La carte d'un membre se pose sur cet écran ; quand elle se ferme, le niveau, l'équipement ou la potion a pu changer.
   signal.addEventListener('abort', ecouter('fenetre_fermee', ({ nom }) => { if (nom === PANNEAU_DU_MEMBRE) remplirLEquipe(corps, signal); }));
   return creer('section.equipe', {}, [
-    creer('h2.equipe-titre', { texte: texte(ZONE, 'equipe.titre') }),
+    creer('h2.equipe-titre.fenetre-titre', { texte: texte(ZONE, 'equipe.titre') }),
     corps,
   ]);
 }
@@ -164,7 +168,7 @@ function texteDuBonus(bonus) {
 
 // Les caractéristiques, une case par nombre.
 function blocDesStatistiques(statistiques) {
-  return creer('ul.membre-statistiques', {}, statistiquesAMontrer(statistiques).map((id) => creer('li.membre-statistique', { 'data-statistique': id }, [
+  return creer('ul.membre-statistiques', {}, statistiquesAMontrer(statistiques).map((id) => creer('li.fenetre-carte.membre-statistique', { 'data-statistique': id }, [
     creer('span.membre-statistique-nom', { texte: texte(GUERRE, `statistique.${id}.nom`) }),
     creer('span.membre-statistique-valeur', { texte: nombre(statistiques[id]) }),
   ])));
@@ -254,7 +258,7 @@ function choixDEquipement(uid, fiche, signal, rafraichir) {
   const raison = raisonDeNePasEquiper(uid, fiche.id);
   const action = bouton('membre-equiper', texte(ZONE, raison ? `equipe.refus.${raison}` : 'equipe.mettre'), signal, () => { equiper(uid, fiche.id); emplacementOuvert = null; rafraichir(); });
   action.disabled = Boolean(raison);
-  return creer('li.membre-equipement', { 'data-equipement': fiche.id }, [
+  return creer('li.fenetre-carte.membre-equipement', { 'data-equipement': fiche.id }, [
     creer('img.membre-icone', { src: adresse(ficheRessource(fiche.id).icone), alt: '' }),
     creer('div.membre-equipement-infos', {}, [
       creer('p.membre-equipement-nom', { texte: texte(ZONE, 'equipe.equipement', { nom: texte(GUERRE, `equipement.${fiche.id}.nom`), n: Math.floor(quantite(fiche.id)) }) }),
@@ -311,7 +315,7 @@ function blocDesPotions(uid, signal, rafraichir) {
   return [
     creer('p.membre-sous-titre', { texte: texte(ZONE, 'equipe.potion') }),
     potions.length
-      ? creer('ul.membre-liste', {}, potions.map((r) => creer('li.membre-equipement', { 'data-potion': r.id }, [
+      ? creer('ul.membre-liste', {}, potions.map((r) => creer('li.fenetre-carte.membre-equipement', { 'data-potion': r.id }, [
         creer('img.membre-icone', { src: adresse(r.icone), alt: '' }),
         creer('p.membre-equipement-nom', { texte: texte(ZONE, 'equipe.potion_stock', { nom: nomDeRessource(r.id), n: Math.floor(quantite(r.id)) }) }),
         bouton('membre-donner', texte(ZONE, 'equipe.donner'), signal, () => { donnerPotion(uid, r.id); rafraichir(); }),
@@ -329,7 +333,7 @@ function remplirLeMembre(corps, uid, signal) {
     creer('div.membre-entete', {}, [
       creer('img.membre-image', { src: adresse(m.image), alt: '' }),
       creer('div.membre-identite', {}, [
-        creer('h2.membre-nom', { texte: m.nom }),
+        creer('h2.membre-nom.fenetre-titre', { texte: m.nom }),
         creer('p.equipe-sous-titre', { texte: niveau ? `${sousTitre(m)} ${niveau}` : sousTitre(m) }),
         ligneDesEtoiles(m),
         barreDExperience(m),

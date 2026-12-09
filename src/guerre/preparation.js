@@ -70,8 +70,8 @@ export function pastilleDeFamille(famille, court = false) {
   const nom = texte(ZONE, `famille.${famille}.nom`);
   const forme = court
     ? 'position: absolute; top: calc(1 * var(--u)); left: calc(1 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; border: calc(1.5 * var(--u)) solid;'
-    : 'display: inline-block; margin-left: calc(4 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(7 * var(--u)); border: calc(1 * var(--u)) solid; font-size: calc(9 * var(--ut)); font-weight: 800; line-height: 1.5; vertical-align: middle;';
-  return creer('span.famille-pastille', { 'data-famille': famille, title: nom, texte: court ? '' : nom, style: `${forme} ${couleursDe(famille)}` });
+    : 'margin-left: calc(4 * var(--u)); vertical-align: middle;';
+  return creer(`span.famille-pastille${court ? '' : '.fenetre-pastille'}`, { 'data-famille': famille, title: nom, texte: court ? '' : nom, style: `${forme} ${couleursDe(famille)}` });
 }
 
 // Les bonus actifs en clair : « Garde ×3 : Défense +30 % · … », ou comment en avoir un.

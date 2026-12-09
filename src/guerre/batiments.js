@@ -4,7 +4,7 @@
 
 import { emettre, texte } from '../socle/noyau/noyau.js';
 import { avancerChantier, coutDuNiveau, dureeDuNiveau, lancerChantier, raisonDuRefus } from '../socle/economie/economie.js';
-import { avecLaRenovation, estDebloque, etapeDeRenovation, raisonDeLaRenovation, renoverUneEtape, texteDuVerrou } from '../ville/ville.js';
+import { avecLaRenovation, estDebloque, etapeDeRenovation, raisonDeLaRenovation, renover, texteDuVerrou } from '../ville/ville.js';
 import { ZONE, batiment, donnees, ficheDuBatimentDeGuerre, fichesDesBatiments } from './etat.js';
 import { raisonDeLaZone } from './zones.js';
 import { finirEnGemmes } from './gemmesDeLaGuerre.js';
@@ -95,7 +95,7 @@ export function infosDuBatiment(idBatiment) {
 // Lance l'amélioration vers le niveau suivant, ou l'étape en cours de la rénovation d'une ruine (ville).
 function ameliorerIci(idBatiment) {
   if (raisonDuBlocage(idBatiment)) return false;
-  if (etapeDeRenovation(idBatiment)) return renoverUneEtape(idBatiment, batiment(idBatiment));
+  if (etapeDeRenovation(idBatiment)) return renover(idBatiment, batiment(idBatiment));
   lancerChantier(ficheDuBatimentDeGuerre(idBatiment), batiment(idBatiment));
   const { niveau, duree } = batiment(idBatiment).chantier;
   emettre('chantier_lance', { id: idBatiment, niveau, duree });

@@ -232,7 +232,8 @@ export function migrer(ancienneAvecSesExpeditions = {}) {
     nuits: migrerLesNuits(partieAncienne.nuits),
     zones: migrerLesZones(partieAncienne.zones),
     // Phase 7 : seul ce que l'histoire a révélé est gardé ; le reste se déduit du manoir et des niveaux (revelation.js).
-    revelation: { reveles: { ...partieAncienne.revelation?.reveles } },
+    // V4-J7 : la forme de la grille du manoir déjà rattrapée (revelation.js) est gardée.
+    revelation: { ...partieAncienne.revelation, reveles: { ...partieAncienne.revelation?.reveles } },
     // Phase 8 (mission Jorys 5) : une partie d'avant n'a pas commencé par l'histoire : rien ne s'y cache ni ne s'y occupe.
     histoire: partieAncienne.histoire === true,
     // V1 (mission A4) : la meilleure note de chaque lieu ; un lieu déjà gagné reçoit 1 étoile.

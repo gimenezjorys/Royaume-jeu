@@ -38,7 +38,7 @@ function icone(id) {
   return reglages().icones[id];
 }
 
-// Le mot d'Améliorer : pour une ruine, l'étape de sa rénovation (Nettoyer, Retaper, Ajouter : textes de la ville).
+// Le mot d'Améliorer : pour une ruine, Retaper (texte de la ville, renovation.retaper).
 export function motDAmeliorer(infos) {
   return infos.renovation ? texte('ville', `renovation.${infos.renovation.etape}`) : texte(ZONE, 'actions.ameliorer');
 }

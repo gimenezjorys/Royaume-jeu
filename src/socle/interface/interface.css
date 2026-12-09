@@ -1,3 +1,4 @@
+@import url("fenetre.css"); /* L'habit commun des fenêtres (V4-J6) : chargé ici, une seule fois. */
 /* Mise en page commune : la page, l'écran du jeu au bon format, et les menus HTML par-dessus Phaser. */
 
 /* ===== Ordre des couches (V3-PA2) : une seule table, que tout le monde suit. =====
@@ -655,31 +656,29 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
 .manoir-voir { min-height: calc(44 * var(--u)); padding: 0 calc(12 * var(--u)); font-size: calc(14 * var(--ut)); }
 .manoir-actions { display: grid; gap: calc(8 * var(--u)); }
 
-/* Héros à recruter à la taverne : une carte par candidat, bordée de la couleur de sa rareté. */
+/* Héros à recruter à la taverne : une carte par candidat (fenetre.css), avec le filet de sa rareté. */
 .heros-taverne { display: grid; gap: calc(10 * var(--u)); }
 .heros-corps { display: grid; gap: calc(8 * var(--u)); align-content: start; }
 .heros-corps p { margin: 0; }
 .heros-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(8 * var(--u)); }
-.heros-candidat { display: flex; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)); border: calc(3 * var(--u)) solid var(--rarete, var(--encre)); border-radius: calc(12 * var(--u)); }
+.heros-candidat { display: flex; gap: calc(10 * var(--u)); }
 .heros-image { width: calc(64 * var(--u)); height: calc(64 * var(--u)); flex: none; }
 .heros-infos { display: grid; gap: calc(2 * var(--u)); flex: 1; }
 .heros-nom { font-weight: 900; }
 .heros-rarete, .heros-capacite { font-size: calc(13 * var(--ut)); font-weight: 700; }
 .heros-stats { font-size: calc(13 * var(--ut)); }
-.heros-recruter { justify-self: start; min-height: calc(44 * var(--u)); }
-.heros-explication, .heros-prochains, .heros-vide, .heros-ferme { font-size: calc(14 * var(--ut)); opacity: 0.85; }
+.heros-recruter { justify-self: start; }
+.heros-explication, .heros-prochains { font-size: calc(14 * var(--ut)); opacity: 0.85; }
 .heros-depart { font-size: calc(12 * var(--ut)); opacity: 0.8; }
 /* Coffres de la taverne (V1) : en attendant leur image, un coffre dessiné, teinté de sa rareté. */
-.coffre-image { position: relative; width: calc(64 * var(--u)); height: calc(48 * var(--u)); margin-top: calc(8 * var(--u)); flex: none; border-radius: calc(8 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); background: var(--rarete); box-shadow: inset 0 calc(-6 * var(--u)) 0 rgba(0, 0, 0, 0.25); border: calc(3 * var(--u)) solid #3A2A1A; }
-.coffre-image::before { content: ''; position: absolute; left: 0; right: 0; top: calc(14 * var(--u)); height: calc(3 * var(--u)); background: #3A2A1A; }
-.coffre-image::after { content: ''; position: absolute; left: 50%; top: calc(10 * var(--u)); width: calc(10 * var(--u)); height: calc(12 * var(--u)); transform: translateX(-50%); background: #FFD166; border-radius: calc(2 * var(--u)); border: calc(2 * var(--u)) solid #3A2A1A; }
+.coffre-image { position: relative; width: calc(64 * var(--u)); height: calc(48 * var(--u)); margin-top: calc(8 * var(--u)); flex: none; border-radius: calc(8 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); background: var(--rarete); box-shadow: inset 0 calc(-6 * var(--u)) 0 var(--fenetre-ombre); border: calc(3 * var(--u)) solid var(--encre); }
+.coffre-image::before { content: ''; position: absolute; left: 0; right: 0; top: calc(14 * var(--u)); height: calc(3 * var(--u)); background: var(--encre); }
+.coffre-image::after { content: ''; position: absolute; left: 50%; top: calc(10 * var(--u)); width: calc(10 * var(--u)); height: calc(12 * var(--u)); transform: translateX(-50%); background: var(--or); border-radius: calc(2 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); }
 .coffre-compte { font-size: calc(13 * var(--ut)); font-weight: 700; }
 .coffre-boutons { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); align-items: center; }
-.coffre-boutons .bouton { min-height: calc(44 * var(--u)); }
-.coffre-boutons .bouton[disabled] { opacity: 0.45; }
 .coffre-minuterie { font-weight: 800; }
 .coffre-chances-liste { margin: 0; padding-left: calc(16 * var(--u)); font-size: calc(13 * var(--ut)); }
-.coffre-gain { display: flex; align-items: center; gap: calc(10 * var(--u)); margin: 0; font-weight: 900; font-size: calc(16 * var(--ut)); padding: calc(8 * var(--u)); border-radius: calc(10 * var(--u)); background: #FFE9A8; }
+.coffre-gain { display: flex; align-items: center; gap: calc(10 * var(--u)); margin: 0; font-weight: 900; font-size: calc(16 * var(--ut)); padding: calc(8 * var(--u)); border-radius: var(--fenetre-coin); background: var(--fenetre-pret-fond); }
 .coffre-gain p { margin: 0; }
 .coffre-gain .coffre-peint { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: 0; }
 .coffre-peint { width: calc(72 * var(--u)); height: calc(72 * var(--u)); flex: none; object-fit: contain; }
@@ -689,24 +688,22 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
 .equipe-corps, .membre-corps { display: grid; gap: calc(8 * var(--u)); align-content: start; }
 .equipe-corps p, .membre-corps p { margin: 0; }
 .equipe-compte, .membre-sous-titre { font-weight: 800; }
-.equipe-explication, .equipe-vide, .membre-note { font-size: calc(13 * var(--ut)); opacity: 0.85; }
+.equipe-explication, .membre-note { font-size: calc(13 * var(--ut)); opacity: 0.85; }
 .equipe-places { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--u)); }
-.equipe-place { display: grid; justify-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); background: #FFF3C4; text-align: center; font-size: calc(12 * var(--ut)); }
-.equipe-place.vide { border-style: dashed; background: none; opacity: 0.6; align-content: center; min-height: calc(110 * var(--u)); }
+.equipe-place { display: grid; justify-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); text-align: center; font-size: calc(12 * var(--ut)); }
+.equipe-place.vide { align-content: center; min-height: calc(110 * var(--u)); font-size: calc(12 * var(--ut)); }
 .equipe-place-image { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
 .equipe-place-nom { font-weight: 700; }
-.equipe-place .bouton { min-height: calc(44 * var(--u)); padding: 0 calc(6 * var(--u)); font-size: calc(13 * var(--ut)); }
+.equipe-place .bouton { padding: 0 calc(6 * var(--u)); font-size: calc(13 * var(--ut)); }
 .equipe-liste, .membre-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(8 * var(--u)); }
-.equipe-membre { display: flex; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u)); }
-.equipe-membre.choisi { background: #FFF3C4; }
+.equipe-membre { display: flex; gap: calc(10 * var(--u)); }
 .equipe-image, .membre-image { width: calc(56 * var(--u)); height: calc(56 * var(--u)); flex: none; }
 .equipe-infos { display: grid; gap: calc(2 * var(--u)); flex: 1; }
 .equipe-nom { font-weight: 900; }
 .equipe-sous-titre, .equipe-occupe, .equipe-potion { font-size: calc(13 * var(--ut)); font-weight: 700; }
-.equipe-occupe { color: #D9534F; }
+.equipe-occupe { color: var(--fenetre-nouveau); }
 .equipe-stats { font-size: calc(13 * var(--ut)); }
 .equipe-actions { display: flex; gap: calc(6 * var(--u)); }
-.equipe-actions .bouton, .membre-corps .bouton { min-height: calc(44 * var(--u)); padding: 0 calc(12 * var(--u)); font-size: calc(15 * var(--ut)); }
 .membre-entete { display: flex; align-items: center; gap: calc(12 * var(--u)); }
 .membre-emplacement, .membre-equipement, .membre-potion { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
 .membre-emplacement-nom { width: calc(70 * var(--u)); font-weight: 800; }
@@ -716,14 +713,14 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
 .membre-equipement-bonus { font-size: calc(12 * var(--ut)); opacity: 0.85; }
 /* Carte complète d'un héros (phase 7, mission Jorys 4) : barre d'expérience, caractéristiques en cases, choix par emplacement. */
 .equipe-experience { display: flex; align-items: center; gap: calc(8 * var(--u)); }
-.equipe-experience-barre { flex: 1; max-width: calc(180 * var(--u)); height: calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(6 * var(--u)); background: var(--clair); overflow: hidden; }
+.equipe-experience-barre { flex: 1; max-width: calc(180 * var(--u)); height: calc(10 * var(--u)); border: var(--fenetre-trait) solid var(--bois); border-radius: calc(6 * var(--u)); background: var(--fenetre-carte-fond); overflow: hidden; }
 .equipe-experience-plein { height: 100%; background: var(--or); }
 .equipe-experience-texte { font-size: calc(12 * var(--ut)); font-weight: 700; }
 .equipe-manque-titre { font-weight: 800; }
 .equipe-manque { margin: 0; padding: 0 0 0 calc(18 * var(--u)); display: grid; gap: calc(4 * var(--u)); font-size: calc(14 * var(--ut)); }
 .membre-identite { display: grid; gap: calc(2 * var(--u)); flex: 1; }
 .membre-statistiques { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(6 * var(--u)); }
-.membre-statistique { display: grid; justify-items: center; padding: calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(10 * var(--u)); background: #FFF3C4; }
+.membre-statistique { display: grid; justify-items: center; padding: calc(4 * var(--u)); }
 .membre-statistique-nom { font-size: calc(12 * var(--ut)); font-weight: 700; }
 .membre-statistique-valeur { font-size: calc(18 * var(--ut)); font-weight: 900; }
 .membre-capacite { font-size: calc(14 * var(--ut)); font-weight: 700; }
@@ -943,7 +940,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   box-shadow: inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.6), 0 calc(3 * var(--u)) 0 #B79B63, 0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(30, 18, 8, 0.25);
   color: var(--encre);
 }
-.bouton:is(.danger, .expe-attaquer, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer]) {
+.bouton:is(.danger, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer]) {
   background: linear-gradient(#F07A72, #D9443B 45%, #B32D26);
   border-color: #5E1712;
   box-shadow: inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.35), 0 calc(3 * var(--u)) 0 #7E1E18, 0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(30, 18, 8, 0.35);
@@ -967,8 +964,8 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(10, 12, 30, 0.45);
 }
 
-/* Parchemin : le carnet, les consignes, les messages, la boîte du mentor et les fenêtres de tous les panneaux. */
-.carnet, .consigne, .message, .dialogue, .fenetre {
+/* Parchemin : le carnet, les consignes, les messages et la boîte du mentor (les fenêtres : fenetre.css). */
+.carnet, .consigne, .message, .dialogue {
   background: linear-gradient(#FBF1D6, var(--clair) 30%, #EAD9AE);
   border-color: var(--bois);
   box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 250, 230, 0.7), inset 0 0 calc(22 * var(--u)) rgba(150, 105, 45, 0.28), 0 0 calc(18 * var(--u)) rgba(20, 12, 5, 0.45);
@@ -982,122 +979,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .compteur img, .moment img, .compteur-habitants img { filter: drop-shadow(0 0 calc(1.5 * var(--u)) rgba(255, 244, 210, 0.9)); }
 #interface h1, #interface h2, #interface h3 { font-family: var(--titre); font-weight: 700; letter-spacing: 0.01em; color: #4A2A10; }
 
-/* ===== Fenêtres (phase 7, mission Paulin 1 ; src/socle/interface/panneaux.js, data/socle/interface clé fenetres) =====
-   Chaque panneau s'ouvre dans une fenêtre au milieu de l'écran, posée sur un voile qui assombrit le jeu et prend ses
-   taps : toucher le voile à côté de la fenêtre la ferme. Le voile garde les marges des encoches et de la barre d'accueil ;
-   la fenêtre prend la part de cette place que disent les données (--fenetre-largeur, --fenetre-hauteur), sa hauteur
-   suit son contenu jusque-là, puis son corps défile. En haut : le titre du panneau (son h2) et la croix, qui ne défilent
-   pas. Voile et fenêtres passent sous le halo du guidage (50) et la boîte du mentor (60) ; les messages courts devant. */
-#interface > .messages { z-index: 38; }
-.voile {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(calc(8 * var(--u)), env(safe-area-inset-top)) max(calc(8 * var(--u)), env(safe-area-inset-right))
-    max(calc(8 * var(--u)), env(safe-area-inset-bottom)) max(calc(8 * var(--u)), env(safe-area-inset-left));
-  background: rgb(46 26 12 / 62%); /* brun chaud, jamais de noir ni de bleu froid (V3-PA2, G25) */
-  animation: voile-vient 0.15s ease-out;
-}
-/* Une fenêtre posée sur une autre : la ville est déjà sombre, la fenêtre du dessous s'assombrit un peu. */
-.voile ~ .voile { background: rgb(46 26 12 / 35%); }
-.fenetre {
-  --titre-fenetre: 50;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: calc(var(--fenetre-largeur, 0.72) * 100%);
-  max-width: 100%;
-  max-height: calc(var(--fenetre-hauteur, 1) * 100%);
-  padding-top: calc(var(--titre-fenetre) * var(--u));
-  border: calc(3 * var(--u)) solid var(--bois);
-  border-radius: calc(18 * var(--u));
-  color: var(--encre);
-  animation: fenetre-vient 0.18s ease-out;
-}
-.fenetre-corps {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  padding: calc(2 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
-}
-/* Le panneau dans sa fenêtre : la fenêtre fait le cadre (place, fond, bord, ombre), le panneau garde sa mise en page. */
-.fenetre > .fenetre-corps > * {
-  position: static;
-  inset: auto;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  overflow: visible;
-  animation: none;
-}
-/* Le titre du panneau : en haut de la fenêtre, sur une ligne, à gauche de la croix. Placé par rapport à la fenêtre, il
-   sort du corps qui défile (aucun élément placé entre les deux). */
-.fenetre-corps h2 {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: calc((var(--titre-fenetre) + 4) * var(--u));
-  height: calc(var(--titre-fenetre) * var(--u));
-  margin: 0;
-  padding-left: calc(16 * var(--u));
-  font-size: calc(20 * var(--ut));
-  line-height: calc(var(--titre-fenetre) * var(--u));
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* La croix : 44 px, dans le coin haut droit, toujours visible ; dessinée en code (deux traits). */
-.fenetre-croix {
-  position: absolute;
-  top: calc(3 * var(--u));
-  right: calc(3 * var(--u));
-  width: calc(44 * var(--u));
-  height: calc(44 * var(--u));
-  padding: 0;
-  border: calc(2.5 * var(--u)) solid var(--bois);
-  border-radius: 50%;
-  background: linear-gradient(#FFF7E1, #E9D7AC);
-  box-shadow: inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.6), 0 calc(2 * var(--u)) 0 #B79B63;
-  cursor: pointer;
-}
-.fenetre-croix::before, .fenetre-croix::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(20 * var(--u));
-  height: calc(3.5 * var(--u));
-  margin: calc(-1.75 * var(--u)) 0 0 calc(-10 * var(--u));
-  border-radius: calc(2 * var(--u));
-  background: var(--encre);
-  transform: rotate(45deg);
-}
-.fenetre-croix::after { transform: rotate(-45deg); }
-.fenetre-croix.presse { transform: translateY(calc(2 * var(--u))); }
-/* Le bouton de la réponse (« Récupérer », « Compris ») reste en bas, visible, même quand le corps défile. */
-.fenetre-corps [data-reponse] { position: sticky; bottom: 0; }
-@keyframes voile-vient { from { opacity: 0; } }
-@keyframes fenetre-vient { from { opacity: 0; transform: translateY(calc(10 * var(--u))) scale(0.97); } }
-@media (prefers-reduced-motion: reduce) {
-  .voile, .fenetre { animation: none; }
-}
-/* En portrait (ancien format, ?paysage=0) : la fenêtre prend toute la largeur. */
-@container (orientation: portrait) {
-  .fenetre { width: 100%; }
-}
+/* ===== Fenêtres : le voile, le cadre, le titre, la croix, les onglets, les cartes : fenetre.css (V4-J6). ===== */
 
 /* Compte en ligne (compte.js) : connexion à l'arrivée et choix de la partie, dans une petite fenêtre. */
 .compte { display: grid; gap: calc(8 * var(--u)); }
@@ -1689,60 +1571,11 @@ button.compteur { font: inherit; cursor: pointer; }
   .marche-gemmes, .carte-montrer, .carte-changer, .guerre-fermer, .combat-auto, .interieur-retour, .interieur-aller):not(.choisi),
 .bouton.interieur-action:disabled,
 .equipe-place .bouton:not(.choisi),
-.bouton:is(.danger, .expe-attaquer, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer], .combat-fuir) {
+.bouton:is(.danger, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer], .combat-fuir) {
   border-image: none;
   border-color: var(--bois);
 }
-.bouton:is(.danger, .expe-attaquer, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer], .combat-fuir) { border-color: #5E1712; }
-
-/* Fenêtres : le cadre de parchemin du kit (bord bruni, filet d'or, fleurons aux coins). */
-.fenetre {
-  border-style: solid;
-  border-width: calc(8 * var(--u));
-  border-color: transparent;
-  border-image: var(--kit-parchemin) 64 fill / calc(26 * var(--u)) stretch;
-  background: none;
-  box-shadow: none;
-}
-.fenetre-corps { padding-left: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
-
-/* Onglets (V3-PA2, B7) : une seule rangée, un seul style pour toutes les fenêtres (profil, taverne, royaumes, quêtes,
-   gemmes, marché), par ces classes communes. Collée sous le titre sur un fond plein, d'un bord à l'autre du corps :
-   rien ne passe entre le titre et les onglets, ni dessous. Trop d'onglets pour la largeur : la rangée défile sur
-   elle-même, la fenêtre ne s'élargit pas. Le parchemin bordé d'or pour l'onglet ouvert, le bois sombre pour les autres. */
-#interface .fenetre-corps :is(.profil-onglets, .quetes-onglets, .gemmes-onglets, .marche-onglets) {
-  position: sticky; top: calc(-2 * var(--u)); z-index: 3;
-  display: flex; flex-wrap: nowrap; gap: calc(6 * var(--u));
-  margin: calc(-2 * var(--u)) calc(-10 * var(--u)) calc(2 * var(--u));
-  padding: calc(2 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
-  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x;
-  background: #EFD8A4; box-shadow: 0 calc(2 * var(--u)) 0 rgba(107, 68, 35, 0.35);
-}
-#interface .fenetre-corps :is(.profil-onglets, .quetes-onglets, .gemmes-onglets, .marche-onglets)::-webkit-scrollbar { display: none; }
-#interface :is(.profil-onglet, .quetes-onglet, .gemmes-onglet, .marche-onglet) {
-  flex: 1 0 auto;
-  min-height: calc(44 * var(--u));
-  padding: 0 calc(14 * var(--u));
-  white-space: nowrap;
-  font-size: calc(14 * var(--ut));
-  transform: none;
-  text-shadow: none;
-  border-style: solid;
-  border-width: calc(3 * var(--u));
-  border-color: transparent;
-  border-radius: 0;
-  border-image: var(--kit-onglet-inactif) 30 34 10 34 fill / calc(12 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(14 * var(--u)) stretch;
-  background: none;
-  color: var(--texte-sur-bois);
-  font-family: var(--titre);
-  font-weight: 700;
-}
-#interface :is(.profil-onglet, .quetes-onglet, .gemmes-onglet, .marche-onglet).presse { transform: scale(0.96); }
-#interface :is(.profil-onglet.actif, .quetes-onglet.actif, .gemmes-onglet.gemmes-actif, .marche-onglet.marche-onglet-actif) {
-  border-image-source: var(--kit-onglet-actif);
-  background: none;
-  color: var(--encre);
-}
+.bouton:is(.danger, .gemmes-bouton.gemmes-arme, .discussion-signaler[data-confirmer], .combat-fuir) { border-color: #5E1712; }
 
 /* Pastilles : le compte rond du kit, rouge pour « quelque chose t'attend ». */
 #interface .pastille {
@@ -1925,6 +1758,12 @@ button.compteur { font: inherit; cursor: pointer; }
 
 /* Le dévoilement (devoilement.js) : ce que le tutoriel n'a pas encore montré est caché, pas retiré. */
 #interface .pas-devoile, .pas-devoile { visibility: hidden !important; pointer-events: none !important; }
+/* V4-J2 : pendant une étape du tutoriel qui attend un toucher, les boutons des barres qui ne servent pas à l'étape passent
+   en retrait (placementDuGuidage.js de socle/progression ; --opacite-en-retrait vient de ses données). Ils restent là et
+   répondent au doigt. « Effets réduits » : sans fondu. */
+#interface .en-retrait { opacity: var(--opacite-en-retrait, 0.45); transition: opacity 0.3s ease; }
+#interface.effets-reduits .en-retrait { transition: none; }
+@media (prefers-reduced-motion: reduce) { #interface .en-retrait { transition: none; } }
 
 /* V2, mission M : les autres royaumes (royaumes.js). Le bouton, rond, à sa place réservée (à gauche, entre Quêtes et l'Aide),
    caché sans compte ; la fenêtre reprend les onglets du profil et les listes de la discussion. */

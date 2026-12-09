@@ -10,12 +10,16 @@
 // L'icône d'une fiche suit sa cible : l'image du bâtiment à son niveau actuel, celle de l'objet de la carte, ou une
 // ressource quand la fiche le demande (clé icone : { ressource: id }).
 // Réglages : data/socle/progression/equilibrage.json, clé montrer.
+// V4-J2 : la caméra centre la cible dans la place que la boîte du mentor laisse libre. Le cadrage de socle/rendu
+// (cadrage.js) compte déjà ce que l'interface pose sur l'écran, la boîte comprise : elle est donc posée à sa place
+// avant que la caméra ne glisse (placerLaBoite), et non au milieu de ce que la cible occupera.
 
 import { lireDonnees } from '../noyau/noyau.js';
 import { ficheRessource } from '../economie/economie.js';
 import { ouvrirLesActions } from '../interface/interface.js';
 import { entourer } from '../effets/effets.js';
 import { fermerPanneau, ouvrirPanneau, panneauOuvert } from '../interface/interface.js';
+import { placerLaBoite } from './placementDuGuidage.js';
 import { centrerSur, ficheDuBatiment, imageDuBatiment, positionALEcran, positionDuLieu, positionDuQuartier, selonLEcran, voirLaProchaineEtape } from '../rendu/rendu.js';
 
 const ZONE = 'socle/progression';
@@ -54,6 +58,7 @@ export function iconeDe(fiche) {
 export function montrer(cible) {
   if (!cible) return false;
   while (panneauOuvert()) fermerPanneau();
+  placerLaBoite({ nouvelle: true });
   if (cible.fenetre) {
     if (FENETRES[cible.fenetre]) FENETRES[cible.fenetre]();
     else ouvrirPanneau(cible.fenetre, cible.onglet ? { onglet: cible.onglet } : {});

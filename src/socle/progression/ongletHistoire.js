@@ -82,7 +82,7 @@ function carteDeLObjectif(objectif, rafraichir, signal) {
 
 function teteDuChapitre(chapitre) {
   const total = chapitre.objectifs.length;
-  return creer('div.histoire-tete', {}, [
+  return creer('div.fenetre-carte.histoire-tete', {}, [
     creer('h3.histoire-titre', { texte: chapitre.titre }),
     creer('p.histoire-intro', { texte: chapitre.intro }),
     barreDeProgression(chapitre.faits, total, texte(ZONE, 'histoire.chapitre', { n: chapitre.faits, total })),
@@ -103,8 +103,8 @@ function pageDuPasse(chapitre) {
     creer('span.histoire-relu-objectif', { texte: objectif.texte }),
     creer('span.histoire-relu-note', { texte: objectif.note }),
   ]));
-  return creer('details.histoire-passe', { 'data-chapitre': chapitre.id }, [
-    creer('summary.histoire-passe-titre', {}, [creer('span', { texte: chapitre.titre }), creer('span.histoire-passe-etat', { texte: texte(ZONE, 'histoire.termine') })]),
+  return creer('details.fenetre-carte.histoire-passe', { 'data-chapitre': chapitre.id }, [
+    creer('summary.histoire-passe-titre', {}, [creer('span', { texte: chapitre.titre }), creer('span.fenetre-pastille.histoire-passe-etat', { texte: texte(ZONE, 'histoire.termine') })]),
     creer('p.histoire-intro', { texte: chapitre.intro }),
     creer('p.histoire-debloque', { texte: phraseDuPasse(chapitre.deblocages) }),
     creer('p.histoire-recompense', {}, [lotEnIcones(chapitre.recompense)]),
@@ -145,8 +145,8 @@ function corpsDeLActe(acte, pages) {
 function carteDeLActe(acte, pages) {
   const etat = texte(ZONE, `histoire.acte.${acte.etat}`);
   const portrait = acte.etat === 'a_venir' ? null : creer('img.acte-portrait', { src: adresse(acte.seigneur.portrait), alt: acte.seigneur.nom });
-  return creer('details.histoire-acte', { 'data-acte': acte.id, 'data-etat': acte.etat, open: acte.etat === 'en_cours' }, [
-    creer('summary.histoire-acte-titre', {}, [portrait, creer('span', { texte: acte.titre }), creer('span.histoire-passe-etat', { texte: etat })]),
+  return creer(`details.fenetre-carte.histoire-acte${acte.etat === 'a_venir' ? '.fermee' : ''}`, { 'data-acte': acte.id, 'data-etat': acte.etat, open: acte.etat === 'en_cours' }, [
+    creer('summary.histoire-acte-titre', {}, [portrait, creer('span', { texte: acte.titre }), creer('span.fenetre-pastille.histoire-passe-etat', { texte: etat })]),
     ...corpsDeLActe(acte, pages).filter(Boolean),
   ]);
 }

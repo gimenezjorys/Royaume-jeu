@@ -1,5 +1,6 @@
 // L'atelier du tycoon : ce que font les postes de la pièce toute faite « production » (socle/rendu) pour
-// un bâtiment du tycoon. Apporter remplit son rayon depuis le stock, récolter fait entrer sa réserve dans le stock,
+// un bâtiment du tycoon. V4-J4 : dans la pièce, plus rien ne se fait au bouton (la boucle de rythme.js : la pile de la
+// sortie, le travail à l'établi, l'apport tout seul) ; restent ici l'entrée, le bonus, et les gestes pour qui les appelle. Apporter remplit son rayon depuis le stock, récolter fait entrer sa réserve dans le stock,
 // travailler donne le bonus de travail à la main. Un bâtiment n'a qu'à écrire « interieur »: "production" dans sa fiche.
 // Ces gestes sont faits à la main : recolte_faite et mise_en_vente le disent (source 'main').
 

@@ -1,16 +1,18 @@
-// Rénovation en étapes (phase 6, mission Paulin 4 ; document §3.10) : une ruine (bâtiment au niveau 0) ne se rénove plus
-// d'un seul paiement, mais en étapes d'un bouton : nettoyer, retaper, ajouter (un élément : toit, enseigne…).
-// Chaque étape coûte sa part du coût du niveau 1 et dure sa part de sa durée (data/ville, clé renovation). Elle ouvre un
-// court chantier dans l'état du bâtiment, que son domaine fait avancer avec le moteur de chantier de socle/economie :
-// les premières laissent la ruine au niveau 0, la dernière est un chantier vers le niveau 1, fini par le chemin habituel
+// Rénovation d'une ruine (phase 6, mission Paulin 4 ; V4-J1, décision V4-1) : une ruine (bâtiment au niveau 0) se retape
+// en une seule fois : un bouton « Retaper », un paiement (le coût du niveau 1), un chantier (la durée du niveau 1) vers le
+// niveau 1, que son domaine fait avancer avec le moteur de chantier de socle/economie et finit par le chemin habituel
 // (le domaine émet batiment_ameliore, que suivent le carnet, les sons, les conseils et la révélation).
+// Une ancienne partie a pu payer une ou deux des trois étapes d'avant (nettoyer, retaper, ajouter) : son chantier en
+// cours finit tel quel (au niveau 0), puis « Retaper » propose le reste (la part non payée, data/ville, clé
+// renovation.anciennesEtapes), en une fois. Rien de perdu, rien payé deux fois.
 // Chaque bâtiment sorti de ruine rapporte des gemmes, et chaque zone (quartier) dont tous les bâtiments révélés sont
 // rénovés aussi ; une seule fois chacun. Les verrous (grille du manoir, zone libérée) restent ceux des domaines.
 // Ce fichier n'importe ni le tycoon ni la guerre : leurs domaines lui passent l'état de leur bâtiment (ameliorer), et
 // la révélation est lue dans le module de la guerre, déclaré à domaines.js.
-// État : etat.ville.renovation = { idBatiment: étapes payées } ;
+// État : etat.ville.renovation = { idBatiment: étapes payées (forme d'avant V4 : 1 à 3 ; le chantier « Retaper » écrit
+// le nombre des anciennes étapes, tout est payé) } ;
 // etat.ville.gemmesDeRenovation = { batiments: { id: true }, zones: { id: true } } (gemmes déjà données).
-// Événements émis : chantier_lance et renovation_etape (à chaque étape lancée), batiment_renove, zone_renovee.
+// Événements émis : chantier_lance (au lancement), batiment_renove, zone_renovee.
 
 import { ecouter, emettre, lireDonnees, partieDe, texte } from '../socle/noyau/noyau.js';
 import { GEMME, coutDuNiveau, dureeDuNiveau, encaisser, payer, peutPayer } from '../socle/economie/economie.js';
@@ -32,14 +34,15 @@ function gemmesDejaDonnees() {
   return partieDe(ZONE).gemmesDeRenovation;
 }
 
-// Partie neuve : aucune étape payée, aucune gemme donnée.
+// Partie neuve : rien de payé, aucune gemme donnée.
 export function renovationDeDepart() {
   return { renovation: {}, gemmesDeRenovation: { batiments: {}, zones: {} } };
 }
 
 // Ancienne partie (D18) : ce qui a déjà un niveau reste tel quel (rénové, donc libéré) et aucune ruine ne revient ;
-// elle commence sans étape payée. Pas de gemmes pour ce qui était rénové avant : seules les rénovations finies
-// à partir de maintenant en donnent. Relancée à chaque chargement, elle ne change plus rien une fois faite.
+// les étapes déjà payées d'une ruine restent (partQuiReste les lit). Pas de gemmes pour ce qui était rénové avant :
+// seules les rénovations finies à partir de maintenant en donnent.
+// Relancée à chaque chargement, elle ne change plus rien une fois faite.
 export function migrerLaRenovation(partieAncienne = {}) {
   const dejaDonnees = partieAncienne.gemmesDeRenovation;
   return {
@@ -59,27 +62,24 @@ function partDuLot(lot, part) {
   return Object.fromEntries(Object.entries(lot).map(([id, n]) => [id, Math.round(n * part)]).filter(([, n]) => n > 0));
 }
 
-// Le rang de l'étape en cours : celle dont le chantier travaille (la dernière si c'est un chantier vers le niveau 1),
-// sinon la suivante à lancer.
-function rangEnCours(idBatiment, chantier, total) {
+// La part du niveau 1 qui reste à payer : tout, sauf pour une ancienne partie qui a payé des étapes d'avant (leurs parts).
+function partQuiReste(idBatiment) {
   const payees = etapesPayees()[idBatiment] || 0;
-  if (!chantier) return Math.min(total, payees + 1);
-  return chantier.niveau > 0 ? total : Math.max(1, payees);
+  const payee = reglages().anciennesEtapes.slice(0, payees).reduce((somme, part) => somme + part, 0);
+  return Math.max(0, 1 - payee);
 }
 
-// L'étape de rénovation en cours d'une ruine : { rang, total, etape (nettoyer, retaper, ajouter), cout, duree (secondes
-// de jeu) }, ou null pour un bâtiment qui n'est pas en ruine.
+// La rénovation d'une ruine : { etape: 'retaper', cout, duree (secondes de jeu) }, le reste à payer pour une ancienne
+// partie ; null pour un bâtiment qui n'est pas en ruine.
 export function etapeDeRenovation(idBatiment) {
   const batiment = etatDuBatiment(idBatiment);
   if (!batiment || batiment.niveau > 0) return null;
-  const { etapes } = reglages();
-  const rang = rangEnCours(idBatiment, batiment.chantier, etapes.length);
-  const etape = etapes[rang - 1];
   const fiche = ficheDe(idBatiment);
-  return { rang, total: etapes.length, etape: etape.id, cout: partDuLot(coutDuNiveau(fiche, 1), etape.cout), duree: Math.round(dureeDuNiveau(fiche, 1) * etape.duree) };
+  const part = batiment.chantier?.niveau > 0 ? 1 : partQuiReste(idBatiment);
+  return { etape: 'retaper', cout: partDuLot(coutDuNiveau(fiche, 1), part), duree: Math.round(dureeDuNiveau(fiche, 1) * part) };
 }
 
-// Pourquoi l'étape en cours ne peut pas être lancée : 'chantier' (une étape travaille encore), 'cout', ou null.
+// Pourquoi la rénovation ne peut pas être lancée : 'chantier' (un chantier travaille encore), 'cout', ou null.
 // Les domaines la demandent pour une ruine, après leurs verrous (grille du manoir, zone).
 export function raisonDeLaRenovation(idBatiment) {
   const etape = etapeDeRenovation(idBatiment);
@@ -89,26 +89,25 @@ export function raisonDeLaRenovation(idBatiment) {
 }
 
 // Ce que montrent les actions d'un bâtiment et ses fenêtres (infosDuBatiment d'un domaine), avec la rénovation : pour
-// une ruine, le coût et la durée de l'étape en cours et renovation { rang, total, etape } ; sinon renovation vaut null.
+// une ruine, le coût et la durée qui restent et renovation { etape } ; sinon renovation vaut null.
 export function avecLaRenovation(infos) {
   const etape = etapeDeRenovation(infos.id);
   if (!etape) return { ...infos, renovation: null };
-  return { ...infos, cout: etape.cout, duree: etape.duree, renovation: { rang: etape.rang, total: etape.total, etape: etape.etape } };
+  return { ...infos, cout: etape.cout, duree: etape.duree, renovation: { etape: etape.etape } };
 }
 
-// Lance l'étape en cours d'une ruine : la paie, ouvre son court chantier et le dit. batiment : l'état du bâtiment
+// Retape une ruine : la paie, ouvre son chantier vers le niveau 1 et le dit. batiment : l'état du bâtiment
 // ({ niveau, chantier }), que son domaine passe depuis son ameliorer, après ses verrous ; sans lui, la demande passe par
 // ameliorer(id) du domaine. Renvoie faux, sans rien changer, si c'est impossible.
-export function renoverUneEtape(idBatiment, batiment = null) {
+export function renover(idBatiment, batiment = null) {
   const etape = etapeDeRenovation(idBatiment);
   if (!etape) return false;
   if (!batiment) return Boolean(domaine(ficheDe(idBatiment).zone)?.ameliorer(idBatiment));
   if (raisonDeLaRenovation(idBatiment) || !payer(etape.cout)) return false;
-  const niveau = etape.rang === etape.total ? batiment.niveau + 1 : batiment.niveau;
+  const niveau = batiment.niveau + 1;
   batiment.chantier = { niveau, duree: etape.duree, reste: etape.duree };
-  etapesPayees()[idBatiment] = etape.rang;
+  etapesPayees()[idBatiment] = reglages().anciennesEtapes.length;
   emettre('chantier_lance', { id: idBatiment, niveau, duree: etape.duree });
-  emettre('renovation_etape', { id: idBatiment, etape: etape.etape, rang: etape.rang, total: etape.total });
   return true;
 }
 

@@ -11,11 +11,12 @@ import { appliquerLeStockage, avancerLesChantiers } from './batiments.js';
 import { mettreAJourLesBulles } from './carte.js';
 import { avancerLesCommandes, poserLesCommandesDeDepart } from './commandes.js';
 import { produireUnTic, productionSeule } from './production.js';
-import { avancerLesChamps } from './interieurFerme.js';
+import './interieurFerme.js';
 import { avancerLesClients } from './interieurMagasin.js';
 import { avecLesRayons } from './rayons.js';
 import './postesAchetes.js';
 import './atelier.js';
+import './rythme.js';
 import { avancerLaCaravane } from './marche.js';
 import { avancerLEtal } from './etal.js';
 import { brancherLaBanque } from './banque.js';
@@ -27,6 +28,7 @@ import { avancerLaForge, brancherLaForge } from './forge.js';
 import { declarerObjetDeCarte, ouvrirCarteDesVilles } from '../socle/rendu/rendu.js';
 
 export { facteurDeTravail, facteurAvecToi } from './travail.js';
+export { gainParMinute, boosts, raisonDeLArret } from './rythme.js';
 export { migrer } from './etat.js';
 export { ameliorer, infosDuBatiment, raisonDuBlocage, rattraperLesChantiers } from './batiments.js';
 export { recolter, recoltePossible, mettreEnVente, miseEnVentePossible } from './production.js';
@@ -47,11 +49,10 @@ export { boostRestant, facteurDeBoost, coutPourFinirLeChantier } from './gemmesD
 export { specialites, specialiteDe, raisonDeNePasSpecialiser, specialiser, revenuDeLaSpecialite, defenseDesVillesMilitaires } from './specialites.js';
 export { ouvrirLesVillesSpecialisees, fermerLesVillesSpecialisees } from './specialitesVue.js';
 
-// Un tic de l'horloge : chantiers, production, champs et clients des intérieurs, arrivée des commandes, puis les bulles de la carte.
+// Un tic de l'horloge : chantiers, production, clients du magasin, arrivée des commandes, puis les bulles de la carte.
 function unTic(secondes) {
   avancerLesChantiers(secondes);
   produireUnTic(secondes);
-  avancerLesChamps(secondes);
   avancerLesClients(secondes);
   avancerLesCommandes(secondes);
   avancerLaCaravane(secondes);

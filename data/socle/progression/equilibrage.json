@@ -133,7 +133,7 @@
   "carnets": {
     "_note": "Les carnets du grand-père (phase 8, mission Jorys 6 : réécrits, un chapitre par niveau du manoir) : des chapitres d'objectifs faits dans l'ordre, montrés dans l'onglet Histoire du panneau des quêtes et dans le bandeau du haut. Un chapitre : id, manoir (le niveau du manoir qui le termine : ce qu'il débloque est lu dans la grille du manoir de data/ville et la place de gérant de ce niveau, jamais écrit ici), recompense (donnée à la fin du chapitre), objectifs. Un objectif est de type « evenement » (compter cible fois l'événement depuis le début de la partie, vus ; filtre facultatif sur ses données) ou « niveau » (un bâtiment atteint un niveau). recompense : lot donné quand l'objectif est atteint ; une clé accelerateur_<minutes> donne des accélérateurs (socle/economie, jamais achetés, E4), les autres clés sont des ressources. Textes : carnet.<chapitre>.titre et .intro, carnet.<objectif>.objectif et .note. montrer : la cible des boutons Montrer, { batiment } ou { fenetre, onglet } ; un objectif de niveau montre son bâtiment sans l'écrire ; icone : { ressource: id } si besoin. Seuls des événements déjà comptés par l'ancien carnet et des niveaux de bâtiment : une ancienne partie retrouve son avancée (forme). forme : la forme des chapitres ; une partie d'une autre forme repasse sans récompense ce qu'elle a déjà fait. sonDeFin : le son de l'écran de chapitre terminé. Valeurs de départ, à équilibrer.",
     "icone": "assets/socle/effets/icones/carnet.webp",
-    "forme": 2,
+    "forme": 3,
     "sonDeFin": "fanfare",
     "chapitres": [
       {
@@ -163,27 +163,23 @@
         "id": "chapitre3", "manoir": 4, "recompense": { "or": 200, "bois": 40, "pierre": 40, "gemme": 5, "accelerateur_5": 2 },
         "objectifs": [
           { "id": "logements_renoves", "type": "niveau", "batiment": "logements", "niveau": 1, "recompense": { "or": 80 } },
-          { "id": "scierie_renovee", "type": "niveau", "batiment": "scierie", "niveau": 1, "recompense": { "or": 80 } },
-          { "id": "carriere_renovee", "type": "niveau", "batiment": "carriere", "niveau": 1, "recompense": { "or": 80, "gemme": 1 } },
           { "id": "taverne_renovee", "type": "niveau", "batiment": "taverne", "niveau": 1, "recompense": { "or": 100 } },
           { "id": "premier_heros", "type": "evenement", "evenement": "heros_recrute", "cible": 1, "montrer": { "batiment": "taverne" }, "recompense": { "or": 100 } },
           { "id": "premier_palier", "type": "evenement", "evenement": "route_palier_reclame", "cible": 1, "montrer": { "fenetre": "quetes", "onglet": "route" }, "recompense": { "or": 80, "gemme": 1 } },
-          { "id": "scierie_niveau_2", "type": "niveau", "batiment": "scierie", "niveau": 2, "recompense": { "or": 100 } },
-          { "id": "carriere_niveau_2", "type": "niveau", "batiment": "carriere", "niveau": 2, "recompense": { "or": 100 } },
           { "id": "logements_niveau_2", "type": "niveau", "batiment": "logements", "niveau": 2, "recompense": { "or": 120, "gemme": 1 } },
+          { "id": "taverne_niveau_2", "type": "niveau", "batiment": "taverne", "niveau": 2, "recompense": { "or": 150 } },
           { "id": "manoir_niveau_4", "type": "niveau", "batiment": "manoir", "niveau": 4, "recompense": { "or": 200, "accelerateur_5": 1 } }
         ]
       },
       {
         "id": "chapitre4", "manoir": 5, "recompense": { "or": 300, "gemme": 8, "accelerateur_15": 1 },
         "objectifs": [
+          { "id": "scierie_renovee", "type": "niveau", "batiment": "scierie", "niveau": 1, "recompense": { "or": 80 } },
+          { "id": "carriere_renovee", "type": "niveau", "batiment": "carriere", "niveau": 1, "recompense": { "or": 80, "gemme": 1 } },
           { "id": "moulin_renove", "type": "niveau", "batiment": "moulin", "niveau": 1, "recompense": { "or": 150 } },
           { "id": "forgeron_renove", "type": "niveau", "batiment": "forgeron", "niveau": 1, "recompense": { "or": 150 } },
-          { "id": "porte_renovee", "type": "niveau", "batiment": "porte_des_expeditions", "niveau": 1, "recompense": { "or": 150, "gemme": 1 } },
-          { "id": "premiere_etape_vue", "type": "evenement", "evenement": "etape_touchee", "cible": 1, "montrer": { "fenetre": "carte" }, "recompense": { "or": 150 } },
-          { "id": "premiere_expedition", "type": "evenement", "evenement": "route_montee", "cible": 1, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 200 } },
-          { "id": "camp_renove", "type": "niveau", "batiment": "camp_entrainement", "niveau": 1, "recompense": { "or": 200, "gemme": 1 } },
-          { "id": "taverne_niveau_2", "type": "niveau", "batiment": "taverne", "niveau": 2, "recompense": { "or": 150 } },
+          { "id": "scierie_niveau_2", "type": "niveau", "batiment": "scierie", "niveau": 2, "recompense": { "or": 100 } },
+          { "id": "carriere_niveau_2", "type": "niveau", "batiment": "carriere", "niveau": 2, "recompense": { "or": 100 } },
           { "id": "moulin_niveau_2", "type": "niveau", "batiment": "moulin", "niveau": 2, "recompense": { "or": 150 } },
           { "id": "forgeron_niveau_2", "type": "niveau", "batiment": "forgeron", "niveau": 2, "recompense": { "or": 150, "gemme": 1 } },
           { "id": "remparts_niveau_2", "type": "niveau", "batiment": "remparts", "niveau": 2, "montrer": { "fenetre": "defenses" }, "recompense": { "or": 150 } },
@@ -193,10 +189,12 @@
       {
         "id": "chapitre5", "manoir": 6, "recompense": { "or": 450, "gemme": 10, "accelerateur_15": 1, "accelerateur_5": 2 },
         "objectifs": [
-          { "id": "marche_renove", "type": "niveau", "batiment": "marche", "niveau": 1, "recompense": { "or": 250 } },
-          { "id": "premiere_vente_au_marche", "type": "evenement", "evenement": "vente_au_marche", "cible": 1, "montrer": { "batiment": "marche" }, "recompense": { "or": 200 } },
-          { "id": "premier_niveau_de_heros", "type": "evenement", "evenement": "heros_niveau_gagne", "cible": 1, "montrer": { "fenetre": "equipe" }, "recompense": { "or": 200, "gemme": 1 } },
+          { "id": "porte_renovee", "type": "niveau", "batiment": "porte_des_expeditions", "niveau": 1, "recompense": { "or": 150, "gemme": 1 } },
+          { "id": "premiere_etape_vue", "type": "evenement", "evenement": "etape_touchee", "cible": 1, "montrer": { "fenetre": "carte" }, "recompense": { "or": 150 } },
+          { "id": "premiere_expedition", "type": "evenement", "evenement": "route_montee", "cible": 1, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 200 } },
+          { "id": "camp_renove", "type": "niveau", "batiment": "camp_entrainement", "niveau": 1, "recompense": { "or": 200, "gemme": 1 } },
           { "id": "tour_de_guet_renovee", "type": "niveau", "batiment": "tour_de_guet", "niveau": 1, "recompense": { "or": 250 } },
+          { "id": "premier_niveau_de_heros", "type": "evenement", "evenement": "heros_niveau_gagne", "cible": 1, "montrer": { "fenetre": "equipe" }, "recompense": { "or": 200, "gemme": 1 } },
           { "id": "ferme_niveau_5", "type": "niveau", "batiment": "ferme", "niveau": 5, "recompense": { "or": 250 } },
           { "id": "taverne_niveau_4", "type": "niveau", "batiment": "taverne", "niveau": 4, "recompense": { "or": 300, "gemme": 1 } },
           { "id": "logements_niveau_4", "type": "niveau", "batiment": "logements", "niveau": 4, "recompense": { "or": 300 } },
@@ -206,6 +204,8 @@
       {
         "id": "chapitre6", "manoir": 7, "recompense": { "or": 700, "gemme": 12, "accelerateur_30": 1 },
         "objectifs": [
+          { "id": "marche_renove", "type": "niveau", "batiment": "marche", "niveau": 1, "recompense": { "or": 250 } },
+          { "id": "premiere_vente_au_marche", "type": "evenement", "evenement": "vente_au_marche", "cible": 1, "montrer": { "batiment": "marche" }, "recompense": { "or": 200 } },
           { "id": "armurerie_renovee", "type": "niveau", "batiment": "armurerie", "niveau": 1, "recompense": { "or": 300 } },
           { "id": "expeditions", "type": "evenement", "evenement": "route_montee", "cible": 3, "montrer": { "batiment": "porte_des_expeditions" }, "recompense": { "or": 300, "gemme": 1 } },
           { "id": "forgeron_niveau_4", "type": "niveau", "batiment": "forgeron", "niveau": 4, "recompense": { "or": 350 } },
@@ -218,6 +218,18 @@
   "montrer": {
     "_note": "Bouton « Montrer » et guidage du tutoriel (phase 7, missions Jorys 5 et 1 ; src/socle/progression/montrer.js) : la caméra glisse vers l'emplacement en glissementMs (centrerSur de socle/rendu).",
     "glissementMs": 450
+  },
+  "placementDuGuidage": {
+    "_note": "V4-J2 (src/socle/progression/placementDuGuidage.js) : la boîte du mentor se pose dans un coin de l'écran, le plus loin de ce que montre le halo, sans couvrir ni lui, ni sa flèche, ni ce qui est listé dans proteges (sélecteurs : boutons, inventaire, colonne et bandeaux d'une pièce, titre d'une fenêtre, messages) ; sinon elle glisse le long du bord, sinon elle se réduit. Tailles en px de la maquette : margePx (du bord de l'écran), ecartPx (avec ce qu'elle évite), margeDeLaCiblePx (autour du halo). coins : l'ordre des préférences sans cible. personnage : la place gardée au milieu d'une pièce (le personnage, que la caméra suit). verificationMs : tous les combien la place se revoit (la caméra glisse, l'écran tourne). Pendant une étape qui attend un toucher, ce que liste enRetrait passe à opaciteEnRetrait, sauf ce que l'étape montre.",
+    "margePx": 8,
+    "ecartPx": 4,
+    "margeDeLaCiblePx": 6,
+    "coins": ["bas-gauche", "haut-droite", "bas-droite", "haut-gauche"],
+    "personnage": { "largeur": 70, "hauteur": 120 },
+    "verificationMs": 250,
+    "proteges": ["#interface button", "#interface .interieur-bandeau", "#interface .interieur-boosts", "#interface .interieur-detail", "#interface .interieur-pile", "#interface .interieur-bulle", "#interface .interieur-annonce", "#interface .interieur-resume", "#interface .fenetre h2", "#interface > .messages > *", "#interface > .alerte"],
+    "enRetrait": ["#interface > .barre-haut", "#interface > .blason", "#interface > .barre-bas .bouton-bas", "#interface > .aide-bouton", "#interface > .carnet", "#interface > .place-barre", "#interface .ville-tout-ramasser"],
+    "opaciteEnRetrait": 0.45
   },
   "conseils": {
     "_note": "Les conseils du mentor (phase 7, mission Jorys 6 ; src/socle/progression/conseils.js). nombre : combien de conseils le mentor donne au plus quand on touche son portrait. longueAbsenceSecondes : à partir de cette absence, il accueille le joueur au retour. regles : par priorité, la plus urgente d'abord ; mesure = la lecture de l'état (par les contrats, sans règle de jeu à elle) ; les autres clés sont ses seuils ; montrer = la cible de « Montre-moi » quand elle est toujours la même ({ batiment } ou { fenetre, onglet } ; sinon la mesure la donne). La phrase est dans dialogues.fr.json (conseil.<id>). La dernière règle (objectif) répond toujours : jamais de conseil vide.",

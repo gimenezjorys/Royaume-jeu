@@ -28,7 +28,7 @@ function texteDuRefus(raison, variables = {}) {
 }
 
 function bouton(cle, variables, action, signal, desactive) {
-  const element = creer('button.bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
+  const element = creer('button.bouton.secondaire.fenetre-bouton.guerre-action', { type: 'button', texte: texte(ZONE, cle, variables), disabled: desactive });
   surTap(element, action, signal);
   return element;
 }
@@ -45,7 +45,7 @@ function carteDeTroupe(t, signal) {
   const actions = donnees().troupes.lots.map((n) => bouton('armee.former', { n, cout: texteDuCout(coutDesSoldats(t.id, n)) }, () => former(t.id, n), signal, Boolean(raisonDeNePasFormer(t.id, n))));
   lignes.push(creer('div.armee-actions', {}, actions));
   const image = creer('img.guerre-portrait', { src: new URL(portraitDuCombattant('troupe', t.id), RACINE_DU_DEPOT).href, alt: '' });
-  return creer('li.guerre-carte', { style: '--rarete: #5FA8D3' }, [image, creer('div.guerre-lignes', {}, lignes)]);
+  return creer('li.fenetre-carte.guerre-carte', {}, [image, creer('div.guerre-lignes', {}, lignes)]);
 }
 
 function carteDEngin(e, signal) {
@@ -61,13 +61,13 @@ function carteDEngin(e, signal) {
   if (refus) lignes.push(creer('span.guerre-detail.defense-raison', { texte: refus }));
   lignes.push(bouton('armee.fabriquer', { cout: texteDuCout(e.cout) }, () => fabriquer(e.id), signal, Boolean(raison)));
   const image = creer('img.guerre-portrait', { src: new URL(imageDeLEngin(e.id), RACINE_DU_DEPOT).href, alt: '' });
-  return creer('li.guerre-carte', { style: '--rarete: #B86B3C' }, [image, creer('div.guerre-lignes', {}, lignes)]);
+  return creer('li.fenetre-carte.guerre-carte', {}, [image, creer('div.guerre-lignes', {}, lignes)]);
 }
 
 function monter(parametres, signal) {
   if (!document.querySelector(`link[href="${FEUILLE_DE_STYLE}"]`)) document.head.append(creer('link', { rel: 'stylesheet', href: FEUILLE_DE_STYLE }));
   const contenu = creer('div.guerre-contenu');
-  const retour = creer('button.bouton.guerre-fermer', { type: 'button', texte: texte(ZONE, 'armee.retour') });
+  const retour = creer('button.bouton.secondaire.fenetre-bouton.guerre-fermer', { type: 'button', texte: texte(ZONE, 'armee.retour') });
   surTap(retour, () => { fermerPanneau(); ouvrirPanneau(PANNEAU_DES_VILLES); }, signal);
   const rafraichir = () => contenu.replaceChildren(
     creer('p.guerre-places', { texte: texte(ZONE, 'armee.places', { n: nombreDeSoldats(), max: placesDesTroupes() }) }),
@@ -79,7 +79,7 @@ function monter(parametres, signal) {
   for (const nom of EVENEMENTS) signal.addEventListener('abort', ecouter(nom, rafraichir));
   signal.addEventListener('abort', suivreLEtatRecu(rafraichir));
   rafraichir();
-  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre', { texte: texte(ZONE, 'armee.titre') }), contenu, retour]);
+  return creer('section.guerre-panneau', {}, [creer('h2.guerre-titre.fenetre-titre', { texte: texte(ZONE, 'armee.titre') }), contenu, retour]);
 }
 
 function texteDesEngins(lot) {

@@ -8,6 +8,7 @@
 // lacs et des ponts (eauDuMonde.js), des bêtes, des nuages, la pluie, les fumées, le brouillard et la nuit
 // (vieDuMonde.js), les royaumes voisins à leur niveau avec leurs bannières, les lieux à ressource, l'état d'un lieu
 // lisible sans texte, les noms qui apparaissent en zoomant et, de loin, un jeton à la forme de chaque sorte de lieu.
+// V4-J8 : seuls les lieux du découvert sont dessinés (decouverteDuMonde.js : un disque autour du royaume, en anneaux).
 // Réglages : data/socle/rendu/equilibrage.json, clé monde.
 
 import { emettre, lireDonnees, texte } from '../noyau/noyau.js';
@@ -20,6 +21,7 @@ import { chargerLesDecors } from './decors.js';
 import { EauDuMonde, imagesDeLEau } from './eauDuMonde.js';
 import { SolDuMonde, imagesDesDecorsDuMonde } from './solDuMonde.js';
 import { VieDuMonde, decalageDuRodeur, estUnRodeur, imagesDeLaVie } from './vieDuMonde.js';
+import { DecouverteDuMonde } from './decouverteDuMonde.js';
 import { chargerLeSol, poserLeSolQuiSuit } from './sol.js';
 import { hasardFixe } from './biomes.js';
 import { imagePeinteDuBatiment, niveauDuBatiment, visuelActuel } from './batiments.js';
@@ -203,6 +205,7 @@ export class Monde extends Phaser.Scene {
     this.routes = [];
     this.jetons = this.add.graphics().setDepth(PROFONDEUR_DES_JETONS);
     this.dessines = new Map(); // `${sorte}:${id}` → { lieu, morceaux, nom, bases }
+    this.decouverte = new DecouverteDuMonde(this, { cle: (image) => cheminDeLImage(image) && cleDeLImage(cheminDeLImage(image)), taille: tailleDuLieu });
     this.dessinerLeRoyaume();
     // La caméra d'abord : le sol ne pose que les contrées qui sont dans la vue.
     const m = r.marges;
@@ -211,11 +214,12 @@ export class Monde extends Phaser.Scene {
     this.camera.centrerSur(this.centre.x, this.centre.y);
     this.poserLesLieux(this.lieux);
     this.sol = new SolDuMonde(this, { obstacles: () => this.obstacles() });
-    this.vie = new VieDuMonde(this, { routes: () => this.routes, lieux: () => this.lieuxPourLaVie() });
+    this.vie = new VieDuMonde(this, { routes: () => this.routes, lieux: () => this.lieuxPourLaVie(), decouvert: () => this.decouverte.rayonAffiche });
     const voulu = lieuAVoir ? this.dessines.get(lieuAVoir) : null;
     lieuAVoir = null;
     // Le passage ville → monde : la vue s'ouvre serrée sur le royaume et recule (un simple fondu en « Effets réduits »).
     this.camera.voyager({ ...(voulu ? this.enPx(voulu.lieu) : this.centre), zoom: r.camera.zoomDepart }, effetsReduits() ? 0 : r.camera.reculMs);
+    this.decouverte.ouvrirALArrivee({ camera: !voulu });
     this.cameras.main.fadeIn(r.camera.fonduMs);
     // Les lieux changent (un village libéré, une route qui monte) : la carte relit ses fournisseurs chaque seconde.
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.mettreAJour() });
@@ -372,8 +376,10 @@ export class Monde extends Phaser.Scene {
     return { x: lieu.x * r.largeurPx, y: lieu.y * r.hauteurPx };
   }
 
-  // Pose les lieux donnés (ceux déjà posés et inchangés restent), retire ceux qui ont disparu, retrace les chemins.
-  poserLesLieux(lieux) {
+  // Pose les lieux donnés qui sont dans le découvert (ceux déjà posés et inchangés restent), retire ceux qui ont disparu,
+  // retrace les chemins.
+  poserLesLieux(tous) {
+    const lieux = this.decouverte.filtrer(tous);
     const vus = new Set();
     const aCharger = [];
     for (const lieu of lieux) {

@@ -127,9 +127,6 @@
           "entrepot": 2
         },
         "debloque": [
-          "scierie",
-          "carriere",
-          "mine",
           "logements",
           "taverne",
           "heros"
@@ -138,38 +135,38 @@
       {
         "niveau": 4,
         "conditions": {
-          "scierie": 2,
-          "carriere": 2,
-          "logements": 2
+          "logements": 2,
+          "taverne": 2
         },
         "debloque": [
+          "scierie",
+          "carriere",
+          "mine",
           "moulin",
           "boulangerie",
-          "forgeron",
-          "pieges",
-          "armurerie",
+          "forgeron"
+        ]
+      },
+      {
+        "niveau": 5,
+        "conditions": {
+          "scierie": 2,
+          "carriere": 2,
+          "moulin": 2,
+          "remparts": 2
+        },
+        "debloque": [
+          "porte_des_expeditions",
           "camp_entrainement",
-          "porte_des_expeditions"
+          "armurerie",
+          "tour_de_guet",
+          "pieges",
+          "tours"
         ],
         "ressources": {
           "bois": 40,
           "pierre": 40
         }
-      },
-      {
-        "niveau": 5,
-        "conditions": {
-          "taverne": 2,
-          "moulin": 2,
-          "forgeron": 2,
-          "remparts": 2
-        },
-        "debloque": [
-          "marche",
-          "tours",
-          "tour_de_guet",
-          "temple"
-        ]
       },
       {
         "niveau": 6,
@@ -179,6 +176,8 @@
           "logements": 4
         },
         "debloque": [
+          "marche",
+          "temple",
           "hopital",
           "places_heros"
         ]
@@ -770,24 +769,8 @@
     ]
   },
   "renovation": {
-    "_note": "Rénovation en étapes (phase 6, document §3.10) : une ruine (niveau 0) se rénove en une étape d'un bouton après l'autre, dans l'ordre de la liste etapes (textes renovation.<id>). Chaque étape coûte sa part (cout) du coût du niveau 1 du bâtiment, chaque ressource arrondie, et dure sa part (duree) de la durée du niveau 1, en secondes de jeu arrondies. Avec 0,2 / 0,4 / 0,4, les trois étapes coûtent et durent en tout le niveau 1 d'avant : nettoyer est petit, pour commencer tout de suite. À la dernière étape, le bâtiment passe au niveau 1. Gemmes (D8, rythme rare) : batiment à chaque bâtiment sorti de ruine (bas de la fourchette 1 à 5, une vingtaine de ruines dans tout le jeu), zone à chaque quartier dont tous les bâtiments révélés sont rénovés (10, comme D8) ; une seule fois chacun.",
-    "etapes": [
-      {
-        "id": "nettoyer",
-        "cout": 0.2,
-        "duree": 0.2
-      },
-      {
-        "id": "retaper",
-        "cout": 0.4,
-        "duree": 0.4
-      },
-      {
-        "id": "ajouter",
-        "cout": 0.4,
-        "duree": 0.4
-      }
-    ],
+    "_note": "Rénovation d'une ruine (phase 6, document §3.10 ; V4-J1, décision V4-1) : une ruine (niveau 0) se retape en une seule fois, d'un bouton (texte renovation.retaper) : elle coûte le niveau 1 du bâtiment et dure sa durée, puis le bâtiment est au niveau 1. anciennesEtapes : les parts (du coût et de la durée du niveau 1) des trois étapes d'avant V4 (nettoyer, retaper, ajouter), lues seulement pour une ancienne partie qui en a payé une ou deux : son chantier en cours finit, puis « Retaper » propose le reste (1 moins les parts payées). Gemmes (D8, rythme rare) : batiment à chaque bâtiment sorti de ruine (bas de la fourchette 1 à 5, une vingtaine de ruines dans tout le jeu), zone à chaque quartier dont tous les bâtiments révélés sont rénovés (10, comme D8) ; une seule fois chacun.",
+    "anciennesEtapes": [0.2, 0.4, 0.4],
     "gemmes": {
       "batiment": 2,
       "zone": 10

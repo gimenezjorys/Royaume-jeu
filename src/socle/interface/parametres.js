@@ -78,7 +78,7 @@ export function appliquerLesPreferences() {
 }
 
 function bouton(classe, contenu, auTap, signal) {
-  const element = creer(`button.bouton.${classe}`, { type: 'button', texte: contenu });
+  const element = creer(`button.bouton.fenetre-bouton.${classe}`, { type: 'button', texte: contenu });
   surTap(element, auTap, signal);
   return element;
 }
@@ -214,7 +214,7 @@ export function contenuDesParametres({ enPartie = false, fermer = PANNEAU_DES_PA
 
 // donnees.enPartie : vrai quand la fenêtre s'ouvre depuis la partie (rejouer le tutoriel, retour à l'accueil).
 function monterLesParametres(donnees, signal) {
-  return creer('section.parametres', {}, [creer('h2', { texte: texte(ZONE, 'parametres.titre') }), ...contenuDesParametres(donnees, signal)]);
+  return creer('section.parametres', {}, [creer('h2.fenetre-titre', { texte: texte(ZONE, 'parametres.titre') }), ...contenuDesParametres(donnees, signal)]);
 }
 
 declarerPanneau(PANNEAU_DES_PARAMETRES, monterLesParametres);

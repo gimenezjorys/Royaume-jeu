@@ -57,3 +57,15 @@ export function pointDesCibles(cibles = []) {
   }
   return null;
 }
+
+// L'élément de l'interface que montre la première cible de la liste qu'on peut montrer maintenant, ou null (une cible de
+// la carte, ou rien à montrer). V4-J2 : ce bouton reste en pleine lumière quand le reste des barres passe en retrait.
+export function elementDesCibles(cibles = []) {
+  for (const cible of cibles) {
+    if (!pointDeLaCible(cible)) continue;
+    if (cible.bouton) return document.querySelector(cible.bouton);
+    if (cible.offre) return boutonDeLOffre(cible.offre);
+    return null;
+  }
+  return null;
+}
