@@ -1,0 +1,1 @@
+function n(e){try{return!e||!!e.sheet?.cssRules}catch{return!0}}export function finirLeChargement(){const e=document.getElementById("chargement");if(!e||e.hidden||e.getAttribute("data-etat")==="ancien")return;const t=document.querySelector("link[data-feuille-du-jeu]");if(!n(t)){t.addEventListener("load",finirLeChargement,{once:!0});return}e.hidden=!0}

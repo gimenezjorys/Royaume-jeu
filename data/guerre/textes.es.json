@@ -323,6 +323,8 @@
   "bonus.sagesse.texte": "Experiencia de los pisos +50 %",
   "tour.bonus.fortune.texte": "Botín de los pisos +30 %",
   "tour.titre": "La torre sin fin",
+  "tour.etiquette": "Torre sin fin · {n}",
+  "tour.etiquette.neuve": "Torre sin fin",
   "tour.monter": "Subir a la torre",
   "tour.porte": "Récord: {n} pisos. Cada piso es más duro que el anterior.",
   "tour.porte.course": "Subida en curso: piso {etage}. Récord: {n} pisos.",

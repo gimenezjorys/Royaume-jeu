@@ -36,7 +36,7 @@
 .tour-boutons .expe-attaquer { flex: 1 1 auto; }
 .tour-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .tour-carte { display: grid; align-content: start; gap: calc(3 * var(--u)); min-height: calc(96 * var(--u)); padding: var(--fenetre-marge); }
-.tour-carte-rarete { font-size: calc(11 * var(--ut)); text-transform: uppercase; opacity: 0.75; }
+.tour-carte-rarete { font-size: max(11px, calc(11 * var(--ut))); text-transform: uppercase; opacity: 0.75; }
 .tour-carte-nom { font-size: calc(15 * var(--ut)); font-weight: 900; }
 .tour-carte-texte { font-size: calc(13 * var(--ut)); }
 .tour-nouvelle { margin: 0; font-size: calc(14 * var(--ut)); font-weight: 700; }
@@ -132,7 +132,7 @@
 .combat-mene {
   position: absolute; top: calc(4 * var(--u) + var(--encoche-haut)); left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap;
   padding: calc(1 * var(--u)) calc(8 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(12 * var(--u));
-  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: calc(11 * var(--ut)); font-weight: 900; z-index: 2;
+  background: linear-gradient(#FFE08A, #F0BE4B); color: var(--encre); font-size: max(11px, calc(11 * var(--ut))); font-weight: 900; z-index: 2;
 }
 
 /* Une zone à toucher par ennemi, centrée sur lui ; la marque : un viseur rouge qui bat. */
@@ -187,7 +187,7 @@
   filter: drop-shadow(0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(20, 10, 4, 0.7)); pointer-events: none;
 }
 .combat-nom {
-  max-width: 100%; font-weight: 900; font-size: calc(11 * var(--ut)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%; font-weight: 900; font-size: max(11px, calc(11 * var(--ut))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 0 calc(3 * var(--u)) #2B1A33, 0 calc(1 * var(--u)) calc(2 * var(--u)) #2B1A33;
 }
 .combat-vie { width: 100%; height: calc(9 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(5 * var(--u)); background: #3A2414; overflow: hidden; }
@@ -218,7 +218,7 @@
 .prep-titre {
   grid-area: titre; align-self: start; justify-self: start; max-width: calc(470 * var(--u)); display: grid; gap: calc(1 * var(--u));
   padding: calc(3 * var(--u)) calc(12 * var(--u)); border: var(--fenetre-trait) solid var(--bois); border-radius: var(--fenetre-coin);
-  background: var(--clair); font-size: calc(11 * var(--ut)); font-weight: 700; line-height: 1.2;
+  background: var(--clair); font-size: max(11px, calc(11 * var(--ut))); font-weight: 700; line-height: 1.2;
 }
 .prep-titre strong { font-family: var(--titre); font-size: calc(14 * var(--ut)); }
 .prep-panneau {
@@ -232,11 +232,11 @@
 .prep-pronostic { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--or-fonce); color: var(--clair); font-size: calc(12 * var(--ut)); font-weight: 800; text-align: center; }
 .prep-pronostic[data-pronostic="sur"] { background: var(--issue-sure); }
 .prep-pronostic[data-pronostic="perdu"] { background: var(--issue-perdue); }
-.prep-avis { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--fenetre-nouveau); color: var(--clair); font-size: calc(11 * var(--ut)); font-weight: 800; }
+.prep-avis { margin: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--fenetre-nouveau); color: var(--clair); font-size: max(11px, calc(11 * var(--ut))); font-weight: 800; }
 .prep-grille { display: grid; gap: calc(4 * var(--u)); grid-template-rows: auto repeat(3, 1fr); min-height: 0; }
 .prep-equipe { grid-template-columns: auto 1fr 1fr; }
 .prep-ennemi { grid-template-columns: 1fr 1fr; }
-.prep-tete { text-align: center; font-family: var(--titre); font-size: calc(11 * var(--ut)); font-weight: 700; }
+.prep-tete { text-align: center; font-family: var(--titre); font-size: max(11px, calc(11 * var(--ut))); font-weight: 700; }
 .prep-couloir { align-self: center; font-size: calc(10 * var(--ut)); font-weight: 800; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
 .prep-case {
   min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(3 * var(--u)); padding: calc(2 * var(--u));

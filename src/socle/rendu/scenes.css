@@ -143,6 +143,9 @@
 .liberation-plus-tard { background: var(--clair); }
 /* Fenêtre « Intercepter » (src/socle/rendu/interception.js) : la même carte, avec une ligne d'aide plus discrète. */
 .liberation-carte .interception-aide { font-weight: 400; font-size: calc(14 * var(--ut)); }
+.interception-pronostic { justify-self: center; padding: calc(3 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--or-fonce); color: var(--clair); font-weight: 800; }
+.interception-pronostic[data-pronostic="sur"] { background: var(--issue-sure, #3E8E41); }
+.interception-pronostic[data-pronostic="perdu"] { background: var(--issue-perdue, #8E2F23); }
 /* Phase 8 (DEMANDE de Jorys 3) : l'équipe qui part, et le héros proposé dans un encart doré avec son bouton. Le choix de
    l'équipe (corrections de la guerre) : un portrait par membre au repos, doré quand il part, grisé quand l'équipe est pleine. */
 .liberation-equipe { display: grid; gap: calc(6 * var(--u)); justify-items: center; justify-self: stretch; }

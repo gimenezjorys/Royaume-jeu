@@ -85,7 +85,6 @@
   "brouillard.occupe": "{batiment} · occupé",
   "interception.titre": "Intercepter ce groupe",
   "interception.ennemis": "Ennemis : {liste}",
-  "interception.force": "Force du groupe : {n} sur {total}",
   "interception.equipe": "Tu envoies : {liste}",
   "interception.marche": "Vous partez du manoir à pied : le combat commence quand vous le rejoignez. S'il atteint sa cible avant, c'est trop tard.",
   "interception.aide": "Gagné : le groupe est arrêté et laisse son butin. Perdu : rien n'est perdu, le groupe reprend sa marche.",

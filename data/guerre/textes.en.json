@@ -323,6 +323,8 @@
   "bonus.sagesse.texte": "Floor experience +50%",
   "tour.bonus.fortune.texte": "Floor loot +30%",
   "tour.titre": "The endless tower",
+  "tour.etiquette": "Endless tower · {n}",
+  "tour.etiquette.neuve": "Endless tower",
   "tour.monter": "Climb the tower",
   "tour.porte": "Record: {n} floors. Each floor is harder than the last.",
   "tour.porte.course": "Climb under way: floor {etage}. Record: {n} floors.",

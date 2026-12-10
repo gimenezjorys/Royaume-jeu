@@ -16,11 +16,13 @@
       "zone": "ville",
       "quartier": "centre",
       "phase": 1,
-      "niveauMax": 10,
+      "niveauMax": 20,
       "niveauDeDepart": 1, "decalageDuRythme": 1,
       "coutDeBase": {
         "or": 40
       },
+      "croissanceDuPrix": 4,
+      "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.15 },
       "productionDeBase": {}
     },
     "logements": {
@@ -33,6 +35,7 @@
       "coutDeBase": {
         "or": 80
       },
+      "coutPlusTard": { "bois": { "niveau": 4, "base": 40 }, "pierre": { "niveau": 5, "base": 40 }, "pain": { "niveau": 6, "base": 20 } },
       "productionDeBase": {},
       "logesSelonLeNiveau": [0, 3, 6, 10, 14, 18, 22, 26, 30, 34, 38]
     },
@@ -47,6 +50,7 @@
         "or": 200,
         "bois": 20
       },
+      "coutPlusTard": { "pain": { "niveau": 4, "base": 15 }, "pierre": { "niveau": 6, "base": 40 } },
       "productionDeBase": {},
       "bonheurParNiveau": 3
     },
@@ -58,10 +62,11 @@
       "niveauMax": 10,
       "niveauDeDepart": 0, "dureeDeRenovation": 60,
       "coutDeBase": {
-        "or": 800,
+        "or": 8000,
         "pierre": 150,
         "bois": 60
       },
+      "croissanceDuPrix": 1.8,
       "productionDeBase": {},
       "bonheurParNiveau": 3,
       "defenseEnSiegeParNiveau": 5,
@@ -76,10 +81,11 @@
       "niveauMax": 10,
       "niveauDeDepart": 0, "dureeDeRenovation": 60,
       "coutDeBase": {
-        "or": 750,
+        "or": 7500,
         "bois": 100,
         "pierre": 100
       },
+      "croissanceDuPrix": 1.8,
       "productionDeBase": {},
       "bonheurParNiveau": 2,
       "soinParNiveau": 0.15,
@@ -180,7 +186,12 @@
           "temple",
           "hopital",
           "places_heros"
-        ]
+        ],
+        "ressources": {
+          "bois": 200,
+          "pierre": 150,
+          "fer": 40
+        }
       },
       {
         "niveau": 7,
@@ -190,7 +201,8 @@
         },
         "ressources": {
           "herbe_de_lune": 3,
-          "graine_doree": 2
+          "graine_doree": 2,
+          "pain": 80
         },
         "debloque": [
           "menagerie",
@@ -207,7 +219,12 @@
         "debloque": [
           "banque",
           "boss"
-        ]
+        ],
+        "ressources": {
+          "pierre": 600,
+          "fer": 200,
+          "outils": 40
+        }
       },
       {
         "niveau": 9,
@@ -220,7 +237,12 @@
         "debloque": [
           "titre"
         ],
-        "titre": "seigneur"
+        "titre": "seigneur",
+        "ressources": {
+          "bois": 1500,
+          "pain": 300,
+          "outils": 80
+        }
       },
       {
         "niveau": 10,
@@ -232,10 +254,178 @@
         },
         "debloque": [
           "gouverneurs"
-        ]
+        ],
+        "ressources": {
+          "pierre": 3000,
+          "fer": 1000,
+          "outils": 200
+        }
+      },
+      {
+        "niveau": 11,
+        "conditions": {},
+        "quartiers": {
+          "economie": 10,
+          "vie": 9,
+          "militaire": 9
+        },
+        "debloque": [],
+        "ressources": {
+          "pierre": 40000,
+          "fer": 15000,
+          "outils": 5000
+        }
+      },
+      {
+        "niveau": 12,
+        "conditions": {},
+        "quartiers": {
+          "economie": 11,
+          "vie": 10,
+          "militaire": 9
+        },
+        "debloque": [],
+        "ressources": {
+          "bois": 100000,
+          "pain": 30000,
+          "outils": 8000
+        }
+      },
+      {
+        "niveau": 13,
+        "conditions": {},
+        "quartiers": {
+          "economie": 12,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "pierre": 150000,
+          "fer": 50000,
+          "outils": 12000
+        }
+      },
+      {
+        "niveau": 14,
+        "conditions": {},
+        "quartiers": {
+          "economie": 13,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "bois": 250000,
+          "pain": 60000,
+          "outils": 16000
+        }
+      },
+      {
+        "niveau": 15,
+        "conditions": {},
+        "quartiers": {
+          "economie": 14,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [
+          "titre",
+          "places_heros"
+        ],
+        "titre": "protecteur",
+        "ressources": {
+          "pierre": 350000,
+          "fer": 100000,
+          "outils": 25000,
+          "herbe_de_lune": 6,
+          "graine_doree": 4
+        }
+      },
+      {
+        "niveau": 16,
+        "conditions": {},
+        "quartiers": {
+          "economie": 15,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "bois": 500000,
+          "pain": 120000,
+          "outils": 35000
+        }
+      },
+      {
+        "niveau": 17,
+        "conditions": {},
+        "quartiers": {
+          "economie": 16,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "pierre": 700000,
+          "fer": 180000,
+          "outils": 50000
+        }
+      },
+      {
+        "niveau": 18,
+        "conditions": {},
+        "quartiers": {
+          "economie": 17,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "bois": 900000,
+          "pain": 200000,
+          "outils": 70000
+        }
+      },
+      {
+        "niveau": 19,
+        "conditions": {},
+        "quartiers": {
+          "economie": 18,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [],
+        "ressources": {
+          "pierre": 1200000,
+          "fer": 300000,
+          "outils": 90000
+        }
+      },
+      {
+        "niveau": 20,
+        "conditions": {},
+        "quartiers": {
+          "economie": 19,
+          "vie": 10,
+          "militaire": 10
+        },
+        "debloque": [
+          "titre",
+          "places_heros"
+        ],
+        "titre": "heritier",
+        "ressources": {
+          "bois": 1500000,
+          "pierre": 1500000,
+          "fer": 400000,
+          "outils": 120000,
+          "herbe_de_lune": 10,
+          "graine_doree": 6
+        }
       }
     ],
-    "_note": "Une ligne par niveau du manoir (document §3.1) : conditions (niveau minimum des autres bâtiments), debloque, et ressources, payées en plus du coût en or de la fiche du manoir pour monter à ce niveau. Niveaux 1 à 10. quartiers (manoir 9 et 10, « tous les quartiers au niveau N ») : niveau minimum de chaque quartier, c'est-à-dire la moyenne, arrondie vers le bas, des niveaux des bâtiments du quartier que le manoir a déjà débloqués. Grille revue en phase 4 pour les attaques dès les premières nuits : remparts au manoir 3 (au manoir 2 depuis la phase 8 : la palissade, E7), pièges au 4, tours et tour de guet au 5 (qui demande aussi remparts 2), au lieu du 7 ; le 8 (remparts 6, tour de guet 3) débloque banque, temple, hôpital et le premier boss. Un id de debloque qui n'est pas un bâtiment (heros, donjons, boss) s'affiche par la clé debloque.<id> des textes. V3-PA4 (décision 15 du 8 déc. 2026) : le temple au manoir 5, l'hôpital au 6 avec plus de places de héros au travail (herosAuTravail.placesParManoir), et un titre au 9 (titre : clé titre.<id> des textes ; une partie qui a déjà temple et hôpital les garde). Phase 7 (mission Jorys 4, décidée à trois) : la taverne et le recrutement des héros arrivent au manoir 3 ; l'armurerie, le camp d'entraînement et la porte des expéditions au manoir 4 ; le manoir 6 ne débloque plus qu'un emplacement de gérant. Les conditions ne changent pas : aucune ne demande un bâtiment pas encore débloqué."
+    "_note": "Une ligne par niveau du manoir (document §3.1) : conditions (niveau minimum des autres bâtiments), debloque, et ressources, payées en plus du coût en or de la fiche du manoir pour monter à ce niveau. Niveaux 1 à 20. Lot 3, E1 (9 déc. 2026, l'or ne suffit plus) : du manoir 6 au 10, chaque niveau demande aussi du bois, de la pierre, du fer, du pain ou des outils, toujours moins que ce que garde un entrepôt du niveau d'avant (npm run courbe le contrôle) ; jusqu'au manoir 4, de l'or seul. quartiers (manoir 9 et 10, « tous les quartiers au niveau N ») : niveau minimum de chaque quartier, c'est-à-dire la moyenne, arrondie vers le bas, des niveaux des bâtiments du quartier que le manoir a déjà débloqués. Grille revue en phase 4 pour les attaques dès les premières nuits : remparts au manoir 3 (au manoir 2 depuis la phase 8 : la palissade, E7), pièges au 4, tours et tour de guet au 5 (qui demande aussi remparts 2), au lieu du 7 ; le 8 (remparts 6, tour de guet 3) débloque banque, temple, hôpital et le premier boss. Un id de debloque qui n'est pas un bâtiment (heros, donjons, boss) s'affiche par la clé debloque.<id> des textes. V3-PA4 (décision 15 du 8 déc. 2026) : le temple au manoir 5, l'hôpital au 6 avec plus de places de héros au travail (herosAuTravail.placesParManoir), et un titre au 9 (titre : clé titre.<id> des textes ; une partie qui a déjà temple et hôpital les garde). Phase 7 (mission Jorys 4, décidée à trois) : la taverne et le recrutement des héros arrivent au manoir 3 ; l'armurerie, le camp d'entraînement et la porte des expéditions au manoir 4 ; le manoir 6 ne débloque plus qu'un emplacement de gérant. Les conditions ne changent pas : aucune ne demande un bâtiment pas encore débloqué. Lot 3, E3 (décision de Jorys du 9 déc. 2026 : manoir jusqu'au niveau 20, la ville tient des semaines) : niveaux 11 à 20, chacun demande tous les quartiers à un niveau (Vie et Militaire plafonnent à 10, leurs bâtiments s'arrêtent au niveau 10 ; Économie monte jusqu'à 19, ses bâtiments vont jusqu'au 25) et de grosses ressources ; l'or suit hautsNiveaux de la fiche du manoir. Un palier visible tous les 5 niveaux : au 15 et au 20, un titre, plus de héros au travail (herosAuTravail.placesParManoir), un chantier de plus (data/socle/economie, chantiersEnMemeTemps, dit tout seul dans « Débloque ») et un meuble dans la pièce du manoir. npm run courbe : un niveau tous les 5 à 7 jours, manoir 20 vers le jour 68."
   },
   "villageois": {
     "_note": "Le manoir loge logesParLeManoir villageois ; les logements en logent logesSelonLeNiveau[niveau] de plus (fiche des logements ; V3-PA5, décision 15 : 40 places au niveau 10), et chaque village libéré villagesLiberes.placesParVillage de plus. Tant qu'il reste de la place, un villageois arrive toutes les secondesParArrivee de jeu.",
@@ -272,7 +462,9 @@
     "placesParBatiment": 1,
     "placesParManoir": {
       "0": 3,
-      "6": 6
+      "6": 6,
+      "15": 8,
+      "20": 10
     },
     "travail": 3,
     "parEtoile": 0.5
@@ -442,7 +634,7 @@
   },
   "interieurs": {
     "_note": "La pièce de la taverne (moule commun de socle/rendu). attente : la case où un villageois attend d'être servi ; tables : les cases où il s'assoit ensuite. Un villageois entre toutes les visiteurSecondes et repart au bout de patienceSecondes s'il n'est pas servi.",
-    "manoir": {"_note": "V2 FIN : la pièce du manoir (piece-manoir, en perspective : data/socle/rendu, interieur.perspective.familles.manoir). On y nettoie à la main (E2, option C) ; le tableau ouvre les gérants.", "colonnes": 7, "lignes": 8, "sol": "bois", "entree": {"colonne": 3, "ligne": 7}, "postes": [{"id": "portraits", "type": "mur_portraits", "colonne": 1, "ligne": 1}, {"id": "vitrine", "type": "vitrine_trophees", "colonne": 3, "ligne": 1}, {"id": "tableau", "type": "tableau_gerants", "colonne": 5, "ligne": 1}, {"id": "bureau", "type": "bureau_manoir", "colonne": 5, "ligne": 4}], "_notePA6": "V3-PA6 : le mur des portraits (ouvre l'équipe), la vitrine (ouvre les trophées), le bureau (le revenu du jour, une fois par jour réel : orDeBase + orParNiveau x niveau du manoir). images : ids du registre (data/socle/effets), le portrait du premier héros recruté passe avant portraits. Le mobilier suit le niveau du manoir (paliers).", "images": {"portraits": "portrait-regent", "vitrine": "etoile-de-heros", "bureau": "coffre-commun", "bureauVide": "coffre-commun-ouvert"}, "bureau": {"orDeBase": 30, "orParNiveau": 30}, "mobilier": [{"image": "meuble-magasin-plante", "forme": "plante", "case": [-0.4, 2.5], "palier": 1, "taille": 0.65}, {"image": "meuble-taverne-banc", "forme": "caisse", "case": [7.4, 2.0], "palier": 4, "taille": 0.65}, {"image": "meuble-magasin-jarres", "forme": "pots", "case": [-0.4, 5.0], "palier": 7, "taille": 0.65}, {"image": "meuble-taverne-plante", "forme": "plante", "case": [7.4, 5.0], "palier": 10, "taille": 0.65}]},
+    "manoir": {"_note": "V2 FIN : la pièce du manoir (piece-manoir, en perspective : data/socle/rendu, interieur.perspective.familles.manoir). On y nettoie à la main (E2, option C) ; le tableau ouvre les gérants.", "colonnes": 7, "lignes": 8, "sol": "bois", "entree": {"colonne": 3, "ligne": 7}, "postes": [{"id": "portraits", "type": "mur_portraits", "colonne": 1, "ligne": 1}, {"id": "vitrine", "type": "vitrine_trophees", "colonne": 3, "ligne": 1}, {"id": "tableau", "type": "tableau_gerants", "colonne": 5, "ligne": 1}, {"id": "bureau", "type": "bureau_manoir", "colonne": 5, "ligne": 4}], "_notePA6": "V3-PA6 : le mur des portraits (ouvre l'équipe), la vitrine (ouvre les trophées), le bureau (le revenu du jour, une fois par jour réel : orDeBase + orParNiveau x niveau du manoir). images : ids du registre (data/socle/effets), le portrait du premier héros recruté passe avant portraits. Le mobilier suit le niveau du manoir (paliers).", "images": {"portraits": "portrait-regent", "vitrine": "etoile-de-heros", "bureau": "coffre-commun", "bureauVide": "coffre-commun-ouvert"}, "bureau": {"orDeBase": 30, "orParNiveau": 30}, "mobilier": [{"image": "meuble-magasin-plante", "forme": "plante", "case": [-0.4, 2.5], "palier": 1, "taille": 0.65}, {"image": "meuble-taverne-banc", "forme": "caisse", "case": [7.4, 2.0], "palier": 4, "taille": 0.65}, {"image": "meuble-magasin-jarres", "forme": "pots", "case": [-0.4, 5.0], "palier": 7, "taille": 0.65}, {"image": "meuble-taverne-plante", "forme": "plante", "case": [7.4, 5.0], "palier": 10, "taille": 0.65}, {"image": "meuble-taverne-tonneaux", "forme": "tonneau", "case": [-0.4, 6.4], "palier": 15, "taille": 0.65}, {"image": "meuble-taverne-pots", "forme": "pots", "case": [7.4, 6.4], "palier": 20, "taille": 0.65}]},
     "taverne": {
       "colonnes": 7,
       "lignes": 8,

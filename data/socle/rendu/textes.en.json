@@ -83,7 +83,6 @@
   "brouillard.occupe": "{batiment} · occupied",
   "interception.titre": "Intercept this group",
   "interception.ennemis": "Enemies: {liste}",
-  "interception.force": "Group strength: {n} out of {total}",
   "interception.equipe": "You send: {liste}",
   "interception.marche": "You leave the manor on foot: the battle begins when you reach it. If it reaches its target first, it's too late.",
   "interception.aide": "Won: the group is stopped and leaves its loot. Lost: nothing is lost, the group resumes its march.",

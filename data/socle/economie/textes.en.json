@@ -1,4 +1,5 @@
 {
+  "chantiers.pris": "All your building sites are busy ({n} at a time): the next one frees up in {temps}.",
   "ressource.or": "Gold",
   "ressource.ble": "Wheat",
   "ressource.bois": "Wood",

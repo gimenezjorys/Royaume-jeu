@@ -45,6 +45,10 @@
   "sauvegarde": {
     "intervalleSecondes": 10
   },
+  "horsReseau": {
+    "_note": "horsReseau.js (T2) : au tout premier lancement, le service worker (et sa mise en cache de tout le jeu) ne s'enregistre que ce délai (millisecondes réelles) après le début de la partie, pour laisser la connexion au chargement du jeu.",
+    "attentePremierLancementMs": 20000
+  },
   "mesureDeLEcran": {
     "_note": "demarrage.js (suivreLaTailleDeLEcran) : en plus de 'resize', l'écran est remesuré après une rotation, un retour sur la page, un changement de la zone visible, et à ces délais (millisecondes réelles) après le démarrage et après chaque rotation. iPhone lancé depuis l'écran d'accueil : la première mesure peut lire une taille pas encore stable, sans 'resize' ensuite (bandes vertes de chaque côté).",
     "delaisMs": [
@@ -115,6 +119,16 @@
       "memoire": 2000,
       "seaux": [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 2700, 3600, 5400, 7200, 10800, 21600, 43200, 86400, 172800, 604800, 2592000]
     }
+  },
+  "releve": {
+    "_note": "Le relevé de santé du jeu (src/socle/noyau/releve.js, serveur/cloudflare/releve.js, page admin) : une fois par jour, à son chargement, la partie envoie son numéro (numeroOctets octets tirés au hasard, gardé sous cle.<emplacement>), son âge en jours et la langue ; puis les erreurs et gels, envoiSecondes après le premier en attente, au plus erreursParEnvoi par envoi et envoisMax envois par ouverture du jeu ; au plus erreursMax messages différents par ouverture, coupés à messageMax caractères. Coupé par « Aider à améliorer le jeu ».",
+    "cle": "releve",
+    "numeroOctets": 8,
+    "envoiSecondes": 20,
+    "erreursParEnvoi": 10,
+    "envoisMax": 3,
+    "erreursMax": 10,
+    "messageMax": 200
   },
   "parties": {
     "_note": "Plusieurs parties (phase 8, Paulin 2 ; src/socle/noyau/emplacements.js) : emplacements, le nombre de parties gardées sur ce téléphone (et en ligne, un compte : serveur/configuration.json, sauvegardes.emplacementsMax, ne doit pas être plus petit). Chaque emplacement a sa partie et ses deux copies de secours (sauvegarde.<n>, .copie1, .copie2), et l'index des emplacements (clé parties) garde le résumé de chacun et le dernier joué.",

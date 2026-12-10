@@ -18,7 +18,7 @@
   border: var(--fenetre-trait) solid var(--bois); border-radius: calc(9 * var(--u)); background: var(--fenetre-carte-fond); overflow: hidden;
 }
 .progres-plein { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or); }
-.progres-texte { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(11 * var(--ut)); font-weight: 900; line-height: 1; color: var(--encre); }
+.progres-texte { position: absolute; inset: 0; display: grid; place-items: center; font-size: max(11px, calc(11 * var(--ut))); font-weight: 900; line-height: 1; color: var(--encre); }
 
 .carte-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(6 * var(--u)); }
 .carte-quete { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--fenetre-marge); }
@@ -53,7 +53,7 @@
 .route-ici {
   position: absolute; bottom: calc(100% + 4 * var(--u)); z-index: 2; translate: -50% 0; padding: 0 calc(6 * var(--u));
   border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(8 * var(--u)); background: var(--encre); color: var(--clair);
-  font-size: calc(11 * var(--ut)); font-weight: 900; white-space: nowrap;
+  font-size: max(11px, calc(11 * var(--ut))); font-weight: 900; white-space: nowrap;
 }
 .route-etape .carte-quete { margin: 0 calc(4 * var(--u)); }
 
@@ -72,7 +72,7 @@
   text-align: center;
 }
 .calendrier-case .lot { flex-direction: column; gap: 0; }
-.calendrier-case .lot-element { font-size: calc(11 * var(--ut)); gap: calc(1 * var(--u)); }
+.calendrier-case .lot-element { font-size: max(11px, calc(11 * var(--ut))); gap: calc(1 * var(--u)); }
 .calendrier-case .lot-icone { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 .calendrier-numero { font-weight: 900; font-size: calc(13 * var(--ut)); }
 .calendrier-marque { font-size: calc(10 * var(--ut)); font-weight: 800; }
@@ -180,7 +180,7 @@
 .couronnement-scene .couronnement-image { position: absolute; top: 0; left: 50%; translate: -50% 0; width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
 .couronnement-regne { display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
 .couronnement-medaille { flex: none; width: calc(28 * var(--u)); height: calc(28 * var(--u)); object-fit: contain; }
-.lot-nom { font-size: calc(11 * var(--ut)); }
+.lot-nom { font-size: max(11px, calc(11 * var(--ut))); }
 
 /* La saison (V3, JB3 ; ongletSaison.js, fenetreDeSaison.js) : la couleur de sa faction (--saison-couleur, plus sur
    l'onglet depuis V4-J6 : le rouge d'une faction s'y lisait comme « nouveau »), sa bannière

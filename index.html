@@ -20,16 +20,427 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="assets/socle/interface/icone.svg">
 <link rel="apple-touch-icon" href="assets/socle/interface/icone-180.png">
-<link rel="stylesheet" href="src/socle/interface/interface.css">
+<!-- La feuille du jeu (T2) : annoncée ici, dans l'en-tête (les feuilles ajoutées ensuite par le code passent après elle), et
+     appliquée par src/socle/noyau/chargement.js : elle ne retient plus l'écran de chargement, qui s'affiche tout de suite. -->
+<link rel="preload" href="src/socle/interface/fenetre.css" as="style">
+<link rel="preload" href="src/socle/interface/interface.css" as="style" data-feuille-du-jeu>
+<!-- Écran de chargement (T2, 9 déc. 2026) : écrit ici pour s'afficher dès que la page arrive, avant le code et les données.
+     Ses textes sont dans la page (les données ne sont pas encore lues), en trois langues : src/socle/noyau/chargement.js
+     choisit la langue comme donnees.js. États : charge (barre), echec (Réessayer), ancien (navigateur trop ancien). -->
+<style>
+#chargement { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #1A1446; color: #F4E7C5;
+  font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; text-align: center; }
+#chargement[hidden] { display: none; }
+.chargement-boite { width: min(80vw, 420px); }
+.chargement-titre { margin: 0 0 18px; font: 700 clamp(26px, 8vh, 40px)/1.1 Cinzel, Georgia, serif; color: #FFD166; }
+.chargement-barre { height: 12px; border-radius: 6px; background: rgba(244, 231, 197, .18); overflow: hidden; }
+.chargement-plein { height: 100%; width: 4%; border-radius: 6px; background: #FFD166; transition: width .3s ease-out; }
+.chargement-texte { margin: 12px 0 0; font-size: 17px; }
+.chargement-boite span { display: none; }
+html[lang="fr"] [lang="fr"], html[lang="en"] [lang="en"], html[lang="es"] [lang="es"] { display: inline; }
+#chargement .chargement-reessayer { display: none; margin-top: 16px; min-height: 44px; padding: 8px 26px; border: 0; border-radius: 10px;
+  background: #FFD166; color: #3A2414; font: 700 18px "Alegreya Sans", system-ui, sans-serif; cursor: pointer; }
+#chargement [data-pour] { display: none; }
+#chargement[data-etat="charge"] [data-pour="charge"], #chargement[data-etat="echec"] [data-pour="echec"],
+#chargement[data-etat="ancien"] [data-pour="ancien"] { display: block; }
+#chargement[data-etat="echec"] .chargement-reessayer { display: inline-block; }
+#chargement[data-etat="ancien"] .chargement-barre, #chargement[data-etat="echec"] .chargement-barre { display: none; }
+@media (prefers-reduced-motion: reduce) { .chargement-plein { transition: none; } }
+</style>
+<meta name="chargement-fichiers" content="376">
+<link rel="preload" href="data/tycoon/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/tycoon/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/ville/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/ville/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/guerre/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/guerre/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/economie/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/economie/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/rendu/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/rendu/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/effets/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/effets/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/progression/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/progression/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/noyau/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/noyau/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/interface/equilibrage.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/interface/textes.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/progression/tutoriel.json" as="fetch" crossorigin>
+<link rel="preload" href="data/socle/progression/dialogues.fr.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/socle/rendu/personnage.svg" as="fetch" crossorigin>
+<link rel="modulepreload" href="src/guerre/apprentissage.js">
+<link rel="modulepreload" href="src/guerre/batiments.js">
+<link rel="modulepreload" href="src/guerre/blessures.js">
+<link rel="modulepreload" href="src/guerre/bonus.js">
+<link rel="modulepreload" href="src/guerre/bouclier.js">
+<link rel="modulepreload" href="src/guerre/camps.js">
+<link rel="modulepreload" href="src/guerre/capacitesEnnemies.js">
+<link rel="modulepreload" href="src/guerre/cheminDesHeros.js">
+<link rel="modulepreload" href="src/guerre/combat.js">
+<link rel="modulepreload" href="src/guerre/combatCartes.js">
+<link rel="modulepreload" href="src/guerre/combatVue.js">
+<link rel="modulepreload" href="src/guerre/commun.js">
+<link rel="modulepreload" href="src/guerre/conquete.js">
+<link rel="modulepreload" href="src/guerre/conqueteVue.js">
+<link rel="modulepreload" href="src/guerre/defenses.js">
+<link rel="modulepreload" href="src/guerre/defensesVue.js">
+<link rel="modulepreload" href="src/guerre/diplomatie.js">
+<link rel="modulepreload" href="src/guerre/donjonVue.js">
+<link rel="modulepreload" href="src/guerre/donjons.js">
+<link rel="modulepreload" href="src/guerre/etat.js">
+<link rel="modulepreload" href="src/guerre/expeditions.js">
+<link rel="modulepreload" href="src/guerre/expeditionsVue.js">
+<link rel="modulepreload" href="src/guerre/factions.js">
+<link rel="modulepreload" href="src/guerre/familles.js">
+<link rel="modulepreload" href="src/guerre/formation.js">
+<link rel="modulepreload" href="src/guerre/gemmesDeLaGuerre.js">
+<link rel="modulepreload" href="src/guerre/guerre.js">
+<link rel="modulepreload" href="src/guerre/heros.js">
+<link rel="modulepreload" href="src/guerre/images.js">
+<link rel="modulepreload" href="src/guerre/interception.js">
+<link rel="modulepreload" href="src/guerre/lieux.js">
+<link rel="modulepreload" href="src/guerre/lieuxDuMonde.js">
+<link rel="modulepreload" href="src/guerre/monde.js">
+<link rel="modulepreload" href="src/guerre/monstres.js">
+<link rel="modulepreload" href="src/guerre/nuits.js">
+<link rel="modulepreload" href="src/guerre/panneaux.js">
+<link rel="modulepreload" href="src/guerre/personnage.js">
+<link rel="modulepreload" href="src/guerre/pillageCourt.js">
+<link rel="modulepreload" href="src/guerre/potions.js">
+<link rel="modulepreload" href="src/guerre/preparation.js">
+<link rel="modulepreload" href="src/guerre/pronostic.js">
+<link rel="modulepreload" href="src/guerre/puissance.js">
+<link rel="modulepreload" href="src/guerre/revelation.js">
+<link rel="modulepreload" href="src/guerre/routes.js">
+<link rel="modulepreload" href="src/guerre/salleDArmes.js">
+<link rel="modulepreload" href="src/guerre/simulation.js">
+<link rel="modulepreload" href="src/guerre/tour.js">
+<link rel="modulepreload" href="src/guerre/tourVue.js">
+<link rel="modulepreload" href="src/guerre/troupes.js">
+<link rel="modulepreload" href="src/guerre/troupesVue.js">
+<link rel="modulepreload" href="src/guerre/vagues.js">
+<link rel="modulepreload" href="src/guerre/villes.js">
+<link rel="modulepreload" href="src/guerre/villesVue.js">
+<link rel="modulepreload" href="src/guerre/voisins.js">
+<link rel="modulepreload" href="src/guerre/zones.js">
+<link rel="modulepreload" href="src/socle/economie/accelerateurs.js">
+<link rel="modulepreload" href="src/socle/economie/accelerationVue.js">
+<link rel="modulepreload" href="src/socle/economie/album.js">
+<link rel="modulepreload" href="src/socle/economie/albumVue.js">
+<link rel="modulepreload" href="src/socle/economie/butin.js">
+<link rel="modulepreload" href="src/socle/economie/chantier.js">
+<link rel="modulepreload" href="src/socle/economie/chantiersEnMemeTemps.js">
+<link rel="modulepreload" href="src/socle/economie/coffre.js">
+<link rel="modulepreload" href="src/socle/economie/deblayage.js">
+<link rel="modulepreload" href="src/socle/economie/economie.js">
+<link rel="modulepreload" href="src/socle/economie/formules.js">
+<link rel="modulepreload" href="src/socle/economie/gemmes.js">
+<link rel="modulepreload" href="src/socle/economie/gemmesDuSiege.js">
+<link rel="modulepreload" href="src/socle/economie/gemmesVue.js">
+<link rel="modulepreload" href="src/socle/economie/gestes.js">
+<link rel="modulepreload" href="src/socle/economie/horsLigne.js">
+<link rel="modulepreload" href="src/socle/economie/inventaire.js">
+<link rel="modulepreload" href="src/socle/economie/nuitsHorsLigne.js">
+<link rel="modulepreload" href="src/socle/economie/partage.js">
+<link rel="modulepreload" href="src/socle/economie/pendantLAbsence.js">
+<link rel="modulepreload" href="src/socle/economie/ressources.js">
+<link rel="modulepreload" href="src/socle/economie/revenuDuMonde.js">
+<link rel="modulepreload" href="src/socle/economie/stock.js">
+<link rel="modulepreload" href="src/socle/effets/alerte.js">
+<link rel="modulepreload" href="src/socle/effets/auteurs.js">
+<link rel="modulepreload" href="src/socle/effets/effets.js">
+<link rel="modulepreload" href="src/socle/effets/gestes.js">
+<link rel="modulepreload" href="src/socle/effets/images.js">
+<link rel="modulepreload" href="src/socle/effets/moments.js">
+<link rel="modulepreload" href="src/socle/effets/musique.js">
+<link rel="modulepreload" href="src/socle/effets/relais.js">
+<link rel="modulepreload" href="src/socle/effets/sensations.js">
+<link rel="modulepreload" href="src/socle/effets/sons.js">
+<link rel="modulepreload" href="src/socle/interface/absence.js">
+<link rel="modulepreload" href="src/socle/interface/accueil.js">
+<link rel="modulepreload" href="src/socle/interface/accueilDuJeu.js">
+<link rel="modulepreload" href="src/socle/interface/actions.js">
+<link rel="modulepreload" href="src/socle/interface/alerte.js">
+<link rel="modulepreload" href="src/socle/interface/amelioration.js">
+<link rel="modulepreload" href="src/socle/interface/arrivee.js">
+<link rel="modulepreload" href="src/socle/interface/barres.js">
+<link rel="modulepreload" href="src/socle/interface/chantiers.js">
+<link rel="modulepreload" href="src/socle/interface/compte.js">
+<link rel="modulepreload" href="src/socle/interface/creation.js">
+<link rel="modulepreload" href="src/socle/interface/devoilement.js">
+<link rel="modulepreload" href="src/socle/interface/dialogue.js">
+<link rel="modulepreload" href="src/socle/interface/discussion.js">
+<link rel="modulepreload" href="src/socle/interface/domaines.js">
+<link rel="modulepreload" href="src/socle/interface/duree.js">
+<link rel="modulepreload" href="src/socle/interface/ecranEquipe.js">
+<link rel="modulepreload" href="src/socle/interface/elements.js">
+<link rel="modulepreload" href="src/socle/interface/equipe.js">
+<link rel="modulepreload" href="src/socle/interface/gel.js">
+<link rel="modulepreload" href="src/socle/interface/gerants.js">
+<link rel="modulepreload" href="src/socle/interface/habitants.js">
+<link rel="modulepreload" href="src/socle/interface/herosTaverne.js">
+<link rel="modulepreload" href="src/socle/interface/infos.js">
+<link rel="modulepreload" href="src/socle/interface/installation.js">
+<link rel="modulepreload" href="src/socle/interface/interface.js">
+<link rel="modulepreload" href="src/socle/interface/lieu.js">
+<link rel="modulepreload" href="src/socle/interface/manoir.js">
+<link rel="modulepreload" href="src/socle/interface/messages.js">
+<link rel="modulepreload" href="src/socle/interface/monCompte.js">
+<link rel="modulepreload" href="src/socle/interface/multijoueur.js">
+<link rel="modulepreload" href="src/socle/interface/nombres.js">
+<link rel="modulepreload" href="src/socle/interface/noms.js">
+<link rel="modulepreload" href="src/socle/interface/notifications.js">
+<link rel="modulepreload" href="src/socle/interface/panneaux.js">
+<link rel="modulepreload" href="src/socle/interface/parametres.js">
+<link rel="modulepreload" href="src/socle/interface/places.js">
+<link rel="modulepreload" href="src/socle/interface/profil.js">
+<link rel="modulepreload" href="src/socle/interface/royaumes.js">
+<link rel="modulepreload" href="src/socle/interface/sansEnregistrement.js">
+<link rel="modulepreload" href="src/socle/interface/sceneDAccueil.js">
+<link rel="modulepreload" href="src/socle/interface/tap.js">
+<link rel="modulepreload" href="src/socle/interface/triches.js">
+<link rel="modulepreload" href="src/socle/interface/village.js">
+<link rel="modulepreload" href="src/socle/interface/voisins.js">
+<link rel="modulepreload" href="src/socle/noyau/actions.js">
+<link rel="modulepreload" href="src/socle/noyau/boiteNoire.js">
+<link rel="modulepreload" href="src/socle/noyau/calendrier.js">
+<link rel="modulepreload" href="src/socle/noyau/coffre.js">
+<link rel="modulepreload" href="src/socle/noyau/commune.js">
+<link rel="modulepreload" href="src/socle/noyau/controle.js">
+<link rel="modulepreload" href="src/socle/noyau/demarrage.js">
+<link rel="modulepreload" href="src/socle/noyau/diffusion.js">
+<link rel="modulepreload" href="src/socle/noyau/donnees.js">
+<link rel="modulepreload" href="src/socle/noyau/ecranDeChargement.js">
+<link rel="modulepreload" href="src/socle/noyau/emplacements.js">
+<link rel="modulepreload" href="src/socle/noyau/entonnoir.js">
+<link rel="modulepreload" href="src/socle/noyau/entrainement.js">
+<link rel="modulepreload" href="src/socle/noyau/etat.js">
+<link rel="modulepreload" href="src/socle/noyau/evenements.js">
+<link rel="modulepreload" href="src/socle/noyau/fenetreUnique.js">
+<link rel="modulepreload" href="src/socle/noyau/formulesPures.js">
+<link rel="modulepreload" href="src/socle/noyau/guildes.js">
+<link rel="modulepreload" href="src/socle/noyau/horloge.js">
+<link rel="modulepreload" href="src/socle/noyau/horsReseau.js">
+<link rel="modulepreload" href="src/socle/noyau/joueur.js">
+<link rel="modulepreload" href="src/socle/noyau/journal.js">
+<link rel="modulepreload" href="src/socle/noyau/livre.js">
+<link rel="modulepreload" href="src/socle/noyau/livreNeuf.js">
+<link rel="modulepreload" href="src/socle/noyau/meneur.js">
+<link rel="modulepreload" href="src/socle/noyau/noyau.js">
+<link rel="modulepreload" href="src/socle/noyau/nuage.js">
+<link rel="modulepreload" href="src/socle/noyau/portail.js">
+<link rel="modulepreload" href="src/socle/noyau/preferences.js">
+<link rel="modulepreload" href="src/socle/noyau/rappels.js">
+<link rel="modulepreload" href="src/socle/noyau/releve.js">
+<link rel="modulepreload" href="src/socle/noyau/reparation.js">
+<link rel="modulepreload" href="src/socle/noyau/sauvegarde.js">
+<link rel="modulepreload" href="src/socle/noyau/serveur.js">
+<link rel="modulepreload" href="src/socle/noyau/stockage.js">
+<link rel="modulepreload" href="src/socle/noyau/voisins.js">
+<link rel="modulepreload" href="src/socle/progression/actes.js">
+<link rel="modulepreload" href="src/socle/progression/aide.js">
+<link rel="modulepreload" href="src/socle/progression/arrivee.js">
+<link rel="modulepreload" href="src/socle/progression/attente.js">
+<link rel="modulepreload" href="src/socle/progression/carnets.js">
+<link rel="modulepreload" href="src/socle/progression/cartes.js">
+<link rel="modulepreload" href="src/socle/progression/cibles.js">
+<link rel="modulepreload" href="src/socle/progression/colporteur.js">
+<link rel="modulepreload" href="src/socle/progression/conseils.js">
+<link rel="modulepreload" href="src/socle/progression/couronnement.js">
+<link rel="modulepreload" href="src/socle/progression/debut.js">
+<link rel="modulepreload" href="src/socle/progression/defisDeRoi.js">
+<link rel="modulepreload" href="src/socle/progression/devoilement.js">
+<link rel="modulepreload" href="src/socle/progression/donneesDuTutoriel.js">
+<link rel="modulepreload" href="src/socle/progression/dynastie.js">
+<link rel="modulepreload" href="src/socle/progression/echelleDuManoir.js">
+<link rel="modulepreload" href="src/socle/progression/fenetreDeSaison.js">
+<link rel="modulepreload" href="src/socle/progression/fenetres.js">
+<link rel="modulepreload" href="src/socle/progression/flamme.js">
+<link rel="modulepreload" href="src/socle/progression/messagesRetenus.js">
+<link rel="modulepreload" href="src/socle/progression/montrer.js">
+<link rel="modulepreload" href="src/socle/progression/nomDuRoyaume.js">
+<link rel="modulepreload" href="src/socle/progression/nuitDuTutoriel.js">
+<link rel="modulepreload" href="src/socle/progression/ongletDuJour.js">
+<link rel="modulepreload" href="src/socle/progression/ongletHistoire.js">
+<link rel="modulepreload" href="src/socle/progression/ongletSaison.js">
+<link rel="modulepreload" href="src/socle/progression/ongletSucces.js">
+<link rel="modulepreload" href="src/socle/progression/pages.js">
+<link rel="modulepreload" href="src/socle/progression/panneauQuetes.js">
+<link rel="modulepreload" href="src/socle/progression/placementDuGuidage.js">
+<link rel="modulepreload" href="src/socle/progression/premieresFois.js">
+<link rel="modulepreload" href="src/socle/progression/progression.js">
+<link rel="modulepreload" href="src/socle/progression/provisoire.js">
+<link rel="modulepreload" href="src/socle/progression/quetes.js">
+<link rel="modulepreload" href="src/socle/progression/quotidien.js">
+<link rel="modulepreload" href="src/socle/progression/rang.js">
+<link rel="modulepreload" href="src/socle/progression/recompenses.js">
+<link rel="modulepreload" href="src/socle/progression/renommee.js">
+<link rel="modulepreload" href="src/socle/progression/route.js">
+<link rel="modulepreload" href="src/socle/progression/saisons.js">
+<link rel="modulepreload" href="src/socle/progression/serie.js">
+<link rel="modulepreload" href="src/socle/progression/succes.js">
+<link rel="modulepreload" href="src/socle/progression/trophees.js">
+<link rel="modulepreload" href="src/socle/progression/trouvailles.js">
+<link rel="modulepreload" href="src/socle/progression/tutoriel.js">
+<link rel="modulepreload" href="src/socle/rendu/ambiance.js">
+<link rel="modulepreload" href="src/socle/rendu/ambianceDeLaVille.js">
+<link rel="modulepreload" href="src/socle/rendu/amenagement.js">
+<link rel="modulepreload" href="src/socle/rendu/attaque.js">
+<link rel="modulepreload" href="src/socle/rendu/autresJoueurs.js">
+<link rel="modulepreload" href="src/socle/rendu/batiments.js">
+<link rel="modulepreload" href="src/socle/rendu/biomes.js">
+<link rel="modulepreload" href="src/socle/rendu/bordure.js">
+<link rel="modulepreload" href="src/socle/rendu/boucle.js">
+<link rel="modulepreload" href="src/socle/rendu/brouillard.js">
+<link rel="modulepreload" href="src/socle/rendu/bulles.js">
+<link rel="modulepreload" href="src/socle/rendu/cadrage.js">
+<link rel="modulepreload" href="src/socle/rendu/cadrageDeLaPiece.js">
+<link rel="modulepreload" href="src/socle/rendu/cadres.js">
+<link rel="modulepreload" href="src/socle/rendu/camera.js">
+<link rel="modulepreload" href="src/socle/rendu/centreDuManoir.js">
+<link rel="modulepreload" href="src/socle/rendu/chemins.js">
+<link rel="modulepreload" href="src/socle/rendu/combat.js">
+<link rel="modulepreload" href="src/socle/rendu/combat/coups.js">
+<link rel="modulepreload" href="src/socle/rendu/combat/places.js">
+<link rel="modulepreload" href="src/socle/rendu/dalles.js">
+<link rel="modulepreload" href="src/socle/rendu/deblayage.js">
+<link rel="modulepreload" href="src/socle/rendu/decorInterieur.js">
+<link rel="modulepreload" href="src/socle/rendu/decors.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/alchimiste.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/boulangerie.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/carriere.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/communs.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/forgeron.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/formes.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/matieres.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/mine.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/moulin.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/peinture.js">
+<link rel="modulepreload" href="src/socle/rendu/decors/scierie.js">
+<link rel="modulepreload" href="src/socle/rendu/decouverteDuMonde.js">
+<link rel="modulepreload" href="src/socle/rendu/dehors.js">
+<link rel="modulepreload" href="src/socle/rendu/donjon.js">
+<link rel="modulepreload" href="src/socle/rendu/eauDuMonde.js">
+<link rel="modulepreload" href="src/socle/rendu/echafaudages.js">
+<link rel="modulepreload" href="src/socle/rendu/etiquettes.js">
+<link rel="modulepreload" href="src/socle/rendu/flammes.js">
+<link rel="modulepreload" href="src/socle/rendu/format.js">
+<link rel="modulepreload" href="src/socle/rendu/grille.js">
+<link rel="modulepreload" href="src/socle/rendu/habillage.js">
+<link rel="modulepreload" href="src/socle/rendu/histoire.js">
+<link rel="modulepreload" href="src/socle/rendu/iconesDesRessources.js">
+<link rel="modulepreload" href="src/socle/rendu/interception.js">
+<link rel="modulepreload" href="src/socle/rendu/interieur.js">
+<link rel="modulepreload" href="src/socle/rendu/jeu.js">
+<link rel="modulepreload" href="src/socle/rendu/joystick.js">
+<link rel="modulepreload" href="src/socle/rendu/liberation.js">
+<link rel="modulepreload" href="src/socle/rendu/lisiere.js">
+<link rel="modulepreload" href="src/socle/rendu/mobilier.js">
+<link rel="modulepreload" href="src/socle/rendu/monde.js">
+<link rel="modulepreload" href="src/socle/rendu/mouvement.js">
+<link rel="modulepreload" href="src/socle/rendu/nettoyage.js">
+<link rel="modulepreload" href="src/socle/rendu/nomsDesPostes.js">
+<link rel="modulepreload" href="src/socle/rendu/nomsDuMonde.js">
+<link rel="modulepreload" href="src/socle/rendu/palette.js">
+<link rel="modulepreload" href="src/socle/rendu/particules.js">
+<link rel="modulepreload" href="src/socle/rendu/personnage.js">
+<link rel="modulepreload" href="src/socle/rendu/perspective.js">
+<link rel="modulepreload" href="src/socle/rendu/pieces.js">
+<link rel="modulepreload" href="src/socle/rendu/pile.js">
+<link rel="modulepreload" href="src/socle/rendu/pointeurs.js">
+<link rel="modulepreload" href="src/socle/rendu/postesPeints.js">
+<link rel="modulepreload" href="src/socle/rendu/production.js">
+<link rel="modulepreload" href="src/socle/rendu/rendu.js">
+<link rel="modulepreload" href="src/socle/rendu/reperes.js">
+<link rel="modulepreload" href="src/socle/rendu/retour.js">
+<link rel="modulepreload" href="src/socle/rendu/sceneHtml.js">
+<link rel="modulepreload" href="src/socle/rendu/scenes.js">
+<link rel="modulepreload" href="src/socle/rendu/sol.js">
+<link rel="modulepreload" href="src/socle/rendu/solDuMonde.js">
+<link rel="modulepreload" href="src/socle/rendu/textes.js">
+<link rel="modulepreload" href="src/socle/rendu/toutRamasser.js">
+<link rel="modulepreload" href="src/socle/rendu/transitions.js">
+<link rel="modulepreload" href="src/socle/rendu/travailleurs.js">
+<link rel="modulepreload" href="src/socle/rendu/vie.js">
+<link rel="modulepreload" href="src/socle/rendu/vieDesBatiments.js">
+<link rel="modulepreload" href="src/socle/rendu/vieDuMonde.js">
+<link rel="modulepreload" href="src/socle/rendu/villeGardee.js">
+<link rel="modulepreload" href="src/socle/rendu/visite.js">
+<link rel="modulepreload" href="src/socle/rendu/vueVille.js">
+<link rel="modulepreload" href="src/tycoon/aLaMain.js">
+<link rel="modulepreload" href="src/tycoon/acheteurs.js">
+<link rel="modulepreload" href="src/tycoon/atelier.js">
+<link rel="modulepreload" href="src/tycoon/banque.js">
+<link rel="modulepreload" href="src/tycoon/batiments.js">
+<link rel="modulepreload" href="src/tycoon/carte.js">
+<link rel="modulepreload" href="src/tycoon/clients.js">
+<link rel="modulepreload" href="src/tycoon/commandes.js">
+<link rel="modulepreload" href="src/tycoon/engrais.js">
+<link rel="modulepreload" href="src/tycoon/etal.js">
+<link rel="modulepreload" href="src/tycoon/etalVue.js">
+<link rel="modulepreload" href="src/tycoon/etat.js">
+<link rel="modulepreload" href="src/tycoon/forge.js">
+<link rel="modulepreload" href="src/tycoon/forgeVue.js">
+<link rel="modulepreload" href="src/tycoon/gemmesDuTycoon.js">
+<link rel="modulepreload" href="src/tycoon/interieurFerme.js">
+<link rel="modulepreload" href="src/tycoon/interieurMagasin.js">
+<link rel="modulepreload" href="src/tycoon/marche.js">
+<link rel="modulepreload" href="src/tycoon/marcheVue.js">
+<link rel="modulepreload" href="src/tycoon/piste.js">
+<link rel="modulepreload" href="src/tycoon/postesAchetes.js">
+<link rel="modulepreload" href="src/tycoon/production.js">
+<link rel="modulepreload" href="src/tycoon/rangs.js">
+<link rel="modulepreload" href="src/tycoon/rayons.js">
+<link rel="modulepreload" href="src/tycoon/recettes.js">
+<link rel="modulepreload" href="src/tycoon/rythme.js">
+<link rel="modulepreload" href="src/tycoon/specialites.js">
+<link rel="modulepreload" href="src/tycoon/specialitesVue.js">
+<link rel="modulepreload" href="src/tycoon/tableau.js">
+<link rel="modulepreload" href="src/tycoon/travail.js">
+<link rel="modulepreload" href="src/tycoon/tycoon.js">
+<link rel="modulepreload" href="src/ville/aptitudes.js">
+<link rel="modulepreload" href="src/ville/batiments.js">
+<link rel="modulepreload" href="src/ville/bonheur.js">
+<link rel="modulepreload" href="src/ville/coffres.js">
+<link rel="modulepreload" href="src/ville/decorations.js">
+<link rel="modulepreload" href="src/ville/demandes.js">
+<link rel="modulepreload" href="src/ville/domaines.js">
+<link rel="modulepreload" href="src/ville/gemmesDeLaVille.js">
+<link rel="modulepreload" href="src/ville/gerants.js">
+<link rel="modulepreload" href="src/ville/gouverneurs.js">
+<link rel="modulepreload" href="src/ville/herosALaTaverne.js">
+<link rel="modulepreload" href="src/ville/herosAuTravail.js">
+<link rel="modulepreload" href="src/ville/hopital.js">
+<link rel="modulepreload" href="src/ville/manoir.js">
+<link rel="modulepreload" href="src/ville/personnes.js">
+<link rel="modulepreload" href="src/ville/places.js">
+<link rel="modulepreload" href="src/ville/renovation.js">
+<link rel="modulepreload" href="src/ville/taverne.js">
+<link rel="modulepreload" href="src/ville/temple.js">
+<link rel="modulepreload" href="src/ville/village.js">
+<link rel="modulepreload" href="src/ville/villageois.js">
+<link rel="modulepreload" href="src/ville/ville.js">
 </head>
 <body>
+<div id="chargement" data-etat="charge" role="status" aria-live="polite">
+  <div class="chargement-boite">
+    <p class="chargement-titre"><span lang="fr">Jeu du Royaume</span><span lang="en">Kingdom Game</span><span lang="es">Juego del Reino</span></p>
+    <div class="chargement-barre"><div class="chargement-plein"></div></div>
+    <p class="chargement-texte" data-pour="charge"><span lang="fr">Chargement…</span><span lang="en">Loading…</span><span lang="es">Cargando…</span></p>
+    <p class="chargement-texte" data-pour="echec"><span lang="fr">Le chargement a échoué. Vérifie ta connexion, puis réessaie.</span><span lang="en">Loading failed. Check your connection, then try again.</span><span lang="es">La carga ha fallado. Revisa tu conexión y vuelve a intentarlo.</span></p>
+    <p class="chargement-texte" data-pour="ancien"><span lang="fr">Ton navigateur est trop ancien pour ce jeu. Mets-le à jour (Safari sur iOS 16.2, Chrome 111, Firefox 113 ou plus récent).</span><span lang="en">Your browser is too old for this game. Please update it (Safari on iOS 16.2, Chrome 111, Firefox 113 or newer).</span><span lang="es">Tu navegador es demasiado antiguo para este juego. Actualízalo (Safari en iOS 16.2, Chrome 111, Firefox 113 o más reciente).</span></p>
+    <button type="button" class="chargement-reessayer"><span lang="fr">Réessayer</span><span lang="en">Try again</span><span lang="es">Reintentar</span></button>
+  </div>
+</div>
+<script src="src/socle/noyau/chargement.js"></script>
 <!-- #ecran garde le format du jeu (data/socle/rendu, clé ecran). Dedans : le canevas Phaser, et les menus HTML par-dessus. -->
 <div id="ecran">
   <div id="jeu"></div>
   <div id="interface"></div>
 </div>
-<!-- Phaser vient de package.json (npm install). Il est chargé avant les modules, sous le nom global Phaser. -->
-<script src="bibliotheques/phaser.min.js"></script>
+<!-- Phaser vient de package.json (npm install). Il est lu avant les modules (defer garde l'ordre), sous le nom global Phaser. -->
+<script defer src="bibliotheques/phaser.min.js"></script>
 <script type="module" src="src/socle/noyau/demarrage.js"></script>
 </body>
 </html>

@@ -688,6 +688,8 @@
   "musique": {
     "_note": "Motifs de notes en texte : « note:temps », séparés par des espaces ; « - » est un silence. Un thème joue ses voix en boucle au tempo donné (temps par minute). tenue : part du temps pendant laquelle la note sonne. fichier : musique enregistrée jouée en boucle à la place des voix dès qu'elle est chargée (les voix restent le secours) ; ambiance : fond sonore joué en boucle avec le thème ; gainDuFichier et gainDeLAmbiance : leur volume dans le thème. margeDeBoucleSecondes : ce qu'on retire aux deux bouts d'une boucle. Sources et licences : assets/CREDITS.md.",
     "anticipationSecondes": 0.3,
+    "enregistrementsApresMs": 20000,
+    "_noteEnregistrements": "enregistrementsApresMs (T2) : la musique et l'ambiance enregistrées (près de 1 Mo) ne se téléchargent qu'à ce moment après l'ouverture de la page (millisecondes réelles) ; avant, les voix synthétisées jouent : la connexion va d'abord au chargement du jeu.",
     "intervalleMs": 100,
     "fonduSecondes": 1.5,
     "themes": {

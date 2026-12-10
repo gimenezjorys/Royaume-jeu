@@ -8,9 +8,16 @@
     "_noteAuPoste": "V4-J4 : se tenir à un poste de la pièce, c'est y travailler ; le bonus tient encore secondesAuPoste après le dernier pas (le rythme revient à l'arrêt).",
     "secondesAuPoste": 3
   },
+  "aLaMain": {
+    "_note": "La boucle à la main des pièces (9 déc. 2026, src/tycoon/aLaMain.js) : chaque poste qui produit fait une pile à la main, au rythme du bâtiment, jusqu'à pileMinutes de sa production (au moins pileMin articles ; la lueur au sol l'annonce à partir de lueurPart de cette place ; rien ne s'empile quand la matière manque, et son icône s'affiche sur le poste) ; portée au comptoir, elle est vendue aux villageois au prix du magasin fois partDuPrix (0,6 : à peu près la valeur sans la prime du magasin, pour que jouer dans une pièce double son revenu comme l'ancien bonus, sans dépasser la courbe des prix). Elle remplace le bonus « reste immobile : +100 % » (travailALaMain ne joue plus dans les pièces). acheteurs (acheteurs.js) : le premier entre après premierSecondes, puis un toutes les intervalleSecondes, fileMax à la fois ; chacun prend panierMinutes de la production de la pièce (au moins 1) après achatSecondes au comptoir, et repart après patienceSecondes s'il n'y a rien. Tant qu'on est dans la pièce d'un atelier, ses matières viennent du stock toutes les alimenterSecondes. Points de départ, à régler aux tests.",
+    "pileMinutes": 2, "pileMin": 3, "lueurPart": 0.25, "partDuPrix": 0.6, "alimenterSecondes": 1,
+    "acheteurs": { "premierSecondes": 0.5, "intervalleSecondes": 1.2, "fileMax": 3, "patienceSecondes": 12, "achatSecondes": 1.4, "panierMinutes": 0.12 }
+  },
   "clientsDuMagasin": {
     "_note": "Dans le magasin, un client entre à intervalle régulier et attend au comptoir : patience en secondes de jeu, panier en articles. primeDeService : un client servi à la main paie plus que la vente seule. V3-R3 : il demande un produit parmi les rayons ouverts (fiche magasin, clé rayons) ; partEnRayon : la part des clients qui choisissent parmi ce qui est en rayon ; sans son produit en rayon ni dans les mains du joueur, il ne reste que patienceSansProduit secondes. parNiveau : son panier et ce qu'il paie montent avec le niveau du magasin (× (1 + n × (niveau − 1))), le panier jusqu'à panierMax (ce que portent les mains).",
     "intervalleSecondes": 5,
+    "_noteBoucle": "9 déc. 2026 (boucle à la main) : le client va à l'étagère de son produit, se sert, paie au comptoir ; premierSecondes avant le premier, clientsMax à la fois (hors rush), gesteSecondes pour se servir et pour payer.",
+    "premierSecondes": 1, "clientsMax": 3, "gesteSecondes": 0.6,
     "primeDeService": 1.5,
     "partEnRayon": 0.8,
     "patienceSansProduit": 6,
@@ -28,103 +35,196 @@
     "gourmand": { "patience": 24, "panier": 3, "pourboire": 0.1, "paie": 1, "part": 0.1, "desLeJour": 2 },
     "riche": { "patience": 14, "panier": 2, "pourboire": 0.1, "paie": 3, "part": 0.05, "desLeJour": 2, "prendLePlusCher": true }
   },
+  "cases": {
+    "_note": "Le prix d'une case à acheter dans une pièce (lot 3, E5) : partDuPrixDuNiveau fois l'or du niveau qui suit celui qui ouvre la case (niveau + 1, la courbe de E1), arrondi à chiffres chiffres significatifs, au moins prixMin. Une entrée de aAcheter qui écrit son prix le garde.",
+    "partDuPrixDuNiveau": 0.5, "chiffres": 2, "prixMin": 25
+  },
   "interieurs": {
-    "_note": "La pièce de chaque bâtiment où l'on entre (moule commun de socle/rendu) : taille en cases, sol, porte, postes. V1 (mission Romain R2, cases à prix) : aAcheter, les postes qui s'achètent sur leur dalle (sa case est celle du poste) : prix en or, niveau du bâtiment qui ouvre la dalle. attente : la case où le client attend. Phase 8 (mission Romain 2, P14) : pièces plus petites, postes qui s'enchaînent à deux pas (un champ ou deux à côté du grenier, la réserve et les étagères autour d'une même case), pour aller d'un poste au suivant en moins de 2 s. famille : le décor de la pièce (data/socle/rendu, clé interieur.decors).",
+    "_note": "La pièce de chaque bâtiment où l'on entre (moule commun de socle/rendu) : taille en cases, sol, porte, postes. V1 (mission Romain R2, cases à prix) : aAcheter, les postes qui s'achètent sur leur dalle (sa case est celle du poste) : niveau du bâtiment qui ouvre la dalle, prix en or (sans prix : la règle de la clé cases, lot 3 E5). attente : la case où le client attend. Phase 8 (mission Romain 2, P14) : pièces plus petites, postes qui s'enchaînent à deux pas (un champ ou deux à côté du grenier, la réserve et les étagères autour d'une même case), pour aller d'un poste au suivant en moins de 2 s. famille : le décor de la pièce (data/socle/rendu, clé interieur.decors).",
     "ferme": {
       "colonnes": 7, "lignes": 6, "sol": "terre", "famille": "ferme", "entree": { "colonne": 3, "ligne": 5 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
       "postes": [
         { "id": "champ1", "type": "champ", "colonne": 1, "ligne": 1 },
         { "id": "champ2", "type": "champ", "colonne": 3, "ligne": 1 },
         { "id": "champ3", "type": "champ", "colonne": 5, "ligne": 1 },
         { "id": "champ4", "type": "champ", "colonne": 1, "ligne": 3 },
         { "id": "champ5", "type": "champ", "colonne": 5, "ligne": 3 },
-        { "id": "grenier", "type": "grenier", "colonne": 3, "ligne": 3 }
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "champ6", "type": "champ", "colonne": 1, "ligne": 5 },
+        { "id": "champ7", "type": "champ", "colonne": 5, "ligne": 5 }
       ],
       "aAcheter": [
-        { "poste": "champ4", "prix": 30, "niveau": 1 },
-        { "poste": "champ5", "prix": 60, "niveau": 2 }
+        { "poste": "champ4", "niveau": 1 },
+        { "poste": "champ5", "niveau": 2 },
+        { "poste": "champ6", "niveau": 6 },
+        { "poste": "champ7", "niveau": 12 }
       ],
       "mobilier": [
         { "image": "meuble-ferme-etabli", "forme": "caisse", "case": [-0.45, 2.6], "palier": 4, "taille": 0.65 },
         { "image": "meuble-ferme-sacs", "forme": "sac", "case": [7.45, 3.6], "palier": 4, "taille": 0.65 },
         { "image": "meuble-ferme-tonneau", "forme": "tonneau", "case": [-0.45, 4.6], "palier": 7, "taille": 0.65 },
         { "image": "meuble-ferme-foin", "forme": "foin", "case": [7.45, 1.4], "palier": 10, "taille": 0.8 }
-      ],
-      "travailleurs": [
-        { "image": "client-villageois", "parcours": ["champ1", "grenier"], "niveau": 1, "icone": "icone-ble", "bulles": ["interieur.ferme.valet.1", "interieur.ferme.valet.2", "interieur.ferme.valet.3"] },
-        { "image": "client-villageois", "parcours": ["champ3", "grenier"], "niveau": 4, "icone": "icone-ble", "bulles": ["interieur.ferme.valet.1", "interieur.ferme.valet.2", "interieur.ferme.valet.3"] }
       ]
     },
     "magasin": {
       "colonnes": 7, "lignes": 6, "sol": "bois", "famille": "magasin", "entree": { "colonne": 3, "ligne": 5 }, "attente": { "colonne": 5, "ligne": 4 },
       "postes": [
-        { "id": "reserve", "type": "reserve", "colonne": 1, "ligne": 2 },
+        { "id": "reserve", "type": "reserve", "colonne": 0, "ligne": 3 },
         { "id": "etagere1", "type": "etagere", "colonne": 3, "ligne": 2 },
         { "id": "etagere2", "type": "etagere", "colonne": 2, "ligne": 1 },
         { "id": "rayon_farine", "type": "rayon_farine", "colonne": 4, "ligne": 1 },
         { "id": "rayon_pain", "type": "rayon_pain", "colonne": 5, "ligne": 1 },
         { "id": "rayon_outils", "type": "rayon_outils", "colonne": 1, "ligne": 4 },
         { "id": "rayon_potions", "type": "rayon_potions", "colonne": 6, "ligne": 1 },
-        { "id": "comptoir", "type": "comptoir", "colonne": 5, "ligne": 3 }
+        { "id": "comptoir", "type": "comptoir", "colonne": 5, "ligne": 3 },
+        { "id": "etagere3", "type": "etagere", "colonne": 1, "ligne": 0 },
+        { "id": "etagere4", "type": "etagere", "colonne": 6, "ligne": 3 }
       ],
       "aAcheter": [
-        { "poste": "etagere2", "prix": 25, "niveau": 1 },
-        { "poste": "rayon_farine", "prix": 150, "niveau": 2 },
-        { "poste": "rayon_pain", "prix": 400, "niveau": 3 },
-        { "poste": "rayon_outils", "prix": 900, "niveau": 4 },
-        { "poste": "rayon_potions", "prix": 2000, "niveau": 5 }
+        { "poste": "etagere2", "niveau": 1 },
+        { "poste": "rayon_farine", "niveau": 2 },
+        { "poste": "rayon_pain", "niveau": 3 },
+        { "poste": "rayon_outils", "niveau": 4 },
+        { "poste": "rayon_potions", "niveau": 5 },
+        { "poste": "etagere3", "niveau": 9 },
+        { "poste": "etagere4", "niveau": 15 }
       ],
       "mobilier": [
         { "image": "meuble-magasin-jarres", "forme": "pots", "case": [0.6, -0.35], "palier": 4, "taille": 0.65 },
         { "image": "meuble-magasin-plante", "forme": "plante", "case": [7.4, 1.5], "palier": 4, "taille": 0.65 },
         { "image": "meuble-magasin-tonneau", "forme": "tonneau", "case": [-0.4, 4.4], "palier": 7, "taille": 0.65 },
         { "image": "meuble-magasin-caisse", "forme": "caisse", "case": [7.4, 4.2], "palier": 10, "taille": 0.65 }
+      ]
+    },
+    "scierie": {
+      "modele": "production", "sans": ["entree"], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
+      "postes": [
+        { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 1 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier5", "type": "production_atelier", "colonne": 5, "ligne": 3 }
       ],
-      "travailleurs": [
-        { "image": "client-villageois", "parcours": ["reserve", "etagere1"], "niveau": 1, "icone": "icone-ble", "bulles": ["interieur.magasin.commis.1", "interieur.magasin.commis.2", "interieur.magasin.commis.3"] },
-        { "image": "client-villageois", "parcours": ["reserve", "comptoir"], "niveau": 4, "icone": "icone-ble", "bulles": ["interieur.magasin.commis.1", "interieur.magasin.commis.2", "interieur.magasin.commis.3"] }
+      "aAcheter": [
+        { "poste": "atelier2", "niveau": 1 },
+        { "poste": "atelier3", "niveau": 2 },
+        { "poste": "atelier4", "niveau": 6 },
+        { "poste": "atelier5", "niveau": 12 }
+      ]
+    },
+    "carriere": {
+      "modele": "production", "sans": ["entree"], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
+      "postes": [
+        { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 1 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier5", "type": "production_atelier", "colonne": 5, "ligne": 3 }
+      ],
+      "aAcheter": [
+        { "poste": "atelier2", "niveau": 1 },
+        { "poste": "atelier3", "niveau": 2 },
+        { "poste": "atelier4", "niveau": 6 },
+        { "poste": "atelier5", "niveau": 12 }
+      ]
+    },
+    "mine": {
+      "modele": "production", "sans": ["entree"], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
+      "postes": [
+        { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 1 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier5", "type": "production_atelier", "colonne": 5, "ligne": 3 }
+      ],
+      "aAcheter": [
+        { "poste": "atelier2", "niveau": 1 },
+        { "poste": "atelier3", "niveau": 2 },
+        { "poste": "atelier4", "niveau": 6 },
+        { "poste": "atelier5", "niveau": 12 }
       ]
     },
     "moulin": {
       "modele": "production", "sans": [], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
       "postes": [
-        { "id": "apport", "type": "production_apport", "colonne": 1, "ligne": 2 },
+        { "id": "apport", "type": "production_atelier", "colonne": 1, "ligne": 1 },
         { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
-        { "id": "sortie", "type": "production_sortie", "colonne": 5, "ligne": 2 },
-        { "id": "apport2", "type": "production_apport", "colonne": 1, "ligne": 4 },
-        { "id": "atelier2", "type": "production_atelier", "colonne": 3, "ligne": 3 }
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "apport2", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 3 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 5 }
       ],
       "aAcheter": [
-        { "poste": "apport2", "prix": 40, "niveau": 1 },
-        { "poste": "atelier2", "prix": 80, "niveau": 2 }
+        { "poste": "apport2", "niveau": 1 },
+        { "poste": "atelier2", "niveau": 2 },
+        { "poste": "atelier3", "niveau": 6 },
+        { "poste": "atelier4", "niveau": 12 }
       ]
     },
     "boulangerie": {
       "modele": "production", "sans": [], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
       "postes": [
-        { "id": "apport", "type": "production_apport", "colonne": 1, "ligne": 2 },
+        { "id": "apport", "type": "production_atelier", "colonne": 1, "ligne": 1 },
         { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
-        { "id": "sortie", "type": "production_sortie", "colonne": 5, "ligne": 2 },
-        { "id": "apport2", "type": "production_apport", "colonne": 1, "ligne": 4 },
-        { "id": "atelier2", "type": "production_atelier", "colonne": 3, "ligne": 3 }
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "apport2", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 3 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 5 }
       ],
       "aAcheter": [
-        { "poste": "apport2", "prix": 70, "niveau": 1 },
-        { "poste": "atelier2", "prix": 140, "niveau": 2 }
+        { "poste": "apport2", "niveau": 1 },
+        { "poste": "atelier2", "niveau": 2 },
+        { "poste": "atelier3", "niveau": 6 },
+        { "poste": "atelier4", "niveau": 12 }
+      ]
+    },
+    "alchimiste": {
+      "modele": "production", "sans": [], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
+      "postes": [
+        { "id": "apport", "type": "production_atelier", "colonne": 1, "ligne": 1 },
+        { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "apport2", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 3 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 5 }
+      ],
+      "aAcheter": [
+        { "poste": "apport2", "niveau": 1 },
+        { "poste": "atelier2", "niveau": 2 },
+        { "poste": "atelier3", "niveau": 6 },
+        { "poste": "atelier4", "niveau": 12 }
       ]
     },
     "forgeron": {
       "modele": "production", "sans": [], "colonnes": 7, "lignes": 7, "sol": "bois", "entree": { "colonne": 3, "ligne": 6 },
+      "file": [{ "colonne": 3, "ligne": 4 }, { "colonne": 2, "ligne": 4 }, { "colonne": 4, "ligne": 4 }],
       "postes": [
-        { "id": "apport", "type": "production_apport", "colonne": 1, "ligne": 2 },
+        { "id": "apport", "type": "production_atelier", "colonne": 1, "ligne": 1 },
         { "id": "atelier", "type": "production_atelier", "colonne": 3, "ligne": 1 },
-        { "id": "sortie", "type": "production_sortie", "colonne": 5, "ligne": 2 },
-        { "id": "apport2", "type": "production_apport", "colonne": 1, "ligne": 4 },
-        { "id": "atelier2", "type": "production_atelier", "colonne": 3, "ligne": 3 }
+        { "id": "comptoir", "type": "comptoir", "colonne": 3, "ligne": 3 },
+        { "id": "apport2", "type": "production_atelier", "colonne": 5, "ligne": 1 },
+        { "id": "atelier2", "type": "production_atelier", "colonne": 1, "ligne": 3 },
+        { "id": "atelier3", "type": "production_atelier", "colonne": 5, "ligne": 3 },
+        { "id": "atelier4", "type": "production_atelier", "colonne": 1, "ligne": 5 }
       ],
       "aAcheter": [
-        { "poste": "apport2", "prix": 100, "niveau": 1 },
-        { "poste": "atelier2", "prix": 200, "niveau": 2 }
+        { "poste": "apport2", "niveau": 1 },
+        { "poste": "atelier2", "niveau": 2 },
+        { "poste": "atelier3", "niveau": 6 },
+        { "poste": "atelier4", "niveau": 12 }
       ]
     }
   },
@@ -134,7 +234,7 @@
       "paliers": "vrai : la production (et ce qu'il consomme, garde et met en vente) double aux niveaux 10 et 25 (data/socle/economie, clé paliers)",
       "hautsNiveaux": "au-delà de apresNiveau, chaque niveau coûte croissance fois le précédent (au lieu de croissanceDuCout) : V3-R6, niveaux 11 à 25",
       "niveauDeDepart": "niveau dans une partie neuve (0 = en ruine)",
-      "coutDeBase": "coût pour atteindre le niveau 1, multiplié à chaque niveau",
+      "coutDeBase": "coût pour atteindre le niveau 1, multiplié à chaque niveau", "croissanceDuPrix": "par combien l'or de son coût est multiplié à chaque niveau au-delà des premiers, à la place du réglage commun (data/socle/economie, formules.prixRaides) : 3 pour ce qui rapporte (ferme, magasin, scierie, carrière, mine) ; 1,8 pour un bâtiment débloqué au manoir 5 ou plus tard, dont le coût de base est plus haut (se retaper coûte déjà une dizaine de minutes de revenu)", "coutPlusTard": "ce que le coût demande en plus à partir d'un niveau : { idRessource: { niveau, base } }, base à ce niveau-là, puis la hausse ordinaire (lot 3, E1)",
       "productionDeBase": "par minute, au niveau 1",
       "consommationDeBase": "ce que le bâtiment prend dans son rayon pour produire, par minute, au niveau 1",
       "reserveDeBase": "le plus qu'il garde de sa production en attendant qu'on la récolte, au niveau 1",
@@ -151,19 +251,19 @@
       "commandes": "vrai : le tableau des commandes s'ouvre aussi depuis ce bâtiment (son bouton Commandes, sur la ville)"
     },
     "ferme": {
-      "id": "ferme", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "ferme", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 1,
       "engrais": true,
-      "coutDeBase": { "or": 15 },
+      "coutDeBase": { "or": 15 }, "croissanceDuPrix": 3, "coutPlusTard": { "bois": { "niveau": 5, "base": 60 }, "outils": { "niveau": 7, "base": 8 } },
       "productionDeBase": { "ble": 20 },
       "bonusParPosteAchete": 0.15,
       "reserveDeBase": { "ble": 40 },
       "reserveDeDepart": { "ble": 12 }
     },
     "magasin": {
-      "id": "magasin", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "magasin", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 1, "bonusParPosteAchete": 0.15,
-      "coutDeBase": { "or": 20 },
+      "coutDeBase": { "or": 20 }, "croissanceDuPrix": 3, "coutPlusTard": { "bois": { "niveau": 5, "base": 60 }, "pierre": { "niveau": 6, "base": 60 } },
       "consommationDeBase": { "ble": 20 },
       "productionDeBase": { "or": 40 },
       "rayonDeBase": { "ble": 100 },
@@ -184,62 +284,62 @@
       "commandes": true
     },
     "entrepot": {
-      "id": "entrepot", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "entrepot", "zone": "tycoon", "quartier": "economie", "phase": 1, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 8,
-      "coutDeBase": { "or": 40 },
+      "coutDeBase": { "or": 40 }, "coutPlusTard": { "bois": { "niveau": 5, "base": 60 }, "pierre": { "niveau": 6, "base": 60 } },
       "productionDeBase": {},
       "stockage": { "base": 150, "croissance": 1.7 }
     },
     "scierie": {
-      "id": "scierie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "scierie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 10,
-      "interieur": "production",
-      "coutDeBase": { "or": 60 },
+      "interieur": "production", "bonusParPosteAchete": 0.15,
+      "coutDeBase": { "or": 60 }, "croissanceDuPrix": 3, "coutPlusTard": { "pierre": { "niveau": 4, "base": 30 }, "outils": { "niveau": 7, "base": 6 } },
       "productionDeBase": { "bois": 8 },
       "reserveDeBase": { "bois": 40 }
     },
     "carriere": {
-      "id": "carriere", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "carriere", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 10,
-      "interieur": "production",
-      "coutDeBase": { "or": 70, "bois": 20 },
+      "interieur": "production", "bonusParPosteAchete": 0.15,
+      "coutDeBase": { "or": 70, "bois": 20 }, "croissanceDuPrix": 3, "coutPlusTard": { "outils": { "niveau": 7, "base": 6 } },
       "productionDeBase": { "pierre": 6 },
       "reserveDeBase": { "pierre": 30 }
     },
     "mine": {
-      "id": "mine", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "mine", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 12,
-      "interieur": "production",
-      "coutDeBase": { "or": 140, "bois": 30, "pierre": 20 },
+      "interieur": "production", "bonusParPosteAchete": 0.15,
+      "coutDeBase": { "or": 140, "bois": 30, "pierre": 20 }, "croissanceDuPrix": 3, "coutPlusTard": { "outils": { "niveau": 7, "base": 6 } },
       "productionDeBase": { "fer": 4 },
       "reserveDeBase": { "fer": 20 }
     },
     "moulin": {
-      "id": "moulin", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "moulin", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production", "bonusParPosteAchete": 0.15,
-      "coutDeBase": { "or": 150, "bois": 30, "pierre": 20 },
+      "coutDeBase": { "or": 150, "bois": 30, "pierre": 20 }, "coutPlusTard": { "fer": { "niveau": 5, "base": 15 } },
       "consommationDeBase": { "ble": 10 },
       "productionDeBase": { "farine": 5 },
       "rayonDeBase": { "ble": 30 },
       "reserveDeBase": { "farine": 30 }
     },
     "boulangerie": {
-      "id": "boulangerie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "boulangerie", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production", "bonusParPosteAchete": 0.15,
-      "coutDeBase": { "or": 200, "bois": 40, "pierre": 30 },
+      "coutDeBase": { "or": 200, "bois": 40, "pierre": 30 }, "coutPlusTard": { "fer": { "niveau": 5, "base": 15 } },
       "consommationDeBase": { "farine": 6 },
       "productionDeBase": { "pain": 4 },
       "rayonDeBase": { "farine": 20 },
       "reserveDeBase": { "pain": 20 }
     },
     "forgeron": {
-      "id": "forgeron", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "forgeron", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 20,
       "interieur": "production", "bonusParPosteAchete": 0.15,
       "forge": true,
-      "coutDeBase": { "or": 250, "pierre": 40, "fer": 10 },
+      "coutDeBase": { "or": 250, "pierre": 40, "fer": 10 }, "coutPlusTard": { "bois": { "niveau": 4, "base": 40 } },
       "consommationDeBase": { "fer": 3, "bois": 3 },
       "productionDeBase": { "outils": 1 },
       "rayonDeBase": { "fer": 9, "bois": 9 },
@@ -253,18 +353,18 @@
     },
     "banque": {
       "_note": "Banque (phase 4) : son coffre met à l'abri du pillage base × croissance^(niveau - 1) de chaque ressource, multiplié par facteurs pour celles qui y sont citées. croissanceDuCout 1,45 (V2 T1, au lieu de 1,6) : à 1,6, la pierre de chaque niveau dépassait la place de l'entrepôt du même niveau, et le niveau 10 (10 308 pierre) celle de l'entrepôt 10 (5 767).",
-      "id": "banque", "zone": "tycoon", "quartier": "economie", "phase": 4, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "banque", "zone": "tycoon", "quartier": "economie", "phase": 4, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 60,
-      "coutDeBase": { "or": 900, "bois": 100, "pierre": 150, "fer": 60 },
+      "coutDeBase": { "or": 9000, "bois": 100, "pierre": 150, "fer": 60 }, "croissanceDuPrix": 1.8,
       "croissanceDuCout": 1.45,
       "productionDeBase": {},
       "coffre": { "base": 80, "croissance": 1.5, "facteurs": { "or": 5 } }
     },
     "alchimiste": {
-      "id": "alchimiste", "zone": "tycoon", "quartier": "militaire", "phase": 3, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "alchimiste", "zone": "tycoon", "quartier": "militaire", "phase": 3, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 45,
-      "interieur": "production",
-      "coutDeBase": { "or": 600, "bois": 80, "pierre": 80 },
+      "interieur": "production", "bonusParPosteAchete": 0.15,
+      "coutDeBase": { "or": 6000, "bois": 80, "pierre": 80 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "pain": { "niveau": 4, "base": 20 } },
       "consommationDeBase": { "ble": 6 },
       "productionDeBase": { "engrais": 0.5 },
       "rayonDeBase": { "ble": 18 },
@@ -277,10 +377,10 @@
       ]
     },
     "marche": {
-      "id": "marche", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.3 },
+      "id": "marche", "zone": "tycoon", "quartier": "economie", "phase": 2, "niveauMax": 25, "paliers": true, "hautsNiveaux": { "apresNiveau": 10, "croissance": 1.12 },
       "niveauDeDepart": 0, "dureeDeRenovation": 30,
       "marche": true,
-      "coutDeBase": { "or": 300, "bois": 60, "pierre": 60 },
+      "coutDeBase": { "or": 3000, "bois": 60, "pierre": 60 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "outils": { "niveau": 5, "base": 6 } },
       "productionDeBase": {}
     }
   },

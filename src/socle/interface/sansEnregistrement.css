@@ -1,0 +1,10 @@
+/* Bandeau « Ta partie ne sera pas enregistrée ici » (sansEnregistrement.js, T2) : en haut, au milieu, couche 38. */
+#interface > .sans-enregistrement {
+  position: absolute; top: calc(6 * var(--u) + var(--encoche-haut)); left: 50%; transform: translateX(-50%); z-index: 38;
+  display: flex; align-items: center; gap: calc(10 * var(--u)); width: max-content; max-width: 70%;
+  padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(12 * var(--u));
+  background: #A8232C; color: #FFF6DC; font-size: calc(13 * var(--ut)); line-height: 1.25; pointer-events: auto;
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, .3);
+}
+#interface > .sans-enregistrement[hidden] { display: none; }
+#interface > .sans-enregistrement .bouton { flex: none; min-height: calc(36 * var(--u)); font-size: calc(13 * var(--ut)); }

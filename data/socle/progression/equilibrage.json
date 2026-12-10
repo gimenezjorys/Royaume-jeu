@@ -8,8 +8,9 @@
     "bouclierMax": 2
   },
   "echelleDesRecompenses": {
-    "_note": "V3-JB2 (F4, F13) : les récompenses du calendrier et des quêtes du jour sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1 (la règle des trouvailles et du colporteur), puis par la série, et arrondies à deux chiffres (src/socle/progression/recompenses.js, lotALEchelle). Les clés qui commencent par un mot de fixes ne bougent pas.",
-    "fixes": ["gemme", "cle_", "coffre_", "accelerateur_"]
+    "_note": "E4 : l'or des quêtes du jour, du calendrier, des objectifs et chapitres du carnet et des paliers de saison se compte en minutes de production : la fiche l'écrit tel qu'il vaut au manoir 1, il est multiplié par repereDuRevenu[niveau du manoir] / repereDuRevenu[1] (revenu en or par heure du manoir 1 à 10, mesuré par npm run courbe, mission E1 ; au-delà du dernier repère on garde le dernier : à étendre avec E3). Les autres ressources (V3-JB2) sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1. Puis la série, puis un arrondi à deux chiffres (src/socle/progression/recompenses.js, lotALEchelle). Les clés qui commencent par un mot de fixes ne bougent pas : les grandes récompenses (coffre du jour, saison) sont des objets rares, pas de l'or.",
+    "fixes": ["gemme", "cle_", "coffre_", "accelerateur_"],
+    "repereDuRevenu": [2500, 7800, 8200, 11400, 17800, 21600, 22400, 29900, 68700, 71000, 85200, 92400, 92400, 99500, 106600, 106600, 113700, 120800, 127900, 135000]
   },
   "quetesDuJour": {
     "_note": "3 quêtes par jour réel (le jour change à minuit en temps universel), tirées parmi les fiches, 1 changement gratuit par jour. Une fiche compte un événement : mesure « nombre » (une fois par événement) ou « quantite » (la somme d'un champ des données, par exemple la variation de ressource_changee) ; filtre facultatif sur les données. Cible = base + parPalier × palier, où palier = niveau du manoir − 1. Récompense augmentée par le bonus de série. Textes : quete.<id>.objectif. montrer (phase 7, mission Jorys 5) : la cible du bouton « Montrer » de la quête, { batiment: id d'un emplacement de la carte } ou { fenetre: nom, onglet } ; icone : { ressource: id } quand l'icône de la carte n'est pas celle de la cible.",
@@ -220,14 +221,18 @@
     "glissementMs": 450
   },
   "placementDuGuidage": {
-    "_note": "V4-J2 (src/socle/progression/placementDuGuidage.js) : la boîte du mentor se pose dans un coin de l'écran, le plus loin de ce que montre le halo, sans couvrir ni lui, ni sa flèche, ni ce qui est listé dans proteges (sélecteurs : boutons, inventaire, colonne et bandeaux d'une pièce, titre d'une fenêtre, messages) ; sinon elle glisse le long du bord, sinon elle se réduit. Tailles en px de la maquette : margePx (du bord de l'écran), ecartPx (avec ce qu'elle évite), margeDeLaCiblePx (autour du halo). coins : l'ordre des préférences sans cible. personnage : la place gardée au milieu d'une pièce (le personnage, que la caméra suit). verificationMs : tous les combien la place se revoit (la caméra glisse, l'écran tourne). Pendant une étape qui attend un toucher, ce que liste enRetrait passe à opaciteEnRetrait, sauf ce que l'étape montre.",
+    "_note": "V4-J2 (src/socle/progression/placementDuGuidage.js) : la boîte du mentor se pose dans un coin de l'écran, le plus loin de ce que montre le halo, sans couvrir ni lui, ni sa flèche, ni ce qui est listé dans proteges (sélecteurs : boutons, inventaire, colonne et bandeaux d'une pièce, titre, textes et images d'une fenêtre, messages) ; sinon elle glisse le long du bord, sinon elle se réduit. Tailles en px de la maquette : margePx (du bord de l'écran), ecartPx (avec ce qu'elle évite), margeDeLaCiblePx (autour du halo). coins : la maison de la boîte dans la ville (le premier coin) et, dans l'ordre, où elle va si elle y couvrirait la cible ou un bouton utile ; maisons : la même liste pour un autre écran, reconnu au sélecteur si (un combat : en haut à gauche, dans le ciel ; une pièce). T1 (9 déc. 2026) : la boîte ne cherche plus le coin le plus loin de la cible (elle changeait de coin à chaque étape) ; ce qui est en retrait peut être couvert. personnage : la place gardée au milieu d'une pièce (le personnage, que la caméra suit). verificationMs : tous les combien la place se revoit (la caméra glisse, l'écran tourne). Pendant une étape qui attend un toucher, ce que liste enRetrait passe à opaciteEnRetrait, sauf ce que l'étape montre.",
     "margePx": 8,
     "ecartPx": 4,
     "margeDeLaCiblePx": 6,
-    "coins": ["bas-gauche", "haut-droite", "bas-droite", "haut-gauche"],
+    "coins": ["bas-gauche", "bas-droite", "haut-gauche", "haut-droite"],
+    "maisons": [
+      { "si": "#interface .combat-commandes", "coins": ["haut-gauche", "bas-gauche", "bas-droite"] },
+      { "si": "#interface.dans-un-interieur", "coins": ["bas-gauche", "bas-droite", "haut-gauche", "haut-droite"] }
+    ],
     "personnage": { "largeur": 70, "hauteur": 120 },
     "verificationMs": 250,
-    "proteges": ["#interface button", "#interface .interieur-bandeau", "#interface .interieur-boosts", "#interface .interieur-detail", "#interface .interieur-pile", "#interface .interieur-bulle", "#interface .interieur-annonce", "#interface .interieur-resume", "#interface .fenetre h2", "#interface > .messages > *", "#interface > .alerte"],
+    "proteges": ["#interface button:not(.aide-bouton)", "#interface .interieur-bandeau", "#interface .interieur-boosts", "#interface .interieur-detail", "#interface .interieur-pile", "#interface .interieur-bulle", "#interface .interieur-annonce", "#interface .interieur-resume", "#interface .fenetre h2", "#interface .fenetre p", "#interface .fenetre img", "#interface > .messages > *", "#interface > .alerte"],
     "enRetrait": ["#interface > .barre-haut", "#interface > .blason", "#interface > .barre-bas .bouton-bas", "#interface > .aide-bouton", "#interface > .carnet", "#interface > .place-barre", "#interface .ville-tout-ramasser"],
     "opaciteEnRetrait": 0.45
   },
@@ -324,7 +329,7 @@
     ]
   },
   "route": {
-    "_note": "La route du royaume (document §4) : une longue piste de récompenses qui avance avec la puissance globale (la somme des niveaux des bâtiments, data/guerre clé puissance). Un palier se réclame quand la puissance atteint son seuil, dans l'ordre ; les seuils sont croissants. V3-JB2 (F8) : prolongée jusqu'à la puissance 300 (tout au niveau 10 donne 295), un palier tous les 12 ou 13 points après 100. Phase 8 (mission Jorys 6, P30) : revus avec la feuille de rythme de Romain 4 pour qu'un palier tombe toutes les une à trois minutes au début (puissance 5 à ferme 2 et magasin 2, 9 au manoir 3, 18 au manoir 4) ; une clé accelerateur_<minutes> donne des accélérateurs. Valeurs de départ, à équilibrer.",
+    "_note": "La route du royaume (document §4) : une longue piste de récompenses qui avance avec la puissance globale (la somme des niveaux des bâtiments, data/guerre clé puissance). Un palier se réclame quand la puissance atteint son seuil, dans l'ordre ; les seuils sont croissants. V3-JB2 (F8) : prolongée jusqu'à la puissance 300, un palier tous les 12 ou 13 points après 100. Lot 3, E3 (manoir jusqu'au niveau 20) : prolongée jusqu'à 490, la puissance de la ville finie (492 : tycoon au niveau 25, manoir 20, le reste au niveau 10), au même pas. Phase 8 (mission Jorys 6, P30) : revus avec la feuille de rythme de Romain 4 pour qu'un palier tombe toutes les une à trois minutes au début (puissance 5 à ferme 2 et magasin 2, 9 au manoir 3, 18 au manoir 4) ; une clé accelerateur_<minutes> donne des accélérateurs. Valeurs de départ, à équilibrer.",
     "paliers": [
       { "puissance": 5, "recompense": { "or": 40, "gemme": 2 } },
       { "puissance": 7, "recompense": { "or": 50, "gemme": 2 } },
@@ -350,15 +355,30 @@
       { "puissance": 162, "recompense": { "or": 2400, "gemme": 2 } },
       { "puissance": 175, "recompense": { "or": 2700, "gemme": 3, "accelerateur_15": 1 } },
       { "puissance": 187, "recompense": { "or": 2900, "gemme": 2 } },
-      { "puissance": 200, "recompense": { "or": 3200, "gemme": 5, "coffre_rare": 1 } },
-      { "puissance": 212, "recompense": { "or": 3500, "gemme": 2 } },
-      { "puissance": 225, "recompense": { "or": 3700, "gemme": 3, "accelerateur_15": 1 } },
-      { "puissance": 237, "recompense": { "or": 4000, "gemme": 2 } },
-      { "puissance": 250, "recompense": { "or": 4300, "gemme": 5, "coffre_rare": 1 } },
-      { "puissance": 262, "recompense": { "or": 4500, "gemme": 2 } },
-      { "puissance": 275, "recompense": { "or": 4800, "gemme": 3, "accelerateur_15": 1 } },
-      { "puissance": 287, "recompense": { "or": 5100, "gemme": 2 } },
-      { "puissance": 300, "recompense": { "or": 5400, "gemme": 10, "coffre_epique": 1 } }
+      { "puissance": 200, "recompense": { "or": 6700, "gemme": 5, "coffre_rare": 1 } },
+      { "puissance": 212, "recompense": { "or": 7400, "gemme": 2 } },
+      { "puissance": 225, "recompense": { "or": 8200, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 237, "recompense": { "or": 9000, "gemme": 2 } },
+      { "puissance": 250, "recompense": { "or": 9900, "gemme": 5, "coffre_rare": 1 } },
+      { "puissance": 262, "recompense": { "or": 11000, "gemme": 2 } },
+      { "puissance": 275, "recompense": { "or": 12000, "gemme": 3, "accelerateur_15": 1 } },
+      { "puissance": 287, "recompense": { "or": 13000, "gemme": 2 } },
+      { "puissance": 300, "recompense": { "or": 14000, "gemme": 10, "coffre_epique": 1, "accelerateur_30": 1 } },
+      { "puissance": 312, "recompense": { "or": 15000, "gemme": 2 } },
+      { "puissance": 325, "recompense": { "or": 16000, "gemme": 3, "accelerateur_30": 1 } },
+      { "puissance": 337, "recompense": { "or": 17000, "gemme": 2 } },
+      { "puissance": 350, "recompense": { "or": 18000, "gemme": 5, "coffre_rare": 1, "cle_rare": 1 } },
+      { "puissance": 362, "recompense": { "or": 19000, "gemme": 2 } },
+      { "puissance": 375, "recompense": { "or": 21000, "gemme": 3, "accelerateur_30": 1 } },
+      { "puissance": 387, "recompense": { "or": 22000, "gemme": 2 } },
+      { "puissance": 400, "recompense": { "or": 23000, "gemme": 10, "coffre_epique": 1, "accelerateur_60": 1 } },
+      { "puissance": 412, "recompense": { "or": 25000, "gemme": 2 } },
+      { "puissance": 425, "recompense": { "or": 26000, "gemme": 3, "accelerateur_30": 1 } },
+      { "puissance": 437, "recompense": { "or": 27000, "gemme": 2 } },
+      { "puissance": 450, "recompense": { "or": 29000, "gemme": 5, "coffre_rare": 1, "cle_rare": 1, "accelerateur_30": 1 } },
+      { "puissance": 462, "recompense": { "or": 30000, "gemme": 2 } },
+      { "puissance": 475, "recompense": { "or": 32000, "gemme": 3, "accelerateur_30": 1 } },
+      { "puissance": 490, "recompense": { "or": 34000, "gemme": 10, "coffre_epique": 1, "cle_epique": 1, "accelerateur_60": 2 } }
     ]
   },
   "saisons": {
@@ -393,23 +413,23 @@
       },
       {
         "points": 110,
-        "recompense": { "or": 800, "fer": 40, "coffre_rare": 1 }
+        "recompense": { "or": 800, "fer": 40, "coffre_rare": 1, "accelerateur_30": 1 }
       },
       {
         "points": 150,
-        "recompense": { "or": 1200, "cristal": 1, "cle_rare": 1 }
+        "recompense": { "or": 1200, "cristal": 2, "cle_rare": 1, "accelerateur_30": 1 }
       },
       {
         "points": 200,
-        "recompense": { "or": 1800, "herbe_de_lune": 2, "coffre_rare": 1 }
+        "recompense": { "or": 1800, "herbe_de_lune": 3, "coffre_rare": 1, "accelerateur_60": 1 }
       },
       {
         "points": 260,
-        "recompense": { "or": 2600, "graine_doree": 2, "cle_rare": 1, "coffre_commun": 1 }
+        "recompense": { "or": 2600, "graine_doree": 3, "cle_rare": 2, "coffre_commun": 1, "accelerateur_60": 1 }
       },
       {
         "points": 330,
-        "recompense": { "or": 3600, "cristal": 3, "coffre_epique": 1, "cle_epique": 1 },
+        "recompense": { "or": 3600, "cristal": 4, "coffre_epique": 1, "cle_epique": 1, "accelerateur_60": 2 },
         "banniere": true
       }
     ]

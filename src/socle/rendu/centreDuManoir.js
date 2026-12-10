@@ -1,0 +1,1 @@
+export function cadresAutourDuManoir(e,a,r){const n=e.get(a),c=[...e.values()].map(t=>t.getBounds());if(!n)return c;const o=n.getBounds(),s=o.centerX,u=o.centerY;return c.filter(t=>Math.abs(t.centerX-s)<=r.largeur/2&&Math.abs(t.centerY-u)<=r.hauteur/2)}
