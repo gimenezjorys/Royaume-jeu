@@ -1,4 +1,5 @@
 {
+  "chantiers.pris": "Tous tes chantiers sont pris ({n} à la fois) : le prochain se libère dans {temps}.",
   "ressource.or": "Or",
   "ressource.ble": "Blé",
   "ressource.bois": "Bois",

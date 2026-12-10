@@ -2,6 +2,14 @@
   "_note": "Valeurs de départ : formules du document §3.3 et chiffres repris de Fort Boutique, à équilibrer. Une ressource = une fiche sous « ressources » : en ajouter une ne change pas le code.",
   "formules": {
     "croissanceDuCout": 1.6,
+    "prixRaides": {
+      "_note": "Lot 3, E1 (décision de Jorys du 9 déc. 2026 : des prix plus raides et des ressources en plus de l'or). Pour les ressources citées (l'or), chaque niveau au-delà de apresNiveau coûte croissance fois le précédent, au lieu de croissanceDuCout ; une fiche peut donner sa propre croissanceDuPrix (3 pour ce qui rapporte, 4 pour le manoir, 1,8 pour les bâtiments débloqués au manoir 5 ou plus tard, dont le coût de base est dix fois plus haut qu'avant : le but est qu'une amélioration coûte des dizaines de minutes de revenu dès le manoir 6). Jusqu'à apresNiveau, rien ne change : le tutoriel garde ses prix. Les autres ressources d'un coût gardent croissanceDuCout. « npm run courbe » montre ce que ces réglages donnent (temps pour chaque manoir, or qui dort).",
+      "ressources": [
+        "or"
+      ],
+      "apresNiveau": 3,
+      "croissance": 2.5
+    },
     "bonusParVillageois": 0.1,
     "facteurDeNuit": 0.5
   },
@@ -19,6 +27,16 @@
     "baseSecondes": 10,
     "croissance": 2.25,
     "plafondSecondes": 28800
+  },
+  "chantiersEnMemeTemps": {
+    "_note": "Lot 3, E2 (décision de Jorys du 9 déc. 2026 : la ville doit tenir des semaines) : combien de chantiers (améliorations et rénovations, tous domaines) peuvent tourner en même temps, selon le niveau du manoir. parNiveauDuManoir : { niveau du manoir à partir duquel : chantiers }. Pour prolonger (manoir 11 à 20), ajouter une ligne par palier. Les chantiers déjà en cours ne sont jamais annulés : la limite ne joue qu'au lancement d'un nouveau. Sans cette clé : pas de limite.",
+    "parNiveauDuManoir": {
+      "1": 2,
+      "4": 3,
+      "6": 4,
+      "15": 5,
+      "20": 6
+    }
   },
   "paliers": {
     "_note": "Pour une fiche marquée « paliers » (un poste) : la production est multipliée à chaque niveau atteint de la liste.",
@@ -107,7 +125,9 @@
   "conversion": {
     "_note": "Mission R4 (V1.2) : les gemmes contre des ressources, à taux fixe (points de départ, à régler au test de la V1). taux : ressources reçues par gemme. gemmesParLot : le prix d'une conversion. completer : prix du bouton Compléter = valeur en or de ce qui manque / orParGemme, arrondi au-dessus, au moins 1. cles : prix en gemmes de chaque clé des coffres. cadeau : cadeau du jour, une fois par jour réel (gemmes de base + gemmes par jour de série, plafonné).",
     "croissanceParManoir": 1.5,
-    "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1).",
+    "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1). Lot 3, E3 (manoir jusqu'au 20) : au-delà du manoir croissanceJusquAuManoir, chaque niveau ne multiplie plus le taux que par croissanceAuDela (le revenu ne double qu'une fois du manoir 10 au 20 : sans ce frein, une gemme vaudrait 26 minutes de revenu au manoir 20, contre une au manoir 10).",
+    "croissanceJusquAuManoir": 10,
+    "croissanceAuDela": 1.07,
     "gemmesParLot": 5,
     "taux": {
       "or": 40,

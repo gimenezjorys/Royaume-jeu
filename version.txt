@@ -1,1 +1,1 @@
-Jeu publié : 9 déc. 2026, main 913556b (V4 « clarté » : les huit missions J1 à J8), version fe1eb0140f6c
+Jeu publié : 10 déc. 2026, main f85946a (lot de la nuit du 9 au 10 déc. : tutoriel d'Aubin, intérieurs en tycoon simple, économie et manoir 20, chargement, intégration), version a500f6d636df

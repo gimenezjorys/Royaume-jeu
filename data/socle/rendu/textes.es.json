@@ -83,7 +83,6 @@
   "brouillard.occupe": "{batiment} · ocupado",
   "interception.titre": "Interceptar este grupo",
   "interception.ennemis": "Enemigos: {liste}",
-  "interception.force": "Fuerza del grupo: {n} de {total}",
   "interception.equipe": "Envías: {liste}",
   "interception.marche": "Salís de la mansión a pie: el combate empieza cuando lo alcanzáis. Si llega a su objetivo antes, será demasiado tarde.",
   "interception.aide": "Ganado: el grupo queda detenido y deja su botín. Perdido: no se pierde nada, el grupo reanuda su marcha.",

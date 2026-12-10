@@ -1,13 +1,14 @@
 /* Habillage des intérieurs (src/socle/rendu/habillage.js), par-dessus la pièce dessinée par Phaser. */
 /* var(--u) vaut 1 px de la maquette (piège 24), var(--ut) 1 px de texte ; couleurs et pièces du kit (interface.css). */
-/* V4-J5 : trois places, pas plus. En haut à gauche, retour ; en haut au milieu, le bandeau (nom, niveau, gain par
-   minute en grand, boosts) ; en haut à droite, Améliorer ; en bas à droite, le bouton d'action. Le reste est replié
-   dans le détail, sous le bandeau. Les colonnes collées à un bord s'écartent des encoches (--encoche-*). */
+/* 9 déc. 2026 (demande de Jorys : rien à lire dans une pièce) : en haut à gauche, retour, puis l'or ; en haut à droite,
+   Améliorer, rond. Tout le reste de l'écran du jeu se cache (fin du fichier). Les règles du bandeau et du détail, plus
+   bas, ne servent plus qu'à mémoire : habillage.js ne les pose plus. Les colonnes collées à un bord s'écartent des
+   encoches (--encoche-*). */
 /* L'habillage couvre l'écran mais laisse passer les taps vers la pièce ; seuls ses boutons les prennent. */
 /* (#interface rend ses enfants cliquables : il faut le défaire ici avec la même force.) */
 #interface > .interieur-habillage {
   position: absolute; inset: 0; pointer-events: none;
-  --rangee-haut: calc((var(--cadre-haut, 56) + 4) * var(--u) + var(--encoche-haut, 0px));
+  --rangee-haut: calc(6 * var(--u) + var(--encoche-haut, 0px));
 }
 .interieur-habillage [hidden] { display: none !important; }
 
@@ -16,9 +17,9 @@
   position: absolute;
   top: var(--rangee-haut);
   left: calc(8 * var(--u) + var(--encoche-gauche, 0px));
-  width: calc(54 * var(--u));
+  width: calc(46 * var(--u));
   min-width: 0;
-  height: calc(54 * var(--u));
+  height: calc(46 * var(--u));
   min-height: 0;
   padding: 0;
   border: 0;
@@ -33,16 +34,26 @@
   pointer-events: auto;
 }
 
-/* En haut à droite : Améliorer, le bouton doré du kit ; un point rouge quand c'est possible. */
-.interieur-ameliorer {
+/* En haut à droite : Améliorer, un rond doré : une flèche, le niveau dessous ; un point rouge quand c'est possible. */
+#interface .interieur-ameliorer {
   position: absolute;
-  top: calc(var(--rangee-haut) + 5 * var(--u));
+  top: var(--rangee-haut);
   right: calc(10 * var(--u) + var(--encoche-droite, 0px));
-  min-height: calc(44 * var(--u));
-  padding: calc(4 * var(--u)) calc(14 * var(--u));
-  font-size: calc(15 * var(--ut));
+  width: calc(46 * var(--u));
+  min-width: 0;
+  height: calc(46 * var(--u));
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   pointer-events: auto;
 }
+.interieur-ameliorer-fleche { font-size: calc(15 * var(--ut)); }
+.interieur-ameliorer-niveau { font-size: calc(13 * var(--ut)); font-weight: 900; font-variant-numeric: tabular-nums; }
 .interieur-ameliorer-point {
   position: absolute;
   top: calc(-5 * var(--u));
@@ -102,6 +113,15 @@
 .interieur-gain-icone { width: calc(28 * var(--u)); height: calc(28 * var(--u)); object-fit: contain; filter: drop-shadow(0 calc(1.5 * var(--u)) calc(1 * var(--u)) rgba(40, 20, 5, 0.5)); }
 .interieur-gain { font-weight: 900; font-size: calc(28 * var(--ut)); color: #2F6B1E; font-variant-numeric: tabular-nums; display: inline-block; }
 .interieur-gain-unite { font-weight: 800; font-size: calc(15 * var(--ut)); color: var(--encre); align-self: flex-end; padding-bottom: calc(3 * var(--u)); }
+/* À l'arrêt (T3) : « 0/min » en gris, et la raison (avec ce qui débloque) à la place des pastilles. */
+.interieur-arret { display: none; align-items: center; gap: calc(6 * var(--u)); max-width: calc(220 * var(--u)); }
+.interieur-bandeau-arret .interieur-arret { display: flex; }
+.interieur-bandeau-arret .interieur-boosts { display: none; }
+.interieur-bandeau-arret :is(.interieur-gain, .interieur-gain-unite) { color: #7A7267; }
+.interieur-bandeau-arret .interieur-gain-icone { filter: grayscale(1); opacity: 0.6; }
+.interieur-arret-texte { font-weight: 800; font-size: calc(12 * var(--ut)); line-height: 1.15; color: #A2381E; }
+#interface .interieur-arret-remede { flex: none; min-height: calc(30 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); font-size: calc(12 * var(--ut)); }
+.interieur-arret-remede[hidden] { display: none; }
 /* Les boosts : des pastilles éteintes (ce qu'on pourrait gagner) ou allumées, d'or, quand ils jouent. */
 .interieur-boosts { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(3 * var(--u)); max-width: calc(170 * var(--u)); }
 .interieur-boosts:empty { display: none; }
@@ -113,7 +133,7 @@
   background: rgba(58, 36, 20, 0.08);
   color: rgba(58, 36, 20, 0.6);
   font-weight: 800;
-  font-size: calc(11 * var(--ut));
+  font-size: max(11px, calc(11 * var(--ut)));
   line-height: 1.3;
   white-space: nowrap;
   transition: background 0.3s, color 0.3s, box-shadow 0.3s;
@@ -388,19 +408,99 @@
   color: var(--encre);
   font-family: var(--titre);
   font-weight: 700;
-  font-size: calc(11 * var(--ut));
+  font-size: max(11px, calc(11 * var(--ut)));
   line-height: 1.25;
   white-space: nowrap;
   box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(40, 20, 5, 0.35);
   transition: opacity 0.2s;
 }
 .interieur-nom[hidden] { display: none; }
+.interieur-nom-gain { font-family: var(--texte, "Alegreya Sans", system-ui); font-weight: 900; color: #2F6B1E; }
 .interieur-nom-prix { font-family: var(--texte, "Alegreya Sans", system-ui); font-weight: 800; color: var(--or-fonce); }
+/* T3 : les chiffres de la pièce, rangés avec les noms (nomsDesPostes.js). Le rythme d'un poste : sur un fond sombre (sa
+   couleur et sa taille viennent de data/socle/rendu, clé interieur.boucle) ; le nombre d'une pile : une pastille sombre. Le gain
+   d'une dalle s'écrit en vert dans son nom, après le prix. */
+.interieur-nom.interieur-rythme, .interieur-nom.interieur-pile-nombre {
+  border: 0;
+  box-shadow: none;
+  font-family: var(--texte, "Alegreya Sans", system-ui);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.interieur-nom.interieur-rythme { padding: 0 calc(4 * var(--u)); border-radius: calc(4 * var(--u)); }
+.interieur-nom.interieur-pile-nombre { background: rgba(58, 36, 20, 0.82); padding: 0 calc(5 * var(--u)); border-radius: calc(8 * var(--u)); color: #FFF3D2; font-weight: 900; }
+.interieur-nom-bat { animation: interieur-nom-bat 0.7s ease-in-out infinite alternate; }
+@keyframes interieur-nom-bat { to { transform: scale(1.18); } }
+#interface.effets-reduits .interieur-nom-bat { animation: none; }
 /* Le personnage ou un visiteur passe dessus : le nom s'efface presque. */
 .interieur-nom-sous { opacity: 0.2; }
+/* Un prix ou le nombre d'une pile se lisent toujours : c'est tout ce que la pièce écrit. */
+.interieur-nom-sous.interieur-prix { opacity: 0.6; }
+.interieur-nom-sous.interieur-pile-nombre { opacity: 1; }
 /* La barre d'un nettoyage : en bas au milieu (il n'y a pas de bouton d'action pendant un nettoyage). */
 .interieur-habillage .interieur-nettoyage { top: auto; bottom: calc(14 * var(--u) + var(--encoche-bas, 0px)); }
 
 /* Mode gaucher (V2, G3+ ; Paramètres) : le bouton d'action passe à gauche, sous le pouce (le joystick s'ouvre à droite,
    joystick.js). Retour et Améliorer gardent leurs coins. */
 #interface.gaucher .interieur-bulle { right: auto; left: calc(14 * var(--u) + var(--encoche-gauche, 0px)); }
+
+/* ===== 9 déc. 2026 : la pièce en vrai tycoon, rien à lire (boucle.js, dalles.js, habillage.js) ===== */
+/* Dans une pièce, l'écran du jeu se dégage : plus de blason, de ressources, de boutons posés ; il reste l'or, à côté de
+   la flèche retour (c'est vers lui que s'envolent les pièces prises au comptoir). */
+#interface.dans-un-interieur > .blason,
+#interface.dans-un-interieur > .place-barre,
+#interface.dans-un-interieur > .alerte,
+#interface.dans-un-interieur > .barre-haut > :not([data-ressource="or"]),
+#interface.dans-un-interieur > .barre-haut .compteur-production { display: none; }
+#interface.dans-un-interieur > .barre-haut {
+  top: calc(14 * var(--u) + var(--encoche-haut, 0px));
+  left: calc(66 * var(--u) + var(--encoche-gauche, 0px));
+  right: auto;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+#interface.dans-un-interieur > .barre-haut .compteur { font-size: calc(16 * var(--ut)); font-weight: 900; }
+/* La consigne d'une pièce sans boucle (taverne, manoir, nettoyage) : une ligne, en haut au milieu. */
+.interieur-habillage > .interieur-consigne {
+  position: absolute;
+  top: var(--rangee-haut);
+  left: 50%;
+  max-width: calc(380 * var(--u));
+  margin: 0;
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  transform: translateX(-50%);
+  border: calc(2 * var(--u)) solid var(--bois-clair, #8A5A2B);
+  border-radius: calc(12 * var(--u));
+  background: var(--clair);
+  color: var(--encre);
+  font-weight: 700;
+  font-size: calc(12 * var(--ut));
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+/* Le prix d'une dalle : une pièce d'or et le nombre, gros ; terne tant qu'on ne peut pas le payer. */
+.interieur-nom.interieur-prix {
+  align-items: center;
+  gap: calc(3 * var(--u));
+  padding: calc(1 * var(--u)) calc(7 * var(--u)) calc(1 * var(--u)) calc(4 * var(--u));
+  border-color: var(--or-fonce, #B8862B);
+  border-radius: calc(10 * var(--u));
+}
+.interieur-nom.interieur-prix .interieur-nom-prix { font-size: calc(14 * var(--ut)); font-weight: 900; color: var(--encre); font-variant-numeric: tabular-nums; }
+.interieur-nom-icone { width: calc(15 * var(--u)); height: calc(15 * var(--u)); object-fit: contain; }
+/* Ce qui manque à un poste arrêté : l'icône de la matière dans une bulle au bord rouge. */
+.interieur-nom.interieur-manque { padding: calc(3 * var(--u)); border: calc(2 * var(--u)) solid #B3261E; border-radius: 50%; background: #FFF3D2; }
+.interieur-nom.interieur-manque .interieur-nom-icone { width: calc(18 * var(--u)); height: calc(18 * var(--u)); filter: grayscale(0.4); }
+.interieur-nom-sous.interieur-manque { opacity: 1; }
+.interieur-nom.interieur-prix-cher { background: #D9CDB4; border-color: #8C8273; }
+.interieur-nom.interieur-prix-cher .interieur-nom-prix { color: #7A6A58; }
+.interieur-nom.interieur-prix-cher .interieur-nom-icone { filter: grayscale(0.7); opacity: 0.8; }
+/* Le nombre de ce qu'on porte : une petite pastille au-dessus de la pile, sur la tête. */
+.interieur-porte { padding: calc(1 * var(--u)) calc(6 * var(--u)); border-width: calc(1.5 * var(--u)); font-size: calc(13 * var(--ut)); font-variant-numeric: tabular-nums; }
+.interieur-porte-icone { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+/* La bulle d'un visiteur : seulement l'icône de ce qu'il veut. */
+.interieur-visiteur-bulle { padding: calc(3 * var(--u)); border-width: calc(2 * var(--u)); border-radius: 50%; }
+.interieur-visiteur-bulle:has(.interieur-visiteur-texte) { padding: calc(4 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); }
+.interieur-visiteur-icone { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }

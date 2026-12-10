@@ -323,6 +323,8 @@
   "bonus.sagesse.texte": "Expérience des étages +50 %",
   "tour.bonus.fortune.texte": "Butin des étages +30 %",
   "tour.titre": "La tour sans fin",
+  "tour.etiquette": "Tour sans fin · {n}",
+  "tour.etiquette.neuve": "Tour sans fin",
   "tour.monter": "Monter dans la tour",
   "tour.porte": "Record : {n} étages. Chaque étage est plus dur que le précédent.",
   "tour.porte.course": "Course en cours : étage {etage}. Record : {n} étages.",

@@ -54,6 +54,8 @@
   border-top: 0; border-bottom: calc(var(--taille-fleche) * var(--u)) solid var(--or);
   animation-name: sensation-fleche-bat-dessous;
 }
+/* Au-dessus de la cible, la flèche tomberait sur un texte (sensations.js, flecheSurDuTexte) : l'anneau seul. */
+.sensation-halo-sans-fleche .sensation-halo-fleche { display: none; }
 @keyframes sensation-fleche-bat { from { transform: translateY(calc(-6 * var(--u))); } to { transform: translateY(0); } }
 @keyframes sensation-fleche-bat-dessous { from { transform: translateY(calc(6 * var(--u))); } to { transform: translateY(0); } }
 /* L'ombre : tout l'écran un peu plus sombre, sauf un rond autour de la cible (--x, --y, --rayon). */

@@ -1,4 +1,5 @@
 {
+  "chantiers.pris": "Todas tus obras están ocupadas ({n} a la vez): la próxima queda libre en {temps}.",
   "ressource.or": "Oro",
   "ressource.ble": "Trigo",
   "ressource.bois": "Madera",

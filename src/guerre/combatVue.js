@@ -1,15 +1,1 @@
-// Ouvrir un combat : la guerre le commence, la scène de combat de socle/rendu (Romain) le dessine et revient d'où l'on vient.
-
-import { fermerPanneau } from '../socle/interface/interface.js';
-import { ouvrirSceneDeCombat } from '../socle/rendu/rendu.js';
-import { commencerCombat, fuir, oublierLeCombat } from './combat.js';
-
-export function ouvrirLeCombat(numero, uids) {
-  fermerPanneau();
-  if (!commencerCombat(numero, uids, { preparer: true })) return false;
-  if (ouvrirSceneDeCombat()) return true;
-  // La scène n'a pas pu s'ouvrir : le combat commencé ne doit pas bloquer les suivants.
-  fuir();
-  oublierLeCombat();
-  return false;
-}
+import{fermerPanneau as o}from"../socle/interface/interface.js";import{ouvrirSceneDeCombat as t}from"../socle/rendu/rendu.js";import{commencerCombat as m,fuir as u,oublierLeCombat as f}from"./combat.js";export function ouvrirLeCombat(r,e){return o(),m(r,e,{preparer:!0})?t()?!0:(u(),f(),!1):!1}

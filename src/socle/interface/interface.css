@@ -465,7 +465,7 @@ body { display: grid; place-items: center; }
 .actions-mot {
   max-width: 100%; padding: calc(1 * var(--u)) calc(6 * var(--u)); border-radius: calc(8 * var(--u));
   background: rgb(43 26 51 / 85%); color: #FFF7E1;
-  font-size: calc(11 * var(--ut)); font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: max(11px, calc(11 * var(--ut))); font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .actions-bouton.presse .actions-rond { transform: translateY(calc(2 * var(--u))); box-shadow: inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.55), 0 calc(1 * var(--u)) 0 var(--or-fonce); }
 /* Impossible : grisé, mais il répond (un message dit pourquoi). */
@@ -845,7 +845,7 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
   .carnet-corps { gap: calc(6 * var(--u)); }
   .carnet-icone { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
   .carnet-objectif { font-size: calc(13 * var(--ut)); }
-  .carnet-note { font-size: calc(11 * var(--ut)); }
+  .carnet-note { font-size: max(11px, calc(11 * var(--ut))); }
   .carnet-montrer { min-height: calc(36 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--ut)); }
   .aide-bouton {
     top: calc(46 * var(--u) + var(--encoche-haut)); left: calc(8 * var(--u) + var(--encoche-gauche));
@@ -1163,7 +1163,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   background: linear-gradient(var(--parchemin-haut), var(--parchemin-bas)); box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(40, 20, 5, 0.35); text-align: left; color: var(--encre); }
 .blason-royaume { font-family: var(--titre); font-weight: 700; font-size: calc(12 * var(--ut)); line-height: 1.15; color: #6B3A12;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.blason-niveau { font-size: calc(10 * var(--ut)); font-weight: 700; white-space: nowrap; }
+.blason-niveau { font-size: max(11px, calc(10 * var(--ut))); font-weight: 700; white-space: nowrap; }
 .blason-jauge { display: block; height: calc(5 * var(--u)); border-radius: calc(3 * var(--u)); background: #C9B486; overflow: hidden; }
 .blason-jauge i { display: block; height: 100%; background: linear-gradient(90deg, #7FB069, #B5D98A); }
 .blason.presse .blason-medaillon { transform: scale(0.95); }
@@ -1187,7 +1187,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(40, 20, 5, 0.45); color: var(--encre); touch-action: pan-y; }
 .volet-ressources[hidden] { display: none; }
 #interface .volet-ressources h4 { margin: calc(4 * var(--u)) 0 calc(4 * var(--u)); padding-bottom: calc(2 * var(--u)); border-bottom: 1px solid #C9A86A;
-  font-family: var(--titre); font-size: calc(11 * var(--ut)); color: #6B3A12; }
+  font-family: var(--titre); font-size: max(11px, calc(11 * var(--ut))); color: #6B3A12; }
 .volet-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(5 * var(--u)) calc(8 * var(--u)); }
 .volet-ressource { display: grid; grid-template-columns: auto 1fr; column-gap: calc(4 * var(--u)); align-items: center; font-size: calc(12 * var(--ut)); font-weight: 800; }
 .volet-ressource img { grid-row: 1 / 3; width: calc(24 * var(--u)); height: calc(24 * var(--u)); object-fit: contain; }
@@ -1201,7 +1201,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .bouton-bas-icone { width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 calc(2 * var(--u)) calc(1 * var(--u)) rgba(40, 20, 5, 0.45)); }
 .bouton-bas-nom { position: absolute; bottom: calc(-9 * var(--u)); left: 50%; transform: translateX(-50%); white-space: nowrap;
   padding: 0 calc(5 * var(--u)); border-radius: calc(5 * var(--u)); background: #6B4423; border: 1px solid var(--liseré);
-  color: #FFE7A3; font-family: var(--titre); font-weight: 700; font-size: calc(10 * var(--ut)); line-height: 1.35; }
+  color: #FFE7A3; font-family: var(--titre); font-weight: 700; font-size: max(11px, calc(10 * var(--ut))); line-height: 1.35; }
 .barre-bas .bouton-bas.presse { transform: scale(0.95); }
 .barre-bas .bouton-bas .pastille { position: absolute; top: calc(-4 * var(--u)); right: calc(-4 * var(--u)); }
 
@@ -1220,7 +1220,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(4 * var(--u)) 0 0 calc(4 * var(--u));
   background: linear-gradient(90deg, #F7EBCB, #FFF8E2 70%, #EAD9AE); box-shadow: inset calc(-7 * var(--u)) 0 calc(9 * var(--u)) calc(-7 * var(--u)) rgba(90, 60, 20, 0.55); color: var(--encre); }
 .dialogue-page-gauche p { margin: 0; }
-.dialogue-carnet { font-family: var(--titre); font-weight: 700; font-size: calc(10 * var(--ut)); color: #6B3A12; }
+.dialogue-carnet { font-family: var(--titre); font-weight: 700; font-size: max(11px, calc(11 * var(--ut))); color: #6B3A12; }
 .dialogue-page-gauche .dialogue-nom { font-size: calc(12 * var(--ut)); font-weight: 800; }
 .dialogue-points { display: block; height: calc(5 * var(--u)); border-radius: calc(3 * var(--u)); background: #D8C69A; overflow: hidden; }
 .dialogue-points i { display: block; height: 100%; background: linear-gradient(90deg, #7FB069, #DFA233); }
@@ -1319,7 +1319,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 /* Cibles de la barre du haut (V3-PA2, B12) : capsules et flèche de 36 px de haut au moins, la production lisible (11 px). */
 #interface > .barre-haut :is(.compteur, .moment, .compteur-habitants) { height: calc(36 * var(--u)); min-width: calc(36 * var(--u)); }
 #interface > .barre-haut .volet-fleche { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
-#interface > .barre-haut .compteur-production { font-size: calc(11 * var(--ut)); }
+#interface > .barre-haut .compteur-production { font-size: max(11px, calc(11 * var(--ut))); }
 
 /* La production à l'heure, en petit sous la quantité (« +520/h », barres.js) ; rien quand elle est nulle. Le stock plein :
    la capsule se cerne de rouge et son chiffre rougit. L'interface ne change pas la nuit : même contraste. */
@@ -1329,7 +1329,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
    même gras que les autres. */
 .compteur-nombre { line-height: 1.05; font-variant-numeric: tabular-nums; }
 .barre-haut button.compteur { font-weight: 800; }
-.compteur-production { font-size: calc(9 * var(--ut)); font-weight: 800; line-height: 1.05; color: var(--production); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.compteur-production { font-size: max(11px, calc(9 * var(--ut))); font-weight: 800; line-height: 1.05; color: var(--production); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .compteur-production[hidden] { display: none; }
 .barre-haut .compteur.plein { border-color: var(--plein); background: linear-gradient(var(--plein-fond-haut), var(--plein-fond-bas));
   box-shadow: 0 0 0 calc(1 * var(--u)) var(--plein), 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(40, 20, 5, 0.35); }
@@ -1337,6 +1337,13 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .volet-quantite { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(4 * var(--u)); min-width: 0; white-space: nowrap; }
 .volet-ressource .volet-quantite small.compteur-production { font-size: calc(9 * var(--ut)); font-weight: 800; color: var(--production); overflow: visible; }
 
+/* Téléphone moins allongé (16:9, 667 x 375) : entre le blason et l'objectif, la barre du haut n'avait pas la place des
+   ressources, et les habitants comme la flèche du volet passaient sous l'objectif. Le blason garde son portrait et son
+   rang (le toucher ouvre toujours le profil, qui dit le reste) et la barre prend la place du cartouche. */
+@container (orientation: landscape) and (max-aspect-ratio: 2/1) {
+  .blason-cartouche { display: none; }
+  .barre-haut { left: calc(78 * var(--u) + var(--encoche-gauche)); }
+}
 /* L'alerte d'attaque, en paysage : sous les ressources, entre le blason et l'objectif, sans les couvrir (sur deux lignes
    s'il le faut). Ses petits boutons et celui qui réduit la bulle du mentor se touchent sur 44 px (marge invisible). */
 @container (orientation: landscape) {
@@ -1357,6 +1364,9 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 #interface > .alerte .alerte-texte { flex: 1 1 calc(220 * var(--u)); min-width: min(calc(220 * var(--u)), 100%); }
 #interface > .alerte.alerte-en-cours { padding-right: calc(8 * var(--u)); border-image: var(--kit-parchemin) 64 / calc(18 * var(--u)) stretch;
   background: #C9342C padding-box; color: #FFF7EA; }
+/* T5 (audit V4) : pendant l'attaque, une seule ligne courte, pour ne pas descendre sur la ville (la caméra garde les groupes
+   sousLAlertePx plus bas, data/socle/rendu) ; trop longue, elle se coupe au lieu de passer à la ligne. */
+#interface > .alerte.alerte-en-cours .alerte-texte { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* L'objectif : sa phrase, sa barre et sa récompense restent dans leur colonne, à gauche du bouton Montrer (rien ne passe
    dessous) ; la phrase revient à la ligne. */
 .carnet-lignes { grid-template-columns: minmax(0, 1fr); }
@@ -1388,11 +1398,11 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   #interface > .carnet .carnet-icone { grid-area: 1 / 1; width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
   #interface > .carnet .carnet-objectif { grid-area: 1 / 2 / 2 / 4; }
   #interface > .carnet .carnet-suivi { grid-area: 2 / 1 / 3 / 3; }
-  #interface > .carnet .carnet-montrer { grid-area: 2 / 3; min-height: calc(34 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); font-size: calc(11 * var(--ut)); }
+  #interface > .carnet .carnet-montrer { grid-area: 2 / 3; min-height: calc(34 * var(--u)); padding: calc(2 * var(--u)) calc(7 * var(--u)); font-size: max(11px, calc(11 * var(--ut))); }
   #interface > .carnet .carnet-reduire { grid-area: 1 / 4 / 3 / 5; margin: calc(-3 * var(--u)) calc(-6 * var(--u)) calc(-4 * var(--u)) 0; }
   #interface > .carnet .carnet-note { grid-area: 3 / 1 / 4 / 5; }
   #interface > .carnet .carnet-suivi .lot { gap: calc(1 * var(--u)) calc(6 * var(--u)); }
-  #interface > .carnet .carnet-suivi .lot-element { font-size: calc(11 * var(--ut)); }
+  #interface > .carnet .carnet-suivi .lot-element { font-size: max(11px, calc(11 * var(--ut))); }
   #interface > .carnet .carnet-suivi .lot-icone { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
   #interface > .carnet.carnet-reduit { display: flex; padding: 0 calc(2 * var(--u)) calc(1 * var(--u)); }
 }
@@ -1471,7 +1481,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .trophee-image { width: calc(54 * var(--u)); height: calc(54 * var(--u)); box-sizing: border-box; object-fit: contain; padding: calc(7 * var(--u)); border-radius: 50%; border: calc(4 * var(--u)) solid var(--metal); background: radial-gradient(circle at 35% 30%, #FFF9E6, #EAD9B0); box-shadow: 0 calc(2 * var(--u)) 0 rgb(58 36 20 / 35%); }
 .trophee[data-metal="aucun"] .trophee-image { filter: grayscale(1); opacity: 0.55; }
 .trophee-titre { font-size: calc(12.5 * var(--ut)); line-height: 1.15; }
-.trophee-detail { font-size: calc(11 * var(--ut)); opacity: 0.85; }
+.trophee-detail { font-size: max(11px, calc(11 * var(--ut))); opacity: 0.85; }
 .chantiers-liste { display: grid; gap: calc(6 * var(--u)); }
 .chantiers-ligne {
   display: flex; align-items: center; gap: calc(10 * var(--u)); width: 100%; padding: calc(6 * var(--u)) calc(10 * var(--u));
@@ -1492,6 +1502,8 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   #interface > .place-barre[data-place="ramasser"] {
     position: absolute; right: calc(14 * var(--u) + var(--encoche-droite)); bottom: calc(118 * var(--u) + var(--encoche-bas));
   }
+  /* « Tout ramasser » monte jusqu'à 202 : « À améliorer » se pose au-dessus de lui, pas sur lui (intégration du 10 déc. 2026). */
+  #interface > .place-barre[data-place="chantiers"] { bottom: calc(208 * var(--u) + var(--encoche-bas)); }
 }
 
 /* Le compteur des gemmes est un bouton (il ouvre l'écran des gemmes) : il garde l'air d'un compteur. */
@@ -1560,7 +1572,10 @@ button.compteur { font: inherit; cursor: pointer; }
    mouvement. */
 .bouton, .triche { transition: transform 0.22s cubic-bezier(0.34, 1.9, 0.6, 1); }
 .bouton:not(:disabled):is(.presse, :active), .triche:is(.presse, :active) { transform: translateY(calc(1.5 * var(--u))) scale(0.95, 0.9); transition-duration: 0.06s; }
-#interface.effets-reduits :is(.bouton, .triche) { transition: none; }
+/* Effets réduits (T6) : une seule règle coupe toute animation et toute transition de l'interface. */
+#interface.effets-reduits, #interface.effets-reduits *, #interface.effets-reduits *::before, #interface.effets-reduits *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
 @media (prefers-reduced-motion: reduce) { .bouton, .triche { transition: none; } }
 .bouton:disabled { border-image-source: var(--kit-bouton-grise); filter: none; opacity: 0.8; text-shadow: none; }
 /* Secondaires (parchemin) et danger (rouge) gardent leur dessin en code, aux couleurs du kit ; les commandes du combat
@@ -1699,7 +1714,7 @@ button.compteur { font: inherit; cursor: pointer; }
 /* Le rang sous le portrait du blason (V1, mission Paulin 6 ; barres.js) */
 .blason-rang { position: absolute; left: 50%; bottom: calc(-7 * var(--u)); transform: translateX(-50%); white-space: nowrap;
   padding: 0 calc(5 * var(--u)); border-radius: calc(5 * var(--u)); background: #6B4423; border: 1px solid var(--liseré);
-  color: #FFE7A3; font-family: var(--titre); font-weight: 700; font-size: calc(9 * var(--ut)); line-height: 1.35; }
+  color: #FFE7A3; font-family: var(--titre); font-weight: 700; font-size: max(11px, calc(9 * var(--ut))); line-height: 1.35; }
 .profil-rang-nom { font-family: var(--titre); font-weight: 700; font-size: calc(20 * var(--ut)); text-align: center; margin: 0 0 calc(8 * var(--u)); }
 .profil-rang-suivant { margin-top: calc(10 * var(--u)); text-align: center; font-style: italic; }
 
@@ -1762,7 +1777,6 @@ button.compteur { font: inherit; cursor: pointer; }
    en retrait (placementDuGuidage.js de socle/progression ; --opacite-en-retrait vient de ses données). Ils restent là et
    répondent au doigt. « Effets réduits » : sans fondu. */
 #interface .en-retrait { opacity: var(--opacite-en-retrait, 0.45); transition: opacity 0.3s ease; }
-#interface.effets-reduits .en-retrait { transition: none; }
 @media (prefers-reduced-motion: reduce) { #interface .en-retrait { transition: none; } }
 
 /* V2, mission M : les autres royaumes (royaumes.js). Le bouton, rond, à sa place réservée (à gauche, entre Quêtes et l'Aide),
@@ -1802,13 +1816,14 @@ button.compteur { font: inherit; cursor: pointer; }
 .royaumes-salon { max-height: calc(150 * var(--u)); overflow-y: auto; }
 .royaumes-salon .discussion-message { grid-template-columns: 1fr auto auto; align-items: center; }
 .royaumes-salon .discussion-de { grid-column: 1 / -1; }
-.royaumes-salon .bouton { min-height: calc(34 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: calc(11 * var(--ut)); }
+.royaumes-salon .bouton { min-height: calc(34 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: max(11px, calc(11 * var(--ut))); }
 .royaumes-emotes { grid-template-columns: repeat(6, 1fr); }
 .royaumes-emotes .bouton { font-size: calc(20 * var(--ut)); padding: 0; }
 
-/* Grand texte (V2, G3+) : le blason et les compteurs de la barre du haut gardent leur taille (leur place est comptée
-   au px près : mesuré à 844 x 390, eux seuls débordaient). */
-.blason, .compteur { --ut: var(--u); }
+
+/* Grand texte (V2, G3+ ; T6) : le blason et les compteurs de la barre du haut suivent l'unité de texte, mais de moitié
+   seulement (+10 % au lieu de +20 %) : leur place est comptée au px près, à 667 x 375 plus encore qu'à 844 x 390. */
+.blason, .compteur { --ut: calc(var(--u) * (1 + (var(--grand-texte, 1) - 1) / 2)); }
 
 /* Le médaillon du kit (V2, G3+) pour les boutons ronds des actions d'un bâtiment : l'anneau d'or et son fond bleu
    nuit, l'icône ou le signe clair par-dessus. Appuyé : il s'enfonce ; impossible : il est gris (règles plus haut). */
