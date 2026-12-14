@@ -1,0 +1,75 @@
+/* Le centre des notifications (13 déc. 2026 ; centreDesNotifications.js) : la cloche ronde à gauche d'« Aménager », les
+   bulles brèves sous le carnet, et la fenêtre du journal. Les tailles suivent la maquette (--u) ; les textes suivent
+   « Grand texte » (--ut). */
+
+/* La cloche : même rangée qu'« Aménager », juste à sa gauche. */
+#interface > .place-barre[data-place="cloche"] {
+  position: absolute; right: calc(70 * var(--u) + var(--encoche-droite, 0px)); bottom: calc(214 * var(--u) + var(--encoche-bas, 0px));
+  width: calc(40 * var(--u)); height: calc(40 * var(--u)); min-height: 0; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; pointer-events: auto; z-index: 20;
+}
+@container (orientation: landscape) {
+  #interface > .place-barre[data-place="cloche"] { bottom: calc(256 * var(--u) + var(--encoche-bas, 0px)); }
+}
+#interface > .place-barre[data-place="cloche"][hidden], .centre-pastille[hidden] { display: none; }
+.centre-cloche-icone { width: calc(26 * var(--u)); height: calc(26 * var(--u)); object-fit: contain; pointer-events: none; }
+.centre-pastille {
+  position: absolute; top: calc(-6 * var(--u)); right: calc(-6 * var(--u)); min-width: calc(18 * var(--u)); height: calc(18 * var(--u));
+  padding: 0 calc(4 * var(--u)); box-sizing: border-box; border-radius: calc(9 * var(--u)); background: #C0392B; color: #fff;
+  font: 800 calc(11 * var(--u))/calc(18 * var(--u)) system-ui, sans-serif; text-align: center; pointer-events: none;
+}
+
+/* La bulle : une carte brève sous le carnet, à gauche de la colonne de droite ; elle laisse passer les taps autour. */
+#interface > .centre-bulle {
+  position: absolute; top: calc(84 * var(--u) + var(--encoche-haut, 0px)); right: calc(118 * var(--u) + var(--encoche-droite, 0px));
+  display: flex; align-items: center; gap: calc(8 * var(--u)); max-width: calc(270 * var(--u)); min-height: calc(40 * var(--u));
+  padding: calc(6 * var(--u)) calc(10 * var(--u)); box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--or-fonce, #8A5A1E); border-radius: calc(12 * var(--u));
+  background: rgb(255 251 236 / 96%); color: var(--encre, #2B1A33); box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgb(43 26 51 / 30%);
+  font-family: inherit; font-weight: 600; font-size: calc(13 * var(--ut)); line-height: 1.2; text-align: left; pointer-events: auto; z-index: 25;
+  animation: centre-bulle-vie 4s ease-in-out both;
+}
+#interface > .centre-bulle[hidden] { display: none; }
+#interface > .centre-bulle[data-importante="true"] { border-color: #C0392B; }
+.centre-bulle-icone { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); object-fit: contain; pointer-events: none; }
+.centre-bulle-texte { pointer-events: none; }
+@keyframes centre-bulle-vie {
+  0% { opacity: 0; transform: translateY(calc(-8 * var(--u))); }
+  8%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+#interface.effets-reduits > .centre-bulle { animation: none; }
+@media (prefers-reduced-motion: reduce) { #interface > .centre-bulle { animation: none; } }
+
+/* La fenêtre : les filtres par catégorie, puis le journal, le plus récent en haut. */
+.centre { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(8 * var(--u)); }
+.centre-filtres {
+  display: flex; gap: calc(6 * var(--u)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding-bottom: calc(2 * var(--u));
+}
+.centre-filtres::-webkit-scrollbar { display: none; }
+.centre-filtre {
+  flex: none; white-space: nowrap;
+  min-height: calc(32 * var(--u)); padding: 0 calc(10 * var(--u)); border: calc(2 * var(--u)) solid var(--or-fonce, #8A5A1E);
+  border-radius: calc(16 * var(--u)); background: rgb(255 251 236 / 70%); color: var(--encre, #2B1A33); font-family: inherit; font-weight: 700; font-size: calc(12 * var(--ut));
+}
+.centre-filtre[aria-pressed="true"] { background: var(--or-fonce, #8A5A1E); color: #FFF7E0; }
+.centre-liste { display: grid; gap: calc(6 * var(--u)); }
+.centre-ligne {
+  display: flex; align-items: center; gap: calc(10 * var(--u)); width: 100%; padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid rgb(138 90 30 / 45%); border-radius: calc(10 * var(--u)); background: rgb(255 251 236 / 70%);
+  color: var(--encre, #2B1A33); font: inherit; text-align: left;
+}
+.centre-ligne[data-lue="false"] { border-color: var(--or-fonce, #8A5A1E); background: rgb(255 244 205 / 92%); }
+.centre-ligne[data-importante="true"] { border-left: calc(6 * var(--u)) solid #C0392B; }
+.centre-ligne[data-action="non"] { cursor: default; }
+.centre-ligne-icone { flex: none; width: calc(30 * var(--u)); height: calc(30 * var(--u)); object-fit: contain; }
+.centre-ligne-textes { flex: 1; display: grid; gap: calc(2 * var(--u)); }
+.centre-ligne-texte { font-size: calc(13 * var(--ut)); line-height: 1.25; }
+.centre-ligne-heure { font-size: max(11px, calc(11 * var(--ut))); opacity: 0.75; }
+.centre-vide { text-align: center; font-weight: 700; }
+.centre-pied { display: flex; justify-content: flex-end; }
+.centre-effacer { min-height: calc(36 * var(--u)); padding: 0 calc(14 * var(--u)); font-size: calc(13 * var(--ut)); }
+.centre-reglages { display: grid; gap: calc(6 * var(--u)); padding-top: calc(8 * var(--u)); border-top: calc(2 * var(--u)) solid rgb(74 42 16 / 25%); }
+.centre-reglages > summary { font-weight: 800; font-size: calc(14 * var(--ut)); cursor: pointer; }
+.centre-note { margin: 0; font-size: calc(12 * var(--ut)); opacity: 0.85; }

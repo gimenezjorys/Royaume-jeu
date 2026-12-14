@@ -656,7 +656,6 @@
   "joute.refus.revanche": "Cette revanche n'est plus possible.",
   "joute.refus.serveur": "Le serveur n'a pas pu tenir cette attaque. Réessaie dans un instant.",
   "joute.defense_tenue": "{nom} a attaqué ton royaume : ta garnison a tenu, rien n'est perdu.",
-  "joute.push.attaque": "{nom} a attaqué ton royaume !",
   "village.refus.treve": "Trêve signée avec {seigneur} : ses villages ne s'attaquent pas. Romps la trêve d'abord.",
   "ville.fermee.treve": "Trêve signée avec son seigneur : romps-la d'abord",
   "diplomatie.seigneur.pillards": "le seigneur des pillards",
@@ -717,5 +716,10 @@
   "voisin.pas_mieux": "{nom} battu, mais pas mieux que tes {etoiles} étoile(s) du jour : rien de plus.",
   "voisin.sans_butin": "aucun butin",
   "voisin.subie": "{nom} a attaqué ton royaume pendant ton absence : {lot}. Aucun bâtiment n'est touché.",
+  "raid.annonce": "{nom} prépare un raid contre ton royaume : il attaque dans {s} s ! Renforce tes défenses.",
+  "raid.repousse": "Tes défenses ont repoussé le raid de {nom} : rien n'est perdu, +{renommee} renommée.",
+  "raid.perdu": "{nom} a pillé ton royaume ({etoiles} étoile(s)) : tu perds {lot}. Aucun bâtiment n'est touché, un bouclier te protège.",
+  "raid.absence.repousse": "{nom} a lancé un raid contre ton royaume : tes défenses ont tenu, rien n'est perdu.",
+  "triche.raid": "Raid IA",
   "triche.voisin": "Attaque subie"
 }
