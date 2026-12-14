@@ -585,6 +585,16 @@
     "revancheHeures": 24,
     "perteValableJours": 3
   },
+  "raids": {
+    "_note": "Les raids des villages IA (13 déc. 2026, demande de Jorys ; src/guerre/raids.js) : un bot voisin attaque le royaume du joueur. etapesMin : pas avant ce nombre d'étapes de la carte franchies. intervalleSecondes : le temps de jeu entre deux raids, tiré entre ces deux valeurs (une journée de jeu dure 300 s). preavisSecondes : en ligne, le bot prévient ce temps avant. force : la force du raid, part de la force de la copie du bot (hors ligne : le bas de la fourchette). seuils : rapport force du raid / défense de la copie du joueur (copieDeMonRoyaume) à partir duquel il gagne 1, 2 puis 3 étoiles (en dessous du premier : repoussé). La perte et le bouclier sont ceux des attaques entre joueurs (clé voisins : perteMax, partParEtoile, bouclierHeures). renommeeRepousse : gagnée par un raid repoussé. horsLigneMax : raids joués au retour d'une absence. Points de départ, à équilibrer aux tests.",
+    "etapesMin": 2,
+    "intervalleSecondes": [1200, 2400],
+    "preavisSecondes": 30,
+    "force": [0.6, 1.3],
+    "seuils": [1, 1.35, 1.8],
+    "renommeeRepousse": 3,
+    "horsLigneMax": 1
+  },
   "voisins": {
     "_note": "Les royaumes des autres (V1, mission A8 ; conception §12.12 ; src/guerre/voisins.js). nombre : les voisins sur la carte (ceux du serveur, complétés par des bots), aux emplacements (x, y de 0 à 1). essaisParJour : par voisin, le meilleur compte. perteMax : la part du stock exposé qu'une attaque à 3 étoiles crée pour l'attaquant et retire à l'attaqué (partParEtoile : la part de perteMax pour 0, 1, 2, 3 étoiles). renommeeParEtoile : gagnée par l'attaquant. bouclierHeures : posé chez l'attaqué (heures de jeu, comme bouclier). gardeMax : les héros au repos qui gardent ma copie. garnisons : les ennemis qui défendent une copie selon sa force (la plus forte atteinte ; facteur = force de la copie / force de la garnison, entre facteurMin et facteurMax, sur la vie, l'attaque et la défense). bots.parRang : la copie d'un bot pour chaque rang du joueur (defenses : niveaux des remparts, tours, pièges ; heros : leurs niveaux), multipliée par sa variation. Tout est un point de départ, au test de la V1.",
     "nombre": 6,

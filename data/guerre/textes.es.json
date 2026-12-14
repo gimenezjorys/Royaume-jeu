@@ -652,7 +652,6 @@
   "joute.refus.revanche": "Esta revancha ya no es posible.",
   "joute.refus.serveur": "El servidor no ha podido gestionar este ataque. Vuelve a intentarlo en un momento.",
   "joute.defense_tenue": "{nom} ha atacado tu reino: tu guarnición ha resistido, no se ha perdido nada.",
-  "joute.push.attaque": "¡{nom} ha atacado tu reino!",
   "village.refus.treve": "Tregua firmada con {seigneur}: sus aldeas no se atacan. Rompe antes la tregua.",
   "ville.fermee.treve": "Tregua firmada con su señor: rómpela antes",
   "diplomatie.seigneur.pillards": "el señor de los saqueadores",
@@ -713,5 +712,10 @@
   "voisin.pas_mieux": "{nom} vencido, pero no mejor que tus {etoiles} estrella(s) del día: nada más.",
   "voisin.sans_butin": "ningún botín",
   "voisin.subie": "{nom} ha atacado tu reino durante tu ausencia: {lot}. Ningún edificio ha sido tocado.",
+  "raid.annonce": "{nom} prepara una incursión contra tu reino: ¡ataca en {s} s! Refuerza tus defensas.",
+  "raid.repousse": "Tus defensas han rechazado la incursión de {nom}: no pierdes nada, +{renommee} de renombre.",
+  "raid.perdu": "{nom} ha saqueado tu reino ({etoiles} estrella(s)): pierdes {lot}. Ningún edificio ha sido tocado, un escudo te protege.",
+  "raid.absence.repousse": "{nom} ha lanzado una incursión contra tu reino: tus defensas resistieron, no pierdes nada.",
+  "triche.raid": "Incursión IA",
   "triche.voisin": "Ataque sufrido"
 }

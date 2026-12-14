@@ -652,7 +652,6 @@
   "joute.refus.revanche": "This revenge is no longer possible.",
   "joute.refus.serveur": "The server couldn't handle this attack. Try again in a moment.",
   "joute.defense_tenue": "{nom} attacked your kingdom: your garrison held, nothing is lost.",
-  "joute.push.attaque": "{nom} attacked your kingdom!",
   "village.refus.treve": "Truce signed with {seigneur}: their villages can't be attacked. Break the truce first.",
   "ville.fermee.treve": "Truce signed with its lord: break it first",
   "diplomatie.seigneur.pillards": "the raiders' lord",
@@ -713,5 +712,10 @@
   "voisin.pas_mieux": "{nom} beaten, but no better than your {etoiles} star(s) today: nothing more.",
   "voisin.sans_butin": "no loot",
   "voisin.subie": "{nom} attacked your kingdom while you were away: {lot}. No building was touched.",
+  "raid.annonce": "{nom} is preparing a raid on your kingdom: it attacks in {s} s! Strengthen your defences.",
+  "raid.repousse": "Your defences drove back the raid from {nom}: nothing lost, +{renommee} renown.",
+  "raid.perdu": "{nom} plundered your kingdom ({etoiles} star(s)): you lose {lot}. No building was touched, a shield protects you.",
+  "raid.absence.repousse": "{nom} raided your kingdom: your defences held, nothing was lost.",
+  "triche.raid": "AI raid",
   "triche.voisin": "Attack suffered"
 }

@@ -1,1 +1,1 @@
-Jeu publié : 10 déc. 2026, main f85946a (lot de la nuit du 9 au 10 déc. : tutoriel d'Aubin, intérieurs en tycoon simple, économie et manoir 20, chargement, intégration), version a500f6d636df
+Jeu publié : 14 déc. 2026, main 22701d2 (notifications refaites : centre des notifications, raids des villages IA, rappels jeu fermé espacés, en trois langues ; alerte de nuit cachée quand les défenses suffisent), version d8041c090463

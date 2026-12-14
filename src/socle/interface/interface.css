@@ -729,8 +729,8 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
 .retour-franchie { font-weight: 900; color: #4E8A3A; }
 
 /* Alerte d'attaque (src/socle/interface/alerte.js ; phase 7, mission Jorys 3) : un compteur en haut au centre, sous les
-   ressources, orange à l'annonce, rouge pendant l'attaque. Il ne couvre pas la ville et laisse passer les taps, sauf
-   sur son bouton « Préparer ». */
+   ressources, orange à l'annonce, rouge pendant l'attaque. Un toucher sur lui l'écarte (alerte.js) ; ses boutons gardent
+   le leur. */
 #interface > .alerte {
   position: absolute;
   top: calc(54 * var(--u));
@@ -748,7 +748,7 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
   color: var(--encre);
   font-weight: 800;
   text-align: center;
-  pointer-events: none;
+  pointer-events: auto;
 }
 #interface > .alerte[hidden], .alerte-bouton[hidden] { display: none; }
 #interface > .alerte.alerte-en-cours { padding-right: calc(12 * var(--u)); background: #E63946; color: #fff; animation: alerte-bat 0.9s ease-in-out infinite alternate; }
