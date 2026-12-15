@@ -1,11 +1,20 @@
 {
   "_note": "Valeurs de départ reprises de Fort Boutique, à équilibrer. Les fiches de quêtes se remplissent en phase 2.",
   "serie": {
-    "_note": "Série de jours joués (B5, recommandation A) : +2 % par jour sur les récompenses des quêtes du jour et du calendrier, jusqu'à 20 %. Un bouclier gagné tous les 7 jours (2 au plus) couvre un jour raté.",
+    "_note": "Série de jours joués, la « flamme » (B5, recommandation A) : +2 % par jour sur les récompenses des quêtes du jour et du calendrier, jusqu'à 20 %. Un bouclier gagné tous les 7 jours (1 au plus depuis le 15 déc. 2026 : la perte doit se sentir) couvre un jour raté. Sans bouclier, un jour raté éteint la flamme et ramène le calendrier au jour 1 (clé calendrier.sauvetage).",
     "bonusParJour": 0.02,
     "bonusMax": 0.2,
     "bouclierTousLesJours": 7,
-    "bouclierMax": 2
+    "bouclierMax": 1,
+    "_paliers": "Paliers de la série (15 déc. 2026, src/socle/progression/paliersDeSerie.js) : à ce nombre de jours d'affilée, ce lot (fixe, pas à l'échelle du manoir), donné à chaque série qui l'atteint ; après le dernier, son lot revient tous les palierEnsuiteTousLesJours. Montrés dans la fenêtre du calendrier et l'onglet Jour : ce qu'un jour raté fait perdre.",
+    "paliers": [
+      { "jours": 7, "lot": { "coffre_commun": 1, "gemme": 5 } },
+      { "jours": 14, "lot": { "coffre_rare": 1, "gemme": 10 } },
+      { "jours": 30, "lot": { "coffre_rare": 2, "gemme": 20, "accelerateur_60": 1 } },
+      { "jours": 60, "lot": { "coffre_rare": 3, "gemme": 30, "accelerateur_60": 2 } },
+      { "jours": 100, "lot": { "coffre_rare": 5, "gemme": 50, "accelerateur_60": 3 } }
+    ],
+    "palierEnsuiteTousLesJours": 50
   },
   "echelleDesRecompenses": {
     "_note": "E4 : l'or des quêtes du jour, du calendrier, des objectifs et chapitres du carnet et des paliers de saison se compte en minutes de production : la fiche l'écrit tel qu'il vaut au manoir 1, il est multiplié par repereDuRevenu[niveau du manoir] / repereDuRevenu[1] (revenu en or par heure du manoir 1 à 10, mesuré par npm run courbe, mission E1 ; au-delà du dernier repère on garde le dernier : à étendre avec E3). Les autres ressources (V3-JB2) sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1. Puis la série, puis un arrondi à deux chiffres (src/socle/progression/recompenses.js, lotALEchelle). Les clés qui commencent par un mot de fixes ne bougent pas : les grandes récompenses (coffre du jour, saison) sont des objets rares, pas de l'or.",
@@ -51,8 +60,9 @@
     ]
   },
   "calendrier": {
-    "_note": "Calendrier de connexion sur 7 jours (B5, recommandation A) : une récompense par jour réel où l'on joue, à réclamer ; un jour raté ne fait rien perdre, on reprend où on en était ; après le 7e, on repart au 1er. V3-JB2 (F4, P13) : l'or est multiplié par le niveau du manoir (parNiveauDuManoir, clé echelleDesRecompenses) ; le jour 2 donne un coffre, le jour 7 un coffre rare et des gemmes (au manoir 5, plus d'une heure de production).",
+    "_note": "Calendrier de connexion sur 7 jours (B5, recommandation A) : une récompense par jour réel où l'on joue, à réclamer ; après le 7e, on repart au 1er. Depuis le 15 déc. 2026 (Jorys : « ça doit mettre la pression ») un jour raté sans bouclier éteint la flamme et ramène le calendrier au jour 1 ; le jour même, la fenêtre du calendrier propose de la rallumer (sauvetage : gemmesDeBase + gemmesParJour × jours perdus, au plus gemmesMax), pour une série d'au moins serieMinimum jours. V3-JB2 (F4, P13) : l'or est multiplié par le niveau du manoir (parNiveauDuManoir, clé echelleDesRecompenses) ; le jour 2 donne un coffre, le jour 7 un coffre rare et des gemmes (au manoir 5, plus d'une heure de production).",
     "parNiveauDuManoir": 1,
+    "sauvetage": { "serieMinimum": 2, "gemmesDeBase": 5, "gemmesParJour": 1, "gemmesMax": 30 },
     "recompenses": [
       { "or": 150 }, { "coffre_commun": 1 }, { "or": 300, "gemme": 2 }, { "or": 400, "accelerateur_15": 1 }, { "or": 500, "gemme": 3 }, { "or": 700, "coffre_commun": 1 }, { "or": 1000, "coffre_rare": 1, "gemme": 10 }
     ]
@@ -126,9 +136,10 @@
     }
   },
   "fenetres": {
-    "_note": "Les fenêtres qui s'ouvrent seules (phase 8, mission Jorys 6 ; src/socle/progression/fenetres.js) : le calendrier au premier lancement d'un nouveau jour réel (P29) et la fin d'un chapitre. Elles attendent leur moment : aucune fenêtre ouverte (« Pendant ton absence » d'abord), ni étape guidée du tutoriel, ni boîte du mentor, ni attaque ou combat. verificationSecondes : tous les combien de secondes réelles le moment est relu. taille : leur taille de fenêtre (socle/interface). lueurMs : la case du jour brille ce temps-là, en boucle.",
+    "_note": "Les fenêtres qui s'ouvrent seules (phase 8, mission Jorys 6 ; src/socle/progression/fenetres.js) : le calendrier au premier lancement d'un nouveau jour réel (P29) et la fin d'un chapitre. Elles attendent leur moment : aucune fenêtre ouverte (« Pendant ton absence » d'abord), ni étape guidée du tutoriel, ni boîte du mentor, ni attaque ou combat. verificationSecondes : tous les combien de secondes réelles le moment est relu. taille : leur taille de fenêtre (socle/interface). lueurMs : la case du jour brille ce temps-là, en boucle. Le calendrier passe avant les autres (premier écran d'un nouveau jour) ; l'accueil du mentor après une longue absence l'attend, au plus attenteDuMentorSecondes.",
     "verificationSecondes": 0.25,
     "taille": "petite",
+    "attenteDuMentorSecondes": 120,
     "lueurMs": 1200
   },
   "carnets": {

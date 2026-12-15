@@ -65,14 +65,14 @@
 .jour-serie-titre { font-size: calc(18 * var(--ut)); font-weight: 900; }
 .jour-serie-detail { font-size: calc(14 * var(--ut)); font-weight: 700; }
 .jour-calendrier, .jour-quetes { display: grid; gap: calc(6 * var(--u)); }
-.calendrier-cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(4 * var(--u)); }
+.calendrier-cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(4 * var(--u)); }
 .calendrier-case {
   display: grid; justify-items: center; align-content: start; gap: calc(2 * var(--u));
   padding: calc(4 * var(--u)) calc(2 * var(--u));
   text-align: center;
 }
 .calendrier-case .lot { flex-direction: column; gap: 0; }
-.calendrier-case .lot-element { font-size: max(11px, calc(11 * var(--ut))); gap: calc(1 * var(--u)); }
+.calendrier-case .lot-element { font-size: max(11px, calc(11 * var(--ut))); gap: calc(1 * var(--u)); flex-wrap: wrap; justify-content: center; text-align: center; }
 .calendrier-case .lot-icone { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 .calendrier-numero { font-weight: 900; font-size: calc(13 * var(--ut)); }
 .calendrier-marque { font-size: calc(10 * var(--ut)); font-weight: 800; }
@@ -144,6 +144,32 @@
   from { box-shadow: 0 0 0 calc(2 * var(--u)) var(--or); }
   to { box-shadow: 0 0 calc(12 * var(--u)) calc(5 * var(--u)) var(--or); }
 }
+/* La flamme et ce que demain coûterait (fenetreDuCalendrier.js, 15 déc. 2026). */
+.fenetre-calendrier { gap: calc(6 * var(--u)); }
+.calendrier-flamme { display: flex; justify-content: center; align-items: center; gap: calc(6 * var(--u)); margin: 0; font-weight: 900; font-size: calc(15 * var(--ut)); }
+.calendrier-flamme .serie-flamme-feu { width: calc(14 * var(--u)); height: calc(14 * var(--u)); animation: flamme-danse 900ms ease-in-out infinite alternate; }
+.calendrier-flamme-eteinte .serie-flamme-feu { animation: none; filter: grayscale(1) brightness(0.7); }
+.calendrier-palier { display: flex; justify-content: center; align-items: center; gap: calc(8 * var(--u)); font-weight: 800; font-size: calc(13 * var(--ut)); }
+.calendrier-palier .progres { flex: 0 1 calc(150 * var(--u)); }
+.calendrier-palier .lot { flex-wrap: nowrap; }
+.calendrier-palier-atteint { padding: calc(4 * var(--u)) calc(10 * var(--u)); }
+.jour-serie .calendrier-palier { justify-content: flex-start; }
+.calendrier-demain { margin: 0; font-weight: 700; color: var(--fenetre-nouveau); }
+.flamme-titre { color: var(--fenetre-nouveau); }
+.flamme-perdue { font-weight: 800; }
+.flamme-choix { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(6 * var(--u)) calc(10 * var(--u)); }
+.flamme-rallumer { display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+.flamme-rallumer .lot { flex-wrap: nowrap; }
+.flamme-prix { display: inline-flex; align-items: center; gap: calc(2 * var(--u)); }
+.flamme-prix .lot-icone { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
+.flamme-rallumer[disabled] { opacity: 0.55; }
+.calendrier-flamme-eteinte s { text-decoration-thickness: calc(2 * var(--u)); color: var(--fenetre-nouveau); }
+.flamme-manque { flex-basis: 100%; margin: 0; }
+@keyframes flamme-danse {
+  from { transform: rotate(-45deg) scale(1); }
+  to { transform: rotate(-40deg) scale(1.15); }
+}
+.effets-reduits .fenetre-calendrier .calendrier-pret.calendrier-courant, .effets-reduits .calendrier-flamme .serie-flamme-feu { animation: none; }
 
 /* Paysage (phase 6). */
 @container (orientation: landscape) {

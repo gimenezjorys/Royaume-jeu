@@ -1,1 +1,1 @@
-Jeu publié : 14 déc. 2026, main 22701d2 (notifications refaites : centre des notifications, raids des villages IA, rappels jeu fermé espacés, en trois langues ; alerte de nuit cachée quand les défenses suffisent), version d8041c090463
+Jeu publié : 15 déc. 2026, main 9cce9b4 (récompense du jour : la fenêtre s'ouvre en premier, aussi à minuit ; un jour raté éteint la série et ramène le calendrier au jour 1, flamme à rallumer en gemmes ; paliers de série à 7, 14, 30, 60 et 100 jours), version c18bfeb4c462
