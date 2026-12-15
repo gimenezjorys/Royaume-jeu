@@ -281,6 +281,7 @@
   "notification.quetes.calendrier": "Nuevo día en el reino: ¡tu regalo del día ({n} de {total}) y nuevas misiones te esperan!",
   "notification.serie": "¡Tu racha de {n} días se apaga esta noche! Pasa por el reino o tu calendario volverá al día 1.",
   "notification.serie.bouclier": "Tu racha de {n} días te espera: pasa hoy o perderás tu único escudo.",
+  "notification.serie.palier": "¡Tu racha de {n} días se apaga esta noche, y tu hito de {p} días con ella! Pasa por el reino para conseguirlo.",
   "notification.coffre.reclamer": "Tienes {n} recompensa(s) de misiones por reclamar: ¡recógelas antes de que cambien las misiones del día!",
   "notification.coffre.finir": "Te quedan {n} misión(es) del día: ¡termínalas antes de que cambien para abrir el cofre del día!",
   "notification.production": "Tus talleres se han detenido: tras {n} h de ausencia, tu reino ya no produce nada. ¡Vuelve a ponerlos en marcha!",

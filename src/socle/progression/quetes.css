@@ -148,21 +148,24 @@
 .fenetre-calendrier { gap: calc(6 * var(--u)); }
 .calendrier-flamme { display: flex; justify-content: center; align-items: center; gap: calc(6 * var(--u)); margin: 0; font-weight: 900; font-size: calc(15 * var(--ut)); }
 .calendrier-flamme .serie-flamme-feu { width: calc(14 * var(--u)); height: calc(14 * var(--u)); animation: flamme-danse 900ms ease-in-out infinite alternate; }
+.calendrier-record { color: var(--fenetre-nouveau); }
 .calendrier-flamme-eteinte .serie-flamme-feu { animation: none; filter: grayscale(1) brightness(0.7); }
 .calendrier-palier { display: flex; justify-content: center; align-items: center; gap: calc(8 * var(--u)); font-weight: 800; font-size: calc(13 * var(--ut)); }
 .calendrier-palier .progres { flex: 0 1 calc(150 * var(--u)); }
 .calendrier-palier .lot { flex-wrap: nowrap; }
-.calendrier-palier-atteint { padding: calc(4 * var(--u)) calc(10 * var(--u)); }
+.calendrier-palier-atteint { flex-wrap: wrap; row-gap: calc(2 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); }
+.calendrier-palier-couleur { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); color: var(--fenetre-nouveau); }
 .jour-serie .calendrier-palier { justify-content: flex-start; }
 .calendrier-demain { margin: 0; font-weight: 700; color: var(--fenetre-nouveau); }
 .flamme-titre { color: var(--fenetre-nouveau); }
 .flamme-perdue { font-weight: 800; }
 .flamme-choix { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(6 * var(--u)) calc(10 * var(--u)); }
-.flamme-rallumer { display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
-.flamme-rallumer .lot { flex-wrap: nowrap; }
+.bouton-gemmes { display: inline-flex; align-items: center; justify-content: center; gap: calc(6 * var(--u)); }
+.bouton-gemmes .lot { flex-wrap: nowrap; }
 .flamme-prix { display: inline-flex; align-items: center; gap: calc(2 * var(--u)); }
 .flamme-prix .lot-icone { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
-.flamme-rallumer[disabled] { opacity: 0.55; }
+.bouton-gemmes[disabled] { opacity: 0.55; }
+.jour-serie .flamme-choix { justify-content: flex-start; }
 .calendrier-flamme-eteinte s { text-decoration-thickness: calc(2 * var(--u)); color: var(--fenetre-nouveau); }
 .flamme-manque { flex-basis: 100%; margin: 0; }
 @keyframes flamme-danse {
@@ -228,4 +231,10 @@
 /* La flamme de la série sur le bouton « Quêtes » (V3-JB2, F7) : en haut à gauche, la pastille étant à droite. */
 .serie-flamme { position: absolute; top: calc(-9 * var(--u)); left: calc(-6 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(11 * var(--u)); background: var(--clair); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900; line-height: 1; pointer-events: none; }
 .serie-flamme[hidden] { display: none; }
-.serie-flamme-feu { width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin: calc(3 * var(--u)) calc(2 * var(--u)) 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 60% 40%, var(--clair) 0 30%, var(--or) 45%, var(--fenetre-nouveau) 100%); }
+.serie-flamme-feu { width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin: calc(3 * var(--u)) calc(2 * var(--u)) 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 60% 40%, var(--flamme-coeur, var(--clair)) 0 30%, var(--flamme-milieu, var(--or)) 45%, var(--flamme-bord, var(--fenetre-nouveau, #c7482e)) 100%); box-shadow: 0 0 var(--flamme-lueur, 0) var(--flamme-halo, transparent); }
+/* La couleur de la flamme, une de plus à chaque palier de série (paliersDeSerie.js ; palette de STYLE-UNIQUE). */
+.serie-flamme-feu[data-couleur="tuile"] { --flamme-coeur: #f8e5a2; --flamme-milieu: #c7482e; --flamme-bord: #4b2f13; }
+.serie-flamme-feu[data-couleur="bleu"] { --flamme-coeur: #f8e5a2; --flamme-milieu: #34599e; --flamme-bord: #1e2b55; }
+.serie-flamme-feu[data-couleur="royale"] { --flamme-coeur: #f8d05a; --flamme-milieu: #34599e; --flamme-bord: #1e2b55; --flamme-lueur: calc(4 * var(--u)); --flamme-halo: #f8d05a; }
+.serie-flamme-feu[data-couleur="lumiere"] { --flamme-coeur: #f8e5a2; --flamme-milieu: #f8e5a2; --flamme-bord: #f8d05a; --flamme-lueur: calc(5 * var(--u)); --flamme-halo: #f8e5a2; }
+.serie-flamme-feu[data-couleur="couronne"] { --flamme-coeur: #f8e5a2; --flamme-milieu: #f8d05a; --flamme-bord: #34599e; --flamme-lueur: calc(6 * var(--u)); --flamme-halo: #f8d05a; }
