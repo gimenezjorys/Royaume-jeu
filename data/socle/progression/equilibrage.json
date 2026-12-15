@@ -1,11 +1,12 @@
 {
   "_note": "Valeurs de départ reprises de Fort Boutique, à équilibrer. Les fiches de quêtes se remplissent en phase 2.",
   "serie": {
-    "_note": "Série de jours joués, la « flamme » (B5, recommandation A) : +2 % par jour sur les récompenses des quêtes du jour et du calendrier, jusqu'à 20 %. Un bouclier gagné tous les 7 jours (1 au plus depuis le 15 déc. 2026 : la perte doit se sentir) couvre un jour raté. Sans bouclier, un jour raté éteint la flamme et ramène le calendrier au jour 1 (clé calendrier.sauvetage).",
+    "_note": "Série de jours joués, la « flamme » (B5, recommandation A) : +2 % par jour sur les récompenses des quêtes du jour et du calendrier, jusqu'à 20 %. Un bouclier gagné tous les 7 jours (1 au plus depuis le 15 déc. 2026 : la perte doit se sentir) couvre un jour raté ; sans bouclier, on peut en acheter un pour bouclierEnGemmes gemmes (onglet Jour). Sans bouclier, un jour raté éteint la flamme et ramène le calendrier au jour 1 (clé calendrier.sauvetage).",
     "bonusParJour": 0.02,
     "bonusMax": 0.2,
     "bouclierTousLesJours": 7,
     "bouclierMax": 1,
+    "bouclierEnGemmes": 15,
     "_paliers": "Paliers de la série (15 déc. 2026, src/socle/progression/paliersDeSerie.js) : à ce nombre de jours d'affilée, ce lot (fixe, pas à l'échelle du manoir), donné à chaque série qui l'atteint ; après le dernier, son lot revient tous les palierEnsuiteTousLesJours. Montrés dans la fenêtre du calendrier et l'onglet Jour : ce qu'un jour raté fait perdre.",
     "paliers": [
       { "jours": 7, "lot": { "coffre_commun": 1, "gemme": 5 } },
@@ -14,7 +15,9 @@
       { "jours": 60, "lot": { "coffre_rare": 3, "gemme": 30, "accelerateur_60": 2 } },
       { "jours": 100, "lot": { "coffre_rare": 5, "gemme": 50, "accelerateur_60": 3 } }
     ],
-    "palierEnsuiteTousLesJours": 50
+    "palierEnsuiteTousLesJours": 50,
+    "_couleurs": "La couleur de la flamme (bouton Quêtes, fenêtre du calendrier) : une de plus à chaque palier de la liste atteint dans la série en cours (0 palier : la première). Chaque nom est une classe de src/socle/progression/quetes.css et un texte serie.flamme.couleur.<nom>.",
+    "couleursDeLaFlamme": ["or", "tuile", "bleu", "royale", "lumiere", "couronne"]
   },
   "echelleDesRecompenses": {
     "_note": "E4 : l'or des quêtes du jour, du calendrier, des objectifs et chapitres du carnet et des paliers de saison se compte en minutes de production : la fiche l'écrit tel qu'il vaut au manoir 1, il est multiplié par repereDuRevenu[niveau du manoir] / repereDuRevenu[1] (revenu en or par heure du manoir 1 à 10, mesuré par npm run courbe, mission E1 ; au-delà du dernier repère on garde le dernier : à étendre avec E3). Les autres ressources (V3-JB2) sont multipliées par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1. Puis la série, puis un arrondi à deux chiffres (src/socle/progression/recompenses.js, lotALEchelle). Les clés qui commencent par un mot de fixes ne bougent pas : les grandes récompenses (coffre du jour, saison) sont des objets rares, pas de l'or.",

@@ -1,1 +1,1 @@
-Jeu publié : 15 déc. 2026, main 9cce9b4 (récompense du jour : la fenêtre s'ouvre en premier, aussi à minuit ; un jour raté éteint la série et ramène le calendrier au jour 1, flamme à rallumer en gemmes ; paliers de série à 7, 14, 30, 60 et 100 jours), version c18bfeb4c462
+Jeu publié : 15 déc. 2026, main d10d3ae (la flamme de la série change de couleur à chaque palier ; « Protéger ma série » : un bouclier en gemmes ; record de série ; le rappel du soir nomme le palier ; Carte puis Ville touchés vite : retour dans la ville), version 6018dfb09824
