@@ -1,1 +1,1 @@
-Jeu publié : 15 déc. 2026, main 71e061b (notifications : nouvelle version prise au retour dans le jeu, urgence haute, attaque de nuit une heure après le départ, phrases qui changent chaque jour ; série à paliers et flamme), version e75b2e24e839
+Jeu publié : 15 déc. 2026, main de8445c (mise à jour forcée : une version publiée prend la main dès son installation et recharge les pages du jeu ouvertes, même anciennes ; notifications du 15 déc.), version 53bd34a13abe
