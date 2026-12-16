@@ -1,33 +1,66 @@
-# Nettoyer les branches GitHub (V2 FIN, décision de Jorys du 2 déc. 2026) : une session Claude ne peut pas supprimer de
-# branche ; cette action le fait quand une personne clique « Run workflow » (onglet Actions). Elle garde main, toute
-# branche d'une pull request ouverte et toute branche qui a reçu un commit depuis moins de jours_de_garde jours (une
-# session peut y travailler) ; elle supprime les autres : déjà fusionnées, ou anciennes et remplacées dans main.
+# Nettoyer les branches GitHub (rangement du 16 déc. 2026 ; la première version date de V2 FIN, 2 déc.). Une session
+# Claude ne peut pas supprimer de branche : cette action le fait seule chaque nuit, ou tout de suite quand une personne
+# clique « Run workflow » (onglet Actions). Le même fichier sert dans jeu-du-royaume et dans Royaume-jeu.
+# Elle ne perd rien. Elle garde main et toute branche d'une pull request ouverte. Elle supprime une branche dont le travail
+# est déjà dans main (rien de plus que main, pull request fusionnée sur son dernier commit, ou fusion qui ne changerait
+# rien à main). Une branche qui a du travail à elle est d'abord rangée en tag archive/<nom de la branche>, puis supprimée :
+# tout de suite si sa pull request a été fermée sans fusion, sinon quand son dernier commit a plus de jours_de_garde jours.
+# Remettre une branche : bouton « Restore branch » de sa pull request, ou depuis son tag (docs/publier.md).
 name: Nettoyer les branches
 on:
+  schedule:
+    - cron: "41 3 * * *"
   workflow_dispatch:
     inputs:
       jours_de_garde:
-        description: "Garder les branches qui ont un commit plus récent que ce nombre de jours"
-        default: "2"
+        description: "Une branche qui a du travail à elle est gardée tant qu'elle a un commit plus récent que ce nombre de jours"
+        default: "7"
 permissions:
   contents: write
   pull-requests: read
+concurrency:
+  group: nettoyer-branches
 jobs:
   nettoyer:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - name: Supprimer les branches dépassées
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          JOURS: ${{ inputs.jours_de_garde }}
+          JOURS: ${{ inputs.jours_de_garde || '7' }}
         run: |
+          set +e
+          git fetch --quiet --filter=blob:none origin '+refs/heads/*:refs/remotes/origin/*'
           limite=$(date -u -d "-${JOURS} days" +%s)
+          arbre_main=$(git rev-parse 'origin/main^{tree}')
           ouvertes=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref')
-          gh api "repos/$REPO/branches?per_page=100" --paginate --jq '.[].name' | while read -r b; do
-            [ "$b" = "main" ] && continue
-            if echo "$ouvertes" | grep -qxF "$b"; then echo "gardée (pull request ouverte) : $b"; continue; fi
-            quand=$(gh api "repos/$REPO/commits/$(printf %s "$b" | jq -sRr @uri)" --jq '.commit.committer.date')
-            if [ "$(date -u -d "$quand" +%s)" -gt "$limite" ]; then echo "gardée (récente) : $b"; continue; fi
-            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" && echo "supprimée : $b"
+          fermees=$(gh api "repos/$REPO/pulls?state=closed&per_page=100&sort=updated&direction=desc" --jq '.[] | "\(.head.sha) \(if .merged_at then "fusionnee" else "fermee" end)"')
+          dire() { echo "- $1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          supprimer() {
+            if gh api -X DELETE "repos/$REPO/git/refs/heads/$1" >/dev/null; then dire "supprimée ($2) : \`$1\`"; else dire "ÉCHEC, gardée : \`$1\`"; fi
+          }
+          ranger() {
+            tag="archive/$1"
+            deja=$(gh api "repos/$REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null) || deja=""
+            if [ -n "$deja" ] && [ "$deja" != "$2" ]; then tag="$tag-$(printf %s "$2" | cut -c1-7)"; deja=""; fi
+            if [ -z "$deja" ] && ! gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$2" >/dev/null; then dire "ÉCHEC du tag, gardée : \`$1\`"; return; fi
+            supprimer "$1" "$3, rangée en tag \`$tag\`"
+          }
+          echo "### Branches GitHub (jours de garde : $JOURS)" >> "$GITHUB_STEP_SUMMARY"
+          git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin | while read -r b; do
+            case "$b" in main|HEAD) continue ;; esac
+            sha=$(git rev-parse "origin/$b")
+            if printf '%s\n' "$ouvertes" | grep -qxF "$b"; then dire "gardée (pull request ouverte) : \`$b\`"; continue; fi
+            if git merge-base --is-ancestor "$sha" origin/main; then supprimer "$b" "rien de plus que main"; continue; fi
+            if printf '%s\n' "$fermees" | grep -qxF "$sha fusionnee"; then supprimer "$b" "pull request fusionnée"; continue; fi
+            arbre=$(git merge-tree --write-tree origin/main "$sha" 2>/dev/null | head -1 || true)
+            if [ "$arbre" = "$arbre_main" ]; then supprimer "$b" "son travail est déjà dans main"; continue; fi
+            if printf '%s\n' "$fermees" | grep -qxF "$sha fermee"; then ranger "$b" "$sha" "pull request fermée sans fusion"; continue; fi
+            if [ "$(git log -1 --format=%ct "$sha")" -gt "$limite" ]; then dire "gardée (travail récent, pas encore dans main) : \`$b\`"; continue; fi
+            ranger "$b" "$sha" "plus de $JOURS jours sans commit"
           done
