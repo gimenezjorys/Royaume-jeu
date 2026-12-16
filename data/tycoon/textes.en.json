@@ -226,7 +226,6 @@
   "interieur.boulangerie.consigne": "Flour comes from the stock on its own. Collect the bread at the exit, stay at the workbench to go faster.",
   "interieur.forgeron.consigne": "Iron and wood come from the stock on their own. Collect the tools at the exit, stay at the workbench to go faster.",
   "client.bulle.pourboire": "{n} · {prix} gold (+{pourboire})",
-  "action.nettoyer": "Clean by hand",
   "action.raison.nettoyer.cout": "You need {cout} to clean",
   "action.ramasser": "Pick up {n}",
   "toutRamasser.bouton": "Pick up all",

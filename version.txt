@@ -1,1 +1,1 @@
-Jeu publié : 15 déc. 2026, main de8445c (mise à jour forcée : une version publiée prend la main dès son installation et recharge les pages du jeu ouvertes, même anciennes ; notifications du 15 déc.), version 53bd34a13abe
+Jeu publié : 16 déc. 2026, main 4129fcb (nouveau logo de l'écran d'accueil ; fenêtres communes, rangement, conception V4 ; iPhone : mentor et bulle des notifications), version b651e375915e

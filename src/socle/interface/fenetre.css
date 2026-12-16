@@ -157,9 +157,8 @@
 /* ----- Les onglets (V3-PA2, B7) : une seule rangée, un seul style -----
    Collée sous le titre sur un fond plein, d'un bord à l'autre du corps : rien ne passe entre le titre et les onglets, ni
    dessous. Trop d'onglets pour la largeur : la rangée défile sur elle-même, la fenêtre ne s'élargit pas. Le parchemin
-   bordé d'or pour l'onglet ouvert, le bois sombre pour les autres. Les fenêtres d'autres zones qui n'ont pas encore les
-   classes communes (gemmes, marché, royaumes) sont nommées ici. */
-#interface .fenetre-corps :is(.fenetre-onglets, .profil-onglets, .gemmes-onglets, .marche-onglets) {
+   bordé d'or pour l'onglet ouvert, le bois sombre pour les autres. */
+#interface .fenetre-corps .fenetre-onglets {
   position: sticky; top: calc(-2 * var(--u)); z-index: 3;
   display: flex; flex-wrap: nowrap; gap: calc(6 * var(--u));
   margin: calc(-2 * var(--u)) calc(-10 * var(--u)) calc(2 * var(--u));
@@ -167,8 +166,8 @@
   overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x;
   background: var(--fenetre-onglets-fond); box-shadow: 0 var(--fenetre-trait) 0 var(--fenetre-filet);
 }
-#interface .fenetre-corps :is(.fenetre-onglets, .profil-onglets, .gemmes-onglets, .marche-onglets)::-webkit-scrollbar { display: none; }
-#interface :is(.fenetre-onglet, .profil-onglet, .gemmes-onglet, .marche-onglet) {
+#interface .fenetre-corps .fenetre-onglets::-webkit-scrollbar { display: none; }
+#interface .fenetre-onglet {
   position: relative;
   flex: 1 0 auto;
   min-height: var(--fenetre-toucher);
@@ -188,8 +187,8 @@
   font-weight: 700;
   cursor: pointer;
 }
-#interface :is(.fenetre-onglet, .profil-onglet, .gemmes-onglet, .marche-onglet).presse { transform: scale(0.96); }
-#interface :is(.fenetre-onglet.actif, .profil-onglet.actif, .gemmes-onglet.gemmes-actif, .marche-onglet.marche-onglet-actif) {
+#interface .fenetre-onglet.presse { transform: scale(0.96); }
+#interface .fenetre-onglet.actif {
   border-image-source: var(--kit-onglet-actif);
   background: none;
   color: var(--encre);

@@ -9,7 +9,7 @@
 }
 /* En paysage, « Tout ramasser » et « À améliorer » sont plus haut (interface.css) : le bouton les suit. */
 @container (orientation: landscape) {
-  #interface > .amenager-bouton { bottom: calc(256 * var(--u) + var(--encoche-bas, 0px)); }
+  #interface > .amenager-bouton { bottom: calc(256 * var(--u) + var(--montee-droite, var(--encoche-bas, 0px))); }
 }
 #interface > .amenager-bouton[hidden], .amenager-pastille[hidden], .amenager-ranger[hidden] { display: none; }
 /* L'icône : quatre flèches en croix (déplacer), dessinées en CSS. */
