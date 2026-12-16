@@ -934,7 +934,7 @@
       "manque": "assets/socle/effets/icones/cadenas.webp",
       "trophees": "assets/guerre/stats/etoile.webp",
       "heros": "assets/socle/effets/icones/recruter.webp",
-      "habitants": "assets/ville/villageois.svg", "accelerer": "assets/socle/effets/icones/accelerer.webp", "nettoyer": "assets/socle/effets/icones/nettoyer.webp", "benir": "assets/socle/effets/icones/bouclier-magique.webp", "soigner": "assets/socle/effets/icones/potion_de_soin.webp", "coffres": "assets/socle/effets/icones/pret.webp"
+      "habitants": "assets/ville/villageois.svg", "accelerer": "assets/socle/effets/icones/accelerer.webp", "benir": "assets/socle/effets/icones/bouclier-magique.webp", "soigner": "assets/socle/effets/icones/potion_de_soin.webp", "coffres": "assets/socle/effets/icones/pret.webp"
     }
   },
   "gouverneurs": {

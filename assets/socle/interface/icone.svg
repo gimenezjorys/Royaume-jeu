@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Icône du jeu sur l'écran d'accueil : le manoir, selon la charte (assets/socle/effets/charte.md). -->
+  <!-- Favicon du jeu (onglet, écran de lancement) : le manoir, selon la charte (assets/socle/effets/charte.md). -->
   <!-- Le fond remplit tout le carré et le manoir reste au centre : le téléphone peut rogner les bords. -->
-  <rect width="512" height="512" fill="#8fba5f"/>
-  <ellipse cx="256" cy="392" rx="150" ry="22" fill="#21202d" opacity=".2"/>
+  <!-- Fond du logo de l'écran d'accueil (logo-*.png) : bleu roi, halo doré derrière le manoir. -->
+  <defs>
+    <radialGradient id="ciel" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#4a72b8"/><stop offset=".45" stop-color="#2c4a8c"/><stop offset=".8" stop-color="#1E2B55"/><stop offset="1" stop-color="#141038"/></radialGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#f8e5a2" stop-opacity=".85"/><stop offset=".35" stop-color="#f8d05a" stop-opacity=".45"/><stop offset="1" stop-color="#f8d05a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#ciel)"/>
+  <circle cx="256" cy="236" r="200" fill="url(#halo)"/>
+  <ellipse cx="256" cy="392" rx="150" ry="22" fill="#0b0a26" opacity=".45"/>
   <!-- Façade en pierre -->
   <rect x="146" y="236" width="220" height="150" rx="16" fill="#cdc2b4" stroke="#21202d" stroke-width="13" stroke-linejoin="round"/>
   <!-- Fenêtres éclairées -->
