@@ -9,7 +9,7 @@
   display: grid; place-items: center; pointer-events: auto; z-index: 20;
 }
 @container (orientation: landscape) {
-  #interface > .place-barre[data-place="cloche"] { bottom: calc(256 * var(--u) + var(--encoche-bas, 0px)); }
+  #interface > .place-barre[data-place="cloche"] { bottom: calc(256 * var(--u) + var(--montee-droite, var(--encoche-bas, 0px))); }
 }
 #interface > .place-barre[data-place="cloche"][hidden], .centre-pastille[hidden] { display: none; }
 .centre-cloche-icone { width: calc(26 * var(--u)); height: calc(26 * var(--u)); object-fit: contain; pointer-events: none; }

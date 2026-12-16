@@ -228,8 +228,9 @@
 .saison-bannieres { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); }
 .saison-bannieres-liste { display: flex; gap: calc(4 * var(--u)); }
 
-/* La flamme de la série sur le bouton « Quêtes » (V3-JB2, F7) : en haut à gauche, la pastille étant à droite. */
-.serie-flamme { position: absolute; top: calc(-9 * var(--u)); left: calc(-6 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(11 * var(--u)); background: var(--clair); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900; line-height: 1; pointer-events: none; }
+/* La flamme de la série sur le bouton « Quêtes » (V3-JB2, F7) : à droite du bouton, à mi-hauteur, sous la pastille. En
+   haut à gauche, elle couvrait une pastille à deux chiffres (le bouton n'a pas la largeur des deux ; 16 déc. 2026). */
+.serie-flamme { position: absolute; top: calc(50% - 11 * var(--u)); left: calc(100% + 5 * var(--u)); display: flex; align-items: center; gap: calc(2 * var(--u)); height: calc(22 * var(--u)); padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); border: calc(2 * var(--u)) solid var(--encre); border-radius: calc(11 * var(--u)); background: var(--clair); color: var(--encre); font-size: calc(13 * var(--ut)); font-weight: 900; line-height: 1; pointer-events: none; }
 .serie-flamme[hidden] { display: none; }
 .serie-flamme-feu { width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin: calc(3 * var(--u)) calc(2 * var(--u)) 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 60% 40%, var(--flamme-coeur, var(--clair)) 0 30%, var(--flamme-milieu, var(--or)) 45%, var(--flamme-bord, var(--fenetre-nouveau, #c7482e)) 100%); box-shadow: 0 0 var(--flamme-lueur, 0) var(--flamme-halo, transparent); }
 /* La couleur de la flamme, une de plus à chaque palier de série (paliersDeSerie.js ; palette de STYLE-UNIQUE). */

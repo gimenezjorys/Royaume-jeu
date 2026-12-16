@@ -15,17 +15,13 @@
 .gemmes-bouton:disabled { opacity: 0.45; cursor: default; }
 
 /* Phase 8 (mission Romain 3) : onglets, cartes plus petites, accélérateurs et fenêtre Accélérer. */
-.gemmes-onglets { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
-.gemmes-onglet { min-height: calc(40 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); border: calc(2 * var(--u)) solid var(--encre, #2B1A33); border-radius: calc(20 * var(--u)); background: transparent; font: inherit; font-size: calc(14 * var(--ut)); font-weight: 700; color: inherit; cursor: pointer; }
-.gemmes-onglet.gemmes-actif { background: #9AD4F5; }
-.gemmes-offre { padding: calc(6 * var(--u)) calc(8 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(255, 255, 255, 0.35); }
 .gemmes-boutons { display: flex; gap: calc(6 * var(--u)); align-items: center; }
 .gemmes-accelerer { min-height: calc(44 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(14 * var(--ut)); }
 .gemmes-vide { margin: 0; font-size: calc(14 * var(--ut)); opacity: 0.8; }
 .gemmes-autres { justify-self: start; min-height: calc(40 * var(--u)); font-size: calc(14 * var(--ut)); }
 .gemmes-icone { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
 .gemmes-accelerateurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--u)), 1fr)); gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
-.gemmes-accelerateur { display: grid; justify-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(255, 255, 255, 0.35); font-size: calc(14 * var(--ut)); }
+.gemmes-accelerateur { display: grid; justify-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)); font-size: calc(14 * var(--ut)); }
 .gemmes-accelerateur.gemmes-aucun { opacity: 0.45; }
 .acceleration-corps { display: grid; gap: calc(6 * var(--u)); }
 .acceleration-corps p { margin: 0; font-size: calc(14 * var(--ut)); }

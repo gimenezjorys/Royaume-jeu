@@ -19,7 +19,7 @@
 <title>Jeu du Royaume</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="assets/socle/interface/icone.svg">
-<link rel="apple-touch-icon" href="assets/socle/interface/icone-180.png">
+<link rel="apple-touch-icon" href="assets/socle/interface/logo-180.png">
 <!-- La feuille du jeu (T2) : annoncée ici, dans l'en-tête (les feuilles ajoutées ensuite par le code passent après elle), et
      appliquée par src/socle/noyau/chargement.js : elle ne retient plus l'écran de chargement, qui s'affiche tout de suite. -->
 <link rel="preload" href="src/socle/interface/fenetre.css" as="style">
@@ -47,7 +47,7 @@ html[lang="fr"] [lang="fr"], html[lang="en"] [lang="en"], html[lang="es"] [lang=
 #chargement[data-etat="ancien"] .chargement-barre, #chargement[data-etat="echec"] .chargement-barre { display: none; }
 @media (prefers-reduced-motion: reduce) { .chargement-plein { transition: none; } }
 </style>
-<meta name="chargement-fichiers" content="385">
+<meta name="chargement-fichiers" content="384">
 <link rel="preload" href="data/tycoon/equilibrage.json" as="fetch" crossorigin>
 <link rel="preload" href="data/tycoon/textes.fr.json" as="fetch" crossorigin>
 <link rel="preload" href="data/ville/equilibrage.json" as="fetch" crossorigin>
@@ -348,7 +348,6 @@ html[lang="fr"] [lang="fr"], html[lang="en"] [lang="en"], html[lang="es"] [lang=
 <link rel="modulepreload" href="src/socle/rendu/mobilier.js">
 <link rel="modulepreload" href="src/socle/rendu/monde.js">
 <link rel="modulepreload" href="src/socle/rendu/mouvement.js">
-<link rel="modulepreload" href="src/socle/rendu/nettoyage.js">
 <link rel="modulepreload" href="src/socle/rendu/nomsDesPostes.js">
 <link rel="modulepreload" href="src/socle/rendu/nomsDuMonde.js">
 <link rel="modulepreload" href="src/socle/rendu/palette.js">

@@ -357,23 +357,7 @@
   z-index: 1;
 }
 .interieur-visiteur-icone { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
-/* La barre d'un nettoyage, en haut au milieu, et le message de fin. */
-.interieur-nettoyage {
-  position: absolute;
-  top: calc(12 * var(--u));
-  left: 50%;
-  width: calc(260 * var(--u));
-  height: calc(30 * var(--u));
-  transform: translateX(-50%);
-  border: calc(3 * var(--u)) solid var(--encre);
-  border-radius: calc(15 * var(--u));
-  background: var(--clair);
-  overflow: hidden;
-  pointer-events: none;
-}
-.interieur-nettoyage[hidden] { display: none; }
-.interieur-nettoyage-barre { position: absolute; inset: 0; width: calc(var(--part, 0) * 100%); background: #8FD16A; transition: width 0.25s; }
-.interieur-nettoyage-texte { position: relative; display: block; text-align: center; font-weight: 900; font-size: calc(15 * var(--ut)); line-height: calc(24 * var(--u)); color: var(--encre); }
+/* Le message de fin. */
 .interieur-annonce {
   position: absolute;
   top: 40%;
@@ -437,8 +421,6 @@
 /* Un prix ou le nombre d'une pile se lisent toujours : c'est tout ce que la pièce écrit. */
 .interieur-nom-sous.interieur-prix { opacity: 0.6; }
 .interieur-nom-sous.interieur-pile-nombre { opacity: 1; }
-/* La barre d'un nettoyage : en bas au milieu (il n'y a pas de bouton d'action pendant un nettoyage). */
-.interieur-habillage .interieur-nettoyage { top: auto; bottom: calc(14 * var(--u) + var(--encoche-bas, 0px)); }
 
 /* Mode gaucher (V2, G3+ ; Paramètres) : le bouton d'action passe à gauche, sous le pouce (le joystick s'ouvre à droite,
    joystick.js). Retour et Améliorer gardent leurs coins. */
@@ -461,7 +443,7 @@
   pointer-events: none;
 }
 #interface.dans-un-interieur > .barre-haut .compteur { font-size: calc(16 * var(--ut)); font-weight: 900; }
-/* La consigne d'une pièce sans boucle (taverne, manoir, nettoyage) : une ligne, en haut au milieu. */
+/* La consigne d'une pièce sans boucle (taverne, manoir) : une ligne, en haut au milieu. */
 .interieur-habillage > .interieur-consigne {
   position: absolute;
   top: var(--rangee-haut);

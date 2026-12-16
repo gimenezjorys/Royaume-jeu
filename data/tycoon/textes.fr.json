@@ -228,7 +228,6 @@
   "interieur.boulangerie.consigne": "La farine arrive seule du stock. Ramasse le pain à la sortie, reste à l'établi pour aller plus vite.",
   "interieur.forgeron.consigne": "Le fer et le bois arrivent seuls du stock. Ramasse les outils à la sortie, reste à l'établi pour aller plus vite.",
   "client.bulle.pourboire": "{n} · {prix} or (+{pourboire})",
-  "action.nettoyer": "Nettoyer à la main",
   "action.raison.nettoyer.cout": "Il faut {cout} pour nettoyer",
   "action.ramasser": "Ramasser {n}",
   "toutRamasser.bouton": "Tout ramasser",
