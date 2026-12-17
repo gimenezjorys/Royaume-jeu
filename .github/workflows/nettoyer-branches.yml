@@ -1,6 +1,7 @@
 # Nettoyer les branches GitHub (rangement du 16 déc. 2026 ; la première version date de V2 FIN, 2 déc.). Une session
-# Claude ne peut pas supprimer de branche : cette action le fait seule chaque nuit, ou tout de suite quand une personne
-# clique « Run workflow » (onglet Actions). Le même fichier sert dans jeu-du-royaume et dans Royaume-jeu.
+# Claude ne peut pas supprimer de branche : cette action le fait seule à chaque pull request fermée et chaque nuit, ou
+# tout de suite quand on la lance (« Run workflow » dans l'onglet Actions, ou une session : piège 3 de jeu-du-royaume).
+# Le même fichier sert dans jeu-du-royaume et dans Royaume-jeu.
 # Elle ne perd rien. Elle garde main et toute branche d'une pull request ouverte. Elle supprime une branche dont le travail
 # est déjà dans main (rien de plus que main, pull request fusionnée sur son dernier commit, ou fusion qui ne changerait
 # rien à main). Une branche qui a du travail à elle est d'abord rangée en tag archive/<nom de la branche>, puis supprimée :
@@ -10,6 +11,8 @@ name: Nettoyer les branches
 on:
   schedule:
     - cron: "41 3 * * *"
+  pull_request:
+    types: [closed]
   workflow_dispatch:
     inputs:
       jours_de_garde:
@@ -22,10 +25,12 @@ concurrency:
   group: nettoyer-branches
 jobs:
   nettoyer:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
           filter: blob:none
       - name: Supprimer les branches dépassées
