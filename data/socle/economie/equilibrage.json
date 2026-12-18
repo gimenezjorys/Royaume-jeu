@@ -123,16 +123,17 @@
     "joueurParDefaut": "joueur_local"
   },
   "conversion": {
-    "_note": "Mission R4 (V1.2) : les gemmes contre des ressources, à taux fixe (points de départ, à régler au test de la V1). taux : ressources reçues par gemme. gemmesParLot : le prix d'une conversion. completer : prix du bouton Compléter = valeur en or de ce qui manque / orParGemme, arrondi au-dessus, au moins 1. cles : prix en gemmes de chaque clé des coffres. cadeau : cadeau du jour, une fois par jour réel (gemmes de base + gemmes par jour de série, plafonné).",
+    "_note": "Mission R4 (V1.2) : les gemmes contre des ressources, à taux fixe (points de départ, à régler au test de la V1). taux : ressources reçues par gemme. gemmesParLot : le prix d'une conversion. completer : prix du bouton Compléter = valeur en or de ce qui manque / (orParGemme × le facteur du manoir de croissanceParManoir), arrondi au-dessus, au moins 1. cles : prix en gemmes de chaque clé des coffres. cadeau : cadeau du jour, une fois par jour réel (gemmes de base + gemmes par jour de série, plafonné).",
     "croissanceParManoir": 1.5,
     "_croissanceParManoir": "V2 FIN, décision de Jorys : taux × croissanceParManoir^(niveau du manoir - 1). Lot 3, E3 (manoir jusqu'au 20) : au-delà du manoir croissanceJusquAuManoir, chaque niveau ne multiplie plus le taux que par croissanceAuDela (le revenu ne double qu'une fois du manoir 10 au 20 : sans ce frein, une gemme vaudrait 26 minutes de revenu au manoir 20, contre une au manoir 10).",
     "croissanceJusquAuManoir": 10,
     "croissanceAuDela": 1.07,
     "gemmesParLot": 5,
+    "_taux": "Ressources par gemme au manoir 1, au prix de l'onglet Acheter (une gemme vaut partout la même chose) : or 40 (achats.orParGemme), bois 12 (le lot de 60 y coûte 5 gemmes), pierre 10 (valeur 4 ; 12 avant le 17 déc. 2026, plus que son prix d'achat).",
     "taux": {
       "or": 40,
       "bois": 12,
-      "pierre": 12
+      "pierre": 10
     },
     "completer": {
       "orParGemme": 40
@@ -153,7 +154,7 @@
     }
   },
   "gemmes": {
-    "_note": "Gemmes (phase 6, document §3.7 ; D8 : quantités de départ, à régler en jouant). Gagnées en jeu seulement, aucun paiement réel. Finir un chantier : gemmesParMinute par minute de jeu restante, arrondi au-dessus, au moins coutMinimum. achats : un lot de chaque ressource citée (lots), au prix de sa valeur en or divisée par orParGemme, arrondi au-dessus. siege : pendant secondes de jeu, les murs d'une ville assiégée tombent facteur fois plus vite, pour cout gemmes. Les gemmes ne sont ni volées (volable) ni vendues au marché (vendable).",
+    "_note": "Gemmes (phase 6, document §3.7 ; D8 : quantités de départ, à régler en jouant). Gagnées en jeu seulement, aucun paiement réel. Finir un chantier : gemmesParMinute par minute de jeu restante, arrondi au-dessus, au moins coutMinimum. achats : un lot de chaque ressource citée (lots), au prix de sa valeur en or divisée par orParGemme, arrondi au-dessus ; le lot et orParGemme suivent le facteur du manoir de conversion.croissanceParManoir (même prix, lot plus gros : une gemme vaut partout la même chose). siege : pendant secondes de jeu, les murs d'une ville assiégée tombent facteur fois plus vite, pour cout gemmes. Les gemmes ne sont ni volées (volable) ni vendues au marché (vendable).",
     "gemmesParMinute": 1,
     "coutMinimum": 1,
     "achats": {

@@ -646,7 +646,7 @@ button.habitants-nom { font: inherit; font-weight: 700; text-align: left; backgr
 .manoir-debloque { font-weight: 700; }
 .manoir-sous-titre { font-weight: 800; font-size: calc(14 * var(--ut)); opacity: 0.8; }
 .manoir-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(6 * var(--u)); }
-.manoir-ligne { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
+.manoir-ligne { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(28 * var(--u)); }
 .manoir-marque { width: calc(22 * var(--u)); text-align: center; font-weight: 900; color: #D9534F; }
 .manoir-ligne.ok .manoir-marque { color: #4E8A3A; }
 .manoir-nom { flex: 1; font-weight: 700; }
@@ -1074,7 +1074,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .parametres h3 { margin: calc(4 * var(--u)) 0 0; font-size: calc(14 * var(--ut)); }
 .parametres-ligne { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); min-height: calc(44 * var(--u)); font-weight: 700; }
 .parametres-curseur { flex: 1; max-width: calc(220 * var(--u)); height: calc(32 * var(--u)); accent-color: var(--or-fonce); touch-action: pan-x; }
-.parametres-note { display: block; font-size: calc(10.5 * var(--ut)); font-weight: 400; opacity: 0.8; }
+.parametres-note { display: block; font-size: max(11px, calc(10.5 * var(--ut))); font-weight: 400; opacity: 0.8; }
 .parametres-interrupteur {
   min-width: calc(110 * var(--u)); min-height: calc(40 * var(--u)); padding: 0 calc(12 * var(--u));
   border: calc(2.5 * var(--u)) solid var(--bois); border-radius: calc(20 * var(--u));
@@ -1161,7 +1161,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   background: linear-gradient(var(--parchemin-haut), var(--parchemin-bas)); box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(40, 20, 5, 0.35); text-align: left; color: var(--encre); }
 .blason-royaume { font-family: var(--titre); font-weight: 700; font-size: calc(12 * var(--ut)); line-height: 1.15; color: #6B3A12;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.blason-niveau { font-size: max(11px, calc(10 * var(--ut))); font-weight: 700; white-space: nowrap; }
+.blason-niveau { display: flex; gap: 0.25em; min-width: 0; font-size: max(11px, calc(10 * var(--ut))); font-weight: 700; white-space: nowrap; }
 .blason-jauge { display: block; height: calc(5 * var(--u)); border-radius: calc(3 * var(--u)); background: #C9B486; overflow: hidden; }
 .blason-jauge i { display: block; height: 100%; background: linear-gradient(90deg, #7FB069, #B5D98A); }
 .blason.presse .blason-medaillon { transform: scale(0.95); }
@@ -1189,7 +1189,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .volet-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(5 * var(--u)) calc(8 * var(--u)); }
 .volet-ressource { display: grid; grid-template-columns: auto 1fr; column-gap: calc(4 * var(--u)); align-items: center; font-size: calc(12 * var(--ut)); font-weight: 800; }
 .volet-ressource img { grid-row: 1 / 3; width: calc(24 * var(--u)); height: calc(24 * var(--u)); object-fit: contain; }
-.volet-ressource small { font-size: calc(9 * var(--ut)); font-weight: 500; color: #8A6A40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.volet-ressource small { font-size: max(11px, calc(9 * var(--ut))); font-weight: 500; color: #8A6A40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Les onglets à gauche et la Carte en bas à droite : médaillons de parchemin, icône peinte, nom sur une étiquette de bois */
 .barre-bas { pointer-events: none; }
@@ -1225,7 +1225,6 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .dialogue-point { width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: #D8C69A; border: 1px solid var(--bois-clair); }
 .dialogue-point.fait { background: #7FB069; }
 .dialogue-point.encours { background: #DFA233; box-shadow: 0 0 0 calc(2 * var(--u)) rgba(223, 162, 51, 0.35); }
-.dialogue-etape { font-size: calc(10 * var(--ut)); font-weight: 800; color: #8A6A40; }
 #interface > .dialogue .dialogue-corps { position: relative; width: calc(210 * var(--u)); padding: calc(7 * var(--u)) calc(26 * var(--u)) calc(6 * var(--u)) calc(10 * var(--u));
   border-radius: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0; background: linear-gradient(90deg, #EAD9AE, #FFF8E2 18%, #F7EBCB);
   box-shadow: inset calc(7 * var(--u)) 0 calc(9 * var(--u)) calc(-7 * var(--u)) rgba(90, 60, 20, 0.55); color: var(--encre);
@@ -1255,7 +1254,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 #interface > .dialogue-reduite .dialogue-consigne { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   margin: 0; font-size: calc(12 * var(--ut)); font-weight: 700; line-height: 1.3; cursor: pointer; }
 #interface > .dialogue-reduite .dialogue-en-retrait { display: flex; justify-content: flex-end; }
-#interface > .dialogue-reduite .dialogue-en-retrait .dialogue-bouton { min-height: calc(30 * var(--u)); padding: 0 calc(4 * var(--u)); font-size: calc(10 * var(--ut)); position: relative; }
+#interface > .dialogue-reduite .dialogue-en-retrait .dialogue-bouton { min-height: calc(30 * var(--u)); padding: 0 calc(4 * var(--u)); font-size: max(11px, calc(10 * var(--ut))); position: relative; }
 #interface > .dialogue-reduite .dialogue-en-retrait .dialogue-bouton::after { content: ""; position: absolute; inset: calc(-7 * var(--u)) 0; }
 /* En combat (A3, A24) : la boîte reste en haut à gauche, au-dessus des équipes et assez étroite pour laisser le
    centre, et s'efface devant le résultat. */
@@ -1348,7 +1347,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
   box-shadow: 0 0 0 calc(1 * var(--u)) var(--plein), 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(40, 20, 5, 0.35); }
 .compteur.plein .compteur-nombre, .volet-ressource.plein .volet-nombre { color: var(--plein); }
 .volet-quantite { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(4 * var(--u)); min-width: 0; white-space: nowrap; }
-.volet-ressource .volet-quantite small.compteur-production { font-size: calc(9 * var(--ut)); font-weight: 800; color: var(--production); overflow: visible; }
+.volet-ressource .volet-quantite small.compteur-production { font-size: max(11px, calc(9 * var(--ut))); font-weight: 800; color: var(--production); overflow: visible; }
 
 /* Téléphone moins allongé (16:9, 667 x 375) : entre le blason et l'objectif, la barre du haut n'avait pas la place des
    ressources, et les habitants comme la flèche du volet passaient sous l'objectif. Le blason garde son portrait et son
@@ -1494,7 +1493,7 @@ html, body { font-family: "Alegreya Sans", ui-rounded, system-ui, sans-serif; fo
 .trophee[data-metal="diamant"] { --metal: #7FE3F0; }
 .trophee-image { width: calc(54 * var(--u)); height: calc(54 * var(--u)); box-sizing: border-box; object-fit: contain; padding: calc(7 * var(--u)); border-radius: 50%; border: calc(4 * var(--u)) solid var(--metal); background: radial-gradient(circle at 35% 30%, #FFF9E6, #EAD9B0); box-shadow: 0 calc(2 * var(--u)) 0 rgb(58 36 20 / 35%); }
 .trophee[data-metal="aucun"] .trophee-image { filter: grayscale(1); opacity: 0.55; }
-.trophee-titre { font-size: calc(12.5 * var(--ut)); line-height: 1.15; }
+.trophee-titre { font-size: calc(12.5 * var(--ut)); line-height: 1.15; text-wrap: balance; }
 .trophee-detail { font-size: max(11px, calc(11 * var(--ut))); opacity: 0.85; }
 .chantiers-liste { display: grid; gap: calc(6 * var(--u)); }
 .chantiers-ligne {
@@ -1540,8 +1539,9 @@ button.compteur { font: inherit; cursor: pointer; }
 .profil-ligne strong { text-align: right; }
 .profil-accueil { display: grid; gap: calc(10 * var(--u)); justify-items: start; }
 .profil-accueil p { margin: 0; }
-/* Le nom du joueur dans le blason : un nom long finit en points de suspension. */
-.blason-niveau { overflow: hidden; text-overflow: ellipsis; }
+/* Le nom du joueur dans le blason : un nom long finit en points de suspension ; le niveau du manoir reste entier. */
+.blason-joueur { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.blason-manoir { flex: none; }
 
 /* ===== L'habillage de l'interface : le kit de Jorys 7 (phase 8, mission Paulin 4 ; KIT.md, docs/refonte-graphique/atelier) =====
    Une seule source pour tout le jeu : les pièces du kit, les ombres, les rayons et les polices sont des variables ici.

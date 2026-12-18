@@ -43,6 +43,8 @@
 
 .expe-bloc p { margin: 0; }
 .defense-raison { color: var(--fenetre-nouveau); }
+/* Le niveau maximum est une bonne nouvelle : pas la couleur des refus. */
+.defense-max { color: var(--production); }
 .defense-offres { display: flex; gap: calc(8 * var(--u)); }
 .defense-offres .guerre-action { grid-column: auto; flex: 1; font-size: calc(13 * var(--ut)); }
 
@@ -237,7 +239,7 @@
 .prep-equipe { grid-template-columns: auto 1fr 1fr; }
 .prep-ennemi { grid-template-columns: 1fr 1fr; }
 .prep-tete { text-align: center; font-family: var(--titre); font-size: max(11px, calc(11 * var(--ut))); font-weight: 700; }
-.prep-couloir { align-self: center; font-size: calc(10 * var(--ut)); font-weight: 800; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.prep-couloir { align-self: center; font-size: max(11px, calc(10 * var(--ut))); font-weight: 800; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
 .prep-case {
   min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(3 * var(--u)); padding: calc(2 * var(--u));
   border: var(--fenetre-trait) dashed var(--fenetre-filet); border-radius: calc(10 * var(--u)); background: color-mix(in srgb, white 35%, transparent);

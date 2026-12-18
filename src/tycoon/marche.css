@@ -8,7 +8,7 @@
 .marche-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: center; font-weight: 700; }
 .marche-infos { display: grid; min-width: 0; }
 .marche-nom { font-size: calc(15 * var(--ut)); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.marche-detail { font-size: calc(13 * var(--ut)); font-weight: 600; white-space: nowrap; }
+.marche-detail { font-size: calc(13 * var(--ut)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .marche-ventes { display: flex; gap: calc(4 * var(--u)); }
 .marche-panneau .marche-vendre { min-width: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); }
 .marche-icone { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
@@ -37,7 +37,8 @@
 .specialite-choix .bouton { padding: calc(4 * var(--u)); font-size: calc(14 * var(--ut)); }
 .specialite-choix .specialite-active:disabled { opacity: 1; background: var(--encre); color: #fff; }
 
-/* Paysage (phase 6) : les prix sur deux colonnes. */
-@container (orientation: landscape) {
+/* Paysage (phase 6) : les prix sur deux colonnes, quand l'écran est assez large pour les boutons de vente. Plus étroit
+   (667 x 375), une colonne : les boutons couvraient le nom, le prix et sa flèche (16 déc. 2026). */
+@container (min-aspect-ratio: 2/1) {
   .marche-liste { grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)) calc(18 * var(--u)); }
 }
