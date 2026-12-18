@@ -804,12 +804,13 @@
       "dureeMs": 500
     },
     "halo": {
-      "_note": "Le halo qui entoure ce qu'on montre (bouton Montrer, phase 7 mission Jorys 5) : taille et trait en px de la maquette, dureeMs avant qu'il ne s'efface, battementMs pour un battement. Tutoriel (mission Jorys 1) : margeDuBouton, ce que le halo d'un bouton dépasse de lui ; fleche : la flèche qui pointe la cible (taille, ecart avec l'anneau) ; ombre : le reste de l'écran s'assombrit (opacite), à partir de marge px du halo, sur fondu px.",
+      "_note": "Le halo qui entoure ce qu'on montre (bouton Montrer, phase 7 mission Jorys 5) : taille et trait en px de la maquette, dureeMs avant qu'il ne s'efface, battementMs pour un battement. Tutoriel (mission Jorys 1) : margeDuBouton, ce que le halo d'un bouton dépasse de lui (margeSerree en hauteur quand un texte touche le bouton : l'anneau ne le barre pas) ; fleche : la flèche qui pointe la cible (taille, ecart avec l'anneau) ; ombre : le reste de l'écran s'assombrit (opacite), à partir de marge px du halo, sur fondu px.",
       "taille": 110,
       "trait": 5,
       "dureeMs": 4000,
       "battementMs": 450,
       "margeDuBouton": 26,
+      "margeSerree": 8,
       "fleche": { "taille": 26, "ecart": 8 },
       "ombre": { "opacite": 0.34, "marge": 14, "fondu": 70 }
     },
@@ -979,7 +980,30 @@
       }
     }
   },
-  "commune": {"_note": "Partie commune (phase 9, mission Jorys 9-1 ; src/socle/effets/relais.js) : les effets d'un geste se jouent chez celui qui l'a fait, les autres ont un message court. Le meneur note les faits des joueurs dans l'état (les faitsMax derniers). Par événement : rejouer (ses sons, célébrations et vibrations se jouent chez l'auteur quand il ne mène pas), message (texte de socle/effets montré aux autres ; {qui} : le nom du personnage de l'auteur), variables (variable : [genre, champ des données] ; genres batiment, heros, ville, zone, etape, nombre), si (valeurs que les données doivent avoir pour le message).", "faitsMax": 24, "faits": {"ressource_changee": {"rejouer": true}, "chantier_lance": {"rejouer": true}, "batiment_ameliore": {"rejouer": true, "message": "commune.fait.batiment_ameliore", "variables": {"batiment": ["batiment", "id"], "niveau": ["nombre", "niveau"]}}, "recolte_faite": {"rejouer": true}, "mise_en_vente": {"rejouer": true}, "vente_au_marche": {"rejouer": true}, "commande_remplie": {"rejouer": true}, "commande_speciale_remplie": {"rejouer": true}, "demande_satisfaite": {"rejouer": true}, "villageois_affecte": {"rejouer": true}, "gerant_recrute": {"rejouer": true}, "heros_recrute": {"rejouer": true, "message": "commune.fait.heros_recrute", "variables": {"heros": ["heros", "id"]}}, "heros_equipe": {"rejouer": true}, "heros_entraine": {"rejouer": true}, "coffre_ouvert": {"rejouer": true}, "troupes_formees": {"rejouer": true}, "engin_fabrique": {"rejouer": true}, "quete_reclamee": {"rejouer": true, "message": "commune.fait.quete_reclamee"}, "calendrier_reclame": {"rejouer": true, "message": "commune.fait.calendrier_reclame"}, "route_palier_reclame": {"rejouer": true, "message": "commune.fait.route_palier_reclame"}, "saison_palier_reclame": {"rejouer": true, "message": "commune.fait.saison_palier_reclame"}, "etape_franchie": {"message": "commune.fait.etape_franchie", "variables": {"etape": ["etape", "numero"]}}, "zone_liberee": {"message": "commune.fait.zone_liberee", "variables": {"zone": ["zone", "zone"]}}, "batiment_libere": {"message": "commune.fait.batiment_libere", "variables": {"batiment": ["batiment", "id"]}}, "groupe_pris": {"message": "commune.fait.groupe_pris", "si": {"pris": true}}, "groupe_arrete": {"message": "commune.fait.groupe_arrete", "si": {"par": "joueur"}}, "ville_prise": {"message": "commune.fait.ville_prise", "variables": {"ville": ["ville", "ville"]}}}},
+  "commune": {
+    "_note": "Partie commune (phase 9, mission Jorys 9-1 ; src/socle/effets/relais.js) : les effets d'un geste se jouent chez celui qui l'a fait, les autres ont un message court. Le meneur note les faits des joueurs dans l'état (les faitsMax derniers). Par événement : rejouer (ses sons, célébrations et vibrations se jouent chez l'auteur quand il ne mène pas), message (texte de socle/effets montré aux autres ; {qui} : le nom du personnage de l'auteur), variables (variable : [genre, champ des données] ; genres batiment, heros, ville, zone, etape, nombre), si (valeurs que les données doivent avoir pour le message).",
+    "faitsMax": 24,
+    "faits": {
+      "ressource_changee": {"rejouer": true}, "chantier_lance": {"rejouer": true},
+      "batiment_ameliore": {"rejouer": true, "message": "commune.fait.batiment_ameliore", "variables": {"batiment": ["batiment", "id"], "niveau": ["nombre", "niveau"]}},
+      "recolte_faite": {"rejouer": true}, "mise_en_vente": {"rejouer": true}, "vente_au_marche": {"rejouer": true},
+      "commande_remplie": {"rejouer": true}, "commande_speciale_remplie": {"rejouer": true}, "demande_satisfaite": {"rejouer": true},
+      "villageois_affecte": {"rejouer": true}, "gerant_recrute": {"rejouer": true},
+      "heros_recrute": {"rejouer": true, "message": "commune.fait.heros_recrute", "variables": {"heros": ["heros", "id"]}},
+      "heros_equipe": {"rejouer": true}, "heros_entraine": {"rejouer": true}, "coffre_ouvert": {"rejouer": true},
+      "troupes_formees": {"rejouer": true}, "engin_fabrique": {"rejouer": true},
+      "quete_reclamee": {"rejouer": true, "message": "commune.fait.quete_reclamee"},
+      "calendrier_reclame": {"rejouer": true, "message": "commune.fait.calendrier_reclame"},
+      "route_palier_reclame": {"rejouer": true, "message": "commune.fait.route_palier_reclame"},
+      "saison_palier_reclame": {"rejouer": true, "message": "commune.fait.saison_palier_reclame"},
+      "etape_franchie": {"message": "commune.fait.etape_franchie", "variables": {"etape": ["etape", "numero"]}},
+      "zone_liberee": {"message": "commune.fait.zone_liberee", "variables": {"zone": ["zone", "zone"]}},
+      "batiment_libere": {"message": "commune.fait.batiment_libere", "variables": {"batiment": ["batiment", "id"]}},
+      "groupe_pris": {"message": "commune.fait.groupe_pris", "si": {"pris": true}},
+      "groupe_arrete": {"message": "commune.fait.groupe_arrete", "si": {"par": "joueur"}},
+      "ville_prise": {"message": "commune.fait.ville_prise", "variables": {"ville": ["ville", "ville"]}}
+    }
+  },
   "images": {
     "_note": "Registre général des images qui ne sont pas des bâtiments (phase 8, mission Jorys 7) : cadres, boutons, onglets, pastilles, icônes des ressources, décor. imageDe(id, ancienne) de src/socle/effets/images.js rend chemin si l'id est ici, sinon l'ancienne image : retirer une ligne fait revenir l'ancienne. Une ligne : chemin (depuis la racine du jeu), taille [largeur, hauteur] en px d'image, densite (px d'image par px CSS : 2, net sur téléphone), puis soit bords [haut, droite, bas, gauche] en px d'image (border-image-slice : la pièce s'étire ; remplir : le centre est peint, mot-clé fill ; repetition : stretch par défaut), soit ancrage [x, y] (0 à 1 : le point de l'image posé sur sa place) ; licence (aussi dans assets/CREDITS.md). Ids rangés par genre : cadre-, bouton-, onglet-, pastille, capsule, bande-, medaillon, puis icone-<ressource> et decor-<nom> quand leurs images arrivent (lot 2 de l'atelier). Les bâtiments ne sont pas ici : leurs images peintes restent dans data/socle/rendu, clé ville.images (visuel() de src/socle/rendu/batiments.js), et les arbres dans ville.decors. Mode d'emploi du kit : docs/refonte-graphique/atelier/KIT.md.",
     "cadre-parchemin": {"chemin": "assets/socle/effets/kit/cadre-parchemin.webp", "taille": [384, 384], "densite": 2, "bords": [64, 64, 64, 64], "remplir": true, "licence": "Dessiné par code (docs/refonte-graphique/atelier/kit.py), création de l'équipe, aucune licence extérieure"},
@@ -1039,30 +1063,102 @@
     "icone-onglet-carte": {"chemin": "assets/socle/effets/icones/onglet-carte.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 23 novembre 2026 (assets/CREDITS.md)"},
     "personnage": {"chemin": "assets/guerre/personnage.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 22 novembre 2026 (assets/CREDITS.md)"},
     "personnage-portrait": {"chemin": "assets/guerre/personnage-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Jorys, 22 novembre 2026 (assets/CREDITS.md)"},
-    "personnage-face-pas1": {"chemin": "assets/guerre/personnages/personnage-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-face-pas2": {"chemin": "assets/guerre/personnages/personnage-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-dos-pas1": {"chemin": "assets/guerre/personnages/personnage-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-dos-pas2": {"chemin": "assets/guerre/personnages/personnage-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-droite-pas1": {"chemin": "assets/guerre/personnages/personnage-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-droite-pas2": {"chemin": "assets/guerre/personnages/personnage-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"},
-    "personnage-v2": {"chemin": "assets/guerre/personnages/personnage-v2-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-dos": {"chemin": "assets/guerre/personnages/personnage-v2-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-droite": {"chemin": "assets/guerre/personnages/personnage-v2-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-face-pas1": {"chemin": "assets/guerre/personnages/personnage-v2-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-face-pas2": {"chemin": "assets/guerre/personnages/personnage-v2-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-dos-pas1": {"chemin": "assets/guerre/personnages/personnage-v2-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-dos-pas2": {"chemin": "assets/guerre/personnages/personnage-v2-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-droite-pas1": {"chemin": "assets/guerre/personnages/personnage-v2-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v2-droite-pas2": {"chemin": "assets/guerre/personnages/personnage-v2-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"},
-    "personnage-v3": {"chemin": "assets/guerre/personnages/personnage-v3-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-dos": {"chemin": "assets/guerre/personnages/personnage-v3-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-droite": {"chemin": "assets/guerre/personnages/personnage-v3-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-face-pas1": {"chemin": "assets/guerre/personnages/personnage-v3-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-face-pas2": {"chemin": "assets/guerre/personnages/personnage-v3-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-dos-pas1": {"chemin": "assets/guerre/personnages/personnage-v3-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-dos-pas2": {"chemin": "assets/guerre/personnages/personnage-v3-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-droite-pas1": {"chemin": "assets/guerre/personnages/personnage-v3-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
-    "personnage-v3-droite-pas2": {"chemin": "assets/guerre/personnages/personnage-v3-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"},
+    "personnage-face-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-face-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-dos-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-dos-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-droite-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-droite-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du personnage validé (assets/CREDITS.md)"
+    },
+    "personnage-v2": {
+      "chemin": "assets/guerre/personnages/personnage-v2-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-dos": {
+      "chemin": "assets/guerre/personnages/personnage-v2-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-droite": {
+      "chemin": "assets/guerre/personnages/personnage-v2-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-face-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v2-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-face-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v2-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-dos-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v2-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-dos-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v2-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-droite-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v2-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v2-droite-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v2-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 2 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3": {
+      "chemin": "assets/guerre/personnages/personnage-v3-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-dos": {
+      "chemin": "assets/guerre/personnages/personnage-v3-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-droite": {
+      "chemin": "assets/guerre/personnages/personnage-v3-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-face-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v3-face-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-face-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v3-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-dos-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v3-dos-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-dos-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v3-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-droite-pas1": {
+      "chemin": "assets/guerre/personnages/personnage-v3-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
+    "personnage-v3-droite-pas2": {
+      "chemin": "assets/guerre/personnages/personnage-v3-droite-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96],
+      "licence": "ElevenLabs gratuit (Gemini 3 Pro Image), non commercial, Jorys (Claude), 30 novembre 2026, à partir du visage 3 validé (assets/CREDITS.md)"
+    },
     "personnage-v4": {"chemin": "assets/guerre/personnages/personnage-v4-face-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 30 novembre 2026, à partir du visage 4 validé (assets/CREDITS.md)"},
     "personnage-v4-dos": {"chemin": "assets/guerre/personnages/personnage-v4-dos-pas2.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 30 novembre 2026, à partir du visage 4 validé (assets/CREDITS.md)"},
     "personnage-v4-droite": {"chemin": "assets/guerre/personnages/personnage-v4-droite-pas1.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Jorys, 30 novembre 2026, à partir du visage 4 validé (assets/CREDITS.md)"},
@@ -1124,7 +1220,10 @@
     "ennemi-reine_de_l_essaim": {"chemin": "assets/guerre/personnages/ennemi-reine_de_l_essaim.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "ennemi-reine_de_l_essaim-portrait": {"chemin": "assets/guerre/personnages/ennemi-reine_de_l_essaim-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-seigneur_des_pillards": {"chemin": "assets/guerre/personnages/ennemi-seigneur_des_pillards.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
-    "ennemi-seigneur_des_pillards-portrait": {"chemin": "assets/guerre/personnages/ennemi-seigneur_des_pillards-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-seigneur_des_pillards-portrait": {
+      "chemin": "assets/guerre/personnages/ennemi-seigneur_des_pillards-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "ennemi-tisseuse_geante": {"chemin": "assets/guerre/personnages/ennemi-tisseuse_geante.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "ennemi-tisseuse_geante-portrait": {"chemin": "assets/guerre/personnages/ennemi-tisseuse_geante-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-titan_de_roche": {"chemin": "assets/guerre/personnages/ennemi-titan_de_roche.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
@@ -1132,13 +1231,19 @@
     "heros-veilleuse": {"chemin": "assets/guerre/personnages/heros-veilleuse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "heros-veilleuse-portrait": {"chemin": "assets/guerre/personnages/heros-veilleuse-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-veilleur_sans_visage": {"chemin": "assets/guerre/personnages/ennemi-veilleur_sans_visage.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
-    "ennemi-veilleur_sans_visage-portrait": {"chemin": "assets/guerre/personnages/ennemi-veilleur_sans_visage-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-veilleur_sans_visage-portrait": {
+      "chemin": "assets/guerre/personnages/ennemi-veilleur_sans_visage-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "ennemi-roi_des_tertres": {"chemin": "assets/guerre/personnages/ennemi-roi_des_tertres.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "ennemi-roi_des_tertres-portrait": {"chemin": "assets/guerre/personnages/ennemi-roi_des_tertres-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-rouage_fureteur": {"chemin": "assets/guerre/personnages/ennemi-rouage_fureteur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "ennemi-rouage_fureteur-portrait": {"chemin": "assets/guerre/personnages/ennemi-rouage_fureteur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-arbaletrier_a_ressort": {"chemin": "assets/guerre/personnages/ennemi-arbaletrier_a_ressort.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
-    "ennemi-arbaletrier_a_ressort-portrait": {"chemin": "assets/guerre/personnages/ennemi-arbaletrier_a_ressort-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-arbaletrier_a_ressort-portrait": {
+      "chemin": "assets/guerre/personnages/ennemi-arbaletrier_a_ressort-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "ennemi-golem_a_vapeur": {"chemin": "assets/guerre/personnages/ennemi-golem_a_vapeur.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "ennemi-golem_a_vapeur-portrait": {"chemin": "assets/guerre/personnages/ennemi-golem_a_vapeur-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
     "ennemi-foreuse_de_siege": {"chemin": "assets/guerre/personnages/ennemi-foreuse_de_siege.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
@@ -1149,11 +1254,29 @@
     "personnage-visage-2": {"chemin": "assets/guerre/personnages/personnage-visage-2.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 26 novembre 2026 (assets/CREDITS.md)"},
     "personnage-visage-4": {"chemin": "assets/guerre/personnages/personnage-visage-4.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Romain, 27 novembre 2026 (assets/CREDITS.md)"},
     "heros-garde": {"chemin": "assets/guerre/personnages/heros-garde.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
-    "heros-garde-portrait": {"chemin": "assets/guerre/personnages/heros-garde-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "heros-archere": {"chemin": "assets/guerre/personnages/heros-archere.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "heros-archere-portrait": {"chemin": "assets/guerre/personnages/heros-archere-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "heros-bucheron": {"chemin": "assets/guerre/personnages/heros-bucheron.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "heros-bucheron-portrait": {"chemin": "assets/guerre/personnages/heros-bucheron-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"}, "bete-sanglier": {"chemin": "assets/guerre/personnages/bete-sanglier.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"}, "bete-sanglier-portrait": {"chemin": "assets/guerre/personnages/bete-sanglier-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-garde-portrait": {"chemin": "assets/guerre/personnages/heros-garde-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-archere": {"chemin": "assets/guerre/personnages/heros-archere.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-archere-portrait": {"chemin": "assets/guerre/personnages/heros-archere-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT gratuit, Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "heros-bucheron": {"chemin": "assets/guerre/personnages/heros-bucheron.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"},
+    "heros-bucheron-portrait": {
+      "chemin": "assets/guerre/personnages/heros-bucheron-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
+    "bete-sanglier": {"chemin": "assets/guerre/personnages/bete-sanglier.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md)"},
+    "bete-sanglier-portrait": {
+      "chemin": "assets/guerre/personnages/bete-sanglier-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Claude pour Jorys, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "ennemi-rodeur_des_grottes": {"chemin": "assets/guerre/personnages/ennemi-rodeur_des_grottes.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
-    "ennemi-rodeur_des_grottes-portrait": {"chemin": "assets/guerre/personnages/ennemi-rodeur_des_grottes-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-rodeur_des_grottes-portrait": {
+      "chemin": "assets/guerre/personnages/ennemi-rodeur_des_grottes-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 25 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "ennemi-piqueuse": {"chemin": "assets/guerre/personnages/ennemi-piqueuse.webp", "taille": [512, 512], "densite": 2, "ancrage": [0.5, 0.96], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md)"},
-    "ennemi-piqueuse-portrait": {"chemin": "assets/guerre/personnages/ennemi-piqueuse-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"},
+    "ennemi-piqueuse-portrait": {
+      "chemin": "assets/guerre/personnages/ennemi-piqueuse-portrait.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5],
+      "licence": "ElevenLabs gratuit (Seedream 5.5), non commercial, Paulin, 24 novembre 2026 (assets/CREDITS.md) ; découpé dans l'image en pied"
+    },
     "icone-fer": {"chemin": "assets/socle/effets/icones/fer.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "icone-farine": {"chemin": "assets/socle/effets/icones/farine.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},
     "icone-pain": {"chemin": "assets/socle/effets/icones/pain.webp", "taille": [256, 256], "densite": 4, "ancrage": [0.5, 0.5], "licence": "ChatGPT (formule gratuite), Paulin, 25 novembre 2026 (assets/CREDITS.md)"},

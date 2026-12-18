@@ -75,7 +75,7 @@
 .calendrier-case .lot-element { font-size: max(11px, calc(11 * var(--ut))); gap: calc(1 * var(--u)); flex-wrap: wrap; justify-content: center; text-align: center; }
 .calendrier-case .lot-icone { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 .calendrier-numero { font-weight: 900; font-size: calc(13 * var(--ut)); }
-.calendrier-marque { font-size: calc(10 * var(--ut)); font-weight: 800; }
+.calendrier-marque { font-size: max(11px, calc(10 * var(--ut))); font-weight: 800; }
 .calendrier-courant { border-color: var(--or-fonce); box-shadow: 0 0 0 var(--fenetre-trait) var(--or); }
 
 /* ----- Phase 8 (mission Jorys 6) : onglet Histoire, route lisible, fenêtres de fin de chapitre et du calendrier. ----- */

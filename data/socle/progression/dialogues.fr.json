@@ -160,6 +160,7 @@
   "chapitre.defendre": "Défendre",
   "tutoriel.essentiel": "Tu sais l'essentiel ! Le reste, tu l'apprendras avec tes amis. Entre dans la partie commune quand tu veux : seul ton personnage t'y suit, cet entraînement sera oublié.",
   "commune.court.bienvenue": "Bienvenue dans {royaume}, {nom} ! Je suis {mentor}. Tes amis y vivent déjà : nous sommes au jour {jour}, et le manoir est au niveau {manoir}.",
+  "commune.court.bienvenue.femme": "Bienvenue dans {royaume}, {nom} ! Je suis {mentor}. Tes amis y vivent déjà : nous sommes au jour {jour}, et le manoir est au niveau {manoir}.",
   "commune.court.commun": "Ici, tout est commun : les bâtiments, les ressources, les héros et les quêtes. Ce que tu fais compte pour tous, et une récompense ne se prend qu'une fois.",
   "commune.court.faire": "Récolte, vends, améliore, envoie des expéditions ; la nuit, intercepte les ennemis : chacun peut prendre un groupe. Le bouton Aide t'explique le reste.",
   "commune.complet.bienvenue": "Te voilà dans {royaume}, {nom} ! Tes amis t'attendent : ici, tout est commun. Le bouton Aide est là si tu hésites.",

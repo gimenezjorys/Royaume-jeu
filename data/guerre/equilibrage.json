@@ -94,15 +94,38 @@
       { "numero": 1, "id": "etape1", "type": "ruine", "force": 60, "butinParHeure": { "or":  30, "bois":  8 } },
       { "numero": 2, "id": "etape2", "type": "camp", "ennemis": [{ "id": "maraudeur", "nombre": 3 }], "force": 90, "butinParHeure": { "or":  60, "bois":  16 } },
       { "numero": 3, "id": "etape3", "type": "ruine", "force": 130, "butinParHeure": { "or":  90, "bois":  24, "pierre":  18 } },
-      { "numero": 4, "id": "etape4", "type": "donjon", "etages": [{ "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }] }, { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }, { "id": "frondeur", "nombre": 1 }] }, { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }] }], "butinFinal": { "or":  400, "pierre":  60, "fer":  20 }, "force": 180, "butinParHeure": { "or":  156, "bois":  42, "pierre":  31 } },
+      {
+        "numero": 4, "id": "etape4", "type": "donjon",
+        "etages": [{ "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }] }, { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 2 }, { "id": "frondeur", "nombre": 1 }] }, { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }] }],
+        "butinFinal": { "or":  400, "pierre":  60, "fer":  20 }, "force": 180, "butinParHeure": { "or":  156, "bois":  42, "pierre":  31 }
+      },
       { "numero": 5, "id": "etape5", "type": "camp", "ennemis": [{ "id": "maraudeur", "nombre": 3 }, { "id": "frondeur", "nombre": 2 }], "force": 240, "butinParHeure": { "or":  150, "bois":  40, "pierre":  30, "fer":  15 } },
       { "numero": 6, "id": "etape6", "type": "ruine", "force": 320, "butinParHeure": { "or":  180, "bois":  48, "pierre":  36, "fer":  18 } },
       { "numero": 7, "id": "etape7", "type": "camp", "ennemis": [{ "id": "maraudeur", "nombre": 2 }, { "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 1 }], "force": 330, "butinParHeure": { "or":  210, "bois":  56, "pierre":  42, "fer":  21 } },
-      { "numero": 8, "id": "etape8", "type": "donjon", "etages": [{ "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }] }, { "ennemis": [{ "id": "brute", "nombre": 1 }, { "id": "rodeur_des_grottes", "nombre": 2 }] }, { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }, { "id": "frondeur", "nombre": 2 }] }, { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }, { "id": "rodeur_des_grottes", "nombre": 2 }] }], "butinFinal": { "or":  900, "pierre":  120, "fer":  50 }, "force": 540, "butinParHeure": { "or":  312, "bois":  83, "pierre":  62, "fer":  31 } },
+      {
+        "numero": 8, "id": "etape8", "type": "donjon",
+        "etages": [
+          { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }] },
+          { "ennemis": [{ "id": "brute", "nombre": 1 }, { "id": "rodeur_des_grottes", "nombre": 2 }] },
+          { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }, { "id": "frondeur", "nombre": 2 }] },
+          { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }, { "id": "rodeur_des_grottes", "nombre": 2 }] }
+        ], "butinFinal": { "or":  900, "pierre":  120, "fer":  50 }, "force": 540,
+        "butinParHeure": { "or":  312, "bois":  83, "pierre":  62, "fer":  31 }
+      },
       { "numero": 9, "id": "etape9", "type": "ruine", "force": 700, "butinParHeure": { "or":  270, "bois":  72, "pierre":  54, "fer":  27 } },
       { "numero": 10, "id": "etape10", "type": "camp", "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "frondeur", "nombre": 3 }], "force": 720, "butinParHeure": { "or":  300, "bois":  80, "pierre":  60, "fer":  30 } },
       { "numero": 11, "id": "etape11", "type": "camp", "ennemis": [{ "id": "chef_de_camp", "nombre": 1 }, { "id": "maraudeur", "nombre": 3 }, { "id": "brute", "nombre": 1 }], "force": 800, "butinParHeure": { "or":  330, "bois":  88, "pierre":  66, "fer":  33 } },
-      { "numero": 12, "id": "etape12", "type": "donjon", "etages": [{ "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }, { "id": "frondeur", "nombre": 2 }] }, { "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "rodeur_des_grottes", "nombre": 2 }] }, { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 4 }] }, { "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "frondeur", "nombre": 3 }] }, { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }, { "id": "brute", "nombre": 2 }] }], "butinFinal": { "or":  1800, "pierre":  220, "fer":  100 }, "force": 1450, "butinParHeure": { "or":  468, "bois":  125, "pierre":  94, "fer":  47 } }
+      {
+        "numero": 12, "id": "etape12", "type": "donjon",
+        "etages": [
+          { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 3 }, { "id": "frondeur", "nombre": 2 }] },
+          { "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "rodeur_des_grottes", "nombre": 2 }] },
+          { "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 4 }] },
+          { "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "frondeur", "nombre": 3 }] },
+          { "ennemis": [{ "id": "gardien_de_pierre", "nombre": 1 }, { "id": "brute", "nombre": 2 }] }
+        ], "butinFinal": { "or":  1800, "pierre":  220, "fer":  100 }, "force": 1450,
+        "butinParHeure": { "or":  468, "bois":  125, "pierre":  94, "fer":  47 }
+      }
     ],
     "places": {
       "etape1": [-0.5, 4.7], "etape2": [-4.1, 4.5], "etape3": [-7.3, 2.8], "etape4": [-9.1, -0.1], "etape5": [-8.3, -3.1], "etape6": [-5.3, -4.5],
@@ -217,7 +240,11 @@
   },
   "heros": {
     "_note": "Un héros = une fiche (personnages originaux). fixe : jamais tiré au hasard, donné par l'histoire (B7 : mélange). Caractéristiques (phase 6, D11 recommandation A) : vie, force (l'ancienne attaque), défense, agilité (l'ancienne vitesse, en coups par seconde, ne grandit pas avec le niveau), troupes (soldats qu'il peut mener à l'assaut), commandement (bonus qu'il donne à ces soldats, clé commandement des troupes). Images : assets/guerre/heros-<id>.svg. capacite : sa compétence, déclenchée du doigt ; recharge : ses secondes de recharge (V1, mission A2 ; sans elle, celle de la capacité). metier : où il booste la ville quand il y est posté (V1, mission P4 ; data/ville clé herosAuTravail).",
-    "_format": { "id": "", "rarete": "commun", "fixe": false, "vie": 100, "force": 10, "defense": 5, "agilite": 1, "troupes": 10, "commandement": 3, "capacite": "", "recharge": 10, "ultime": "", "famille": "garde | chasseur | soigneur | bete", "metier": "champs | bois | pierre | mine | commerce | garde" },
+    "_format": {
+      "id": "", "rarete": "commun", "fixe": false, "vie": 100, "force": 10, "defense": 5, "agilite": 1, "troupes": 10, "commandement": 3,
+      "capacite": "", "recharge": 10, "ultime": "", "famille": "garde | chasseur | soigneur | bete",
+      "metier": "champs | bois | pierre | mine | commerce | garde"
+    },
     "garde": { "id": "garde", "famille": "garde", "rarete": "commun", "vie": 130, "force": 9, "defense": 9, "agilite": 0.9, "troupes": 15, "commandement": 5, "capacite": "rempart", "recharge": 14, "ultime": "forteresse", "metier": "garde" },
     "archere": { "id": "archere", "famille": "chasseur", "rarete": "commun", "vie": 80, "force": 13, "defense": 4, "agilite": 1.3, "troupes": 10, "commandement": 3, "capacite": "pluie_de_fleches", "recharge": 12, "ultime": "deferlement", "metier": "bois" },
     "bucheron": { "id": "bucheron", "famille": "chasseur", "rarete": "commun", "vie": 110, "force": 12, "defense": 6, "agilite": 0.9, "troupes": 8, "commandement": 3, "capacite": "coup_puissant", "recharge": 10, "ultime": "coup_fatal", "metier": "bois" },
@@ -257,8 +284,15 @@
   "batiments": {
     "_format": { "id": "", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "coutDeBase": {} },
     "armurerie": { "id": "armurerie", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 3200, "bois": 40, "fer": 20 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "outils": { "niveau": 5, "base": 6 } } },
-    "camp_entrainement": { "id": "camp_entrainement", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 3000, "bois": 50, "pierre": 30 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "pain": { "niveau": 4, "base": 15 } } },
-    "porte_des_expeditions": { "id": "porte_des_expeditions", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20, "coutDeBase": { "or": 2800, "bois": 60, "pierre": 40 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "pain": { "niveau": 5, "base": 20 } } },
+    "camp_entrainement": {
+      "id": "camp_entrainement", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 20,
+      "coutDeBase": { "or": 3000, "bois": 50, "pierre": 30 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "pain": { "niveau": 4, "base": 15 } }
+    },
+    "porte_des_expeditions": {
+      "id": "porte_des_expeditions", "zone": "guerre", "quartier": "militaire", "phase": 3, "niveauMax": 10, "niveauDeDepart": 0,
+      "dureeDeRenovation": 20, "coutDeBase": { "or": 2800, "bois": 60, "pierre": 40 }, "croissanceDuPrix": 1.8,
+      "coutPlusTard": { "pain": { "niveau": 5, "base": 20 } }
+    },
     "remparts": { "id": "remparts", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 8, "coutDeBase": { "or": 80, "pierre": 30, "bois": 30 }, "croissanceDuCout": 1.75 },
     "tours": { "id": "tours", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 30, "coutDeBase": { "or": 3000, "pierre": 60, "bois": 40, "fer": 10 }, "croissanceDuPrix": 1.8 },
     "pieges": { "id": "pieges", "zone": "guerre", "quartier": "militaire", "phase": 4, "niveauMax": 10, "niveauDeDepart": 0, "dureeDeRenovation": 15, "coutDeBase": { "or": 2200, "bois": 50, "fer": 15 }, "croissanceDuPrix": 1.8, "coutPlusTard": { "outils": { "niveau": 5, "base": 5 } } },
@@ -304,7 +338,10 @@
     "remparts": { "parNiveau": 25, "contre": { "pillards": 1.5, "monstres": 0.6, "revenants": 1, "rouages": 0.5 } },
     "tours": { "parNiveau": 20, "contre": { "nuees": 1.5, "monstres": 0.6, "revenants": 1.5, "rouages": 0.8 } },
     "pieges": { "parNiveau": 15, "contre": { "nuees": 2, "monstres": 0.6, "revenants": 0.8, "rouages": 1.8 } },
-    "indiceDesCommandes": { "_note": "Retour du pré-test (la palissade de la 2e nuit) : quand il manque l'une de ces ressources pour construire ce bâtiment en ruine, le panneau des défenses ajoute que les premières commandes du tableau en paient (data/tycoon, commandes.bonusDesPremieres ; texte defenses.manque_commandes).", "batiment": "remparts", "ressources": ["pierre", "bois"] },
+    "indiceDesCommandes": {
+      "_note": "Retour du pré-test (la palissade de la 2e nuit) : quand il manque l'une de ces ressources pour construire ce bâtiment en ruine, le panneau des défenses ajoute que les premières commandes du tableau en paient (data/tycoon, commandes.bonusDesPremieres ; texte defenses.manque_commandes).",
+      "batiment": "remparts", "ressources": ["pierre", "bois"]
+    },
     "preavisParNiveauDeLaTour": 15,
     "armesContreMonstres": 30
   },
@@ -469,7 +506,10 @@
     "_notePronostic": "V3-JA2 (E3) : à l'ouverture de la préparation, combats combats simulés en automatique ; « sûr » au-dessus de sur, « perdu » sous perdu, « serré » sinon.",
     "pronostic": { "combats": 20, "sur": 0.85, "perdu": 0.15 },
     "preparer": ["zone", "camp", "donjon", "siege", "village", "route", "voisin"],
-    "couloirs": { "_note": "V1, mission A1 : 2 lignes (avant, arrière) et 3 couloirs (haut, milieu, bas). Chacun frappe d'abord son couloir (l'avant puis l'arrière), puis le couloir voisin. ordre : l'ordre où une ligne remplit ses couloirs par défaut (notre équipe, une ancienne partie, les ennemis). ennemisParLigne : les premiers ennemis sont devant, les suivants derrière. seuilDuGlisserPx : au-delà, le doigt glisse le combattant (en deçà, c'est un toucher).", "ordre": ["milieu", "haut", "bas"], "ennemisParLigne": 3, "seuilDuGlisserPx": 10 },
+    "couloirs": {
+      "_note": "V1, mission A1 : 2 lignes (avant, arrière) et 3 couloirs (haut, milieu, bas). Chacun frappe d'abord son couloir (l'avant puis l'arrière), puis le couloir voisin. ordre : l'ordre où une ligne remplit ses couloirs par défaut (notre équipe, une ancienne partie, les ennemis). ennemisParLigne : les premiers ennemis sont devant, les suivants derrière. seuilDuGlisserPx : au-delà, le doigt glisse le combattant (en deçà, c'est un toucher).",
+      "ordre": ["milieu", "haut", "bas"], "ennemisParLigne": 3, "seuilDuGlisserPx": 10
+    },
     "lieux": { "zone": "route", "apprentissage": "route", "ruine": "interieur", "camp": "camp", "donjon": "donjon", "nuit": "rempart", "siege": "rempart", "village": "camp", "monstre": "route", "route": "route", "voisin": "rempart" }
   },
 
@@ -627,7 +667,10 @@
       ]
     }
   },
-  "blessure": { "_note": "Blessures des héros (V2, mission S ; src/guerre/blessures.js) : un héros tombé en combat se repose secondes de jeu, divisées par le facteur de soin de l'hôpital (data/ville, hopital.soinParNiveau) ; rien avant le manoir aPartirDuManoir. Points de départ.", "secondes": 120, "aPartirDuManoir": 5 },
+  "blessure": {
+    "_note": "Blessures des héros (V2, mission S ; src/guerre/blessures.js) : un héros tombé en combat se repose secondes de jeu, divisées par le facteur de soin de l'hôpital (data/ville, hopital.soinParNiveau) ; rien avant le manoir aPartirDuManoir. Points de départ.",
+    "secondes": 120, "aPartirDuManoir": 5
+  },
   "bouclier": {
     "_note": "Le bouclier (V1, mission A6 ; conception §12.9 ; src/guerre/bouclier.js). Tant qu'il tient, aucune attaque de nuit (les nuits hors ligne qu'il couvre sont gagnées sans butin et lui coûtent chacune une journée de jeu). Il se pose tout seul après une défense perdue (apresUneDefaiteHeures), se trouve dans les coffres et se paie en gemmes (offres). Les heures sont des heures de jeu : une journée de jeu dure 5 min (jourSecondes + nuitSecondes de data/socle/noyau), donc 0,25 h couvre 3 nuits. plafondHeures : un bouclier ne dépasse jamais ce temps, même si on en pose un autre par-dessus.",
     "apresUneDefaiteHeures": 0.25,
@@ -640,7 +683,11 @@
   },
   "monde": {
     "_note": "Le monde à libérer (V1, mission A5 ; conception §12.2). 4 contrées dans l'ordre : chacune a une faction, une place forte (une ville de « villes ») et 3 villages pris. Une contrée s'ouvre quand la place forte de la précédente est tombée ; ses villages s'ouvrent l'un après l'autre ; la place forte s'attaque quand villagesPourLaPlaceForte villages de sa contrée sont libres ; la capitale (une ville de « villes ») quand les 4 places fortes sont tombées. Un village = une fiche : force (affichée, à comparer à l'équipe), ennemis du combat (sans murs), butin, villageois rendus à la ville, coffre (une rareté de data/ville, clé coffres) et renommée gagnés, x et y (de 0 à 1) sur la carte du monde. Libérer un village est définitif ; on peut le rejouer pour ses étoiles. Quand une place forte tombe, les villages encore pris de sa contrée sont libérés avec elle. etape : l'étape de la carte qui sert au butin rare du combat.",
-    "emplacementDeLaCapitale": [0.2, 0.74], "etapes": { "_note": "Les étapes des expéditions sur la carte du monde (src/guerre/lieuxDuMonde.js) : visibles quand revelePar est révélé ; la prochaine et les dernières franchies, une par place ; anglesDesPlaces : les places autour du royaume, en degrés (0 = à droite, 90 = en bas), choisies loin des villages et des routes ; rayonPx : leur distance au centre, en px de la carte.", "revelePar": "porte_des_expeditions", "anglesDesPlaces": [40, 135, 222, 320], "rayonPx": 290 }, "reculDesRoutes": 0.72, "villagesPourLaPlaceForte": 2,
+    "emplacementDeLaCapitale": [0.2, 0.74],
+    "etapes": {
+      "_note": "Les étapes des expéditions sur la carte du monde (src/guerre/lieuxDuMonde.js) : visibles quand revelePar est révélé ; la prochaine et les dernières franchies, une par place ; anglesDesPlaces : les places autour du royaume, en degrés (0 = à droite, 90 = en bas), choisies loin des villages et des routes ; rayonPx : leur distance au centre, en px de la carte.",
+      "revelePar": "porte_des_expeditions", "anglesDesPlaces": [40, 135, 222, 320], "rayonPx": 290
+    }, "reculDesRoutes": 0.72, "villagesPourLaPlaceForte": 2,
     "etoilesMax": 3,
     "capitale": "capitale",
     "contrees": [
@@ -651,17 +698,53 @@
     ],
     "villages": {
       "les_alouettes": { "id": "les_alouettes", "contree": "pillards", "force": 220, "ennemis": [{ "id": "maraudeur", "nombre": 4 }, { "id": "brute", "nombre": 1 }], "butin": { "or": 150, "bois": 40 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.30, "y": 0.62 },
-      "gue_du_meunier": { "id": "gue_du_meunier", "contree": "pillards", "force": 220, "ennemis": [{ "id": "maraudeur", "nombre": 1 }, { "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 1 }], "butin": { "or": 200, "bois": 60 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.22, "y": 0.50 },
+      "gue_du_meunier": {
+        "id": "gue_du_meunier", "contree": "pillards", "force": 220,
+        "ennemis": [{ "id": "maraudeur", "nombre": 1 }, { "id": "frondeur", "nombre": 2 }, { "id": "brute", "nombre": 1 }],
+        "butin": { "or": 200, "bois": 60 }, "villageois": 2, "coffre": "commun", "renommee": 10, "x": 0.22, "y": 0.50
+      },
       "bois_chantant": { "id": "bois_chantant", "contree": "pillards", "force": 220, "ennemis": [{ "id": "frondeur", "nombre": 3 }, { "id": "brute", "nombre": 1 }], "butin": { "or": 260, "bois": 80, "fer": 10 }, "villageois": 3, "coffre": "commun", "renommee": 10, "x": 0.30, "y": 0.40 },
-      "clairiere_au_miel": { "id": "clairiere_au_miel", "contree": "ruche", "force": 600, "ennemis": [{ "id": "piqueuse", "nombre": 1 }, { "id": "tisseuse_geante", "nombre": 2 }, { "id": "reine_de_l_essaim", "nombre": 4 }], "butin": { "or": 340, "bois": 90 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.42, "y": 0.26 },
-      "pont_des_tisserands": { "id": "pont_des_tisserands", "contree": "ruche", "force": 600, "ennemis": [{ "id": "piqueuse", "nombre": 2 }, { "id": "reine_de_l_essaim", "nombre": 5 }], "butin": { "or": 420, "bois": 100, "pierre": 40 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.52, "y": 0.16 },
-      "orme_creux": { "id": "orme_creux", "contree": "ruche", "force": 600, "ennemis": [{ "id": "piqueuse", "nombre": 1 }, { "id": "tisseuse_geante", "nombre": 1 }, { "id": "reine_de_l_essaim", "nombre": 4 }], "butin": { "or": 520, "bois": 120, "pierre": 60 }, "villageois": 4, "coffre": "rare", "renommee": 15, "x": 0.62, "y": 0.26 },
+      "clairiere_au_miel": {
+        "id": "clairiere_au_miel", "contree": "ruche", "force": 600,
+        "ennemis": [{ "id": "piqueuse", "nombre": 1 }, { "id": "tisseuse_geante", "nombre": 2 }, { "id": "reine_de_l_essaim", "nombre": 4 }],
+        "butin": { "or": 340, "bois": 90 }, "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.42, "y": 0.26
+      },
+      "pont_des_tisserands": {
+        "id": "pont_des_tisserands", "contree": "ruche", "force": 600,
+        "ennemis": [{ "id": "piqueuse", "nombre": 2 }, { "id": "reine_de_l_essaim", "nombre": 5 }], "butin": { "or": 420, "bois": 100, "pierre": 40 },
+        "villageois": 3, "coffre": "commun", "renommee": 15, "x": 0.52, "y": 0.16
+      },
+      "orme_creux": {
+        "id": "orme_creux", "contree": "ruche", "force": 600,
+        "ennemis": [{ "id": "piqueuse", "nombre": 1 }, { "id": "tisseuse_geante", "nombre": 1 }, { "id": "reine_de_l_essaim", "nombre": 4 }],
+        "butin": { "or": 520, "bois": 120, "pierre": 60 }, "villageois": 4, "coffre": "rare", "renommee": 15, "x": 0.62, "y": 0.26
+      },
       "val_des_carriers": { "id": "val_des_carriers", "contree": "roche", "force": 1120, "ennemis": [{ "id": "colosse_de_boue", "nombre": 3 }, { "id": "colosse_de_fer", "nombre": 4 }], "butin": { "or": 640, "pierre": 120 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.72, "y": 0.40 },
-      "forge_haute": { "id": "forge_haute", "contree": "roche", "force": 1120, "ennemis": [{ "id": "colosse_de_boue", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 3 }, { "id": "colosse_de_fer", "nombre": 3 }], "butin": { "or": 780, "pierre": 140, "fer": 30 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.82, "y": 0.50 },
-      "col_du_berger": { "id": "col_du_berger", "contree": "roche", "force": 1120, "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 1 }, { "id": "colosse_de_fer", "nombre": 4 }], "butin": { "or": 920, "pierre": 160, "fer": 40 }, "villageois": 5, "coffre": "rare", "renommee": 20, "x": 0.74, "y": 0.62 },
-      "marche_du_roi": { "id": "marche_du_roi", "contree": "bastion", "force": 1710, "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 3 }, { "id": "seigneur_des_pillards", "nombre": 1 }], "butin": { "or": 1100, "fer": 60 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.62, "y": 0.76 },
-      "moulins_de_l_aube": { "id": "moulins_de_l_aube", "contree": "bastion", "force": 1710, "ennemis": [{ "id": "brute", "nombre": 3 }, { "id": "chef_de_camp", "nombre": 3 }, { "id": "seigneur_des_pillards", "nombre": 1 }], "butin": { "or": 1300, "fer": 80 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.52, "y": 0.86 },
-      "port_aux_cloches": { "id": "port_aux_cloches", "contree": "bastion", "force": 1710, "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 5 }], "butin": { "or": 1500, "fer": 100, "pierre": 80 }, "villageois": 6, "coffre": "epique", "renommee": 25, "x": 0.40, "y": 0.78 }
+      "forge_haute": {
+        "id": "forge_haute", "contree": "roche", "force": 1120,
+        "ennemis": [{ "id": "colosse_de_boue", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 3 }, { "id": "colosse_de_fer", "nombre": 3 }],
+        "butin": { "or": 780, "pierre": 140, "fer": 30 }, "villageois": 4, "coffre": "rare", "renommee": 20, "x": 0.82, "y": 0.50
+      },
+      "col_du_berger": {
+        "id": "col_du_berger", "contree": "roche", "force": 1120,
+        "ennemis": [{ "id": "rodeur_des_grottes", "nombre": 1 }, { "id": "gardien_de_pierre", "nombre": 1 }, { "id": "colosse_de_fer", "nombre": 4 }],
+        "butin": { "or": 920, "pierre": 160, "fer": 40 }, "villageois": 5, "coffre": "rare", "renommee": 20, "x": 0.74, "y": 0.62
+      },
+      "marche_du_roi": {
+        "id": "marche_du_roi", "contree": "bastion", "force": 1710,
+        "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 3 }, { "id": "seigneur_des_pillards", "nombre": 1 }],
+        "butin": { "or": 1100, "fer": 60 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.62, "y": 0.76
+      },
+      "moulins_de_l_aube": {
+        "id": "moulins_de_l_aube", "contree": "bastion", "force": 1710,
+        "ennemis": [{ "id": "brute", "nombre": 3 }, { "id": "chef_de_camp", "nombre": 3 }, { "id": "seigneur_des_pillards", "nombre": 1 }],
+        "butin": { "or": 1300, "fer": 80 }, "villageois": 5, "coffre": "rare", "renommee": 25, "x": 0.52, "y": 0.86
+      },
+      "port_aux_cloches": {
+        "id": "port_aux_cloches", "contree": "bastion", "force": 1710,
+        "ennemis": [{ "id": "brute", "nombre": 2 }, { "id": "chef_de_camp", "nombre": 5 }], "butin": { "or": 1500, "fer": 100, "pierre": 80 },
+        "villageois": 6, "coffre": "epique", "renommee": 25, "x": 0.40, "y": 0.78
+      }
     }
   },
   "sieges": {
@@ -729,7 +812,10 @@
       "piqueuse": "archers",
       "tisseuse_geante": "archers",
       "reine_de_l_essaim": "cavalerie",
-      "mere_colonie": "cavalerie", "os_errant": "infanterie", "goule_des_tertres": "cavalerie", "chevalier_creux": "infanterie", "veilleur_sans_visage": "archers", "roi_des_tertres": "infanterie", "rouage_fureteur": "cavalerie", "arbaletrier_a_ressort": "archers", "golem_a_vapeur": "infanterie", "foreuse_de_siege": "infanterie", "grand_horloger": "archers" }
+      "mere_colonie": "cavalerie", "os_errant": "infanterie", "goule_des_tertres": "cavalerie", "chevalier_creux": "infanterie",
+      "veilleur_sans_visage": "archers", "roi_des_tertres": "infanterie", "rouage_fureteur": "cavalerie", "arbaletrier_a_ressort": "archers",
+      "golem_a_vapeur": "infanterie", "foreuse_de_siege": "infanterie", "grand_horloger": "archers"
+    }
   },
   "engins": {
     "_note": "Engins de siège (phase 5) : fabriqués à l'armurerie (niveau armurerie demandé), ils partent avec le prochain siège et reviennent quand il est levé ou gagné, jamais détruits. murs : murs abattus par seconde par engin ; frappeDeDepart : à l'assaut, chaque engin enlève cette part de vie à toute la garnison (une seule fois).",
@@ -787,7 +873,17 @@
       }
     }
   },
-  "revelation": {"_note": "Le royaume se dévoile peu à peu (phase 7, mission Jorys 2). revelesAuDepart : les emplacements visibles dans une partie neuve ; ensuite, un emplacement sort du brouillard quand le manoir atteint le niveau qui le débloque (data/ville, clé manoir.grille), ou s'il a déjà un niveau, ou si l'histoire le révèle. objets : un objet de la carte suit le bâtiment qui lui sert. rayonCases : le terrain qui sort du brouillard autour d'un emplacement révélé, en cases (pour le dessin).", "revelesAuDepart": ["manoir", "ferme", "magasin", "tableau_des_commandes"], "objets": {"tableau_des_commandes": "magasin", "poteau_de_la_carte": "porte_des_expeditions", "blason_des_villes": "porte_des_expeditions", "tour_sans_fin": "porte_des_expeditions"}, "rayonCases": 2.4, "_noteGrille": "V4-J7 (la ville aérée, 8 déc. 2026) : la grille du manoir a changé de forme (grille) pour que les quartiers s'ouvrent du centre vers l'extérieur ; rayonCases est passé de 1,8 à 2,4 avec les bâtiments plus espacés. Une partie d'une autre forme garde révélé ce que l'ancienne grille lui montrait déjà : ouverturesDAvant, le niveau du manoir qui ouvrait ces bâtiments avant (rien ne se recache).", "grille": 2, "ouverturesDAvant": { "scierie": 3, "carriere": 3, "mine": 3, "porte_des_expeditions": 4, "camp_entrainement": 4, "armurerie": 4, "pieges": 4, "marche": 5, "temple": 5 }, "cachesParLHistoire": ["ferme", "magasin", "tableau_des_commandes"], "_noteHistoire": "Phase 8, mission Jorys 5 (le début de l'histoire) : dans une partie qui commence par l'histoire (etat.guerre.histoire), cachesParLHistoire restent sous le brouillard jusqu'à ce que l'histoire les révèle (le manoir libéré), même s'ils ont déjà un niveau ; zones.occupesParLHistoire sont occupés (ennemis dedans) jusqu'à leur combat, même avec un niveau."},
+  "revelation": {
+    "_note": "Le royaume se dévoile peu à peu (phase 7, mission Jorys 2). revelesAuDepart : les emplacements visibles dans une partie neuve ; ensuite, un emplacement sort du brouillard quand le manoir atteint le niveau qui le débloque (data/ville, clé manoir.grille), ou s'il a déjà un niveau, ou si l'histoire le révèle. objets : un objet de la carte suit le bâtiment qui lui sert. rayonCases : le terrain qui sort du brouillard autour d'un emplacement révélé, en cases (pour le dessin).",
+    "revelesAuDepart": ["manoir", "ferme", "magasin", "tableau_des_commandes"],
+    "objets": {"tableau_des_commandes": "magasin", "poteau_de_la_carte": "porte_des_expeditions", "blason_des_villes": "porte_des_expeditions", "tour_sans_fin": "porte_des_expeditions"},
+    "rayonCases": 2.4,
+    "_noteGrille": "V4-J7 (la ville aérée, 8 déc. 2026) : la grille du manoir a changé de forme (grille) pour que les quartiers s'ouvrent du centre vers l'extérieur ; rayonCases est passé de 1,8 à 2,4 avec les bâtiments plus espacés. Une partie d'une autre forme garde révélé ce que l'ancienne grille lui montrait déjà : ouverturesDAvant, le niveau du manoir qui ouvrait ces bâtiments avant (rien ne se recache).",
+    "grille": 2,
+    "ouverturesDAvant": { "scierie": 3, "carriere": 3, "mine": 3, "porte_des_expeditions": 4, "camp_entrainement": 4, "armurerie": 4, "pieges": 4, "marche": 5, "temple": 5 },
+    "cachesParLHistoire": ["ferme", "magasin", "tableau_des_commandes"],
+    "_noteHistoire": "Phase 8, mission Jorys 5 (le début de l'histoire) : dans une partie qui commence par l'histoire (etat.guerre.histoire), cachesParLHistoire restent sous le brouillard jusqu'à ce que l'histoire les révèle (le manoir libéré), même s'ils ont déjà un niveau ; zones.occupesParLHistoire sont occupés (ennemis dedans) jusqu'à leur combat, même avec un niveau."
+  },
   "apprentissage": {
     "_note": "V3-JB7 : une seule bande sur la route (bande1), que le joueur mène : le personnage et Aubin se battent, rien ne part tout seul, et la jauge du personnage (jaugeDuPersonnage 1 : pleine au premier coup) lui donne son ultime dès la première seconde ; réglée pour ne pas pouvoir être perdue. Avant : les combats d'apprentissage du début de l'histoire (phase 8, mission Jorys 5) : deux bandes sur la route du manoir. heros : le héros qui se bat avec le joueur (il rejoint l'équipe dès la démonstration). bandes : ses ennemis ; avecLeJoueur : le personnage se bat aussi ; auto : les compétences et l'ultime partent tout seuls (la démonstration) ; jaugeDuPersonnage et jaugeDesHeros : la part de la jauge d'ultime remplie au départ, pour que l'ultime vienne vite. Chiffres réglés pour une victoire presque sûre (vie des ennemis : combat.vieDesEnnemis.apprentissage, ou vieDesEnnemis de la bande : la deuxième dure ainsi 15 à 24 s au lieu de 5, simulée avec le personnage et Aubin niveau 1) ; pas de butin, pas de Passer ; une défaite se recommence sans rien perdre. etapeDuButin : l'étape de la carte passée au combat (il ne rapporte rien).",
     "heros": "compagnon",

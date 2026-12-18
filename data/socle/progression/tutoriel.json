@@ -274,5 +274,9 @@
     ]
   },
   "entrainement": {"_note": "Partie d'entraînement (phase 9, mission Jorys 9-1 ; décision F3) : à l'étape communes.tutorielJusqua (data/socle/noyau), le mentor dit cette phrase (dialogues.fr.json) au lieu de celle de l'étape.", "phrase": "tutoriel.essentiel"},
-  "commune": {"_note": "Partie commune (phase 9, mission Jorys 9-1 ; décision F3 ; src/socle/progression/arrivee.js) : la présentation du mentor à celui qui rejoint, phrase après phrase (dialogues.fr.json) : court pour la version courte, complet après la partie d'entraînement. Puis le halo montre le bouton Aide pendant haloMs millisecondes. attenteMs : au plus, l'attente du personnage dans l'état commun (pour dire son nom).", "court": ["commune.court.bienvenue", "commune.court.commun", "commune.court.faire"], "complet": ["commune.complet.bienvenue"], "haloMs": 5000, "attenteMs": 3000}
+  "commune": {
+    "_note": "Partie commune (phase 9, mission Jorys 9-1 ; décision F3 ; src/socle/progression/arrivee.js) : la présentation du mentor à celui qui rejoint, phrase après phrase (dialogues.fr.json) : court pour la version courte, complet après la partie d'entraînement. Puis le halo montre le bouton Aide pendant haloMs millisecondes. attenteMs : au plus, l'attente du personnage dans l'état commun (pour dire son nom).",
+    "court": ["commune.court.bienvenue", "commune.court.commun", "commune.court.faire"], "complet": ["commune.complet.bienvenue"], "haloMs": 5000,
+    "attenteMs": 3000
+  }
 }

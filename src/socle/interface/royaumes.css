@@ -7,7 +7,7 @@
   background: #af977a;
   color: #4b2f13;
   border: calc(1 * var(--u)) solid #4b2f13;
-  font-size: calc(10 * var(--ut));
+  font-size: max(11px, calc(10 * var(--ut)));
   font-weight: 700;
   white-space: nowrap;
 }

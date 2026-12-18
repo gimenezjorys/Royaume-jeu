@@ -1,1 +1,1 @@
-Jeu publié : 16 déc. 2026, main 4129fcb (iPhone : plus de boutons superposés, rien sous l’objectif, un seul visage du mentor, bulle sous les messages ; fenêtres à l’habit commun ; nettoyage à la main retiré), version b651e375915e
+Jeu publié : 18 déc. 2026, main f20ef9a (colonnes et objectif sur iPhone, nouveau logo, page admin, audit du jeu, gemmes au taux du manoir, textes accordés et pluriels, grands nombres lisibles), version 4af29e61e9a8

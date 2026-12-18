@@ -246,7 +246,11 @@
     ],
     "personnage": { "largeur": 70, "hauteur": 120 },
     "verificationMs": 250,
-    "proteges": ["#interface button:not(.aide-bouton)", "#interface .interieur-bandeau", "#interface .interieur-boosts", "#interface .interieur-detail", "#interface .interieur-pile", "#interface .interieur-bulle", "#interface .interieur-annonce", "#interface .interieur-resume", "#interface .fenetre h2", "#interface .fenetre p", "#interface .fenetre img", "#interface > .messages > *", "#interface > .alerte"],
+    "proteges": [
+      "#interface button:not(.aide-bouton)", "#interface .interieur-bandeau", "#interface .interieur-boosts", "#interface .interieur-detail",
+      "#interface .interieur-pile", "#interface .interieur-bulle", "#interface .interieur-annonce", "#interface .interieur-resume",
+      "#interface .fenetre h2", "#interface .fenetre p", "#interface .fenetre img", "#interface > .messages > *", "#interface > .alerte"
+    ],
     "enRetrait": ["#interface > .barre-haut", "#interface > .blason", "#interface > .barre-bas .bouton-bas", "#interface > .aide-bouton", "#interface > .carnet", "#interface > .place-barre", "#interface .ville-tout-ramasser"],
     "opaciteEnRetrait": 0.45
   },
@@ -329,7 +333,13 @@
   "trophees": {
     "_note": "La salle des trophées (src/socle/progression/trophees.js) : l'image de chaque médaillon (ids du registre général) ; succes : par id de succès, parDefaut sinon.",
     "dynastie": "capitale-liberee", "rang": "etoile-de-heros", "couronne": "coffre-epique", "pages": "icone-carnet", "parDefaut": "etoile-de-heros",
-    "succes": {"recoltes": "icone-ble", "ventes": "icone-or", "or": "icone-or", "commandes": "etoile-de-heros", "batisseur": "icone-outils", "victoires": "etoile-de-heros", "defenses": "icone-bouclier", "villages": "village-libere", "villes": "capitale-liberee", "heros": "etoile-de-heros", "betes": "bete-loup-portrait", "coffres": "coffre-rare", "deblayage": "icone-bois", "quetes": "icone-carnet", "caravanes": "icone-or", "routes": "route-poste-tenu", "jours": "icone-jour", "trouvailles": "coffre-commun", "echanges": "icone-gemme", "manoir": "icone-pierre"}
+    "succes": {
+      "recoltes": "icone-ble", "ventes": "icone-or", "or": "icone-or", "commandes": "etoile-de-heros", "batisseur": "icone-outils",
+      "victoires": "etoile-de-heros", "defenses": "icone-bouclier", "villages": "village-libere", "villes": "capitale-liberee",
+      "heros": "etoile-de-heros", "betes": "bete-loup-portrait", "coffres": "coffre-rare", "deblayage": "icone-bois", "quetes": "icone-carnet",
+      "caravanes": "icone-or", "routes": "route-poste-tenu", "jours": "icone-jour", "trouvailles": "coffre-commun", "echanges": "icone-gemme",
+      "manoir": "icone-pierre"
+    }
   },
   "trouvailles": {
     "_note": "Les trouvailles (30 nov. 2026 ; src/socle/progression/trouvailles.js, dessinées par src/socle/rendu/vie.js) : de jour, tutoriel fini, quelque chose apparaît sur un chemin de la ville toutes les attenteSecondes de jeu (tiré entre les deux bornes) et y reste dureeSecondes ; le toucher donne son lot, multiplié par 1 + parNiveauDuManoir par niveau du manoir au-dessus de 1 (pas les gemmes ni les coffres : fixe vrai). sortes : poids du tirage, image (id du registre), lot ; nuit vrai : une sorte de la nuit (étoile filante), quand aucune attaque n'est annoncée.",

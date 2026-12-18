@@ -159,6 +159,7 @@
   "chapitre.defendre": "Defender",
   "tutoriel.essentiel": "¡Ya sabes lo esencial! El resto lo aprenderás con tus amigos. Entra en la partida común cuando quieras: solo tu personaje te sigue allí, este entrenamiento se olvidará.",
   "commune.court.bienvenue": "¡Bienvenido a {royaume}, {nom}! Soy {mentor}. Tus amigos ya viven aquí: estamos en el día {jour}, y la mansión está en el nivel {manoir}.",
+  "commune.court.bienvenue.femme": "¡Bienvenida a {royaume}, {nom}! Soy {mentor}. Tus amigos ya viven aquí: estamos en el día {jour}, y la mansión está en el nivel {manoir}.",
   "commune.court.commun": "Aquí todo es común: los edificios, los recursos, los héroes y las misiones. Lo que haces cuenta para todos, y una recompensa solo se coge una vez.",
   "commune.court.faire": "Cosecha, vende, mejora, envía expediciones; de noche, intercepta a los enemigos: cada uno puede encargarse de un grupo. El botón Ayuda te explica el resto.",
   "commune.complet.bienvenue": "¡Ya estás en {royaume}, {nom}! Tus amigos te esperan: aquí todo es común. El botón Ayuda está ahí si dudas.",

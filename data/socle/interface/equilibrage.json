@@ -169,7 +169,12 @@
       "tours",
       "pieges"
     ],
-    "categories": {"chantier": "production", "expedition": "conquete", "quetes": "quetes", "colporteur": "production", "entrepot": "ressources", "attaque": "guerre", "nuit": "guerre", "raid": "guerre", "bouclier": "guerre", "amelioration": "ressources", "marche": "ressources", "alliance": "social", "guilde": "social", "serie": "quetes", "coffre": "quetes", "production": "production", "revenu": "conquete", "saison": "quetes"}
+    "categories": {
+      "chantier": "production", "expedition": "conquete", "quetes": "quetes", "colporteur": "production", "entrepot": "ressources",
+      "attaque": "guerre", "nuit": "guerre", "raid": "guerre", "bouclier": "guerre", "amelioration": "ressources", "marche": "ressources",
+      "alliance": "social", "guilde": "social", "serie": "quetes", "coffre": "quetes", "production": "production", "revenu": "conquete",
+      "saison": "quetes"
+    }
   },
   "centre": {
     "_note": "Centre des notifications (13 déc. 2026, refonte demandée par Jorys ; src/socle/interface/centreDesNotifications.js, catalogueDesNotifications.js, veilles.js) : chaque événement de la liste evenements devient une notification, gardée dans le journal de la cloche (historiqueMax au plus, sur ce téléphone, par emplacement de partie). categorie : son groupe (categories : l'ordre de la fenêtre et des réglages, et l'icône du groupe, registre de socle/effets). bulle (vrai par défaut) : une carte brève sur l'écran de jeu ; faux quand le jeu le dit déjà par un message ou une fenêtre (rien n'est montré deux fois). importante : marquée en rouge dans le journal. action : ce qu'ouvre un toucher sur la notification (id lu par catalogueDesNotifications.js). Une même notification revenue dans les regrouperSecondes réelles ne fait qu'une ligne (« ×3 »). bulles : durée d'une bulle à l'écran, et au-delà de fileMax bulles en attente, une seule bulle les résume. Les bulles attendent qu'aucune fenêtre ne soit ouverte, ni le tutoriel en cours. Une bulle ne passe pas sous un message court ni sous l'alerte : si elle les croise, elle descend juste dessous, à ecartPx (px de la maquette), et se revoit toutes les verificationMs de sa vie (16 déc. 2026). Les catégories se coupent dans les Paramètres (ce téléphone) : plus de bulle ni de notification du téléphone pour elles ; le journal garde tout. Veilles (veilles.js, toutes les verificationSecondes) : une amélioration devenue possible, une ressource qui atteint son plafond, le trésor d'or qui passe un palier (paliersDOr), un prix du marché au moins prixFavorable fois le prix de la fiche pour une ressource qu'on a (au moins stockMinPourLePrix).",
@@ -429,7 +434,13 @@
       ],
       "arbres": ["assets/socle/rendu/arbre-a.webp", "assets/socle/rendu/arbre-b.webp", "assets/socle/rendu/arbre-c.webp", "assets/socle/rendu/arbre-d.webp", "assets/socle/rendu/arbre-e.webp", "assets/socle/rendu/arbre-f.webp"],
       "buissons": ["assets/socle/rendu/buisson.webp", "assets/socle/rendu/buisson-b.webp", "assets/socle/rendu/buisson-c.webp", "assets/socle/rendu/buisson-d.webp"],
-      "heros": ["assets/guerre/personnages/heros-archere.webp", "assets/guerre/personnages/heros-bucheron.webp", "assets/guerre/personnages/heros-chevaliere.webp", "assets/guerre/personnages/heros-compagnon.webp", "assets/guerre/personnages/heros-eclaireur.webp", "assets/guerre/personnages/heros-garde.webp", "assets/guerre/personnages/heros-herboriste.webp", "assets/guerre/personnages/heros-veilleuse.webp", "assets/ville/personnages/villageois.webp"],
+      "heros": [
+        "assets/guerre/personnages/heros-archere.webp", "assets/guerre/personnages/heros-bucheron.webp",
+        "assets/guerre/personnages/heros-chevaliere.webp", "assets/guerre/personnages/heros-compagnon.webp",
+        "assets/guerre/personnages/heros-eclaireur.webp", "assets/guerre/personnages/heros-garde.webp",
+        "assets/guerre/personnages/heros-herboriste.webp", "assets/guerre/personnages/heros-veilleuse.webp",
+        "assets/ville/personnages/villageois.webp"
+      ],
       "marcheurs": [
         ["assets/guerre/personnages/personnage-droite-pas1.webp", "assets/guerre/personnages/personnage-droite-pas2.webp"],
         ["assets/guerre/personnages/personnage-v2-droite-pas1.webp", "assets/guerre/personnages/personnage-v2-droite-pas2.webp"],
@@ -446,7 +457,11 @@
     "onglets": ["personnage", "partie", "rang", "parametres", "accueil"]
   },
   "confort": {"_note": "V2, G3+ : les réglages de confort des Paramètres (parametres.js), gardés sur le téléphone. grandTexte : par combien l'unité de texte (--ut) est multipliée quand « Grand texte » est choisi.", "grandTexte": 1.2},
-  "monCompte": {"_note": "V2, G3+ : la fenêtre « Mon compte » (monCompte.js). donnees : les lignes de la page « Tes données », dans l'ordre (textes donnees.<id>.quoi, .pourquoi, .duree). refusPropres : les refus du serveur qui ont leur texte ici (moncompte.refus.<raison>) ; les autres prennent celui du village. retourALAccueilMs : le temps de lire « compte effacé » avant de revenir à l'accueil.", "donnees": ["pseudo", "parties", "royaume", "guilde", "livre", "notifications", "connexion"], "refusPropres": ["identifiants", "jeton", "super_admin", "hors_ligne"], "retourALAccueilMs": 1500},
+  "monCompte": {
+    "_note": "V2, G3+ : la fenêtre « Mon compte » (monCompte.js). donnees : les lignes de la page « Tes données », dans l'ordre (textes donnees.<id>.quoi, .pourquoi, .duree). refusPropres : les refus du serveur qui ont leur texte ici (moncompte.refus.<raison>) ; les autres prennent celui du village. retourALAccueilMs : le temps de lire « compte effacé » avant de revenir à l'accueil.",
+    "donnees": ["pseudo", "parties", "royaume", "guilde", "livre", "notifications", "connexion"],
+    "refusPropres": ["identifiants", "jeton", "super_admin", "hors_ligne"], "retourALAccueilMs": 1500
+  },
   "lieu": {
     "_note": "V1, mission Paulin 6 (lieu.js) : la fenêtre d'un lieu du monde. seuils : la force comparée est verte quand on a au moins vert fois la force conseillée, orange au moins orange fois, rouge en dessous. Valeurs de départ, à équilibrer.",
     "seuils": { "vert": 1, "orange": 0.8 }

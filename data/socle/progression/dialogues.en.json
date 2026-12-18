@@ -159,6 +159,7 @@
   "chapitre.defendre": "Defending",
   "tutoriel.essentiel": "You know the essentials! You'll learn the rest with your friends. Join the shared game whenever you like: only your character follows you there, this training will be forgotten.",
   "commune.court.bienvenue": "Welcome to {royaume}, {nom}! I'm {mentor}. Your friends already live here: it's day {jour}, and the manor is at level {manoir}.",
+  "commune.court.bienvenue.femme": "Welcome to {royaume}, {nom}! I'm {mentor}. Your friends already live here: it's day {jour}, and the manor is at level {manoir}.",
   "commune.court.commun": "Here, everything is shared: buildings, resources, heroes and quests. What you do counts for everyone, and a reward can only be taken once.",
   "commune.court.faire": "Harvest, sell, upgrade, send expeditions; at night, intercept the enemies: everyone can take a group. The Help button explains the rest.",
   "commune.complet.bienvenue": "Here you are in {royaume}, {nom}! Your friends are waiting for you: here, everything is shared. The Help button is there if you're unsure.",
