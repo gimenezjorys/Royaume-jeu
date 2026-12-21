@@ -638,7 +638,7 @@
       "cadrage": { "deboutPart": 1, "remplissage": 0.98, "assombri": "#3E3430" },
       "parallaxe": 1.12,
       "transition": { "plongeeMs": 380, "fonduMs": 220, "zoomFacteur": 1.8, "retourMs": 420 },
-      "devant": { "opaciteEffacee": 0.25, "effacementMs": 250, "toucherMs": 1200, "couleur": "#3A2414", "opacite": 0.92, "lumiere": "#C98A4E", "poteauxParts": [0.06, 0.94], "rebordPart": 0.95, "poteauLargeurPart": 0.035, "agrandissement": 1.06 },
+      "devant": { "opaciteEffacee": 0.25, "seuilOpaque": 128, "masquePx": 96, "effacementMs": 250, "toucherMs": 1200, "couleur": "#3A2414", "opacite": 0.92, "lumiere": "#C98A4E", "poteauxParts": [0.06, 0.94], "rebordPart": 0.95, "poteauLargeurPart": 0.035, "agrandissement": 1.06 },
       "points": { "_note": "Le point lumineux d'un poste où il y a quelque chose à faire : au pied du poste, il bat (pulsationMs) ; un tap dessus y envoie le personnage.", "couleur": "#FFD35A", "rayonPart": 0.4, "opacite": 0.85, "pulsationMs": 900, "toucherPart": 0.6 },
       "jour": { "raiCouleur": "#FFD98A", "raiOpacite": 0.16, "poussiere": { "nombre": 30, "taillePx": 0.7, "vitessePx": 5, "opacite": 0.55, "couleur": "#FFF1C8" } },
       "nuit": { "voile": "#14203F", "opacite": 0.5, "lueur": { "couleur": "#FFB24A", "rayonPx": 34, "opacite": 0.55, "vacillementMs": 140, "vacillementPart": 0.18 } },

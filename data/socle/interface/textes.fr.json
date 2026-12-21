@@ -241,7 +241,7 @@
   "equipe.ajouter": "Ajouter",
   "equipe.retirer": "Retirer",
   "equipe.details": "Détails",
-  "equipe.vide": "Aucun héros ni bête pour l'instant : recrute des héros à la taverne, adopte des bêtes à la ménagerie.",
+  "equipe.vide": "Aucun héros pour l'instant : recrute des héros à la taverne.",
   "equipe.bonus": "{nom} +{n}",
   "equipe.equipement": "{nom} · {n} en stock",
   "equipe.equipement_porte": "Équipement",
