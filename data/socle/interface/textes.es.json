@@ -235,7 +235,7 @@
   "equipe.ajouter": "Añadir",
   "equipe.retirer": "Quitar",
   "equipe.details": "Detalles",
-  "equipe.vide": "Ningún héroe ni bestia por ahora: recluta héroes en la taberna, adopta bestias en la casa de fieras.",
+  "equipe.vide": "Ningún héroe por ahora: recluta héroes en la taberna.",
   "equipe.bonus": "{nom} +{n}",
   "equipe.equipement": "{nom} · {n} en reserva",
   "equipe.equipement_porte": "Equipo",

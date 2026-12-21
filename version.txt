@@ -1,1 +1,1 @@
-Jeu publié : 18 déc. 2026, main f20ef9a (colonnes et objectif sur iPhone, nouveau logo, page admin, audit du jeu, gemmes au taux du manoir, textes accordés et pluriels, grands nombres lisibles), version 4af29e61e9a8
+Jeu publié : 21 déc. 2026, main 873ee10 (bêtes devenues animaux de compagnie qui renforcent les héros, premier plan des pièces plus léger, coin du magasin dégagé), version 87901c667221

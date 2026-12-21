@@ -235,7 +235,7 @@
   "equipe.ajouter": "Add",
   "equipe.retirer": "Remove",
   "equipe.details": "Details",
-  "equipe.vide": "No heroes or beasts for now: recruit heroes at the tavern, adopt beasts at the menagerie.",
+  "equipe.vide": "No heroes for now: recruit heroes at the tavern.",
   "equipe.bonus": "{nom} +{n}",
   "equipe.equipement": "{nom} · {n} in stock",
   "equipe.equipement_porte": "Equipment",
