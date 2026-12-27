@@ -1,1 +1,3 @@
-import{EVENEMENTS as c}from"./evenements.js";import{noter as i}from"./journal.js";const a=new Set(Object.values(c).flat().map(e=>e.nom)),t=new Map;let s=null;function u(e){if(!a.has(e))throw new Error(`événement non déclaré dans evenements.js : ${e}`)}function f(e,r,n){try{e(n)}catch(o){console.error(`écouteur de « ${r} » en erreur`,o),i(`écouteur de « ${r} » en erreur`,o?.message??String(o))}}export function ecouter(e,r){return u(e),t.has(e)||t.set(e,new Set),t.get(e).add(r),()=>t.get(e).delete(r)}export function suivreLesEvenements(e){s=e}export function emettre(e,r={}){u(e),s?.(e);for(const n of[...t.get(e)||[]])f(n,e,r)}
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../../code/accueil.js";
+await suite();const code=await import("../../../code/accueil.js");
+export const{noyau_diffusion$ecouter:ecouter,noyau_diffusion$emettre:emettre,noyau_diffusion$suivreLesEvenements:suivreLesEvenements}=code;

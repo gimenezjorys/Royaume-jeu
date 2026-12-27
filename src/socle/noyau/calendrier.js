@@ -1,1 +1,3 @@
-const e=1e3,r=6e4,n=36e5,M=864e5;let t=0;export function maintenant(){return Date.now()+t}export function avancerLHeure(o){t+=o}export function numeroDuJour(o=maintenant()){return Math.floor(o/864e5)}export function tempsAvantJourSuivant(o=maintenant()){return(numeroDuJour(o)+1)*864e5-o}export function decouperDuree(o){const _=Math.max(0,o);return{jours:Math.floor(_/864e5),heures:Math.floor(_%864e5/36e5),minutes:Math.floor(_%36e5/6e4),secondes:Math.floor(_%6e4/1e3)}}
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../../code/accueil.js";
+await suite();const code=await import("../../../code/accueil.js");
+export const{noyau_calendrier$avancerLHeure:avancerLHeure,noyau_calendrier$decouperDuree:decouperDuree,noyau_calendrier$jourDepuis:jourDepuis,noyau_calendrier$maintenant:maintenant,noyau_calendrier$numeroDuJour:numeroDuJour,noyau_calendrier$tempsAvantJourSuivant:tempsAvantJourSuivant}=code;

@@ -1,1 +1,3 @@
-import{ZONES as n}from"./donnees.js";export const etat={socle:{}};const o=new Map;function c(e){if(!n.includes(e))throw new Error(`zone inconnue : ${e}`);const[t,r]=e.split("/");return r?[etat.socle,r]:[etat,t]}export function partieNeuveDe(e){const t=o.get(e);return t?t():{}}export function poserPartie(e,t){const[r,p]=c(e);r[p]=t}function i(e){poserPartie(e,partieNeuveDe(e))}export function partieDe(e){const[t,r]=c(e);return t[r]}export function declarerPartieNeuve(e,t){o.set(e,t),i(e)}export function nouvellePartie(){for(const e of n)i(e)}nouvellePartie();
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../../code/accueil.js";
+await suite();const code=await import("../../../code/accueil.js");
+export const{noyau_etat$declarerPartieNeuve:declarerPartieNeuve,noyau_etat$etat:etat,noyau_etat$nouvellePartie:nouvellePartie,noyau_etat$partieDe:partieDe,noyau_etat$partieNeuveDe:partieNeuveDe,noyau_etat$poserPartie:poserPartie}=code;

@@ -1,1 +1,0 @@
-export function quantiteDans(t,n){return t[n]||0}export function ajouterDans(t,n,r,a=1/0){const e=quantiteDans(t,n),i=Math.max(e,Math.min(a,e+Math.max(0,r)));return t[n]=i,i-e}export function retirerDe(t,n,r){return r<0||quantiteDans(t,n)<r?!1:(t[n]-=r,!0)}export function contient(t,n){return Object.entries(n).every(([r,a])=>quantiteDans(t,r)>=a)}

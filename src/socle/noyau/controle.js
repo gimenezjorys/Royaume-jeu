@@ -1,1 +1,3 @@
-const c=3988292384,S=4294967295,f=r();function r(){const o=new Uint32Array(256);for(let t=0;t<256;t++){let e=t;for(let n=0;n<8;n++)e=e&1?3988292384^e>>>1:e>>>1;o[t]=e>>>0}return o}export function sommeDeControle(o){let t=4294967295;for(const e of new TextEncoder().encode(o))t=f[(t^e)&255]^t>>>8;return((t^4294967295)>>>0).toString(16).padStart(8,"0")}
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../../code/accueil.js";
+await suite();const code=await import("../../../code/accueil.js");
+export const{noyau_controle$sommeDeControle:sommeDeControle}=code;

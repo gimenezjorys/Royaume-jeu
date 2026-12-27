@@ -1,1 +1,3 @@
-import{fermerPanneau as o}from"../socle/interface/interface.js";import{ouvrirSceneDeCombat as t}from"../socle/rendu/rendu.js";import{commencerCombat as m,fuir as u,oublierLeCombat as f}from"./combat.js";export function ouvrirLeCombat(r,e){return o(),m(r,e,{preparer:!0})?t()?!0:(u(),f(),!1):!1}
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../code/accueil.js";
+await suite();const code=await import("../../code/guerre-2.js");
+export const{guerre_combatVue$ouvrirLeCombat:ouvrirLeCombat}=code;

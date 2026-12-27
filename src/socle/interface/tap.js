@@ -1,1 +1,0 @@
-export function surTap(s,r,i){const t={signal:i},n=o=>s.classList.toggle("presse",o);s.addEventListener("pointerdown",()=>n(!0),t);for(const o of["pointerup","pointercancel","pointerleave"])s.addEventListener(o,()=>n(!1),t);s.addEventListener("click",o=>{o.stopPropagation(),r(o)},t)}
