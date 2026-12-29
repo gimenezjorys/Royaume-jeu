@@ -1,1 +1,0 @@
-export function livreNeuf(){return{dernier:0,ouvert:!1,gagne:0,vu:0,depenses:[],dette:0}}export function migrerLeLivre(e){const r=e.livre&&typeof e.livre=="object"?e.livre:{};return e.livre={...livreNeuf(),...r,depenses:Array.isArray(r.depenses)?r.depenses:[]},e}

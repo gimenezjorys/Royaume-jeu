@@ -1,1 +1,0 @@
-const n=new URL("./scenes.css",import.meta.url).href;export function chargerLeStyleDesScenes(){if(document.querySelector(`link[href="${n}"]`))return;const e=document.createElement("link");e.rel="stylesheet",e.href=n,document.head.append(e)}

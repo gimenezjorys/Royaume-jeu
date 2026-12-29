@@ -1,1 +1,0 @@
-const e=new Map;export function declarerDomaine(o,n){e.set(o,n)}export function domaine(o){return e.get(o)??null}export function tutorielEnCours(){return!!domaine("socle/progression")?.tutorielEnCours()}

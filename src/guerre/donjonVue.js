@@ -1,1 +1,3 @@
-import{fermerPanneau as o}from"../socle/interface/interface.js";import{ouvrirLeMouleDuDonjon as n}from"../socle/rendu/rendu.js";import{descenteEnCours as t,entrerDansLeDonjon as u}from"./donjons.js";export function descenteAReprendre(r){const e=t();return!!(e&&e.phase!=="termine"&&e.etape===r)}export{porteDeLaTour}from"./tourVue.js";export function ouvrirLeDonjon(r,e){return o(),!descenteAReprendre(r)&&!u(r,e)?!1:n()}
+import{noyau_laSuite$laSuiteEstLa as suite}from"../../code/accueil.js";
+await suite();const code=await import("../../code/guerre-2.js");
+export const{guerre_donjonVue$descenteAReprendre:descenteAReprendre,guerre_donjonVue$ouvrirLeDonjon:ouvrirLeDonjon}=code;

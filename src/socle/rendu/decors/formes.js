@@ -1,1 +1,0 @@
-import{FORMES as r}from"./communs.js";import{FORMES as o}from"./scierie.js";import{FORMES as m}from"./carriere.js";import{FORMES as i}from"./moulin.js";import{FORMES as s}from"./boulangerie.js";import{FORMES as a}from"./forgeron.js";import{FORMES as t}from"./alchimiste.js";import{FORMES as e}from"./mine.js";export const FORMES={...r,...o,...m,...i,...s,...a,...t,...e};

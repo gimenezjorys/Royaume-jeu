@@ -1,1 +1,1 @@
-Jeu publié : 21 déc. 2026, main 873ee10 (bêtes devenues animaux de compagnie qui renforcent les héros, premier plan des pièces plus léger, coin du magasin dégagé), version 87901c667221
+Jeu publié : 27 déc. 2026, main 7c2b134 (nouvel habit des fenêtres, médaillon « Royaume » et Grand Livre, siège de la capitale, notables, veillées d'Aubin, anciennes parties gardées, code réuni en dix fichiers), version ccca450f644a
