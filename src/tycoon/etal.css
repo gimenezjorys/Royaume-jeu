@@ -1,1 +1,0 @@
-#interface .etal-panneau .etal-sous-titre{margin:0;font-size:var(--t-fort)}.etal-note{margin:0;font-size:var(--t-texte);color:var(--encre-douce)}.etal-panneau .choix-cases{grid-template-columns:repeat(auto-fill,minmax(calc(76 * var(--u)),1fr))}

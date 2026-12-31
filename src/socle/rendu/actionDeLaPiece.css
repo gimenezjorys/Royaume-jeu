@@ -1,0 +1,1 @@
+.interieur-action:is([data-type=cran],[data-type=decision]){min-width:calc(150 * var(--u));min-height:calc(46 * var(--u));padding:calc(4 * var(--u)) calc(16 * var(--u));font-size:calc(15 * var(--ut));line-height:1.15;white-space:pre-line}.interieur-action[data-type=cran]:disabled{font-size:calc(15 * var(--ut));opacity:.8;filter:grayscale(.6)}

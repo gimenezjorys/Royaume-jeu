@@ -1,1 +1,1 @@
-Jeu publié : 29 déc. 2026, main 7c2b134 (nouvel habit des fenêtres, médaillon « Royaume » et Grand Livre, siège de la capitale, notables, veillées d'Aubin, anciennes parties gardées, code réuni en dix fichiers), version ccca450f644a
+Jeu publié : construit le 31 déc. 2026, main c075555 (une ville serrée, une chose à la fois du manoir 1 au manoir 11, fenêtres qui vont à l'essentiel, combats à leur place, trois gérants, une ville prise reste prise, la nuit en bleu), version 9d9df50459af
